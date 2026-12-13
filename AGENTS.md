@@ -1,0 +1,95 @@
+# Instructions for agents and contributors
+
+This repository holds a traffic simulation and engineering feasibility study for the US 78 / South Sweetwater Road /
+Temple Street intersection and the railroad crossing between them. Its results may be used in discussions with public
+agencies, so correctness and honesty about what the model is come before everything else.
+
+## Mandatory principles
+
+1. Never silently alter engineering assumptions.
+2. Never discard unserved arrivals.
+3. Never fabricate simulation results.
+4. Never claim a study was executed unless it was executed.
+5. Never change the simulation to improve reported results without documenting the change.
+6. Never duplicate signal logic between rendering and simulation.
+7. Preserve deterministic execution.
+8. Maintain source provenance.
+9. Separate engineering acceptance from software regression testing.
+10. Clearly distinguish simulated behavior from verified field conditions.
+
+What these mean in practice here:
+
+- **Assumptions live in `data/`**, each with units, condition (existing, proposed, model), basis (measured,
+  derived, estimated, assumed, model-output), confidence and sources; the vocabularies and the source registry are in
+  `data/reference/sources.json`. Changing a value is a reviewed change with a note in the commit message, a new data
+  `version`, a refreshed register (`node scripts/docs/assumptions-register.ts`) and updated docs where it matters.
+  See `docs/assumptions/README.md`.
+- **Unserved vehicles stay in the results.** Pending arrivals queue off the edge of the model and are counted as
+  unserved; `tests/validation/model-integrity.test.ts` checks every vehicle is accounted for. Do not filter, cap or
+  drop them to improve delay figures.
+- **Results come from runs.** Only `node study/cli.ts publish` promotes results to `study/results/published/`, and only
+  from a complete batch with its manifest. Do not edit published or archived result files by hand.
+- **Behaviour changes are versioned.** Anything that can change a simulated result needs a new
+  `SIMULATION_VERSION` (`src/simulation/version.ts`), a note in `docs/engineering/known-issues.md` or the change log
+  of that file, new regression baselines captured deliberately, and republished results.
+- **One source of signal truth.** The controller (`src/signals/controller.ts`) decides phases; head states are in
+  the simulation state; movement permissions are in `src/signals/permissions.ts`; what faces display is
+  `displayedIndications()` in `src/signals/display.ts`. Renderers and UI only read these. They never compute signal
+  logic and never advance or mutate the simulation.
+- **Determinism.** The core uses fixed 0.05 s steps and seeded per-stream generators. No `Math.random`, `Date`,
+  timers, DOM, Three.js, Node or Cloudflare APIs in `src/simulation` or `src/signals` (ESLint and
+  `tests/unit/core-purity.test.ts` enforce this). Event and vehicle ordering must not change.
+- **Parity is not acceptance.** `tests/regression` proves the engine reproduces the legacy engine exactly, failures
+  included. `tests/safety` and `tests/validation` state engineering criteria; known failures are `it.fails` and tied
+  to a known issue. Never relax a criterion to turn a failing engineering scenario into a passing one.
+- **Say what is simulated.** Pages, API responses and documents must not present model output as measured or field
+  conditions.
+
+## Known defects are preserved on purpose
+
+The migration kept every legacy behaviour, defects included, as the regression baseline. In particular KI-01 (the
+eastbound US 78 left shows a flashing yellow arrow during railroad preemption while the engine prohibits the
+movement) is demonstrated by `tests/regression/known-defects.test.ts`. Fix a known issue only in its own change, with
+its tests, documentation and version updated together. See `docs/engineering/known-issues.md`.
+
+## Map
+
+| Path              | What it is                                                                           |
+| ----------------- | ------------------------------------------------------------------------------------ |
+| `src/simulation/` | The simulation engine (pure TypeScript, no platform APIs)                            |
+| `src/signals/`    | Controller, phases, preemption, head indications, permissions, displayed indications |
+| `src/geometry/`   | Coordinate transforms and drawing paths shared by both renderers                     |
+| `src/rendering/`  | Overhead canvas and Three.js renderers (read-only views of the state)                |
+| `src/ui/`         | Page controls, dashboard, scorecard, study findings                                  |
+| `src/workers/`    | Browser Web Worker running scorecard tests off the main thread                       |
+| `worker/`         | Cloudflare Worker (server side): static assets and the read-only `/api`              |
+| `data/`           | Geometry, timing, traffic, scenarios and source references, independent of code      |
+| `study/`          | Headless study runner, configurations, optimizer, analysis, results                  |
+| `tests/`          | unit, integration, regression (parity), safety and validation (engineering), browser |
+| `legacy/`         | The original files, preserved byte for byte, and the frozen reference engine         |
+| `docs/`           | Architecture, engineering, findings, sources, assumptions                            |
+
+## Commands
+
+```bash
+npm ci
+npm run dev              # Vite dev server, http://localhost:5173
+npm run build            # production build into dist/client
+npx wrangler dev         # the Cloudflare Worker locally on http://localhost:8787 (after a build)
+npm run typecheck && npm run lint && npm test
+npm run test:regression  # parity with the legacy engine (several minutes)
+npm run test:browser     # Playwright smoke test (after npx playwright install chromium)
+npm run study -- help    # headless studies
+```
+
+Node 22.19 or later runs the TypeScript study runner directly (`node study/cli.ts`); no build step is needed.
+
+## Deployment
+
+Never deploy, create Cloudflare resources or add routes or domains without explicit authorization from the owner.
+The repository builds, tests and runs locally without credentials. See `docs/architecture/cloudflare.md`.
+
+## Commits
+
+Keep changes reviewable: one logical change per commit, engineering changes separate from refactors, and say in the
+message whether results can change.

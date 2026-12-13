@@ -1,5 +1,5 @@
 # Response headers for static assets served by Workers Static Assets (the Worker adds the same security headers to
-# /api responses itself; see worker/middleware/headers.ts). Keep the two in step: tests/integration/headers.test.ts
+# /api responses itself; see worker/middleware/headers.ts). Keep the two in step: tests/integration/worker.test.ts
 # checks that they match.
 
 /*
