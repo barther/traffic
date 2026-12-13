@@ -3,11 +3,32 @@
 // See `node study/cli.ts help` and docs/engineering/studies.md.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { compareRows, readRows } from './analysis/compare.ts';
+import { compareRows, isIdentical, readRows } from './analysis/compare.ts';
 import { table } from './analysis/report.ts';
 import { rankGrid } from './optimizer/rank.ts';
-import { runBatch } from './runner/batch.ts';
-import { expandConfig, type BestPlans, type Overrides, type StudyConfig } from './runner/config.ts';
+import {
+  asUsage,
+  checkCommandLine,
+  numberFlag,
+  parseArgs,
+  RESUME_CONFLICTS,
+  UsageError,
+  type Flags,
+} from './runner/args.ts';
+import { runAll } from './runner/all.ts';
+import { runBatch, type Budget } from './runner/batch.ts';
+import {
+  checkInteger,
+  checkNumber,
+  checkReplications,
+  EmptyBatchError,
+  expandConfig,
+  validateOverrides,
+  validateRunOptions,
+  type BestPlans,
+  type Overrides,
+  type StudyConfig,
+} from './runner/config.ts';
 import { REPO_ROOT, RUNS_DIR, shortHash } from './runner/output.ts';
 import { runOne, runSet } from './runner/run.ts';
 import { publish } from './runner/publish.ts';
@@ -44,58 +65,52 @@ Study commands (configurations in study/configs/):
 
 Other commands:
   run --config <file>        run any study configuration file
+  run --resume <dir>         continue an incomplete batch from the configuration saved in it
   run --options '<json>'     one run (with "seed") or one replicated set, printed as JSON (legacy run command)
   rank <grid results>        rank timing-search rows (directory, .json or .jsonl) into best plans
   compare [A] [B]            compare result sets row by row; defaults: the latest complete baseline run
                              against the archived December 2026 final.jsonl
   list                       configurations with their row and run counts
-  publish <dir> [--as <id>] [--title <t>] [--compare <file,...>] [--replace]
+  publish <dir> [--as <id>] [--title <t>] [--compare <file,...>] [--replace] [--allow-dirty]
                              promote a complete batch to study/results/published/ (served by the site)
 
-Options:
+Options of the study commands and run --config (all takes them too, except --out, --resume and
+--allow-commit-change):
   --threads <n>        worker threads (default: CPU count - 1)
-  --seeds <n>          replications per row (overrides the config)
-  --dur <s>            measured duration after the warm-up, seconds
-  --warm <s>           warm-up, seconds
-  --profiles <a,b>     only these design hours
-  --loads <x,y>        demand multipliers (sets only)
+  --seeds <n>          replications per row, 1 to 10 (overrides the config)
+  --dur <s>            measured duration after the warm-up, seconds (above 0)
+  --warm <s>           warm-up, seconds (0 or more)
+  --profiles <a,b>     only these design hours (each must exist)
+  --loads <x,y>        demand multipliers, above 0 (sets only)
   --best <file>        best plans to use for best:P/S/C (a ranking.json or data/timing/best-plans.json format)
   --out <dir>          result directory (must not exist; default study/results/runs/<command>/<time>-<hash>)
-  --resume <dir>       continue an incomplete batch from its checkpoint
-  --max-runs <n>       run at most n simulation runs in this invocation, then stop (resumable)
-  --time-limit <s>     stop starting new runs after s seconds (resumable)
+  --resume <dir>       continue an incomplete batch from its checkpoint, with the configuration and options saved in
+                       it (so --config, --seeds, --dur, --warm, --profiles, --loads, --best and --out are refused).
+                       The engine and data versions must match the batch's; so must the git commit and whether the
+                       working tree is clean, unless --allow-commit-change is given. Only that clean/dirty flag is
+                       compared: edits made to an already dirty tree are not detected (a batch on a dirty tree can
+                       only be published with --allow-dirty)
+  --allow-commit-change  resume at another commit, or with a clean tree where the batch had a dirty one or the
+                       reverse (recorded; publish then needs --allow-dirty)
+  --max-runs <n>       start at most n simulation runs in this invocation, then stop (resumable); with all, n runs
+                       across all its batches
+  --time-limit <s>     stop starting new runs s seconds after this invocation started (resumable); with all, one
+                       deadline for all its batches
   --dry-run            list what would run, run nothing
   --quiet              no result table
-  --expect-identical   compare: exit 1 unless every matched row is identical
+
+Options of compare and publish:
+  --expect-identical   compare: exit 1 unless every matched row is exactly identical and no row is only in A
+  --allow-added-fields compare --expect-identical: also accept rows identical except fields A has and B lacks (a
+                       field B has and A lacks is always a difference)
+  --allow-dirty        publish a batch whose code is not one clean commit (uncommitted or untracked changes, or a
+                       resume with --allow-commit-change); recorded in the dataset's provenance
+
+Unknown options, options a command does not use, missing values and invalid values are errors (exit code 2).
 
 Results are written as results.json, results.csv, summary.json, a checkpoint and manifest.json (simulation version,
-git commit, config hash, data versions, seeds, durations, timestamps). Existing result directories are never
-overwritten.`;
-
-function parseArgs(argv: string[]): { cmd: string; pos: string[]; flags: Record<string, string | true> } {
-  const pos: string[] = [];
-  const flags: Record<string, string | true> = {};
-  for (let i = 0; i < argv.length; i++) {
-    const a = argv[i];
-    if (a.startsWith('--')) {
-      const k = a.slice(2);
-      const n = argv[i + 1];
-      if (n == null || n.startsWith('--')) flags[k] = true;
-      else {
-        flags[k] = n;
-        i++;
-      }
-    } else pos.push(a);
-  }
-  return { cmd: pos.shift() || 'help', pos, flags };
-}
-
-const num = (v: string | true | undefined, name: string): number | undefined => {
-  if (v == null) return undefined;
-  const n = Number(v);
-  if (v === true || !Number.isFinite(n) || n < 0) throw new Error(`--${name} needs a non-negative number`);
-  return n;
-};
+git commit, config hash, data versions, seeds, durations, timestamps, every invocation). Existing result directories
+are never overwritten.`;
 
 function loadBest(file: string): BestPlans {
   const j = JSON.parse(readFileSync(resolve(file), 'utf8')) as Record<string, unknown>;
@@ -111,58 +126,96 @@ function loadBest(file: string): BestPlans {
   throw new Error(`${file} is neither a ranking.json nor a best-plans file`);
 }
 
-function overridesFrom(flags: Record<string, string | true>): Overrides {
+function overridesFrom(flags: Flags): Overrides {
   const o: Overrides = {};
-  const seeds = num(flags.seeds, 'seeds');
-  if (seeds != null) {
-    if (!Number.isInteger(seeds) || seeds < 1 || seeds > 10)
-      throw new Error('--seeds must be 1 to 10 (the study has ten seeds)');
-    o.seeds = seeds;
-  }
-  const dur = num(flags.dur, 'dur');
+  const seeds = numberFlag(flags, 'seeds');
+  asUsage(() => checkReplications(seeds, '--seeds'));
+  if (seeds != null) o.seeds = seeds;
+  const dur = numberFlag(flags, 'dur');
+  asUsage(() => checkNumber(dur, '--dur', 0));
   if (dur != null) o.dur = dur;
-  const warm = num(flags.warm, 'warm');
+  const warm = numberFlag(flags, 'warm');
+  asUsage(() => checkNumber(warm, '--warm', 0, true));
   if (warm != null) o.warm = warm;
-  if (typeof flags.profiles === 'string') o.profiles = flags.profiles.split(',');
-  if (typeof flags.loads === 'string') o.loads = flags.loads.split(',').map(Number);
+  if (typeof flags.profiles === 'string') o.profiles = flags.profiles.split(',').map((p) => p.trim());
+  if (typeof flags.loads === 'string')
+    o.loads = flags.loads.split(',').map((x) => {
+      const n = x.trim() === '' ? NaN : Number(x);
+      asUsage(() => checkNumber(n, `--loads value '${x}'`, 0));
+      return n;
+    });
+  asUsage(() => validateOverrides(o));
   if (typeof flags.best === 'string') o.bestPlans = loadBest(flags.best);
   return o;
 }
 
 const configPath = (name: string): string => resolve(REPO_ROOT, 'study/configs', `${name}.json`);
 const readConfig = (file: string): StudyConfig => JSON.parse(readFileSync(resolve(file), 'utf8')) as StudyConfig;
+const rel = (p: string): string => resolve(p).replace(REPO_ROOT + '/', '');
 
+/** The limits of an invocation, validated. */
+function limitsFrom(flags: Flags): { threads?: number; maxRuns?: number; timeLimit?: number } {
+  const threads = numberFlag(flags, 'threads');
+  const maxRuns = numberFlag(flags, 'max-runs');
+  const timeLimit = numberFlag(flags, 'time-limit');
+  asUsage(() => checkInteger(threads, '--threads', 1));
+  asUsage(() => checkInteger(maxRuns, '--max-runs', 1));
+  asUsage(() => checkNumber(timeLimit, '--time-limit', 0));
+  return { threads, maxRuns, timeLimit };
+}
+
+/**
+ * Runs (or with --dry-run lists) one batch. `command` names it (null: the configuration's name); `file` is its
+ * configuration, unless --resume names a batch directory, whose saved configuration and options are used instead.
+ * `startedWith` is how the batch was started, recorded for its continuation command. `budget` is shared by `all`.
+ */
 async function runConfig(
-  command: string,
-  file: string,
-  flags: Record<string, string | true>,
+  command: string | null,
+  file: string | null,
+  flags: Flags,
+  startedWith?: string,
+  budget?: Budget,
 ): Promise<'complete' | 'incomplete'> {
-  let cfg = readConfig(file);
-  let overrides = overridesFrom(flags);
+  let cfg: StudyConfig;
+  let overrides: Overrides;
   if (typeof flags.resume === 'string') {
     // A resumed batch runs exactly what it was started with: configuration and overrides come from its directory.
+    const conflicting = RESUME_CONFLICTS.filter((k) => k in flags);
+    if (conflicting.length)
+      throw new UsageError(
+        `${conflicting.map((k) => `--${k}`).join(', ')} cannot be combined with --resume: a resumed batch uses the configuration and options saved in ${flags.resume}`,
+      );
     const saved = resolve(flags.resume, 'config.json');
     if (!existsSync(saved)) throw new Error(`${flags.resume} has no config.json: not a study result directory`);
     const j = JSON.parse(readFileSync(saved, 'utf8')) as { config: StudyConfig; overrides: Overrides };
     cfg = j.config;
     overrides = j.overrides;
+  } else {
+    if (!file) throw new UsageError("run needs --config <file>, --resume <dir> or --options '<json>'");
+    cfg = readConfig(file);
+    overrides = overridesFrom(flags);
   }
+  const name = command ?? (cfg.name || 'custom');
+  const limits = limitsFrom(flags);
   if (flags['dry-run']) {
     const jobs = expandConfig(cfg, shortHash, overrides);
     const units = new Set(jobs.flatMap((j) => j.units.map((u) => u.id)));
-    console.log(`${command}: ${jobs.length} rows, ${units.size} simulation runs`);
+    console.log(`${name}: ${jobs.length} rows, ${units.size} simulation runs`);
     for (const j of jobs) console.log(`  ${j.key}  (${j.units.length} run${j.units.length === 1 ? '' : 's'})`);
     return 'complete';
   }
   const out = await runBatch(cfg, {
-    command,
-    configFile: resolve(file),
+    command: name,
+    startedWith: startedWith ?? name,
+    configFile: file ? resolve(file) : undefined,
     overrides,
-    threads: num(flags.threads, 'threads'),
+    threads: limits.threads,
     out: typeof flags.out === 'string' ? flags.out : undefined,
     resume: typeof flags.resume === 'string' ? flags.resume : undefined,
-    maxRuns: num(flags['max-runs'], 'max-runs'),
-    timeLimit: num(flags['time-limit'], 'time-limit'),
+    allowCommitChange: !!flags['allow-commit-change'],
+    maxRuns: limits.maxRuns,
+    timeLimit: limits.timeLimit,
+    budget,
   });
   if (out.status === 'complete' && out.rows) {
     if (cfg.name === 'grid') {
@@ -191,41 +244,69 @@ function latestRun(command: string): string | null {
 }
 
 async function main(): Promise<number> {
-  const { cmd, pos, flags } = parseArgs(process.argv.slice(2));
+  const args = parseArgs(process.argv.slice(2));
+  const { cmd, pos, flags } = args;
   if (cmd === 'help' || flags.help) {
     console.log(HELP);
     return 0;
   }
+  checkCommandLine(args, CONFIG_COMMANDS);
   if ((CONFIG_COMMANDS as readonly string[]).includes(cmd)) {
-    await runConfig(cmd, typeof flags.config === 'string' ? flags.config : configPath(cmd), flags);
+    const file = typeof flags.config === 'string' ? flags.config : configPath(cmd);
+    const startedWith = typeof flags.config === 'string' ? `${cmd} --config ${rel(flags.config)}` : cmd;
+    await runConfig(cmd, typeof flags.resume === 'string' ? null : file, flags, startedWith);
     return 0;
   }
   if (cmd === 'all') {
-    if (flags.resume || flags.out)
-      throw new Error('all runs several batches: resume or name them one command at a time');
-    for (const c of ALL_ORDER) {
-      const status = await runConfig(c, configPath(c), flags);
-      if (status !== 'complete') {
-        console.error(`all: stopped at ${c} (incomplete). Resume it, then run the remaining commands.`);
-        return 0;
+    // Check every configuration before running any. One that the options leave empty (a --profiles filter that
+    // matches none of its groups) is skipped, and said so; any other problem stops the invocation before it starts.
+    const overrides = overridesFrom(flags);
+    const commands = ALL_ORDER.filter((c) => {
+      try {
+        expandConfig(readConfig(configPath(c)), shortHash, overrides);
+        return true;
+      } catch (e) {
+        if (!(e instanceof EmptyBatchError)) throw e;
+        console.error(`all: skipping ${c}: ${e.message}`);
+        return false;
       }
-    }
+    });
+    // One budget for the whole invocation, made by runAll and passed to every batch: --max-runs counts runs across the
+    // batches and --time-limit is one deadline.
+    await runAll(commands, limitsFrom(flags), (c, budget) => runConfig(c, configPath(c), flags, c, budget), {
+      dryRun: !!flags['dry-run'],
+    });
     return 0;
   }
   if (cmd === 'run') {
-    if (typeof flags.config === 'string') {
-      const cfg = readConfig(flags.config);
-      await runConfig(cfg.name || 'custom', flags.config, flags);
+    if (typeof flags.config === 'string' || typeof flags.resume === 'string') {
+      if (typeof flags.options === 'string' || pos.length)
+        throw new UsageError('run takes either --config <file> / --resume <dir> or one set of options, not both');
+      const file = typeof flags.config === 'string' ? flags.config : null;
+      await runConfig(null, file, flags, file ? `run --config ${rel(file)}` : undefined);
       return 0;
     }
     const json = typeof flags.options === 'string' ? flags.options : pos[0];
-    if (!json) throw new Error("run needs --config <file> or --options '<json>'");
-    const o = JSON.parse(json) as RunOptions;
+    if (!json) throw new UsageError("run needs --config <file>, --resume <dir> or --options '<json>'");
+    if (typeof flags.options === 'string' && pos.length)
+      throw new UsageError('run takes its options once: as --options or as an argument');
+    const batchOnly = Object.keys(flags).filter((f) => f !== 'options');
+    if (batchOnly.length)
+      throw new UsageError(
+        `${batchOnly.map((f) => `--${f}`).join(', ')} applies to run --config, not to a single run or set`,
+      );
+    let o: RunOptions;
+    try {
+      o = JSON.parse(json) as RunOptions;
+    } catch {
+      throw new UsageError(`run options are not valid JSON: ${json}`);
+    }
+    asUsage(() => validateRunOptions(o));
     console.log(JSON.stringify(o.seed != null ? runOne(o) : runSet(o)));
     return 0;
   }
   if (cmd === 'rank') {
-    if (!pos[0]) throw new Error('rank needs a grid result (directory, .json or .jsonl)');
+    if (!pos[0]) throw new UsageError('rank needs a grid result (directory, .json or .jsonl)');
     const ranking = rankGrid(readRows(pos[0]) as unknown as SetResult[]);
     const text = JSON.stringify(ranking, null, 1);
     if (typeof flags.out === 'string') {
@@ -235,6 +316,8 @@ async function main(): Promise<number> {
     return 0;
   }
   if (cmd === 'compare') {
+    if (flags['allow-added-fields'] && !flags['expect-identical'])
+      throw new UsageError('--allow-added-fields qualifies --expect-identical; give both');
     const a = pos[0] || latestRun('baseline');
     if (!a)
       throw new Error(
@@ -246,16 +329,17 @@ async function main(): Promise<number> {
     console.error(
       `compare: ${c.matched} matched rows, ${c.identical} identical, ${c.identicalExceptAddedFields} identical except added fields, ${c.differing.length} differing; ${c.onlyA.length} only in A, ${c.onlyB.length} only in B`,
     );
-    if (flags['expect-identical'] && (c.differing.length || c.onlyA.length)) return 1;
+    if (flags['expect-identical'] && !isIdentical(c, !!flags['allow-added-fields'])) return 1;
     return 0;
   }
   if (cmd === 'publish') {
-    if (!pos[0]) throw new Error('publish needs a complete result directory');
+    if (!pos[0]) throw new UsageError('publish needs a complete result directory');
     const file = publish(pos[0], {
       id: typeof flags.as === 'string' ? flags.as : undefined,
       title: typeof flags.title === 'string' ? flags.title : undefined,
       compareWith: typeof flags.compare === 'string' ? flags.compare.split(',') : [],
       replace: !!flags.replace,
+      allowDirty: !!flags['allow-dirty'],
     });
     console.error(`published -> ${file.replace(REPO_ROOT + '/', '')}`);
     return 0;
@@ -282,6 +366,8 @@ main().then(
   },
   (e: unknown) => {
     console.error(e instanceof Error ? e.message : e);
-    process.exitCode = 1;
+    // A malformed command line is a usage error (2); anything else that stops a command is a failure (1).
+    if (e instanceof UsageError) console.error('See node study/cli.ts help.');
+    process.exitCode = e instanceof UsageError ? 2 : 1;
   },
 );

@@ -1,8 +1,8 @@
 // Study output: result directories that are never overwritten, checkpoints, CSV, and reproducibility metadata.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, truncateSync, writeFileSync } from 'node:fs';
+import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import geometry from '../../data/geometry/model-geometry.json' with { type: 'json' };
 import volumes from '../../data/traffic/gdot-design-hour-volumes.json' with { type: 'json' };
@@ -38,12 +38,23 @@ export function dataVersions(): Record<string, string> {
   };
 }
 
-export function gitInfo(): { commit: string | null; dirty: boolean | null } {
+/**
+ * The checked-out commit and whether the working tree differs from it. Untracked files that git does not ignore count
+ * as changes (new source files can change a result as much as edited ones). `exclude` lists directories left out of
+ * the check: a batch's own result directory, so that its result files do not make the tree look changed on resume.
+ * `root` is the repository (tests use a temporary one).
+ */
+export function gitInfo(exclude: string[] = [], root = REPO_ROOT): { commit: string | null; dirty: boolean | null } {
   try {
-    const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
-    const status = execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], {
-      cwd: REPO_ROOT,
+    const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8', stdio: 'pipe' }).trim();
+    const skip = exclude
+      .map((d) => relative(root, resolve(d)))
+      .filter((r) => r && r !== '..' && !r.startsWith('..' + sep) && !isAbsolute(r))
+      .map((r) => `:(exclude)${r.split(sep).join('/')}`);
+    const status = execFileSync('git', ['status', '--porcelain', '--untracked-files=normal', '--', '.', ...skip], {
+      cwd: root,
       encoding: 'utf8',
+      stdio: 'pipe',
     });
     return { commit, dirty: status.trim().length > 0 };
   } catch {
@@ -89,10 +100,22 @@ export function readCheckpoint(file: string): Map<string, unknown> {
       const { id, result } = JSON.parse(line) as { id: string; result: unknown };
       m.set(id, result);
     } catch {
-      // A line cut short by an interrupted write: that unit simply runs again.
+      // A line cut short by an interrupted write: that unit simply runs again (repairCheckpoint removes the fragment).
     }
   }
   return m;
+}
+
+/**
+ * Removes a last line cut short by an interrupted write, so that the next append starts on a line of its own and only
+ * the interrupted unit runs again. Returns whether a fragment was removed.
+ */
+export function repairCheckpoint(file: string): boolean {
+  if (!existsSync(file)) return false;
+  const bytes = readFileSync(file);
+  if (!bytes.length || bytes[bytes.length - 1] === 0x0a) return false;
+  truncateSync(file, bytes.lastIndexOf(0x0a) + 1);
+  return true;
 }
 
 export function appendCheckpoint(file: string, id: string, result: unknown, ms?: number): void {

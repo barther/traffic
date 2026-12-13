@@ -1,11 +1,21 @@
 // Batch execution of a study config: jobs expanded from the config, units spread over worker threads, every finished
 // unit checkpointed, rows assembled in config order, results written as JSON and CSV with a reproducibility manifest.
-// An interrupted or limited batch resumes from its checkpoint; a result directory is never overwritten.
+// An interrupted or limited batch resumes from its checkpoint, on the same engine and data only; a result directory is
+// never overwritten.
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PROFILES as VOLUMES } from '../../src/simulation/demand.ts';
 import { webster } from '../analysis/stats.ts';
-import { canonical, expandConfig, type Job, type Overrides, type StudyConfig, type Unit } from './config.ts';
+import {
+  canonical,
+  checkInteger,
+  checkNumber,
+  expandConfig,
+  type Job,
+  type Overrides,
+  type StudyConfig,
+  type Unit,
+} from './config.ts';
 import {
   appendCheckpoint,
   createRunDir,
@@ -14,6 +24,7 @@ import {
   engineInfo,
   gitInfo,
   readCheckpoint,
+  repairCheckpoint,
   sha256,
   shortHash,
   toCsv,
@@ -27,6 +38,11 @@ import type { RunResult, SetResult } from './types.ts';
 
 export interface BatchOptions {
   command: string;
+  /**
+   * How the batch was started on the command line, e.g. 'validate' or 'run --config my-study.json' (default: the
+   * command). Recorded in the manifest; the continuation command of an incomplete batch is derived from it.
+   */
+  startedWith?: string;
   configFile?: string;
   overrides?: Overrides;
   threads?: number;
@@ -34,11 +50,42 @@ export interface BatchOptions {
   out?: string;
   /** An existing result directory to continue from its checkpoint. */
   resume?: string;
+  /**
+   * Resume although the checked-out commit, or whether the working tree is clean, differs from the batch's. The engine
+   * and data versions must still match. Recorded in the invocation; publishing such a batch then needs --allow-dirty.
+   */
+  allowCommitChange?: boolean;
   /** Run at most this many units in this invocation, then stop with the batch incomplete. */
   maxRuns?: number;
   /** Stop dispatching new units after this many seconds; units in progress finish and are checkpointed. */
   timeLimit?: number;
+  /**
+   * A run and time budget shared with the other batches of the same invocation (`all`). When given it is what limits
+   * this batch; maxRuns and timeLimit are then only recorded.
+   */
+  budget?: Budget;
   log?: (msg: string) => void;
+}
+
+/** What an invocation may still do: runs it may start and the time after which it starts none. */
+export interface Budget {
+  /** Simulation runs that may still start (undefined: no limit). Decremented as runs are dispatched. */
+  runsLeft?: number;
+  /** performance.now() time, ms, after which no new run starts (undefined: no limit). */
+  deadline?: number;
+}
+
+/** The budget of an invocation with --max-runs and --time-limit, starting now. */
+export function makeBudget(maxRuns?: number, timeLimit?: number): Budget {
+  const b: Budget = {};
+  if (maxRuns != null) b.runsLeft = maxRuns;
+  if (timeLimit != null) b.deadline = performance.now() + timeLimit * 1000;
+  return b;
+}
+
+/** Whether a budget still allows starting a run. */
+export function budgetLeft(b: Budget): boolean {
+  return (b.runsLeft == null || b.runsLeft > 0) && (b.deadline == null || performance.now() < b.deadline);
 }
 
 export interface BatchOutcome {
@@ -50,6 +97,7 @@ export interface BatchOutcome {
   unitsRunNow: number;
 }
 
+/** One invocation of a batch (its creation or a resume), with the code and data it ran on. */
 interface Invocation {
   startedAt: string;
   finishedAt?: string;
@@ -58,6 +106,63 @@ interface Invocation {
   unitsRun: number;
   maxRuns?: number;
   timeLimit?: number;
+  /** The limits were one budget shared with the other batches of the invocation (`all`). */
+  sharedLimits?: true;
+  gitCommit: string | null;
+  gitDirty: boolean | null;
+  simulationVersion: unknown;
+  dataVersions: Record<string, string>;
+  /** Resumed with --allow-commit-change at another commit, or clean/dirty state, than the batch was started with. */
+  allowCommitChange?: true;
+  /** A checkpoint line cut short by an earlier interruption was removed before this invocation appended to it. */
+  repairedCheckpoint?: true;
+}
+
+/**
+ * The command that continues an incomplete batch. A batch resumes from the configuration saved in its directory, so
+ * one started with `run --config <file>` continues with `run --resume <dir>`, a study command with itself. A batch
+ * whose manifest does not record how it was started (`startedWith`, absent from batches made before it was recorded)
+ * continues with `run --resume <dir>`, which works for any batch.
+ */
+export function continueCommand(startedWith: string | undefined, dir: string): string {
+  const command = startedWith ? startedWith.split(' ')[0] : 'run';
+  return `npm run study -- ${command} --resume ${dir.replace(REPO_ROOT + '/', '')}`;
+}
+
+const describeGit = (commit: unknown, dirty: unknown): string =>
+  `${commit ? String(commit).slice(0, 12) : 'an unknown commit'} (${dirty === false ? 'clean' : dirty === true ? 'with uncommitted or untracked changes' : 'working tree state unknown'})`;
+
+/**
+ * Refuses to resume a batch on another engine or other data than it was started with: its rows would mix results of
+ * two models under one manifest. Another commit, or a working tree that is clean where the batch's was dirty (or the
+ * reverse), is refused too unless allowed; returns whether it differed (and was allowed). Only the clean/dirty flag is
+ * compared, not the changes themselves: edits made to an already dirty tree between invocations are not detected.
+ * That is one reason a batch started or resumed on a dirty tree can only be published with --allow-dirty.
+ */
+function checkResume(
+  dir: string,
+  manifest: Record<string, unknown>,
+  now: { engine: Record<string, unknown>; data: Record<string, string>; git: ReturnType<typeof gitInfo> },
+  allowCommitChange: boolean,
+): boolean {
+  const refuse = (what: string): never => {
+    throw new Error(`Cannot resume ${dir}: ${what}. A batch runs on one engine and one data set; start a new batch.`);
+  };
+  for (const k of ['simulationVersion', 'legacyCoreSha256'])
+    if (manifest[k] !== now.engine[k])
+      refuse(`it was started with ${k} ${String(manifest[k])} and this checkout has ${String(now.engine[k])}`);
+  const was = (manifest.dataVersions || {}) as Record<string, string>;
+  const changed = [...new Set([...Object.keys(was), ...Object.keys(now.data)])].filter((k) => was[k] !== now.data[k]);
+  if (changed.length)
+    refuse(
+      `its data versions differ from this checkout's (${changed.map((k) => `${k}: ${was[k] ?? 'none'} -> ${now.data[k] ?? 'none'}`).join('; ')})`,
+    );
+  if (manifest.gitCommit === now.git.commit && manifest.gitDirty === now.git.dirty) return false;
+  if (!allowCommitChange)
+    throw new Error(
+      `Cannot resume ${dir}: it was started at ${describeGit(manifest.gitCommit, manifest.gitDirty)} and this checkout is ${describeGit(now.git.commit, now.git.dirty)}. Check out the batch's commit, or pass --allow-commit-change to resume anyway (recorded in the manifest; publishing the batch then needs --allow-dirty).`,
+    );
+  return true;
 }
 
 /** Assembles each job's row from its units' results. */
@@ -95,6 +200,9 @@ export function summarize(rows: unknown[]): Record<string, unknown> {
 
 export async function runBatch(cfg: StudyConfig, opt: BatchOptions): Promise<BatchOutcome> {
   const log = opt.log || ((m: string) => console.error(m));
+  checkInteger(opt.threads, 'threads', 1);
+  checkInteger(opt.maxRuns, 'max-runs', 1);
+  checkNumber(opt.timeLimit, 'time-limit', 0);
   const now = new Date();
   const jobs = expandConfig(cfg, shortHash, opt.overrides);
   const resolved = jobs.map((j) => ({
@@ -107,6 +215,10 @@ export async function runBatch(cfg: StudyConfig, opt: BatchOptions): Promise<Bat
 
   let dir: string;
   let manifest: Record<string, unknown>;
+  let git: ReturnType<typeof gitInfo>;
+  let commitChanged = false;
+  const engine = engineInfo();
+  const data = dataVersions();
   if (opt.resume) {
     dir = resolve(opt.resume);
     const mf = resolve(dir, 'manifest.json');
@@ -117,20 +229,28 @@ export async function runBatch(cfg: StudyConfig, opt: BatchOptions): Promise<Bat
         `Cannot resume ${dir}: its config hash ${String(manifest.configHash).slice(0, 12)} differs from this configuration's ${configHash.slice(0, 12)}. Use the same config and options.`,
       );
     if (manifest.status === 'complete') throw new Error(`${dir} is already complete.`);
+    // The batch's own result files are not source changes: leave its directory out of the working-tree check.
+    git = gitInfo([dir]);
+    commitChanged = checkResume(dir, manifest, { engine, data, git }, !!opt.allowCommitChange);
+    if (commitChanged)
+      log(
+        `${opt.command}: resuming at ${describeGit(git.commit, git.dirty)}, not the batch's ${describeGit(manifest.gitCommit, manifest.gitDirty)} (--allow-commit-change, recorded)`,
+      );
   } else {
     dir = createRunDir(opt.out || defaultRunDir(opt.command, configHash, now));
-    const git = gitInfo();
+    git = gitInfo([dir]);
     manifest = {
       schema: 1,
       command: opt.command,
+      startedWith: opt.startedWith || opt.command,
       config: cfg.name,
       configFile: opt.configFile ? opt.configFile.replace(REPO_ROOT + '/', '') : null,
       configHash,
       status: 'running',
-      ...engineInfo(),
+      ...engine,
       gitCommit: git.commit,
       gitDirty: git.dirty,
-      dataVersions: dataVersions(),
+      dataVersions: data,
       overrides: opt.overrides || {},
       seeds: [...new Set(jobs.flatMap((j) => j.units.map((u) => u.options.seed)).filter((s) => s != null))],
       createdAt: now.toISOString(),
@@ -143,27 +263,41 @@ export async function runBatch(cfg: StudyConfig, opt: BatchOptions): Promise<Bat
   }
 
   const ckpt = resolve(dir, 'checkpoint.jsonl');
+  // Drop a line cut short by an earlier interruption before appending, so that the next result is not glued onto it.
+  const repaired = repairCheckpoint(ckpt);
   const results = readCheckpoint(ckpt);
   const pending = [...unitMap.values()].filter((u) => !results.has(u.id));
   const threads = Math.max(1, Math.min(opt.threads || defaultThreads(), pending.length || 1));
-  const inv: Invocation = { startedAt: now.toISOString(), threads, unitsRun: 0 };
+  const inv: Invocation = {
+    startedAt: now.toISOString(),
+    threads,
+    unitsRun: 0,
+    gitCommit: git.commit,
+    gitDirty: git.dirty,
+    simulationVersion: engine.simulationVersion,
+    dataVersions: data,
+  };
   if (opt.maxRuns != null) inv.maxRuns = opt.maxRuns;
   if (opt.timeLimit != null) inv.timeLimit = opt.timeLimit;
+  if (opt.budget) inv.sharedLimits = true;
+  if (commitChanged) inv.allowCommitChange = true;
+  if (repaired) {
+    inv.repairedCheckpoint = true;
+    log(`${opt.command}: removed a checkpoint line cut short by an interruption; that run runs again`);
+  }
   log(
     `${opt.command}: ${jobs.length} rows, ${unitMap.size} runs (${results.size} already checkpointed) on ${threads} thread(s) -> ${dir}`,
   );
 
   const t0 = performance.now();
-  let dispatched = 0;
+  const budget = opt.budget || makeBudget(opt.maxRuns, opt.timeLimit);
   let qi = 0;
   const errors: string[] = [];
   await runPool(
     threads,
     () => {
-      if (qi >= pending.length) return null;
-      if (opt.maxRuns != null && dispatched >= opt.maxRuns) return null;
-      if (opt.timeLimit != null && (performance.now() - t0) / 1000 >= opt.timeLimit) return null;
-      dispatched++;
+      if (qi >= pending.length || !budgetLeft(budget)) return null;
+      if (budget.runsLeft != null) budget.runsLeft--;
       return pending[qi++];
     },
     (d) => {
@@ -198,15 +332,20 @@ export async function runBatch(cfg: StudyConfig, opt: BatchOptions): Promise<Bat
     manifest.status = 'complete';
     manifest.completedAt = inv.finishedAt;
     manifest.resultsSha256 = sha256(JSON.stringify(rows));
+    // A complete batch has nothing to continue (an earlier incomplete invocation left this).
+    delete manifest.continueWith;
   } else {
     manifest.status = 'incomplete';
-    manifest.continueWith = `npm run study -- ${opt.command} --resume ${dir.replace(REPO_ROOT + '/', '')}`;
+    manifest.continueWith = continueCommand(
+      typeof manifest.startedWith === 'string' ? manifest.startedWith : undefined,
+      dir,
+    );
   }
   writeJson(resolve(dir, 'manifest.json'), manifest);
   log(
     complete
       ? `${opt.command}: complete, ${rows!.length} rows -> ${dir}/results.json`
-      : `${opt.command}: incomplete (${results.size}/${unitMap.size} runs). Continue with: ${manifest.continueWith}`,
+      : `${opt.command}: incomplete (${results.size}/${unitMap.size} runs). Continue with: ${String(manifest.continueWith)}`,
   );
   return {
     dir,

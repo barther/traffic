@@ -21,30 +21,51 @@ npm run study:webster           # Webster's method (calculation only)
 npm run study:grid              # the timing search (336 rows, 672 runs) + ranking.json
 npm run study:all               # all of the above in order
 npm run study:compare           # latest baseline batch against the archived final.jsonl
+npm run study -- run --resume <dir>   # continue any incomplete batch
 ```
 
 A one-hour run takes roughly 10 to 15 s of one CPU core; batches use worker threads (CPU count minus one by default).
 
 ## Options
 
-| Option                           | Effect                                                                     |
-| -------------------------------- | -------------------------------------------------------------------------- |
-| `--threads n`                    | Worker threads                                                             |
-| `--seeds n`                      | Replications per row (the first n of the ten study seeds)                  |
-| `--dur s`, `--warm s`            | Measured duration and warm-up                                              |
-| `--profiles 2023AM,2053PM`       | Only these design hours                                                    |
-| `--loads 0.8,1.2`                | Demand multipliers                                                         |
-| `--best ranking.json`            | Use other best plans for `best:P/S/C` (a `ranking.json` from a grid batch) |
-| `--out dir`                      | Result directory (must not exist)                                          |
-| `--resume dir`                   | Continue an incomplete batch (uses the configuration saved in it)          |
-| `--max-runs n`, `--time-limit s` | Stop early; the batch is checkpointed and resumable                        |
-| `--dry-run`                      | List rows and runs without running                                         |
+| Option                           | Effect                                                                                                                                                                       |
+| -------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--threads n`                    | Worker threads                                                                                                                                                               |
+| `--seeds n`                      | Replications per row (the first n of the ten study seeds; 1 to 10)                                                                                                           |
+| `--dur s`, `--warm s`            | Measured duration (above 0) and warm-up (0 or more)                                                                                                                          |
+| `--profiles 2023AM,2053PM`       | Only these design hours (each must exist)                                                                                                                                    |
+| `--loads 0.8,1.2`                | Demand multipliers (above 0)                                                                                                                                                 |
+| `--best ranking.json`            | Use other best plans for `best:P/S/C` (a `ranking.json` from a grid batch)                                                                                                   |
+| `--out dir`                      | Result directory (must not exist)                                                                                                                                            |
+| `--resume dir`                   | Continue an incomplete batch with the configuration and options saved in it (options that would change them are refused); `run --resume dir` works for any batch             |
+| `--allow-commit-change`          | Resume at another git commit, or clean/dirty working-tree state, than the batch was started with (recorded; see below)                                                       |
+| `--max-runs n`, `--time-limit s` | Stop early; the batch is checkpointed and resumable. With `all`, one budget for the whole invocation: n runs across its batches, and one deadline s seconds after it started |
+| `--dry-run`                      | List rows and runs without running                                                                                                                                           |
+| `--quiet`                        | No result table                                                                                                                                                              |
+| `--expect-identical`             | `compare`: exit 1 unless every matched row is exactly identical and no row is only in A                                                                                      |
+| `--allow-added-fields`           | `compare --expect-identical`: also accept rows identical except fields A has and B lacks                                                                                     |
+| `--allow-dirty`                  | `publish`: publish a batch whose code is not one clean commit (recorded in its provenance)                                                                                   |
+
+Every option is declared. An unknown option, an option the command does not use, a missing value, a value given to
+a flag that takes none, or an invalid value (seeds or reps outside 1 to 10, an unknown profile, a load, duration or
+limit that is not a positive number) is an error with exit code 2; the runner never runs something other than what
+was asked. Configuration files are checked the same way (seeds, reps, profiles, loads, `dur`, `warm`), and a
+configuration that expands to no runs is an error (a Webster batch is a calculation and has rows but no runs).
+`all` takes the batch options except `--out`, `--resume` and `--allow-commit-change` (it starts new batches in the
+default directories; resume a batch it left incomplete with that batch's own command). It checks every configuration
+before it starts any batch, and skips, with a message, one that its `--profiles` filter leaves empty (the rail study
+has only the 2023 PM hour).
 
 Custom studies: write a configuration like those in `study/configs/` and run
 `npm run study -- run --config my-study.json`. Plans can be `placeholder`, `split`, `nolefts`, `existing` (Webster
 maxima for the hour), `best:P`, `best:S`, `best:C`, a grid name such as `P45/24/8/8/16`, `grid`, a follow-up
 `X-noUS78` and so on, or an explicit object `{"name": "...", "max": [...], "split": false, ...}`. Groups can vary
-`loads`, `wlBay`, `elBay`, `trackShift`, `ntor`, `trainEvery` and `events`. One run or set can be run directly with
+`loads`, `wlBay`, `elBay`, `trackShift`, `ntor`, `trainEvery` and `events`. Set rows always carry `tag`, `wlBay` and
+`trackShift` (as the legacy rows did); `elBay`, `ntor` (only `false`), `trainEvery` and `events` (canonical JSON of the
+scripted events) follow `trackShift` only in rows of sets that set them, so rows without them are field for field
+the legacy rows and rows that differ only in these options stay distinguishable. Without `wlBay` or `elBay` the
+engine keeps the bay positions of `data/geometry/model-geometry.json` (31.5 m and 30 m); with them the bay starts that
+many metres before the turn's stop line in the same file. One run or set can be run directly with
 `npm run study -- run --options '{"stage":4,"profile":"2023PM","plan":"split","seed":71}'`.
 
 ## Outputs
@@ -52,17 +73,42 @@ maxima for the hour), `best:P`, `best:S`, `best:C`, a grid name such as `P45/24/
 Each batch writes a new directory, by default `study/results/runs/<command>/<UTC time>-<config hash>/` (ignored by
 git):
 
-| File               | Content                                                                                                                                                     |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `results.json`     | One row per configuration (legacy field names and rounding)                                                                                                 |
-| `results.csv`      | The same rows flattened (`delay.EB.mean` ...)                                                                                                               |
-| `summary.json`     | Totals of safety events over the batch                                                                                                                      |
-| `checkpoint.jsonl` | One line per finished run; used to resume                                                                                                                   |
-| `config.json`      | The configuration, overrides and the resolved run list                                                                                                      |
-| `manifest.json`    | Simulation version, legacy core hash, git commit and dirty flag, config hash, data versions and content hashes, seeds, timestamps, every invocation, status |
-| `ranking.json`     | Grid batches only: the best plan per hour and arrangement                                                                                                   |
+| File               | Content                                                                                                                                                                                                                                                              |
+| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `results.json`     | One row per configuration (legacy field names and rounding)                                                                                                                                                                                                          |
+| `results.csv`      | The same rows flattened (`delay.EB.mean` ...)                                                                                                                                                                                                                        |
+| `summary.json`     | Totals of safety events over the batch                                                                                                                                                                                                                               |
+| `checkpoint.jsonl` | One line per finished run; used to resume                                                                                                                                                                                                                            |
+| `config.json`      | The configuration, overrides and the resolved run list                                                                                                                                                                                                               |
+| `manifest.json`    | Simulation version, legacy core hash, git commit and dirty flag, config hash, data versions and content hashes, seeds, timestamps, how the batch was started, every invocation (with the commit, dirty flag, simulation version and data versions it ran on), status |
+| `ranking.json`     | Grid batches only: the best plan per hour and arrangement                                                                                                                                                                                                            |
 
 Existing directories are never overwritten. Results are independent of thread count and of interruption.
+
+The dirty flag counts untracked files that git does not ignore (a new source file can change a result as much as an
+edited one); the batch's own result directory is left out of that check.
+
+## Resuming
+
+An incomplete batch's manifest has `continueWith`, the command that continues it: the study command with
+`--resume <dir>`, or `run --resume <dir>` for a batch started with `run --config` (and for a batch whose manifest does
+not record how it was started). It is removed when the batch completes. A resumed batch runs exactly what it was started
+with, from the `config.json` in its directory. It is refused when the simulation version, the legacy core hash or any
+data version differs from the manifest's: one batch never mixes two models. It is also refused at another git commit, or
+when the working tree is clean where the batch's was dirty or the reverse, unless `--allow-commit-change` is given; the
+invocation then records `allowCommitChange` and the batch can only be published with `--allow-dirty`. Only the
+clean/dirty flag is compared, not the changes themselves: edits made to an already dirty working tree between
+invocations (to `study/` code, say, or to a data file identified by its version alone, without a version bump) are not
+detected. Resume on a clean commit to rely on the check; a batch started or resumed on a dirty tree can be published
+only with `--allow-dirty`. A checkpoint line cut short by an interruption is removed before the resume appends to the
+checkpoint, so only that run runs again.
+
+## Comparing
+
+`npm run study -- compare A B` matches rows of A (the new results) and B (the reference) by their identifying fields.
+A field present in A and absent in B is an added field (the study output has gained it since); a field present in B
+and missing from A is a difference. `--expect-identical` requires every matched row to be exactly identical and no row
+to be only in A; with `--allow-added-fields` it also accepts rows identical except added fields.
 
 ## Publishing
 
@@ -71,10 +117,21 @@ Existing directories are never overwritten. Results are independent of thread co
 its API serve only published datasets. Publishing refuses to replace a dataset unless `--replace` is given; commit the
 change so git keeps the history. Add the new file to `worker/data/published.ts`.
 
+Publishing also refuses a batch that is not identified by one clean commit: one started or resumed on a working tree
+with uncommitted or untracked changes (or without git), resumed at another commit, or resumed with
+`--allow-commit-change`. `--allow-dirty` publishes it anyway and records `allowDirty: true` and the reasons
+(`provenanceIssues`) in its provenance; `index.json` lists `gitDirty` and `allowDirty` for every dataset (`null` for
+datasets published before the flag existed). The provenance names what produced the rows: the simulation engine, or
+for a Webster batch the Webster formula (`study/analysis/stats.ts`), with a note that it is a calculation from the
+documented GDOT volumes and not a simulation.
+
 ## On GitHub
 
 The "Engineering study" workflow (`.github/workflows/study.yml`) runs one command on demand with a time limit,
-uploads the result directory as an artifact, and can continue a stopped batch from an earlier run's artifact.
+uploads the result directory as an artifact, and can continue a stopped batch from an earlier run's artifact. To
+continue, it downloads the artifact first and checks out the commit recorded in its manifest (failing if there is
+none) before installing and running, so the batch resumes on the code it was started with. The job summary gives the
+run id to resume with only while the batch is incomplete.
 
 ## Ranking
 

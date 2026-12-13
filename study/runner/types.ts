@@ -105,6 +105,12 @@ export interface SetResult {
   tag: string | null;
   wlBay: number | null;
   trackShift: number | null;
+  /** Only in rows of sets that set them (not in the legacy rows): see aggregateSet. */
+  elBay?: number;
+  ntor?: false;
+  trainEvery?: number;
+  /** Signature of the set's scripted events (canonical JSON, without the runs' done marks). */
+  events?: string;
   stage: number;
   profile: string;
   load: number;

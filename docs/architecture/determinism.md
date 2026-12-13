@@ -22,10 +22,20 @@ number of threads, at any playback speed and after any interruption.
   (`tests/unit/core-purity.test.ts`, ESLint).
 - **Batches.** The study runner splits work into independent runs; the thread that runs one and the order in which
   runs finish cannot change a result, and rows are assembled in configuration order. A batch stopped by a limit and
-  resumed is byte-identical to an uninterrupted one (`tests/integration/batch.test.ts`).
+  resumed is byte-identical to an uninterrupted one (`tests/integration/batch.test.ts`), provided it resumes on the
+  same code and data. The runner checks what it can: a resume is refused unless the simulation version, the legacy
+  core hash and every data version match the batch's manifest, and, unless `--allow-commit-change` is given (and
+  recorded), the git commit and the working tree's clean/dirty flag too. Only that flag is compared, not the changes
+  themselves, so edits made to an already dirty working tree between invocations are not detected (for example to
+  `study/` code, or to a data file identified by its version alone, without a version bump). That is one reason a
+  batch started or resumed on a dirty tree can be published only with `--allow-dirty`. Every invocation records the
+  commit, dirty flag, simulation version and data versions it ran on.
 
 ## What can change results
 
 Only a change to the engine, to `data/`, or to a study configuration. Engine changes require a new
 `SIMULATION_VERSION`; data files carry their own versions and the study manifests record content hashes of the
-geometry and demand data.
+geometry, demand and rail scenario data. The study runner reads the turn-bay positions and the stall point from
+`data/geometry/model-geometry.json` through the engine's parameters (the position from which a stalled vehicle counts
+as stopped in the zone is derived from the stall point, 0.3 m short of it), so a reviewed change to them reaches the
+studies as it reaches the page.

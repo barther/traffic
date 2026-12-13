@@ -1,0 +1,152 @@
+// The study command line end to end (node study/cli.ts in a child process): usage errors and their exit code, the
+// shared budget of all, compare --expect-identical, and continuing a batch started with run --config.
+import { spawnSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join, sep } from 'node:path';
+import { afterAll, describe, expect, it } from 'vitest';
+import { ROOT } from '../support/legacy.ts';
+
+const tmp = mkdtempSync(join(tmpdir(), 'sweetwater-cli-'));
+afterAll(() => rmSync(tmp, { recursive: true, force: true }));
+
+function cli(...args: string[]): { status: number | null; stdout: string; stderr: string } {
+  const r = spawnSync(process.execPath, ['study/cli.ts', ...args], { cwd: ROOT, encoding: 'utf8' });
+  return { status: r.status, stdout: r.stdout, stderr: r.stderr };
+}
+
+describe('usage errors exit with code 2 and run nothing', () => {
+  it.each([
+    [['validate', '--profile', '2023PM', '--dry-run'], /Unknown option --profile/],
+    [['validate', '--seeds'], /--seeds needs a value/],
+    [['validate', '--dry-run=yes'], /--dry-run takes no value/],
+    [['validate', '--seeds', '11', '--dry-run'], /--seeds must be a whole number from 1 to 10/],
+    [['validate', '--profiles', '2023pm', '--dry-run'], /Unknown profile\(s\) 2023pm/],
+    [['capacity', '--loads', '0,abc', '--dry-run'], /--loads value '0' must be a finite number above 0/],
+    [['validate', '--dur', '0', '--dry-run'], /--dur must be a finite number above 0/],
+    [['validate', '--warm', '-5', '--dry-run'], /--warm must be a finite number of at least 0/],
+    [['validate', '--threads', '1.5', '--dry-run'], /--threads must be a whole number/],
+    [['all', '--max-runs', '0'], /--max-runs must be a whole number of at least 1/],
+    [['validate', '--time-limit', 'soon', '--dry-run'], /--time-limit needs a number/],
+    [['compare', '--seeds', '3'], /--seeds does not apply to compare/],
+    [['compare', '--allow-added-fields'], /qualifies --expect-identical/],
+    [['validate', 'extra', '--dry-run'], /validate takes no arguments/],
+    [['validate', '--resume', 'somewhere', '--seeds', '2'], /--seeds cannot be combined with --resume/],
+    [['run', '--options', '{"stage":4,"profile":"2023PM","seeds":12}'], /seeds must be a whole number/],
+    [['run', '--options', '{"stage":4,"profile":"2023PM","seed":71}', '--seeds', '2'], /applies to run --config/],
+    [['run'], /run needs --config <file>, --resume <dir> or --options/],
+  ])('%j', (args, message) => {
+    const r = cli(...args);
+    expect(r.stderr).toMatch(message);
+    expect(r.status).toBe(2);
+  });
+
+  it('an unknown command prints the help with code 2', () => {
+    const r = cli('nonsense');
+    expect(r.status).toBe(2);
+    expect(r.stdout).toMatch(/Usage: node study\/cli.ts/);
+  });
+});
+
+describe('all', () => {
+  it('checks every configuration first and skips, with a message, one the profile filter leaves empty', () => {
+    const r = cli('all', '--dry-run', '--profiles', '2053AM');
+    expect(r.status).toBe(0);
+    expect(r.stderr).toMatch(/all: skipping rail: Configuration 'rail' expands to no rows/);
+    expect(r.stdout).toMatch(/^validate: 2 rows/m);
+    expect(r.stdout).not.toMatch(/^rail:/m);
+    expect(r.stdout).toMatch(/^grid: 84 rows/m);
+  });
+
+  it('gives every batch one --max-runs budget for the whole invocation', () => {
+    // With these options validate has 2 runs and baseline 5: --max-runs 3 completes validate and then runs 1 run of
+    // baseline (a budget per batch would run 3). `all` writes to the default result directories; removed afterwards.
+    const r = cli(
+      ...['all', '--profiles', '2023PM', '--seeds', '1', '--dur', '1', '--warm', '0'],
+      ...['--max-runs', '3', '--threads', '1', '--quiet'],
+    );
+    const runs = join(ROOT, 'study/results/runs');
+    const dirs = [...r.stderr.matchAll(/already checkpointed\) on \d+ thread\(s\) -> (\S+)$/gm)]
+      .map((m) => m[1])
+      .filter((d) => d.startsWith(runs + sep));
+    try {
+      expect(r.status).toBe(0);
+      expect(dirs).toHaveLength(2);
+      const [validate, baseline] = dirs.map(
+        (d) => JSON.parse(readFileSync(join(d, 'manifest.json'), 'utf8')) as Record<string, unknown>,
+      );
+      expect(validate).toMatchObject({ command: 'validate', status: 'complete', unitsDone: 2 });
+      expect(baseline).toMatchObject({ command: 'baseline', status: 'incomplete', unitsDone: 1 });
+      expect((baseline.invocations as unknown[])[0]).toMatchObject({ unitsRun: 1, maxRuns: 3, sharedLimits: true });
+      expect(r.stderr).toMatch(/all: stopped at baseline \(incomplete\)/);
+      expect(r.stderr).not.toMatch(/^capacity:/m);
+    } finally {
+      for (const d of dirs) rmSync(d, { recursive: true, force: true });
+    }
+  });
+});
+
+describe('compare --expect-identical', () => {
+  const ref = { stage: 1, profile: '2023PM', load: 1, plan: 'p', reps: 1, dur: 60, left: { mean: 3 }, halts: 0 };
+  const file = (name: string, rows: unknown[]): string => {
+    const f = join(tmp, name);
+    writeFileSync(f, JSON.stringify(rows));
+    return f;
+  };
+  const b = file('b.json', [ref]);
+
+  it('passes identical rows', () =>
+    expect(cli('compare', file('same.json', [ref]), b, '--expect-identical').status).toBe(0));
+
+  it('fails rows that lost fields, with or without --allow-added-fields', () => {
+    const { left: _left, halts: _halts, ...lost } = ref;
+    const a = file('lost.json', [lost]);
+    const r = cli('compare', '--expect-identical', a, b);
+    expect(r.stderr).toMatch(/0 identical except added fields, 1 differing/);
+    expect(r.status).toBe(1);
+    expect(cli('compare', '--expect-identical', '--allow-added-fields', a, b).status).toBe(1);
+  });
+
+  it('accepts added fields only with --allow-added-fields', () => {
+    const a = file('added.json', [{ ...ref, leadGrp: 'EB' }]);
+    expect(cli('compare', a, b, '--expect-identical').status).toBe(1);
+    expect(cli('compare', a, b, '--expect-identical', '--allow-added-fields').status).toBe(0);
+  });
+
+  it('a boolean flag before the files no longer swallows the first file', () => {
+    const r = cli('compare', '--expect-identical', join(tmp, 'missing.json'), b);
+    expect(r.stderr).toMatch(/missing\.json/);
+    expect(r.status).toBe(1);
+  });
+});
+
+describe('a batch started with run --config', () => {
+  it('continues with run --resume <dir>, from the configuration saved in it', () => {
+    const cfg = join(tmp, 'custom.json');
+    writeFileSync(
+      cfg,
+      JSON.stringify({
+        name: 'custom-elbay',
+        type: 'sets',
+        defaults: { seeds: 1, dur: 60, warm: 0 },
+        groups: [{ profiles: ['2023PM'], stages: [4], plans: ['split'], elBay: [30, 60] }],
+      }),
+    );
+    const out = join(tmp, 'custom-batch');
+    expect(cli('run', '--config', cfg, '--out', out, '--max-runs', '1', '--threads', '1', '--quiet').status).toBe(0);
+    const m = JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8')) as Record<string, unknown>;
+    expect(m).toMatchObject({ status: 'incomplete', command: 'custom-elbay', startedWith: `run --config ${cfg}` });
+    expect(m.continueWith).toBe(`npm run study -- run --resume ${out}`);
+    // The configuration file is not needed to continue.
+    rmSync(cfg);
+    const r = cli('run', '--resume', out, '--quiet');
+    expect(r.stderr).toMatch(/complete, 2 rows/);
+    expect(r.status).toBe(0);
+    const done = JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8')) as Record<string, unknown>;
+    expect(done.status).toBe('complete');
+    expect(done).not.toHaveProperty('continueWith');
+    const rows = JSON.parse(readFileSync(join(out, 'results.json'), 'utf8')) as Record<string, unknown>[];
+    expect(rows.map((row) => row.elBay)).toEqual([30, 60]);
+    expect(readFileSync(join(out, 'results.csv'), 'utf8').split('\n')[0]).toMatch(/^tag,wlBay,trackShift,elBay,stage,/);
+  });
+});

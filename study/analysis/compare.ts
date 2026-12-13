@@ -5,7 +5,10 @@ import { resolve } from 'node:path';
 
 type Row = Record<string, unknown>;
 
-/** Identifying fields of a row: a replicated set, a rail scenario row or a Webster row. */
+/**
+ * Identifying fields of a row: a replicated set, a rail scenario row or a Webster row. elBay, ntor, trainEvery and
+ * events appear only in rows of sets that set them; rows without them (the archive's included) get empty parts.
+ */
 export function rowKey(r: Row): string {
   if ('scenario' in r) return ['rail', r.scenario, r.stage, r.profile, r.plan, r.reps].join('|');
   if ('Y' in r) return ['webster', r.profile, r.split].join('|');
@@ -14,6 +17,10 @@ export function rowKey(r: Row): string {
     r.tag ?? '',
     r.wlBay ?? '',
     r.trackShift ?? '',
+    r.elBay ?? '',
+    r.ntor ?? '',
+    r.trainEvery ?? '',
+    r.events ?? '',
     r.stage,
     r.profile,
     r.load,
@@ -65,7 +72,10 @@ export interface Comparison {
   rowsB: number;
   matched: number;
   identical: number;
-  /** Matched rows that differ only in fields one side lacks (fields added to the study output since). */
+  /**
+   * Matched rows that differ only in fields present in A and absent in B (fields added to the study output since B
+   * was produced). A field present in B and missing from A is a difference, never an added field.
+   */
   identicalExceptAddedFields: number;
   differing: { key: string; fields: FieldDiff[]; headline: Record<string, { a: number | null; b: number | null }> }[];
   onlyA: string[];
@@ -109,7 +119,8 @@ export function compareRows(a: Row[], b: Row[], labels: [string, string] = ['A',
     }
     c.matched++;
     const d = diffFields(ra, rb);
-    const real = d.filter((x) => x.a !== undefined && x.b !== undefined);
+    // Only a field that A has and B lacks is 'added'; one that A has lost (b defined, a undefined) is a difference.
+    const real = d.filter((x) => !(x.a !== undefined && x.b === undefined));
     if (!d.length) c.identical++;
     else if (!real.length) c.identicalExceptAddedFields++;
     else {
@@ -119,4 +130,13 @@ export function compareRows(a: Row[], b: Row[], labels: [string, string] = ['A',
     }
   }
   return c;
+}
+
+/**
+ * Whether a comparison passes `compare --expect-identical`: no row only in A and every matched row exactly identical,
+ * or, with `allowAddedFields`, identical except fields A has and B lacks. Rows only in B (a reference that covers
+ * more) do not fail it.
+ */
+export function isIdentical(c: Comparison, allowAddedFields = false): boolean {
+  return !c.differing.length && !c.onlyA.length && (allowAddedFields || !c.identicalExceptAddedFields);
 }

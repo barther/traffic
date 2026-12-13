@@ -110,11 +110,69 @@ export function resolvePlanRef(
   return [{ plan: namedPlan(ref), planName: ref }];
 }
 
+const isProfile = (x: string): boolean => PROFILES.includes(x as (typeof PROFILES)[number]) || x === 'heavy';
+
 function profilesOf(p: string[] | 'all', o: Overrides): string[] {
   const list = p === 'all' ? [...PROFILES] : p;
-  for (const x of list)
-    if (!PROFILES.includes(x as (typeof PROFILES)[number]) && x !== 'heavy') throw new Error(`Unknown profile '${x}'`);
+  for (const x of list) if (!isProfile(x)) throw new Error(`Unknown profile '${x}'`);
   return o.profiles ? list.filter((x) => o.profiles!.includes(x)) : list;
+}
+
+/** Throws unless `v` is a whole number of replications the study has seeds for (1 to SEEDS.length). */
+export function checkReplications(v: unknown, what: string): void {
+  if (v === undefined) return;
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < 1 || v > SEEDS.length)
+    throw new Error(`${what} must be a whole number from 1 to ${SEEDS.length} (the study has ${SEEDS.length} seeds)`);
+}
+
+/** Throws unless `v` (when given) is a finite number above `min`, or at least `min` with `orEqual`. */
+export function checkNumber(v: unknown, what: string, min: number, orEqual = false): void {
+  if (v === undefined) return;
+  if (typeof v !== 'number' || !Number.isFinite(v) || (orEqual ? v < min : v <= min))
+    throw new Error(`${what} must be a finite number ${orEqual ? 'of at least' : 'above'} ${min} (got ${String(v)})`);
+}
+
+/** Throws unless `v` (when given) is a whole number of at least `min`. */
+export function checkInteger(v: unknown, what: string, min: number): void {
+  if (v === undefined) return;
+  if (typeof v !== 'number' || !Number.isInteger(v) || v < min)
+    throw new Error(`${what} must be a whole number of at least ${min} (got ${String(v)})`);
+}
+
+/** Checks the run length options shared by configs, groups, overrides and single runs. */
+function checkTiming(x: { dur?: unknown; warm?: unknown }, where: string): void {
+  checkNumber(x.dur, `${where} dur`, 0);
+  checkNumber(x.warm, `${where} warm`, 0, true);
+}
+
+function checkLoads(loads: unknown, where: string): void {
+  if (loads === undefined) return;
+  if (!Array.isArray(loads) || !loads.length) throw new Error(`${where} loads must be a non-empty list`);
+  for (const l of loads) checkNumber(l, `${where} load`, 0);
+}
+
+/**
+ * Validates command-line (or API) overrides: replications 1 to SEEDS.length, known profiles, loads above 0, a
+ * duration above 0 and a warm-up of at least 0. Bad values are refused rather than silently turned into other runs.
+ */
+export function validateOverrides(o: Overrides): void {
+  checkReplications(o.seeds, 'seeds');
+  checkTiming(o, 'override');
+  if (o.profiles !== undefined) {
+    if (!o.profiles.length) throw new Error('profiles must name at least one design hour');
+    const unknown = o.profiles.filter((p) => !isProfile(p));
+    if (unknown.length)
+      throw new Error(`Unknown profile(s) ${unknown.join(', ')}. Known: ${[...PROFILES, 'heavy'].join(', ')}`);
+  }
+  checkLoads(o.loads, 'override');
+}
+
+/** Validates the options of one run or replicated set given directly (`run --options`). */
+export function validateRunOptions(o: RunOptions): void {
+  if (!isProfile(o.profile)) throw new Error(`Unknown profile '${String(o.profile)}'`);
+  checkReplications(o.seeds, 'seeds');
+  checkNumber(o.load, 'load', 0);
+  checkTiming(o, 'run');
 }
 
 function alternativesOf(s: SetGroup): { stage: number; plan: PlanRef }[] {
@@ -153,10 +211,33 @@ function setUnits(o: RunOptions, hash: Hasher): Unit[] {
   return units;
 }
 
-/** Expands a config into jobs, in output order. */
+/** A configuration that, with the given overrides, would run nothing. */
+export class EmptyBatchError extends Error {
+  override name = 'EmptyBatchError';
+}
+
+/**
+ * Expands a config into jobs, in output order, after validating it and the overrides (replications, profiles, loads,
+ * durations and warm-ups). Throws EmptyBatchError when nothing would run.
+ */
 export function expandConfig(cfg: StudyConfig, hash: Hasher, o: Overrides = {}): Job[] {
+  const jobs = expandJobs(cfg, hash, o);
+  // A batch that would run nothing (a profile filter that matches no group, an empty group list) is a mistake, not a
+  // complete result. Webster batches are calculations and have rows but no runs.
+  const where = `Configuration '${cfg.name}'`;
+  if (!jobs.length) throw new EmptyBatchError(`${where} expands to no rows with these options`);
+  if (cfg.type !== 'webster' && !jobs.some((j) => j.units.length))
+    throw new EmptyBatchError(`${where} expands to no runs`);
+  return jobs;
+}
+
+function expandJobs(cfg: StudyConfig, hash: Hasher, o: Overrides): Job[] {
+  validateOverrides(o);
+  if (!['sets', 'rail', 'webster'].includes(cfg.type)) throw new Error(`Unknown configuration type '${cfg.type}'`);
   const best = o.bestPlans || cfg.bestPlans || DEFAULT_BEST;
   const d = cfg.defaults || {};
+  checkReplications(d.seeds, 'defaults.seeds');
+  checkTiming(d, 'defaults');
   const jobs: Job[] = [];
   if (cfg.type === 'webster') {
     for (const profile of profilesOf('all', o))
@@ -164,9 +245,13 @@ export function expandConfig(cfg: StudyConfig, hash: Hasher, o: Overrides = {}):
         jobs.push({ key: `webster|${profile}|${split}`, kind: 'webster', profile, split, units: [] });
     return jobs;
   }
-  for (const g of cfg.groups || []) {
+  for (const [gi, g] of (cfg.groups || []).entries()) {
+    const where = `group ${gi + 1}`;
+    checkTiming(g, where);
     if (cfg.type === 'rail') {
       const r = g as RailGroup;
+      if (!isProfile(r.profile)) throw new Error(`Unknown profile '${r.profile}' in rail ${where}`);
+      checkReplications(r.reps, `rail ${where} reps`);
       if (o.profiles && !o.profiles.includes(r.profile)) continue;
       const reps = o.seeds ?? r.reps ?? d.seeds ?? 3;
       const names = r.scenarios === 'all' ? RAIL_SCENARIOS.map((s) => s.name) : r.scenarios;
@@ -206,6 +291,8 @@ export function expandConfig(cfg: StudyConfig, hash: Hasher, o: Overrides = {}):
       continue;
     }
     const s = g as SetGroup;
+    checkReplications(s.seeds, `${where} seeds`);
+    checkLoads(s.loads, where);
     for (const profile of profilesOf(s.profiles, o))
       for (const load of o.loads ?? s.loads ?? [1])
         for (const wlBay of s.wlBay ?? [undefined])

@@ -1,6 +1,7 @@
 # Engineering studies on demand. Runs one study command headless and uploads its result directory (results JSON and
 # CSV, summary, manifest and checkpoint) as an artifact. Long batches stop at the time limit and can be continued by
-# a new run that names the earlier run's id: its checkpoint is downloaded and the batch resumes.
+# a new run that names the earlier run's id: its checkpoint is downloaded, the commit the batch was started at (from
+# its manifest) is checked out, and the batch resumes there, so that one batch never mixes two versions of the code.
 # Results are not committed or published automatically; promote them with `node study/cli.ts publish` deliberately.
 name: Engineering study
 
@@ -44,12 +45,10 @@ jobs:
       TIME_LIMIT_MINUTES: ${{ inputs.time_limit_minutes }}
       RESUME_RUN_ID: ${{ inputs.resume_run_id }}
     steps:
+      # Full history when resuming, so that the batch's own commit can be checked out below.
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v5
         with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
+          fetch-depth: ${{ inputs.resume_run_id == '' && 1 || 0 }}
       - name: Download the checkpoint to resume
         if: inputs.resume_run_id != ''
         uses: actions/download-artifact@v4
@@ -58,6 +57,22 @@ jobs:
           path: batch
           run-id: ${{ inputs.resume_run_id }}
           github-token: ${{ github.token }}
+      - name: Check out the commit the batch was started at
+        if: inputs.resume_run_id != ''
+        run: |
+          set -euo pipefail
+          commit=$(jq -r '.gitCommit // empty' batch/manifest.json)
+          if [ -z "$commit" ]; then
+            echo "::error::batch/manifest.json records no gitCommit: this batch cannot be resumed on a known commit. Start a new batch."
+            exit 1
+          fi
+          git checkout --detach "$commit"
+          echo "Resuming at $commit" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
       - name: Run the study
         run: |
           set -euo pipefail
@@ -71,7 +86,7 @@ jobs:
             [ -n "$PROFILES" ] && args+=(--profiles "$PROFILES")
             node study/cli.ts "$COMMAND" "${args[@]}"
           fi
-          node -e 'const m=require("./batch/manifest.json"); console.log(`status ${m.status}: ${m.unitsDone}/${m.unitsTotal} runs`); if (m.continueWith) console.log("Resume with a new run of this workflow, resume_run_id = ${{ github.run_id }}")' >> "$GITHUB_STEP_SUMMARY"
+          node -e 'const m=require("./batch/manifest.json"); console.log(`status ${m.status}: ${m.unitsDone}/${m.unitsTotal} runs`); if (m.status === "incomplete") console.log("Resume with a new run of this workflow, resume_run_id = ${{ github.run_id }}")' >> "$GITHUB_STEP_SUMMARY"
       - if: always()
         uses: actions/upload-artifact@v4
         with:

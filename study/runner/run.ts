@@ -2,8 +2,10 @@
 // No rendering and no wall-clock dependence: the engine advances in fixed 0.05 s steps from seeded random streams.
 // Output fields, rounding and order are the legacy script's, so results compare exactly with the archived study.
 import { createSim as defaultCreateSim, type Simulation } from '../../src/simulation/engine.ts';
+import { buildSwitches, buildTurns, FIXED } from '../../src/simulation/parameters.ts';
 import type { Vehicle } from '../../src/simulation/types.ts';
 import { stat } from '../analysis/stats.ts';
+import { canonical } from './config.ts';
 import { PLANS, SEEDS } from './plans.ts';
 import type { Plan, RunOptions, RunResult, SetResult, StudyEvent } from './types.ts';
 
@@ -17,14 +19,25 @@ export interface EngineFactory {
 
 export const migratedEngine: EngineFactory = { createSim: defaultCreateSim };
 
-/** Model stop lines the turn-bay options are measured back from (the legacy script's literals 94 and 54). */
-const WB_LEFT_STOP = 94;
-const EB_LEFT_STOP = 54;
-/** Model bay lengths, m. */
-export const DEFAULT_WL_BAY = 31.5;
-export const DEFAULT_EL_BAY = 30;
-/** Where the 'stall' event stops its vehicle (the zone-stall test's position). */
-const STALL_X = 78;
+// Turn-bay geometry, from data/geometry/model-geometry.json through the engine's parameter builders: a bay runs from
+// where its vehicles leave the through path (switches.WL.at / EL.at) to the turn's stop line (turns.WL.stop /
+// EL.stop). The wlBay / elBay options move the start of the bay; without them the engine keeps the data's positions.
+const TURNS = buildTurns();
+const SWITCHES = buildSwitches();
+/** Stop lines the turn-bay options are measured back from, m (the legacy script's literals 94 and 54). */
+const WB_LEFT_STOP = TURNS.WL!.stop;
+const EB_LEFT_STOP = TURNS.EL!.stop;
+/** Model bay lengths, m (31.5 and 30 in the data). */
+export const DEFAULT_WL_BAY = WB_LEFT_STOP - SWITCHES.WL!.at;
+export const DEFAULT_EL_BAY = EB_LEFT_STOP - SWITCHES.EL!.at;
+/** Where the 'stall' event stops its vehicle: the scorecard zone-stall test's position (fixedPoints.zoneStallPoint). */
+export const STALL_X = FIXED.zoneStallPoint;
+/**
+ * A stalled vehicle counts as stopped in the zone from this position, 0.3 m short of the stall point, so it follows a
+ * reviewed change of the stall point. With the data's 78 m it is the legacy script's literal 77.7 (78 - 0.3 === 77.7 in
+ * double precision; tests/unit/study.test.ts checks it).
+ */
+export const STALL_STOPPED_X = STALL_X - 0.3;
 
 const PEND_APP: Record<string, string> = { EB0: 'EB', ER: 'EB', WB0: 'WB', NB: 'NB', NL: 'NB', SB: 'SB', TP: 'Temple' };
 
@@ -62,9 +75,11 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
   // Sensitivity options. wlBay / elBay: length in metres of the westbound / eastbound left-turn bay on US 78 (the
   // model has 31.5 and 30). trackShift: metres to move the track toward US 78 (2.1 puts the south rail 33 ft from the
   // US 78 edge; the model has 40.6 ft). Positions the legacy engine wrote as literals do not move (known issue).
+  // Without a bay option the engine keeps the bay start from the data (the legacy script wrote 94 - 31.5 and 54 - 30,
+  // the same positions); 0, like a missing option, means the model's bay, as in the legacy script.
   if (sim.SWITCH) {
-    sim.SWITCH.WL!.at = WB_LEFT_STOP - (o.wlBay || DEFAULT_WL_BAY);
-    sim.SWITCH.EL!.at = EB_LEFT_STOP - (o.elBay || DEFAULT_EL_BAY);
+    if (o.wlBay) sim.SWITCH.WL!.at = WB_LEFT_STOP - o.wlBay;
+    if (o.elBay) sim.SWITCH.EL!.at = EB_LEFT_STOP - o.elBay;
   }
   if (o.trackShift) {
     const d = o.trackShift;
@@ -137,7 +152,7 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
     if (S.zoneHold) holdSec += dt;
     for (const q of stalled) {
       // the stall time starts when the vehicle has actually stopped in the zone
-      if (q.at === null && q.v.x >= 77.7 && q.v.v < 0.1) {
+      if (q.at === null && q.v.x >= STALL_STOPPED_X && q.v.v < 0.1) {
         q.at = S.t;
         stalls++;
       }
@@ -271,6 +286,27 @@ export function runSet(o: RunOptions, mod: EngineFactory = migratedEngine): SetR
   return aggregateSet(o, rs);
 }
 
+/**
+ * Signature of a set's scripted events for its row: canonical JSON of the events as configured (without the `done`
+ * marks runs leave on them), so two sets that differ only in their events never share a row identity.
+ */
+export function eventsSignature(events: readonly StudyEvent[]): string {
+  return canonical(events.map(({ done: _done, ...e }) => e));
+}
+
+/**
+ * Identifying options a set row carries only when they are set (they are not in the legacy row, so rows without
+ * them stay field for field the legacy rows): elBay, ntor (false), trainEvery and an events signature.
+ */
+function setIdentity(o: RunOptions): Partial<Pick<SetResult, 'elBay' | 'ntor' | 'trainEvery' | 'events'>> {
+  const id: Partial<Pick<SetResult, 'elBay' | 'ntor' | 'trainEvery' | 'events'>> = {};
+  if (o.elBay) id.elBay = o.elBay;
+  if (o.ntor === false) id.ntor = false;
+  if (o.trainEvery) id.trainEvery = o.trainEvery;
+  if (o.events && o.events.length) id.events = eventsSignature(o.events);
+  return id;
+}
+
 /** Aggregates the runs of a set (separated from runSet so a parallel runner can aggregate runs from several threads). */
 export function aggregateSet(o: RunOptions, rs: RunResult[]): SetResult {
   const n = rs.length;
@@ -278,6 +314,7 @@ export function aggregateSet(o: RunOptions, rs: RunResult[]): SetResult {
     tag: o.tag || null,
     wlBay: o.wlBay || null,
     trackShift: o.trackShift || null,
+    ...setIdentity(o),
     stage: o.stage,
     profile: o.profile,
     load: o.load || 1,

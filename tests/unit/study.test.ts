@@ -1,10 +1,27 @@
-// Study runner building blocks: statistics, plan references, config expansion, CSV, ranking cost.
+// Study runner building blocks: statistics, plan references, config expansion and its validation, set rows, CSV,
+// row comparison, ranking cost.
 import { describe, expect, it } from 'vitest';
 import { LOS_SIG, LOS_STOP, stat } from '../../study/analysis/stats.ts';
-import { canonical, expandConfig, resolvePlanRef, type StudyConfig } from '../../study/runner/config.ts';
+import {
+  canonical,
+  expandConfig,
+  resolvePlanRef,
+  validateRunOptions,
+  type StudyConfig,
+} from '../../study/runner/config.ts';
 import { shortHash, toCsv } from '../../study/runner/output.ts';
+import {
+  aggregateSet,
+  DEFAULT_EL_BAY,
+  DEFAULT_WL_BAY,
+  eventsSignature,
+  STALL_STOPPED_X,
+  STALL_X,
+} from '../../study/runner/run.ts';
 import { cost, violations } from '../../study/optimizer/rank.ts';
-import { compareRows, rowKey } from '../../study/analysis/compare.ts';
+import { compareRows, isIdentical, rowKey } from '../../study/analysis/compare.ts';
+import type { RunOptions, RunResult } from '../../study/runner/types.ts';
+import geometry from '../../data/geometry/model-geometry.json' with { type: 'json' };
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { ROOT } from '../support/legacy.ts';
@@ -88,6 +105,200 @@ describe('config expansion', () => {
     expect(canonical({ b: 1, a: [1, { d: 2, c: 3 }] })).toBe(canonical({ a: [1, { c: 3, d: 2 }], b: 1 })));
 });
 
+describe('config validation', () => {
+  const sets = (group: Record<string, unknown>, defaults?: Record<string, unknown>): StudyConfig =>
+    ({
+      name: 't',
+      type: 'sets',
+      defaults,
+      groups: [{ profiles: ['2023PM'], stages: [4], plans: ['split'], ...group }],
+    }) as StudyConfig;
+  const rail = (reps: number, profile = '2023PM'): StudyConfig => ({
+    name: 'r',
+    type: 'rail',
+    groups: [{ profile, stages: [1], plans: { '1': 'existing' }, scenarios: 'all', reps }],
+  });
+
+  it('refuses replications the study has no seeds for, in configs and overrides', () => {
+    expect(() => expandConfig(sets({ seeds: 11 }), shortHash)).toThrow(/seeds must be a whole number from 1 to 10/);
+    expect(() => expandConfig(sets({ seeds: 0 }), shortHash)).toThrow(/seeds/);
+    expect(() => expandConfig(sets({ seeds: 2.5 }), shortHash)).toThrow(/seeds/);
+    expect(() => expandConfig(sets({}, { seeds: 12 }), shortHash)).toThrow(/defaults.seeds/);
+    expect(() => expandConfig(rail(12), shortHash)).toThrow(/reps must be a whole number from 1 to 10/);
+    expect(() => expandConfig(sets({}), shortHash, { seeds: 11 })).toThrow(/seeds/);
+    expect(expandConfig(sets({ seeds: 10 }), shortHash)[0].units).toHaveLength(10);
+  });
+  it('every run of a set has a seed and its own id', () => {
+    for (const job of [...expandConfig(sets({ seeds: 10 }), shortHash), ...expandConfig(rail(10), shortHash)]) {
+      expect(job.units.every((u) => typeof u.options.seed === 'number')).toBe(true);
+      expect(new Set(job.units.map((u) => u.id)).size).toBe(job.units.length);
+    }
+  });
+  it('refuses unknown profiles, in configs and overrides', () => {
+    expect(() => expandConfig(sets({ profiles: ['2023pm'] }), shortHash)).toThrow(/Unknown profile '2023pm'/);
+    expect(() => expandConfig(rail(1, '2023pm'), shortHash)).toThrow(/Unknown profile '2023pm'/);
+    expect(() => expandConfig(config('validate'), shortHash, { profiles: ['2023pm'] })).toThrow(/Unknown profile/);
+    expect(() => expandConfig(config('webster'), shortHash, { profiles: ['2023pm'] })).toThrow(/Unknown profile/);
+  });
+  it('refuses loads, durations and warm-ups that are not positive numbers', () => {
+    expect(() => expandConfig(sets({ loads: [0] }), shortHash)).toThrow(/load must be a finite number above 0/);
+    expect(() => expandConfig(sets({}), shortHash, { loads: [NaN] })).toThrow(/load/);
+    expect(() => expandConfig(sets({}), shortHash, { loads: [-1] })).toThrow(/load/);
+    expect(() => expandConfig(sets({ dur: 0 }), shortHash)).toThrow(/dur must be a finite number above 0/);
+    expect(() => expandConfig(sets({}, { dur: Infinity }), shortHash)).toThrow(/dur/);
+    expect(() => expandConfig(sets({}), shortHash, { dur: 0 })).toThrow(/dur/);
+    expect(() => expandConfig(sets({ warm: -1 }), shortHash)).toThrow(/warm must be a finite number of at least 0/);
+    expect(expandConfig(sets({ warm: 0 }), shortHash)[0].units[0].options.warm).toBe(0);
+  });
+  it('a batch that would run nothing is an error, except a Webster calculation', () => {
+    // A profile filter that matches no rail group used to give an empty batch marked complete.
+    expect(() => expandConfig(config('rail'), shortHash, { profiles: ['2053AM'] })).toThrow(/no rows/);
+    expect(() => expandConfig({ name: 'e', type: 'sets', groups: [] }, shortHash)).toThrow(/no rows/);
+    expect(() => expandConfig({ ...rail(1), groups: [{ ...rail(1).groups![0], scenarios: [] }] }, shortHash)).toThrow(
+      /no rows/,
+    );
+    const w = expandConfig(config('webster'), shortHash, { profiles: ['2023PM'] });
+    expect(w).toHaveLength(2);
+    expect(w.every((j) => j.units.length === 0)).toBe(true);
+  });
+  it('single runs given directly are checked too', () => {
+    expect(() => validateRunOptions({ stage: 4, profile: '2023PM', seeds: 11 })).toThrow(/seeds/);
+    expect(() => validateRunOptions({ stage: 4, profile: 'x' })).toThrow(/Unknown profile/);
+    expect(() => validateRunOptions({ stage: 4, profile: '2023PM', load: 0 })).toThrow(/load/);
+    expect(() => validateRunOptions({ stage: 4, profile: '2023PM', dur: 0 })).toThrow(/dur/);
+    expect(() => validateRunOptions({ stage: 4, profile: '2023PM', seed: 71, dur: 60 })).not.toThrow();
+  });
+});
+
+describe('turn-bay geometry of the study runner', () => {
+  it('comes from the model geometry data, not literals', () => {
+    expect(DEFAULT_WL_BAY).toBe(geometry.turns.WL.stop - geometry.switches.WL.at);
+    expect(DEFAULT_EL_BAY).toBe(geometry.turns.EL.stop - geometry.switches.EL.at);
+    // The values the legacy script wrote as literals (94 - 31.5 and 54 - 30): results stay bit-identical.
+    expect([DEFAULT_WL_BAY, DEFAULT_EL_BAY]).toEqual([31.5, 30]);
+  });
+
+  it('takes the stall point, and the position from which a stall counts as stopped, from the data', () => {
+    expect(STALL_X).toBe(geometry.fixedPoints.zoneStallPoint.value);
+    expect(STALL_STOPPED_X).toBe(STALL_X - 0.3);
+    // The legacy script's literals 78 and 77.7, bit for bit: results stay identical.
+    expect([STALL_X, STALL_STOPPED_X]).toEqual([78, 77.7]);
+  });
+});
+
+/** A run result with the fields aggregateSet reads. */
+function fakeRun(seed: number, delayAll: number): RunResult {
+  const by = (v: number): Record<string, number> => ({ EB: v, WB: v, NB: v, SB: v, Temple: v });
+  return {
+    stage: 4,
+    profile: '2023PM',
+    load: 1,
+    plan: 'split',
+    seed,
+    halt: false,
+    conflict: false,
+    delay: by(delayAll),
+    served: by(10),
+    delayInt: delayAll,
+    delayAll,
+    servedAll: 50,
+    trip: by(30),
+    tripAll: 30,
+    tripN: 50,
+    left: 1,
+    leftBy: {},
+    qMax: by(2),
+    qMean: by(1),
+    growth: [1, 2],
+    lead: 5,
+    leadGrp: 'EB',
+    longest: 9,
+    p95: 8,
+    zoneStops: 0,
+    zoneSec: 0,
+    boxStops: 0,
+    trackStops: 0,
+    protBad: 0,
+    unverified: 0,
+    falseClear: 0,
+    hard: 0,
+    empty: 0,
+    recovery: [],
+    cycles: 3,
+    stalls: 0,
+    holdSec: 0,
+  };
+}
+
+describe('set rows', () => {
+  const base: RunOptions = { stage: 4, profile: '2023PM', load: 1, plan: 'split', seeds: 2, dur: 60 };
+  const runs = [fakeRun(1, 10), fakeRun(2, 12)];
+  const legacyKeys = ['tag', 'wlBay', 'trackShift', 'stage', 'profile', 'load', 'plan', 'reps', 'dur', 'variant'];
+
+  it('rows without the extra options keep the legacy fields and order', () => {
+    expect(Object.keys(aggregateSet(base, runs)).slice(0, legacyKeys.length)).toEqual(legacyKeys);
+    expect(aggregateSet({ ...base, ntor: true, elBay: 0, events: [] }, runs)).toEqual(aggregateSet(base, runs));
+  });
+
+  it('carry elBay, ntor, trainEvery and events after trackShift when set', () => {
+    const events = [{ type: 'train' as const, dir: 1, at: 60 }];
+    const row = aggregateSet({ ...base, elBay: 45, ntor: false, trainEvery: 600, events }, runs);
+    expect(Object.keys(row).slice(0, 8)).toEqual([
+      'tag',
+      'wlBay',
+      'trackShift',
+      'elBay',
+      'ntor',
+      'trainEvery',
+      'events',
+      'stage',
+    ]);
+    expect(row).toMatchObject({
+      elBay: 45,
+      ntor: false,
+      trainEvery: 600,
+      events: '[{"at":60,"dir":1,"type":"train"}]',
+    });
+  });
+
+  it('the events signature ignores the done marks runs leave on shared events', () => {
+    expect(eventsSignature([{ type: 'train', dir: -1, at: 60, done: true }])).toBe(
+      eventsSignature([{ at: 60, dir: -1, type: 'train' }]),
+    );
+    expect(eventsSignature([{ type: 'train', at: 60 }])).not.toBe(eventsSignature([{ type: 'train', at: 90 }]));
+  });
+
+  it('rows that differ only in these options get different row keys', () => {
+    const rows = [
+      aggregateSet(base, runs),
+      aggregateSet({ ...base, elBay: 45 }, runs),
+      aggregateSet({ ...base, elBay: 60 }, runs),
+      aggregateSet({ ...base, ntor: false }, runs),
+      aggregateSet({ ...base, trainEvery: 600 }, runs),
+      aggregateSet({ ...base, events: [{ type: 'train', at: 60 }] }, runs),
+      aggregateSet({ ...base, events: [{ type: 'train', at: 90 }] }, runs),
+    ] as unknown as Record<string, unknown>[];
+    expect(new Set(rows.map(rowKey)).size).toBe(rows.length);
+    expect(compareRows(rows, rows).identical).toBe(rows.length);
+  });
+
+  it('a group varying elBay gives distinguishable rows', () => {
+    const cfg: StudyConfig = {
+      name: 'e',
+      type: 'sets',
+      groups: [{ profiles: ['2023PM'], stages: [4], plans: ['split'], seeds: 1, elBay: [30, 60], ntor: false }],
+    };
+    const rows = expandConfig(cfg, shortHash).map((j) => aggregateSet(j.units[0].options, [fakeRun(1, 10)]));
+    expect(rows.map((r) => [r.elBay, r.ntor])).toEqual([
+      [30, false],
+      [60, false],
+    ]);
+    expect(rowKey(rows[0] as unknown as Record<string, unknown>)).not.toBe(
+      rowKey(rows[1] as unknown as Record<string, unknown>),
+    );
+  });
+});
+
 describe('outputs and analysis', () => {
   it('CSV flattens nested fields and quotes where needed', () => {
     const csv = toCsv([{ a: 1, d: { EB: { mean: 2 } }, g: [1, 2], s: 'x,"y"' }]);
@@ -115,5 +326,36 @@ describe('outputs and analysis', () => {
     const b = [{ stage: 2, profile: 'x', load: 1, plan: 'p', reps: 1, dur: 1 }, { ...a[0] }];
     const c = compareRows(a, b);
     expect(c).toMatchObject({ matched: 1, identical: 1, onlyB: [rowKey(b[0])] });
+  });
+});
+
+describe('compareRows: added and missing fields', () => {
+  const ref = { stage: 1, profile: 'x', load: 1, plan: 'p', reps: 1, dur: 1, left: { mean: 3 }, halts: 0 };
+
+  it('a field in A (new) and not in B (reference) is an added field', () => {
+    const c = compareRows([{ ...ref, leadGrp: 'EB' }], [ref]);
+    expect(c).toMatchObject({ matched: 1, identical: 0, identicalExceptAddedFields: 1, differing: [] });
+    expect(isIdentical(c)).toBe(false);
+    expect(isIdentical(c, true)).toBe(true);
+  });
+
+  it('a field in B and missing from A is a difference, never an added field', () => {
+    const { left: _left, halts: _halts, ...lost } = ref;
+    const c = compareRows([lost], [ref]);
+    expect(c.identicalExceptAddedFields).toBe(0);
+    expect(c.differing).toHaveLength(1);
+    expect(c.differing[0].fields.map((f) => f.path)).toEqual(['left', 'halts']);
+    expect(isIdentical(c, true)).toBe(false);
+  });
+
+  it('a nested field lost from A is a difference too', () => {
+    const c = compareRows([{ ...ref, left: {} }], [ref]);
+    expect(c.differing[0].fields).toEqual([{ path: 'left.mean', a: undefined, b: 3 }]);
+  });
+
+  it('identical rows pass; a row only in A fails', () => {
+    expect(isIdentical(compareRows([ref], [ref]))).toBe(true);
+    expect(isIdentical(compareRows([ref, { ...ref, stage: 2 }], [ref]))).toBe(false);
+    expect(isIdentical(compareRows([ref], [ref, { ...ref, stage: 2 }]))).toBe(true);
   });
 });
