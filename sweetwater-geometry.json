@@ -1,0 +1,150 @@
+{
+ "source": "GDOT PI 0013563 Approved Concept Report (March 2025), Attachment 1, Drawing 13-0007 (PDF page 21), vector linework extracted with PyMuPDF",
+ "scale": {
+  "method": "graphical scale bar: 0 to 200 ft spans 144.0 pt (x 708.8 to 852.8)",
+  "feet_per_point": 1.3889,
+  "cross_check": "station labels 180+00 and 185+00 are 359 pt apart, 500 ft / 359 pt = 1.393 ft/pt"
+ },
+ "limits": "Concept-level sheet. Existing topography is drawn as pavement edges only: no lane lines, stop bars, signal equipment or crossing equipment. Which thin line is the edge of travelled way and which is a shoulder or curb is not labeled. The project ends on the south side of US 78; everything north of it is background.",
+ "reference_lines_pt": {
+  "sweetwater_construction_centerline_y": 358.0,
+  "rails_x_at_sweetwater": [
+   705.65,
+   709.25
+  ],
+  "track_centerline_x": 707.45,
+  "us78_line_x_east_of_sweetwater": [
+   627.2,
+   634.9,
+   661.6,
+   670.4,
+   680.3,
+   683.8
+  ],
+  "us78_line_x_west_of_sweetwater": [
+   635.4,
+   661.9,
+   678.6
+  ],
+  "n_sweetwater_edges_y_north_of_temple": [
+   346.0,
+   362.3
+  ]
+ },
+ "derived_ft": [
+  {
+   "measure": "Nearest rail to US 78 north pavement edge, east side",
+   "value": "30 to 35",
+   "note": "705.65 minus 683.8 or 680.3 pt; which line is the travelled-way edge is ambiguous",
+   "confidence": "medium"
+  },
+  {
+   "measure": "Nearest rail to US 78 north pavement edge, west side",
+   "value": "40",
+   "note": "707.4 minus 678.6 pt",
+   "confidence": "medium"
+  },
+  {
+   "measure": "Track centerline to US 78 centerline",
+   "value": "75",
+   "note": "707.45 minus 653.75 pt, centerline taken midway between outer pavement lines",
+   "confidence": "medium"
+  },
+  {
+   "measure": "US 78 pavement width at Sweetwater",
+   "value": "63 to 74",
+   "note": "634.9 or 627.2 to 680.3 pt",
+   "confidence": "low"
+  },
+  {
+   "measure": "N Sweetwater pavement width north of Temple",
+   "value": "22.6",
+   "note": "346.0 to 362.3 pt",
+   "confidence": "high"
+  },
+  {
+   "measure": "Rail spacing as drawn",
+   "value": "5.0",
+   "note": "single track; drawn as a symbol, gauge is 4.71 ft",
+   "confidence": "high (one track)"
+  },
+  {
+   "measure": "Project end to railroad",
+   "value": "about 100",
+   "note": "stated in the report text, PDF page 8",
+   "confidence": "stated"
+  }
+ ],
+ "sign_check": {
+  "sign": "33 FEET BETWEEN TRACKS & HIGHWAY (as reported by the user; not in the report)",
+  "drawing": "nearest rail to the US 78 pavement edge: 30 to 35 ft on the east side of Sweetwater (northbound lane), 40 ft on the west side (southbound lane)",
+  "model": "40.6 ft from the south rail to the edge of the US 78 intersection on both sides; 33.1 ft from the edge of the model's track clearance zone",
+  "verdict": "The sign agrees with the drawing's east side. The model's rail-to-highway distance is 40.6 ft, which agrees with the drawing's west side and is 6 to 10 ft longer than the sign and the drawing's east side. An earlier version of this file compared the sign with the model's 33.1 ft, which is measured from the clearance zone and not from the rail; that comparison was wrong.",
+  "sensitivity": "sweetwater-study.js option trackShift:2.1 moves the track 7 ft toward US 78 so the rail is 33 ft from the intersection edge"
+ },
+ "model_comparison": [
+  {
+   "measure": "Track centerline to US 78 centerline",
+   "previous_model_ft": 71.5,
+   "drawing_ft": "75",
+   "adopted_ft": 71.5,
+   "confidence": "medium",
+   "note": "5% apart; left unchanged"
+  },
+  {
+   "measure": "South rail to US 78 edge",
+   "previous_model_ft": 40.6,
+   "drawing_ft": "40 west side, 30 to 35 east side",
+   "adopted_ft": 40.6,
+   "confidence": "medium",
+   "note": "Matches the drawing on the southbound side; 6 to 10 ft longer than the drawing on the northbound side and than the 33 ft sign. Left unchanged; tested as a sensitivity run with the track moved 7 ft"
+  },
+  {
+   "measure": "Track clearance zone to US 78 edge (room to stand clear)",
+   "previous_model_ft": 33.1,
+   "drawing_ft": "not drawn",
+   "adopted_ft": 33.1,
+   "confidence": "low",
+   "note": "The model keeps vehicles 7.5 ft clear of the rail. This is the figure earlier versions wrongly set beside the 33 ft sign"
+  },
+  {
+   "measure": "US 78 crossing width",
+   "previous_model_ft": 57,
+   "drawing_ft": "63 to 74",
+   "adopted_ft": 57,
+   "confidence": "low",
+   "note": "drawing suggests 6 to 17 ft more pavement; not adopted because the lines are unlabeled. Effect if true: about 0.2 to 0.5 s more clearance per crossing"
+  },
+  {
+   "measure": "N Sweetwater pavement width",
+   "previous_model_ft": 21,
+   "drawing_ft": "22.6",
+   "adopted_ft": 21,
+   "confidence": "high",
+   "note": "two 11 ft lanes, matches the report's typical section"
+  },
+  {
+   "measure": "Temple centerline to track centerline",
+   "previous_model_ft": 59,
+   "drawing_ft": "not measurable",
+   "adopted_ft": 59,
+   "confidence": "low",
+   "note": "the drawing shows the east pavement edge sweeping from US 78 across the track into Temple in one curve, so Temple meets Sweetwater as a Y; no single offset is defined"
+  },
+  {
+   "measure": "US 78 turn-bay lengths",
+   "previous_model_ft": "about 100",
+   "drawing_ft": "not shown",
+   "adopted_ft": "about 100",
+   "confidence": "low",
+   "note": "traced from the map capture; governs westbound delay in the model and needs field measurement"
+  }
+ ],
+ "model_rails": {
+  "south_rail_to_us78_stop_line_ft": 40.0,
+  "south_rail_to_us78_intersection_edge_ft": 40.6,
+  "clearance_zone_edge_to_intersection_edge_ft": 33.1,
+  "clearance_zone_beyond_rail_ft": 7.5,
+  "note": "Model coordinates: rails at 87.38 and 88.82 m on the southbound path, clearance zone 85.1 to 91.1 m, US 78 stop line 101.0 m, intersection edge 101.2 m. The northbound side has the same distances."
+ }
+}
