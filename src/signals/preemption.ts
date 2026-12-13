@@ -1,0 +1,117 @@
+// Railroad preemption (legacy addTrain, updatePreempt, wantPreempt). During preemption the controller's normal
+// decisions are replaced by wantPreempt.
+import { gateOn, trainClearAt } from './crossing.ts';
+import { log } from '../simulation/state.ts';
+import { occ, sbDirAny, zoneSouthBusy } from '../simulation/occupancy.ts';
+import { RAIL } from '../simulation/parameters.ts';
+import type { Sim, Wants } from '../simulation/types.ts';
+
+/** Announces a train (dir 1 eastbound, -1 westbound; omitted: alternate) and starts preemption. */
+export function addTrain(sim: Sim, dir?: number | null): boolean {
+  const S = sim.S;
+  const K = sim.K;
+  if (S.pre) return false;
+  if (dir == null) {
+    dir = S.trainDir;
+    S.trainDir = -S.trainDir;
+  }
+  const Tr = K.train;
+  const units = Tr.locos + Tr.cars;
+  const len = Tr.locos * Tr.loco + Tr.cars * Tr.car + (units - 1) * Tr.gap;
+  const sp = dir > 0 ? Tr.east : Tr.west;
+  S.trains.push({ dir, arriveAt: S.t + (S.stage === 4 ? RAIL.unifiedWarn : K.warn), len, speed: sp, checked: false });
+  S.pre = { start: S.t, phase: 'xfer', clearAt: 0 };
+  S.ph = 'MAIN';
+  S.st4 = 'MAIN';
+  S.stSince = S.t;
+  log(
+    sim,
+    (dir > 0 ? 'Eastbound' : 'Westbound') +
+      ' train approaching at ' +
+      Math.round(sp * 2.237) +
+      ' mph, ' +
+      Tr.cars +
+      ' cars. It will hold the crossing for about ' +
+      Math.round((len + 8) / sp) +
+      ' s. Railroad preemption starts.',
+    'warn',
+  );
+  return true;
+}
+
+/**
+ * Checks each train on arrival (a vehicle on the tracks halts the simulation), records a conflicting green while a
+ * train is at the crossing, and ends preemption 3 s after the last train has cleared.
+ */
+export function updatePreempt(sim: Sim): void {
+  const S = sim.S;
+  const K = sim.K;
+  const t = S.t;
+  let i: number;
+  for (i = 0; i < S.trains.length; i++) {
+    const tr = S.trains[i];
+    if (!tr.checked && t >= tr.arriveAt - 0.4) {
+      tr.checked = true;
+      const foul = occ(sim, 'SB', K.trkN, K.trkS) || occ(sim, 'NB', K.nbTrkA, K.nbTrkB);
+      if (foul) {
+        S.halt =
+          'A vehicle was still on the tracks when the train arrived. This is the outcome the blocked-exit and clearance tests are written to catch.';
+        log(sim, 'Vehicle on the tracks at train arrival. Simulation stopped.', 'bad');
+      }
+    }
+    if (t >= tr.arriveAt - 5 && t < trainClearAt(tr)) {
+      const H = S.heads;
+      if (H.XS.s === 'G' || H.XN.s === 'G' || (S.stage === 4 && (H.TS.s === 'G' || H.TL.s === 'G'))) S.conflict = true;
+    }
+  }
+  if (S.pre) {
+    let all = true;
+    for (i = 0; i < S.trains.length; i++) if (t < trainClearAt(S.trains[i]) + 3) all = false;
+    if (all) {
+      S.pre = null;
+      S.preEndT = t;
+      S.mainNeed = K.mainMin;
+      S.ph = 'MAIN';
+      S.st4 = S.stage === 4 ? 'CLR' : 'MAIN';
+      S.next4 =
+        S.temSince != null && (S.swSince == null || S.temSince < S.swSince) ? 'TEMPLE' : 'SW';
+      S.cyc = {};
+      S.stSince = t;
+      log(sim, 'Crossing clear. Gates rising, normal operation resumes.', 'ok');
+    }
+  }
+  S.trains = S.trains.filter((tr) => t < tr.arriveAt + (tr.len + 130) / tr.speed);
+}
+
+/**
+ * Heads wanted during preemption. Stages 1 to 3: a track-clearance green for southbound, then US 78 holds. Stage 4:
+ * US 78 gets its green only once the track area and everything south of it is actually empty, and nothing can still
+ * roll onto the tracks.
+ */
+export function wantPreempt(sim: Sim): Wants {
+  const S = sim.S;
+  const K = sim.K;
+  const p = S.pre!;
+  const H = S.heads;
+  const t = S.t;
+  let i: number;
+  if (S.stage === 4) {
+    if (p.phase === 'xfer') {
+      const red = H.ML.s === 'R' && H.TS.s === 'R' && H.XN.s === 'R' && H.TL.s === 'R' && H.TR.s === 'R';
+      if (red && !zoneSouthBusy(sim) && (gateOn(sim) || !occ(sim, 'SB', K.tLine + 0.5, K.rrLine + 0.3)))
+        p.phase = 'hold';
+    }
+    if (p.phase === 'xfer') return {};
+    let gone = true;
+    for (i = 0; i < S.trains.length; i++) if (t < trainClearAt(S.trains[i])) gone = false;
+    return gone && sbDirAny(sim, false) ? {} : { M: 1 };
+  }
+  if (p.phase === 'xfer' && H.XS.s === 'G') {
+    p.phase = 'clear';
+    p.clearAt = t;
+  }
+  if (p.phase === 'clear' && t - p.clearAt >= K.clearGreen) {
+    p.phase = 'hold';
+  }
+  return p.phase === 'hold' ? { M: 1, TN: 1 } : { XS: 1, TN: 1 };
+}

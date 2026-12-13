@@ -1,0 +1,75 @@
+// Signal indications: the state of every head, advanced each step from the controller's wants (legacy updateHeads,
+// updateArrows). This is the single authoritative signal state; displays read it through display.ts.
+import { CONF, CONF4, STAGE_HEADS, UNIFIED_HEADS } from './phases.ts';
+import { boxBusy, mainBusy, turnBusy } from '../simulation/occupancy.ts';
+import { sbConflict } from '../simulation/conflicts.ts';
+import type { Sim, SignalState, Wants } from '../simulation/types.ts';
+
+/**
+ * A green head not wanted turns yellow after at least 3 s of green (at once when force is set, during preemption);
+ * yellow turns red after the yellow time; a wanted red head turns green once every conflicting head has been red for
+ * the all-red time and the intersection is clear of conflicting vehicles.
+ */
+export function updateHeads(sim: Sim, W: Wants, force: boolean): void {
+  const S = sim.S;
+  const K = sim.K;
+  const t = S.t;
+  const H = S.heads;
+  const keys = S.stage === 4 ? UNIFIED_HEADS : STAGE_HEADS;
+  const CF = S.stage === 4 ? CONF4 : CONF;
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    const h = H[k];
+    if (h.s === 'G') {
+      if (!W[k] && (force || t - h.since >= 3)) {
+        h.s = 'Y';
+        h.since = t;
+      }
+    } else if (h.s === 'Y') {
+      if (t - h.since >= K.yellow) {
+        h.s = 'R';
+        h.since = t;
+      }
+    } else if (W[k]) {
+      let ok = true;
+      const cf = CF[k]!;
+      for (let j = 0; j < cf.length; j++) {
+        const o = H[cf[j]];
+        if (o.s !== 'R' || t - o.since < K.allRed) {
+          ok = false;
+          break;
+        }
+      }
+      if (ok && (k === 'M' || k === 'ML') && boxBusy(sim)) ok = false;
+      if (ok && k !== 'M' && mainBusy(sim)) ok = false;
+      if (ok && turnBusy(sim, k)) ok = false;
+      if (ok) {
+        h.s = 'G';
+        h.since = t;
+      }
+    }
+  }
+}
+
+/**
+ * Northbound left-turn arrow. Flashing yellow (yield) whenever northbound has a green ball. Green (protected) only in
+ * its own interval and only once the southbound signal has been red through the all-red time and every southbound
+ * vehicle that entered has actually left the conflict area.
+ */
+export function updateArrows(sim: Sim): void {
+  const S = sim.S;
+  const K = sim.K;
+  const H = S.heads;
+  const t = S.t;
+  const a = H.NLA;
+  const sbH = S.stage === 4 ? H.TS : H.XS;
+  let s: SignalState;
+  if (H.XN.s === 'G') {
+    const prot = (S.stage === 4 ? S.st4 : S.ph) === 'SWN' && !S.pre;
+    s = prot && (a.s === 'G' || (sbH.s === 'R' && t - sbH.since >= K.allRed && !sbConflict(sim))) ? 'G' : 'F';
+  } else s = H.XN.s === 'Y' ? 'Y' : 'R';
+  if (a.s !== s) {
+    a.s = s;
+    a.since = t;
+  }
+}

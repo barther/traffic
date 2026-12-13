@@ -1,0 +1,450 @@
+// Types for the simulation core.
+//
+// Field names follow the legacy engine exactly (S, K, heads, counters, perf ...). The migration is behavior-preserving
+// and the regression suite compares the full state object field by field with the original engine, so renaming
+// internal fields is deliberately left for a later, separately reviewed change. See docs/architecture/state.md for a
+// glossary of every field.
+
+/** Signal head state. 'F' (flashing yellow arrow) is used only by the northbound left arrow head NLA. */
+export type SignalState = 'G' | 'Y' | 'R' | 'F';
+
+/**
+ * Signal heads. M: US 78 through. ML: US 78 protected left arrows. XS/XN: southbound and northbound Sweetwater at
+ * US 78 (stages 1-3; XN also at stage 4). TS: southbound Sweetwater north of Temple (unified signal). TN: legacy
+ * northbound-at-Temple head (always green). TL/TR: Temple left and right (unified signal). NLA: northbound left arrow.
+ */
+export type HeadKey = 'M' | 'ML' | 'XS' | 'XN' | 'TS' | 'TN' | 'TL' | 'TR' | 'NLA';
+
+export interface Head {
+  s: SignalState;
+  since: number;
+}
+
+export type Heads = Record<HeadKey, Head>;
+
+/** Greens the controller wants this step (a controller decision, not yet an indication). */
+export type Wants = Partial<Record<HeadKey, number>>;
+
+export type VehicleTypeName = 'car' | 'moto' | 'bus' | 'su' | 'semi';
+
+export interface VehicleType {
+  /** Length, m. */
+  len: number;
+  /** Width, m. */
+  w: number;
+  /** Maximum acceleration, m/s². */
+  a: number;
+  /** First-in-line reaction time to the signal, s (scaled by the driver factor). */
+  react: number;
+  /** Queued reaction time to the vehicle ahead starting to move, s. */
+  follow: number;
+  /** Time gap kept behind a moving vehicle, s. */
+  tau: number;
+  /** Maximum speed, m/s. */
+  vmax: number;
+  /** Standstill gap to the vehicle ahead, m. */
+  gap: number;
+}
+
+/** A turning movement at US 78 (all positions in metres along the path). */
+export interface TurnDef {
+  stop: number;
+  end: number;
+  head: HeadKey;
+  to: string;
+  at: number;
+  lane: 'N' | 'S' | 'E' | 'W';
+  rr?: number;
+  perm?: number;
+  rtor?: number;
+  yieldSB?: number;
+}
+
+/** Where a vehicle switches from a through path onto a turn or a Temple path. */
+export interface SwitchDef {
+  from: string;
+  at: number;
+}
+
+export type TurnTable = Record<string, TurnDef | undefined>;
+export type SwitchTable = Record<string, SwitchDef | undefined>;
+
+export interface TrainConsist {
+  locos: number;
+  loco: number;
+  car: number;
+  cars: number;
+  gap: number;
+  east: number;
+  west: number;
+}
+
+/**
+ * Constants and plan parameters. Mutable: timing plans and study options write into it (as the legacy engine did).
+ * Units: seconds and metres along each path in model coordinates.
+ */
+export interface SimConstants {
+  dt: number;
+  yellow: number;
+  allRed: number;
+  mainMin: number;
+  swMin: number;
+  gap: number;
+  swMax: number;
+  carry: number;
+  clearGreen: number;
+  warn: number;
+  maxWait: number;
+  fbMin: number;
+  creep: number;
+  entryMin: number;
+  entryMax: number;
+  mainMax: number;
+  nlMax: number;
+  templeMax: number;
+  leftMax: number;
+  nbMax: number;
+  split: boolean;
+  noSBL: boolean;
+  nlProt: boolean;
+  gapLeft: number;
+  brake: number;
+  follow: number;
+  zoneStill: number;
+  faultClear: number;
+  tLine: number;
+  rrLine: number;
+  trkN: number;
+  trkS: number;
+  cN: number;
+  xLine: number;
+  boxN: number;
+  boxS: number;
+  blockAt: number;
+  bN: number;
+  bS: number;
+  aN: number;
+  aS: number;
+  nbLoop: number;
+  nbLine: number;
+  nbBoxEnd: number;
+  nbRR: number;
+  nbTrkA: number;
+  nbTrkB: number;
+  nbTLine: number;
+  nbClear: number;
+  tStop: number;
+  tlEnd: number;
+  tlMerge: number;
+  trEnd: number;
+  trMerge: number;
+  xEB: number;
+  xWB: number;
+  boxW: number;
+  W: number;
+  L: number;
+  train: TrainConsist;
+  // Plan options set by timing plans (undefined until a plan sets them, exactly as in the legacy engine).
+  noTW?: boolean;
+  noSL?: boolean;
+  twHold?: boolean;
+  /** No-turn-on-red rules of the unified signal; on unless explicitly false. */
+  ntor?: boolean;
+}
+
+/** A leader returned by leaderOf when the leading vehicle is on a different path (positions translated). */
+export interface LeaderStub {
+  x: number;
+  len: number;
+  v: number;
+  path: string;
+}
+
+export type Leader = Vehicle | LeaderStub;
+
+export interface Vehicle {
+  id: number;
+  path: string;
+  type: VehicleTypeName;
+  T: VehicleType;
+  len: number;
+  x: number;
+  v: number;
+  cautious: boolean;
+  mustStop: boolean;
+  dwell: number;
+  goAt: number | null;
+  turn: string;
+  stopped: number;
+  waitClear: number;
+  everStopped: boolean;
+  released: boolean;
+  second: boolean;
+  done: boolean;
+  onTrk: number;
+  blk: boolean;
+  missed: boolean;
+  tracked: boolean;
+  origin: string;
+  hue: number;
+  rf: number;
+  w: number;
+  hw: number;
+  st: number;
+  mt: number;
+  out: boolean;
+  grp: string;
+  app: string;
+  t0: number;
+  // Created lazily by the engine, exactly as in the legacy engine.
+  stall?: { x: number; until: number };
+  yk?: string;
+  ys?: boolean;
+  _ld?: number;
+  _lv?: number;
+  _L?: Leader | null;
+  _lead?: boolean;
+  rtT?: number;
+  zs?: number;
+  zflag?: boolean;
+  bs?: number;
+  bflag?: boolean;
+  heldCnt?: boolean;
+  crept?: boolean;
+  qg?: number;
+  from?: string;
+  nbDone?: boolean;
+  fx?: number;
+  us?: string;
+  toT?: boolean;
+  stopDone?: boolean;
+  stopT?: number;
+  headT?: number;
+}
+
+export interface AddOptions {
+  cautious?: boolean;
+  tracked?: boolean;
+  turn?: string;
+}
+
+/** An arrival waiting off the edge of the model (or about to enter). */
+export interface PendingArrival {
+  path: string;
+  t: number;
+  type: VehicleTypeName;
+  turn?: string;
+  toT?: boolean;
+  cautious?: boolean;
+  us?: string;
+  lr?: string;
+}
+
+export interface Train {
+  dir: number;
+  arriveAt: number;
+  len: number;
+  speed: number;
+  checked: boolean;
+}
+
+export interface Preempt {
+  start: number;
+  phase: 'xfer' | 'clear' | 'hold';
+  clearAt: number;
+}
+
+export interface ZoneHold {
+  where: string;
+  since: number;
+}
+
+export interface Calls {
+  c: boolean;
+  nb: boolean;
+  b: boolean;
+  a: boolean;
+  d: boolean;
+  e: boolean;
+  el: boolean;
+  wl: boolean;
+  nl: boolean;
+  fb: boolean;
+  recall: boolean;
+}
+
+export interface Counters {
+  served: number;
+  nbServed: number;
+  maxWait: number;
+  missed: number;
+  second: number;
+  blockages: number;
+  empty: number;
+  stood: number;
+  zoneSec: number;
+  turns: number;
+  boxSec: number;
+  boxStood: number;
+  held: number;
+  hard: number;
+  protBad: number;
+  unverified: number;
+  falseClear: number;
+}
+
+export interface LogEntry {
+  t: number;
+  text: string;
+  kind: string;
+}
+
+export interface ScriptEntry {
+  at: number;
+  fn: () => void;
+}
+
+export interface PhaseStat {
+  n: number;
+  served: number;
+  green: number;
+  unused: number;
+}
+
+export interface QueueEntry {
+  v: Vehicle;
+  i: number;
+  p: string;
+  t0: number;
+  m: number | null;
+  c: number | null;
+}
+
+export interface ArrowEvent {
+  v: Vehicle;
+  t0: number;
+  move: number | null;
+  cross: number | null;
+}
+
+export interface Perf {
+  wait: Record<string, number[]>;
+  head: Record<string, number>;
+  nl: { move: number | null; cross: number | null }[];
+  nlFail: number;
+  mlStart: number[][];
+  delay: Record<string, { n: number; s: number }>;
+  trip: Record<string, { n: number; s: number }>;
+  lastQ: QueueEntry[] | null;
+  hwSum: number;
+  hwN: number;
+  first: number[];
+  cur: string;
+  ag: boolean;
+  mg: boolean;
+  sg: boolean;
+  ev: ArrowEvent | null;
+  q: QueueEntry[] | null;
+  sbLast: number | null;
+  sbIdx: number;
+  sbT0: number;
+  gid: number;
+  ph: Record<string, PhaseStat>;
+}
+
+export type TestStatus = 'pass' | 'fail';
+
+/** A running acceptance test (scorecard). Optional fields are the per-test bookkeeping of the legacy checks. */
+export interface TestRun {
+  id: string;
+  t0: number;
+  done: boolean;
+  status: TestStatus | null;
+  note: string;
+  tr: Vehicle[];
+  vL?: Vehicle | null;
+  vR?: Vehicle | null;
+  vA?: Vehicle | null;
+  vN?: Vehicle | null;
+  vS?: Vehicle | null;
+  vT?: Vehicle | null;
+  yT?: number;
+  lag?: number;
+  held?: boolean;
+  where?: string;
+  main?: boolean;
+  freed?: number;
+  arm?: boolean;
+  [key: string]: unknown;
+}
+
+export interface Flags {
+  /** 0 none, 1 light synthetic, 2 heavy synthetic, 3 documented profile S.profile. */
+  traffic: number;
+  blocked: boolean;
+  fault: boolean;
+  external: boolean;
+}
+
+export interface SimState {
+  stage: number;
+  recallMin: number;
+  seed: number;
+  load: number;
+  profile: string;
+  flags: Flags;
+  t: number;
+  veh: Vehicle[];
+  pend: PendingArrival[];
+  nid: number;
+  ph: string;
+  st4: string;
+  next4: string;
+  stSince: number;
+  trains: Train[];
+  pre: Preempt | null;
+  preEndT: number | null;
+  halt: string | null;
+  test: TestRun | null;
+  alarm: boolean;
+  faultSince: number | null;
+  lastB: number;
+  lastExt: number;
+  lastA: number;
+  lastD: number;
+  lastE: number;
+  sw0: number;
+  callSB: boolean;
+  conflict: boolean;
+  tracked: Vehicle | null;
+  mainNeed: number;
+  swStart: number;
+  script: ScriptEntry[];
+  log: LogEntry[];
+  calls: Partial<Calls>;
+  trainDir: number;
+  counters: Counters;
+  zoneAlarm: boolean;
+  zoneHold: ZoneHold | null;
+  lastM: number;
+  cyc: { sw?: number; tem?: number };
+  swSince: number | null;
+  temSince: number | null;
+  next: Record<string, number>;
+  lastL: number;
+  phSince: number;
+  swEnd: number;
+  perf: Perf;
+  heads: Heads;
+}
+
+/** The engine context passed to every core function: state, constants, per-instance tables and random streams. */
+export interface Sim {
+  S: SimState;
+  K: SimConstants;
+  TYPES: Record<VehicleTypeName, VehicleType>;
+  TURN: TurnTable;
+  SWITCH: SwitchTable;
+  /** Random stream state by stream key (legacy RS). */
+  rs: Record<string, number>;
+}
