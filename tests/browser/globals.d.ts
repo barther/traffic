@@ -1,0 +1,11 @@
+// The page's test and debug hook (src/main.ts), as far as the browser tests read it.
+export {};
+
+declare global {
+  var sweetwater:
+    | {
+        sim: { S: { t: number; stage: number; veh: unknown[] } };
+        app: { renderer: 'webgl' | 'canvas' };
+      }
+    | undefined;
+}

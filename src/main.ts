@@ -1,0 +1,24 @@
+// Entry point of the interactive page: self-hosted fonts, the page stylesheet, then the app.
+import '@fontsource/overpass/400.css';
+import '@fontsource/overpass/600.css';
+import '@fontsource/overpass/700.css';
+import '@fontsource/overpass/800.css';
+import '@fontsource/overpass-mono/400.css';
+import '@fontsource/overpass-mono/600.css';
+import './styles/app.css';
+import { createApp, type App } from './app.ts';
+import type { Simulation } from './simulation/engine.ts';
+
+declare global {
+  /**
+   * Test and debug hook: the engine the page renders (`sim`, the same object, so its state can be read) and the app
+   * (`app.setPaused(true)` pauses exactly as the Pause button does; `app.driver.speed` is the playback speed). Used by
+   * the Playwright browser tests. Reading it changes nothing; writing to the simulation through it bypasses the page.
+   */
+  var sweetwater: { sim: Simulation; app: App } | undefined;
+}
+
+const root = document.querySelector<HTMLElement>('.wrap');
+if (!root) throw new Error('Page markup missing (.wrap)');
+const app = createApp(root);
+globalThis.sweetwater = { sim: app.sim, app };

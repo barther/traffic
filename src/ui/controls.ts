@@ -1,0 +1,233 @@
+// The page's controls (legacy setSpeed, syncControls, loneStart, chooseStage, send, applyPlan, PLAN_LIST and the
+// event handlers): stage buttons, pause, speed, restart, the halt box's restart, the send-vehicle and train buttons,
+// the traffic, demand and timing-plan menus, the blocked-exit and detector-failure checkboxes, the recall slider, the
+// camera-view and zoom buttons and the detection-overlay checkbox.
+//
+// These handlers are the user actions the legacy page performed on the engine (set the stage, add a vehicle or a
+// train, set a flag or a plan parameter); the simulation itself only advances in the frame loop (app.ts).
+import pagePlans from '../../data/timing/page-plans.json' with { type: 'json' };
+import type { FixedStepDriver } from '../simulation/clock.ts';
+import type { Simulation } from '../simulation/engine.ts';
+import type { AddOptions, VehicleTypeName } from '../simulation/types.ts';
+import { VIEW_NAMES } from '../rendering/three/camera.ts';
+import type { ThreeView } from '../rendering/three/render.ts';
+import type { Lookup } from './dom.ts';
+import type { Scorecard } from './scorecard.ts';
+
+/** A timing plan of the plan menu (data/timing/page-plans.json). */
+export interface PagePlan {
+  id: string;
+  name: string;
+  /** Maximum greens, s: US 78, southbound, northbound left (whole northbound phase when split), Temple, US 78 lefts. */
+  max: number[];
+  split: boolean;
+  noSBL?: boolean;
+  noSL?: boolean;
+  noTW?: boolean;
+  twHold?: boolean;
+  nlProt?: boolean;
+}
+
+export const PLAN_LIST: readonly PagePlan[] = pagePlans.plans;
+
+/**
+ * Applies a menu plan to the engine's constants, exactly as the legacy page did: K.swMax=Math.max(28,max[1]), and a
+ * plan that is not split sets K.nlMax and leaves K.nbMax as a previous split plan left it (legacy inventory items 3, 4).
+ */
+export function applyPlan(K: Simulation['K'], id: string): void {
+  let pl = PLAN_LIST[0];
+  for (let i = 0; i < PLAN_LIST.length; i++) if (PLAN_LIST[i].id === id) pl = PLAN_LIST[i];
+  K.mainMax = pl.max[0];
+  K.entryMax = pl.max[1];
+  K.swMax = Math.max(28, pl.max[1]);
+  if (pl.split) K.nbMax = pl.max[2];
+  else K.nlMax = pl.max[2];
+  K.templeMax = pl.max[3];
+  K.leftMax = pl.max[4];
+  K.split = !!pl.split;
+  K.noSBL = !!pl.noSBL;
+  K.noSL = !!pl.noSL;
+  K.noTW = !!pl.noTW;
+  K.twHold = !!pl.twHold;
+  K.nlProt = !!(pl.noSBL || pl.nlProt);
+}
+
+/** Display options shared by the controls and the renderers. */
+export interface ViewOptions {
+  /** Detection overlays on the map (legacy showOv). */
+  showOverlays: boolean;
+}
+
+export interface ControlsOptions {
+  $: Lookup;
+  sim: Simulation;
+  driver: FixedStepDriver;
+  scorecard: Scorecard;
+  view: ViewOptions;
+  /** The 3D view, once built (null while building it or when WebGL is unavailable). */
+  three: () => ThreeView | null;
+}
+
+export interface Controls {
+  setSpeed(n: number): void;
+  setPaused(paused: boolean): void;
+  syncControls(): void;
+  /** Adds the tracked southbound test car every stage starts with. */
+  loneStart(): void;
+  chooseStage(n: number): void;
+}
+
+const SPEEDS = [1, 4, 12];
+
+export function createControls(o: ControlsOptions): Controls {
+  const { $, sim, driver, scorecard, view } = o;
+  const S = sim.S;
+  const K = sim.K;
+
+  function setSpeed(n: number): void {
+    driver.speed = n;
+    SPEEDS.forEach((k) => {
+      $('speed-' + k).setAttribute('aria-pressed', k === n ? 'true' : 'false');
+    });
+  }
+  function setPaused(paused: boolean): void {
+    driver.paused = paused;
+    $('pause').textContent = paused ? 'Play' : 'Pause';
+  }
+  function syncControls(): void {
+    const st = S.stage;
+    for (let i = 1; i <= 4; i++) $('stage-' + i).setAttribute('aria-pressed', i === st ? 'true' : 'false');
+    $<HTMLButtonElement>('send-tl').disabled = st !== 4;
+    $<HTMLButtonElement>('send-tr').disabled = st !== 4;
+    $<HTMLInputElement>('fault').disabled = st < 3;
+    $('lbl-fault').classList.toggle('off', st < 3);
+    $<HTMLSelectElement>('traffic').value = S.flags.traffic === 3 ? 'p:' + S.profile : String(S.flags.traffic);
+    $<HTMLSelectElement>('load').value = String(S.load || 1);
+  }
+  function loneStart(): void {
+    sim.add('SB', 'car', { cautious: true, tracked: true });
+  }
+  function chooseStage(n: number): void {
+    scorecard.clearWatch();
+    sim.setStage(n);
+    loneStart();
+    syncControls();
+    scorecard.render();
+  }
+
+  [1, 2, 3, 4].forEach((n) => {
+    $('stage-' + n).addEventListener('click', () => {
+      chooseStage(n);
+    });
+  });
+  $('pause').addEventListener('click', () => {
+    setPaused(!driver.paused);
+  });
+  SPEEDS.forEach((n) => {
+    $('speed-' + n).addEventListener('click', () => {
+      setSpeed(n);
+    });
+  });
+  $('restart').addEventListener('click', () => {
+    chooseStage(S.stage);
+  });
+  $('halt-reset').addEventListener('click', () => {
+    chooseStage(S.stage);
+  });
+  function send(path: string, type: VehicleTypeName, opts?: AddOptions): void {
+    if (!sim.add(path, type, opts)) sim.log('No room to add that vehicle yet. Try again in a moment.', 'warn');
+  }
+  $('send-car').addEventListener('click', () => {
+    send('SB', 'car', { cautious: true, tracked: true });
+  });
+  $('send-moto').addEventListener('click', () => {
+    send('SB', 'moto', { cautious: true, tracked: true });
+  });
+  $('send-bus').addEventListener('click', () => {
+    send('SB', 'bus', { cautious: true, tracked: true });
+  });
+  $('send-nb').addEventListener('click', () => {
+    send('NB', 'car');
+  });
+  $('send-tl').addEventListener('click', () => {
+    send('TL', 'car');
+  });
+  $('send-tr').addEventListener('click', () => {
+    send('TR', 'car');
+  });
+  $('send-train').addEventListener('click', () => {
+    sim.addTrain(1);
+  });
+  $('send-train-w').addEventListener('click', () => {
+    sim.addTrain(-1);
+  });
+  const traffic = $<HTMLSelectElement>('traffic');
+  traffic.addEventListener('change', () => {
+    if (traffic.value.indexOf('p:') === 0) {
+      S.profile = traffic.value.slice(2);
+      S.flags.traffic = 3;
+    } else S.flags.traffic = +traffic.value;
+  });
+  const load = $<HTMLSelectElement>('load');
+  load.addEventListener('change', () => {
+    S.load = +load.value;
+  });
+  // Timing plans: maximum greens in seconds for US 78, southbound, northbound left (the whole northbound phase when
+  // split), Temple and US 78 lefts.
+  const plan = $<HTMLSelectElement>('plan');
+  {
+    let h = '';
+    for (let i = 0; i < PLAN_LIST.length; i++)
+      h += '<option value="' + PLAN_LIST[i].id + '">' + PLAN_LIST[i].name + '</option>';
+    plan.innerHTML = h;
+  }
+  plan.addEventListener('change', () => {
+    applyPlan(K, plan.value);
+    sim.log('Timing plan: ' + plan.options[plan.selectedIndex].text + '.', 'ok');
+  });
+  const block = $<HTMLInputElement>('block');
+  block.addEventListener('change', () => {
+    S.flags.blocked = block.checked;
+    sim.log(
+      block.checked ? 'Exit past US 78 is blocked.' : 'Exit past US 78 has cleared.',
+      block.checked ? 'warn' : 'ok',
+    );
+  });
+  const fault = $<HTMLInputElement>('fault');
+  fault.addEventListener('change', () => {
+    S.flags.fault = fault.checked;
+    sim.log(
+      fault.checked ? 'Upstream detection has failed.' : 'Upstream detection restored.',
+      fault.checked ? 'warn' : 'ok',
+    );
+  });
+  // The recall slider re-runs the stage 2 column of the scorecard, 250 ms after the last change.
+  let recT: ReturnType<typeof setTimeout> | undefined;
+  const recall = $<HTMLInputElement>('recall');
+  recall.addEventListener('input', () => {
+    S.recallMin = +recall.value;
+    $('recall-val').textContent = recall.value + ' s';
+    clearTimeout(recT);
+    recT = setTimeout(() => {
+      scorecard.schedule([2]);
+    }, 250);
+  });
+  VIEW_NAMES.forEach((k) => {
+    $('view-' + k).addEventListener('click', () => {
+      const three = o.three();
+      if (three) three.camera.setView(k);
+    });
+  });
+  const overlays = $<HTMLInputElement>('overlays');
+  overlays.addEventListener('change', () => {
+    view.showOverlays = overlays.checked;
+  });
+  $('zoom-in').addEventListener('click', () => {
+    o.three()?.camera.zoom(0.8);
+  });
+  $('zoom-out').addEventListener('click', () => {
+    o.three()?.camera.zoom(1.25);
+  });
+
+  return { setSpeed, setPaused, syncControls, loneStart, chooseStage };
+}
