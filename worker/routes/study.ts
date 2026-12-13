@@ -5,7 +5,7 @@ import trucks from '../../data/traffic/gdot-truck-percentages.json' with { type:
 import bestPlans from '../../data/timing/best-plans.json' with { type: 'json' };
 import sources from '../../data/reference/sources.json' with { type: 'json' };
 import { SIMULATION_VERSION } from '../../src/simulation/version.ts';
-import { DATASETS, INDEX } from '../data/published.ts';
+import { DATASETS, INDEX, findDataset } from '../data/published.ts';
 import { ApiError } from '../middleware/errors.ts';
 import { json } from '../middleware/headers.ts';
 import type { Handler } from '../types.ts';
@@ -13,11 +13,21 @@ import type { Handler } from '../types.ts';
 type Row = Record<string, unknown>;
 const mean = (v: unknown): number | null =>
   v && typeof v === 'object' && 'mean' in v ? (v as { mean: number | null }).mean : null;
-const etag = (s: string): string => `W/"${SIMULATION_VERSION}-${s}"`;
-const datasetTag = (id: string): string =>
-  String((DATASETS[id]?.provenance as { resultsSha256?: string })?.resultsSha256 ?? 'none').slice(0, 16);
 
 const CRITERION_LEAD_S = 90;
+
+/** The top-level notice on every response carrying simulated results (summary, results index, each dataset). */
+export const RESULTS_NOTICE =
+  'Simulated results from a model of the intersection, not field measurements. Geometry, railroad timing and calibration are unverified; see the known-issues document. Regression parity with the original model does not mean the engineering criteria are met.';
+
+/** The top-level notice on /api/study/profiles, which serves model inputs and timing plans found by the model. */
+export const PROFILES_NOTICE =
+  'Model inputs and model output, not field measurements or field signal settings. The design-hour volumes and truck percentages are the demand of the simulation model, digitized from the GDOT concept report (see volumesSources). The best plans are maximum-green timing plans found by searching the simulation model (see bestPlansBasis and bestPlansSources); they do not come from the GDOT report.';
+
+/** Source ids resolved through data/reference/sources.json; an id with no entry is returned with only its id. */
+const SOURCES = (sources as { sources: Record<string, Record<string, unknown>> }).sources;
+const resolveSources = (ids: readonly string[]): Record<string, unknown>[] =>
+  ids.map((id) => (Object.hasOwn(SOURCES, id) ? { id, ...SOURCES[id] } : { id }));
 
 /** Headline comparison per design hour from the published baseline: existing signal, detection pilot, unified signal. */
 function headline(): Row[] {
@@ -54,8 +64,7 @@ export const summary: Handler = ({ request }) => {
     request,
     {
       simulationVersion: SIMULATION_VERSION,
-      notice:
-        'Simulated results from a model of the intersection, not field measurements. Geometry, railroad timing and calibration are unverified; see the known-issues document. Regression parity with the original model does not mean the engineering criteria are met.',
+      notice: RESULTS_NOTICE,
       criteria: {
         leadVehicleWaitSeconds: CRITERION_LEAD_S,
         rowsMeetingLeadVehicleCriterion: rows.filter((r) => r.meetsLeadVehicleCriterion).length,
@@ -64,7 +73,7 @@ export const summary: Handler = ({ request }) => {
       datasets: INDEX.datasets,
       baseline: rows,
     },
-    { cache: 'revalidate', etag: etag(datasetTag('baseline')) },
+    { cache: 'revalidate' },
   );
 };
 
@@ -80,17 +89,27 @@ export const profiles: Handler = ({ request }) => {
       ] ?? null,
     bestPlansSearchedFor: (bestPlans.profileMap as Record<string, string>)[id] ?? null,
   }));
+  // The volumes (agency document) and the best plans (model output) each carry their own basis and sources, so the
+  // plans are never attributed to the report the volumes come from.
   return json(
     request,
     {
+      notice: PROFILES_NOTICE,
       units: 'vehicles per hour',
-      source: (sources as { sources: Record<string, unknown> }).sources[volumes.sources[0]] ?? volumes.sources[0],
-      description: volumes.description,
+      volumesDescription: volumes.description,
+      volumesSources: resolveSources(volumes.sources),
       truckPercentages: trucks,
       bestPlansNote: bestPlans.description,
+      bestPlansBasis: bestPlans.basis,
+      bestPlansSources: resolveSources(bestPlans.sources),
+      dataVersions: {
+        volumes: `${volumes.id}@${volumes.version}`,
+        truckPercentages: `${trucks.id}@${trucks.version}`,
+        bestPlans: `${bestPlans.id}@${bestPlans.version}`,
+      },
       profiles: out,
     },
-    { cache: 'revalidate', etag: etag(`profiles-${volumes.version}-${bestPlans.version}`) },
+    { cache: 'revalidate' },
   );
 };
 
@@ -98,12 +117,8 @@ const FILTERS = ['profile', 'stage', 'plan', 'tag', 'scenario', 'variant', 'load
 
 export const results: Handler = ({ request, url, params }) => {
   const id = params.id;
-  if (!id)
-    return json(request, INDEX, {
-      cache: 'revalidate',
-      etag: etag(`index-${INDEX.datasets.map((d) => d.id).join('.')}`),
-    });
-  const ds = DATASETS[id];
+  if (!id) return json(request, { notice: RESULTS_NOTICE, ...INDEX }, { cache: 'revalidate' });
+  const ds = findDataset(id);
   if (!ds)
     throw new ApiError(
       404,
@@ -120,8 +135,6 @@ export const results: Handler = ({ request, url, params }) => {
     }
   }
   const filtered = Object.keys(applied).length > 0;
-  return json(request, filtered ? { ...ds, filters: applied, rows } : ds, {
-    cache: 'revalidate',
-    etag: etag(`${id}-${datasetTag(id)}${filtered ? '-' + new URLSearchParams(applied).toString() : ''}`),
-  });
+  const out = { notice: RESULTS_NOTICE, ...ds };
+  return json(request, filtered ? { ...out, filters: applied, rows } : out, { cache: 'revalidate' });
 };

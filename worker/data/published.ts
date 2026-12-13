@@ -27,3 +27,10 @@ export const INDEX: PublishedIndex = index;
 export const DATASETS: Readonly<Record<string, PublishedDataset>> = Object.fromEntries(
   ([baseline, capacity, geometry, followup, rail, webster] as PublishedDataset[]).map((d) => [d.id, d]),
 );
+
+/**
+ * The published dataset with this id, or undefined. Only own properties count, so names inherited from
+ * Object.prototype (constructor, toString, __proto__ ...) are unknown datasets, not members of the object.
+ */
+export const findDataset = (id: string): PublishedDataset | undefined =>
+  Object.hasOwn(DATASETS, id) ? DATASETS[id] : undefined;

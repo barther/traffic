@@ -7,21 +7,33 @@ Object, queue or paid feature is used, and no route or custom domain is configur
 
 - **Static assets** (`dist/client`, from `npm run build`): the page, fingerprinted JavaScript, CSS and fonts under
   `/assets/`, `build-info.json` and `404.html`. The asset layer serves them directly; the Worker is not invoked for
-  them (`run_worker_first` is only `/api/*`). Source maps are built but not uploaded (`public/.assetsignore`).
+  them (`run_worker_first` is only `/api/*`). The page's source maps are built but not uploaded as assets
+  (`public/.assetsignore`); the Worker's own source maps go to Cloudflare for stack traces (`upload_source_maps`) and
+  are not served.
 - **`/api/*`** (`worker/index.ts`): read-only JSON.
 
-| Endpoint                     | Returns                                                                                                 |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------- |
-| `GET /api/health`            | `{status, environment, time}`, never cached                                                             |
-| `GET /api/version`           | app version, simulation version, legacy core hash, build timestamp, git commit (from `build-info.json`) |
-| `GET /api/study/summary`     | the model notice, the lead-vehicle criterion count and headline rows from the published baseline        |
-| `GET /api/study/profiles`    | every GDOT design hour: volumes by movement, truck percentages, best plans and sources                  |
-| `GET /api/study/results`     | the index of published datasets with their provenance                                                   |
-| `GET /api/study/results/:id` | one dataset; filter with `?profile=`, `stage=`, `plan=`, `tag=`, `scenario=`, `variant=`, `load=`       |
+| Endpoint                     | Returns                                                                                                                  |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
+| `GET /api/health`            | `{status, environment, time}`, never cached                                                                              |
+| `GET /api/version`           | app, simulation and build simulation versions, legacy core hash, build time, git commit, `gitDirty`, environment         |
+| `GET /api/study/summary`     | the model notice, the lead-vehicle criterion count, the dataset index and headline baseline rows                         |
+| `GET /api/study/profiles`    | a notice (model inputs and model output); every GDOT design hour's volumes by movement, truck percentages and best plans |
+| `GET /api/study/results`     | the model notice and the index of published datasets with their provenance                                               |
+| `GET /api/study/results/:id` | the model notice and one dataset; filter with `?profile=`, `stage=`, `plan=`, `tag=`, `scenario=`, `variant=`, `load=`   |
 
 The data are the curated datasets in `study/results/published/`, bundled into the Worker at build time
 (`worker/data/published.ts`). The Worker never runs a simulation; heavy computation stays in the browser or in the
 headless study runner.
+
+Every successful `/api/study/*` response has a top-level `notice` saying that it is model output (simulated results) or model
+input, not field measurements. Each dataset also keeps its own `provenance.note`. `/api/study/profiles` keeps the
+sources of the two kinds of data apart: `volumesSources` (the GDOT concept report the volumes were digitized from) and
+`bestPlansBasis` (`model-output`) with `bestPlansSources` (the timing search on the model), both resolved through
+`data/reference/sources.json`, so the timing plans are never attributed to the report. Dataset ids are looked up as own
+properties only, so a name such as `constructor` or `__proto__` is an unknown dataset (404).
+
+`gitDirty` is `true` when the build's working tree had changes to tracked files or untracked files that are not
+ignored, `false` when it was clean, and `null` only when git could not be run (`scripts/build/write-build-info.ts`).
 
 ## Headers
 
@@ -30,8 +42,14 @@ headless study runner.
   `Cross-Origin-Opener-Policy`, `Cross-Origin-Resource-Policy`, `X-Frame-Options: SAMEORIGIN` and HSTS. Static assets
   get them from `public/_headers`; API responses from `worker/middleware/headers.ts`. `tests/integration/worker.test.ts`
   checks the two lists match.
-- Caching: fingerprinted `/assets/*` are `immutable` for a year; the page, `build-info.json` and `/data/*` revalidate on
-  every load; API responses revalidate with ETags (`304` on a match), except `/api/health` (`no-store`).
+- Caching of static assets (`public/_headers`): fingerprinted `/assets/*` are `immutable` for a year; the page and
+  `build-info.json` revalidate on every load.
+- Caching of API responses (`json()` in `worker/middleware/headers.ts`): every successful response except
+  `/api/health` is `public, max-age=0, must-revalidate` with a weak ETag, `W/"<hash>"`, where the hash is the 64-bit
+  FNV-1a of the exact JSON text of the body. Any change to the body (data, provenance, the dataset index, a notice,
+  the Worker's own fields) changes the ETag; it identifies the body and is not a security measure. `If-None-Match` uses
+  weak comparison (`W/"x"` matches `"x"`), accepts a list of tags and `*`, and a match gets `304` with no body.
+  `/api/health` and error responses are `no-store` with no ETag.
 - Note: `_headers` applies to every response under a path, so a request for a missing file under `/assets/` returns
   the 404 page with the immutable cache header. Fingerprinted names are only referenced by the page of the same
   build, so this is not expected to matter.
@@ -58,7 +76,10 @@ npx wrangler dev     # Worker + static assets in the local Workers runtime, http
 
 `wrangler.jsonc` defines the default (development, `sweetwater-signal-study-dev`), `preview`
 (`sweetwater-signal-study-preview`, workers.dev and preview URLs) and `production` (`sweetwater-signal-study`,
-workers.dev only). They differ only in name and the `ENVIRONMENT` variable.
+workers.dev only). They differ in the Worker name, the `ENVIRONMENT` variable and `preview_urls` (`true` for preview,
+`false` for production; the default environment sets neither `workers_dev` nor `preview_urls`, so Wrangler's defaults
+apply). The rest of the configuration (entry point, compatibility date, static assets, `run_worker_first`,
+observability) is the same for all three.
 
 ## Deployment (not enabled)
 

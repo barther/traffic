@@ -14,18 +14,19 @@ if (!existsSync(out)) {
 }
 const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as { version: string };
 
+/** The trimmed output of a git command ('' when it prints nothing), or null when git fails or is not available. */
 function git(args: string[]): string | null {
   try {
-    return (
-      execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null
-    );
+    return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   } catch {
     return null;
   }
 }
 
-const commit = process.env.GITHUB_SHA || git(['rev-parse', 'HEAD']);
-const dirty = git(['status', '--porcelain']);
+const commit = process.env.GITHUB_SHA || git(['rev-parse', 'HEAD']) || null;
+// Any change to tracked files and any untracked file that is not ignored makes the tree dirty. Empty output means a
+// clean tree (false); null means git could not tell (not a repository, or git missing).
+const dirty = git(['status', '--porcelain', '--untracked-files=normal']);
 const info = {
   app: 'sweetwater',
   appVersion: pkg.version,
@@ -33,7 +34,7 @@ const info = {
   legacyCoreSha256: LEGACY_CORE_SHA256,
   buildTimestamp: new Date().toISOString(),
   gitCommit: commit,
-  gitDirty: dirty === null ? null : dirty.length > 0,
+  gitDirty: dirty === null ? null : dirty !== '',
 };
 writeFileSync(resolve(out, 'build-info.json'), JSON.stringify(info, null, 2) + '\n');
 console.log(

@@ -4,10 +4,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import worker from '../../worker/index.ts';
-import { SECURITY_HEADERS } from '../../worker/middleware/headers.ts';
+import { SECURITY_HEADERS, etagOf, ifNoneMatch, json } from '../../worker/middleware/headers.ts';
 import { DATASETS, INDEX } from '../../worker/data/published.ts';
+import { PROFILES_NOTICE, RESULTS_NOTICE } from '../../worker/routes/study.ts';
 import { SIMULATION_VERSION } from '../../src/simulation/version.ts';
 import type { Env } from '../../worker/types.ts';
+import sources from '../../data/reference/sources.json' with { type: 'json' };
 import { ROOT } from '../support/legacy.ts';
 
 const BUILD = {
@@ -47,22 +49,27 @@ describe('API', () => {
     expect(await body(r)).toMatchObject({ status: 'ok', environment: 'test' });
   });
 
-  it('GET /api/version reports build and simulation versions', async () => {
+  it('GET /api/version reports build and simulation versions, with an ETag', async () => {
     const r = await get('/api/version');
     expect(await body(r)).toMatchObject({
       appVersion: '9.9.9',
       simulationVersion: SIMULATION_VERSION,
       buildSimulationVersion: SIMULATION_VERSION,
       gitCommit: 'abc123',
+      gitDirty: false,
       buildTimestamp: BUILD.buildTimestamp,
     });
     expect(r.headers.get('Cache-Control')).toBe('public, max-age=0, must-revalidate');
+    const etag = r.headers.get('ETag');
+    expect(etag).toMatch(/^W\/"[0-9a-f]{16}"$/);
+    expect((await get('/api/version', { headers: { 'If-None-Match': etag! } })).status).toBe(304);
   });
 
   it('GET /api/study/summary serves precomputed results with the model notice', async () => {
     const j = await body(await get('/api/study/summary'));
     expect(j.simulationVersion).toBe(SIMULATION_VERSION);
-    expect(String(j.notice)).toMatch(/not field measurements/);
+    expect(j.notice).toBe(RESULTS_NOTICE);
+    expect(String(j.notice)).toMatch(/^Simulated results from a model\b.*not field measurements/);
     expect(j.datasets).toEqual(INDEX.datasets);
   });
 
@@ -83,34 +90,65 @@ describe('API', () => {
     ]);
   });
 
-  it('GET /api/study/results lists and serves datasets, with filters', async () => {
-    expect(await body(await get('/api/study/results'))).toEqual(INDEX);
-    const id = Object.keys(DATASETS)[0];
-    const all = await body(await get(`/api/study/results/${id}`));
-    expect((all.rows as unknown[]).length).toBe(DATASETS[id].rows.length);
+  it('GET /api/study/profiles labels the volumes and the best plans with their own basis and sources', async () => {
+    const j = await body(await get('/api/study/profiles'));
+    expect(j.notice).toBe(PROFILES_NOTICE);
+    expect(String(j.notice)).toMatch(/not field measurements/);
+    expect(j).not.toHaveProperty('source');
+    const ids = (s: unknown): string[] => (s as { id: string }[]).map((x) => x.id);
+    expect(ids(j.volumesSources)).toEqual(['gdot-concept-report']);
+    expect(j.volumesSources).toEqual([{ id: 'gdot-concept-report', ...sources.sources['gdot-concept-report'] }]);
+    expect(j.bestPlansBasis).toBe('model-output');
+    expect(ids(j.bestPlansSources)).toEqual(['legacy-timing-search']);
+    expect(j.bestPlansSources).toEqual([{ id: 'legacy-timing-search', ...sources.sources['legacy-timing-search'] }]);
+    expect((j.bestPlansSources as { kind: string }[]).every((x) => x.kind === 'model-output')).toBe(true);
+  });
+
+  it('GET /api/study/results lists and serves datasets with the model notice, with filters', async () => {
+    expect(await body(await get('/api/study/results'))).toEqual({ notice: RESULTS_NOTICE, ...INDEX });
+    for (const [id, ds] of Object.entries(DATASETS)) {
+      const all = await body(await get(`/api/study/results/${id}`));
+      expect(all).toEqual({ notice: RESULTS_NOTICE, ...ds });
+      expect((all.rows as unknown[]).length).toBe(ds.rows.length);
+    }
     const rail = await body(await get('/api/study/results/rail?stage=4'));
+    expect(rail.notice).toBe(RESULTS_NOTICE);
     expect((rail.rows as { stage: number }[]).every((r) => r.stage === 4)).toBe(true);
     expect(rail.filters).toEqual({ stage: '4' });
   });
 
-  it('answers If-None-Match with 304', async () => {
-    const r = await get('/api/study/results/rail');
-    const etag = r.headers.get('ETag');
-    expect(etag).toBeTruthy();
-    const c = await get('/api/study/results/rail', { headers: { 'If-None-Match': etag! } });
-    expect(c.status).toBe(304);
+  it('every /api/study response carries a top-level notice that it is model output or model input', async () => {
+    const paths = [
+      '/api/study/summary',
+      '/api/study/profiles',
+      '/api/study/results',
+      ...Object.keys(DATASETS).map((id) => `/api/study/results/${id}`),
+      '/api/study/results/baseline?stage=1',
+    ];
+    for (const p of paths) {
+      const notice = String((await body(await get(p))).notice);
+      expect(notice, p).toMatch(/\bmodel\b/);
+      expect(notice, p).toMatch(/not field measurements/);
+    }
   });
 
   it('HEAD returns headers without a body', async () => {
     const r = await get('/api/health', { method: 'HEAD' });
     expect(r.status).toBe(200);
     expect(await r.text()).toBe('');
+    const g = await get('/api/study/results/rail');
+    const h = await get('/api/study/results/rail', { method: 'HEAD' });
+    expect(h.status).toBe(200);
+    expect(h.headers.get('ETag')).toBe(g.headers.get('ETag'));
+    expect(await h.text()).toBe('');
   });
 
   it('structured errors: unknown endpoint, unknown dataset, method not allowed', async () => {
     const a = await get('/api/nope');
     expect(a.status).toBe(404);
     expect((await body(a)).error).toMatchObject({ status: 404, code: 'not_found' });
+    expect(a.headers.get('Cache-Control')).toBe('no-store');
+    expect(a.headers.get('ETag')).toBeNull();
     const b = await get('/api/study/results/nope');
     expect((await body(b)).error).toMatchObject({ code: 'unknown_dataset' });
     const c = await get('/api/health', { method: 'POST' });
@@ -119,10 +157,119 @@ describe('API', () => {
     expect(JSON.stringify(await body(c))).not.toMatch(/at .*\.ts/);
   });
 
+  it('names inherited from Object.prototype are unknown datasets, not members of the dataset table', async () => {
+    for (const id of ['constructor', '__proto__', 'toString', 'valueOf', 'hasOwnProperty', 'isPrototypeOf']) {
+      for (const q of ['', '?stage=1']) {
+        const r = await get(`/api/study/results/${id}${q}`);
+        expect(r.status, id + q).toBe(404);
+        expect((await body(r)).error, id + q).toMatchObject({ status: 404, code: 'unknown_dataset' });
+      }
+    }
+  });
+
   it('passes everything outside /api to the static assets', async () => {
     const r = await get('/');
     expect(r.status).toBe(200);
     expect(assetRequests).toContain('/');
+  });
+});
+
+describe('ETags and conditional requests', () => {
+  const REVALIDATED = [
+    '/api/version',
+    '/api/study/summary',
+    '/api/study/profiles',
+    '/api/study/results',
+    ...Object.keys(DATASETS).map((id) => `/api/study/results/${id}`),
+    '/api/study/results/rail?stage=4',
+  ];
+  const etagFor = async (path: string): Promise<string> => (await get(path)).headers.get('ETag')!;
+
+  it('every cacheable response has a weak ETag computed from its exact body; /api/health has none', async () => {
+    for (const p of REVALIDATED) {
+      const r = await get(p);
+      expect(r.headers.get('Cache-Control'), p).toBe('public, max-age=0, must-revalidate');
+      const etag = r.headers.get('ETag');
+      expect(etag, p).toMatch(/^W\/"[0-9a-f]{16}"$/);
+      expect(etag, p).toBe(etagOf(await r.text()));
+      expect(await etagFor(p), p).toBe(etag);
+    }
+    const h = await get('/api/health');
+    expect(h.headers.get('Cache-Control')).toBe('no-store');
+    expect(h.headers.get('ETag')).toBeNull();
+  });
+
+  it('different bodies give different ETags: filters, datasets, notices', async () => {
+    const tags = await Promise.all(REVALIDATED.map(etagFor));
+    expect(new Set(tags).size).toBe(tags.length);
+    const req = new Request('http://localhost/x');
+    const a = json(req, { notice: 'Simulated results from a model.', rows: [] }, { cache: 'revalidate' });
+    const b = json(req, { notice: 'Simulated results from a model!', rows: [] }, { cache: 'revalidate' });
+    const c = json(req, { notice: 'Simulated results from a model.', rows: [] }, { cache: 'revalidate' });
+    expect(a.headers.get('ETag')).not.toBe(b.headers.get('ETag'));
+    expect(a.headers.get('ETag')).toBe(c.headers.get('ETag'));
+  });
+
+  it('a change to a dataset provenance changes its ETag, though the rows are the same', async () => {
+    const prov = DATASETS.rail.provenance;
+    const before = await etagFor('/api/study/results/rail');
+    const filteredBefore = await etagFor('/api/study/results/rail?stage=4');
+    const saved = prov.gitCommit;
+    try {
+      prov.gitCommit = 'republished-from-another-commit';
+      const after = await etagFor('/api/study/results/rail');
+      expect(after).not.toBe(before);
+      expect(await etagFor('/api/study/results/rail?stage=4')).not.toBe(filteredBefore);
+      expect((await get('/api/study/results/rail', { headers: { 'If-None-Match': before } })).status).toBe(200);
+      expect((await get('/api/study/results/rail', { headers: { 'If-None-Match': after } })).status).toBe(304);
+    } finally {
+      prov.gitCommit = saved;
+    }
+    expect(await etagFor('/api/study/results/rail')).toBe(before);
+  });
+
+  it('a change to the published index changes the ETags of the index and the summary', async () => {
+    const entry = INDEX.datasets[0];
+    const index = await etagFor('/api/study/results');
+    const summary = await etagFor('/api/study/summary');
+    const saved = entry.completedAt;
+    try {
+      entry.completedAt = '2099-01-01T00:00:00.000Z';
+      expect(await etagFor('/api/study/results')).not.toBe(index);
+      expect(await etagFor('/api/study/summary')).not.toBe(summary);
+      const r = await get('/api/study/summary', { headers: { 'If-None-Match': summary } });
+      expect(r.status).toBe(200);
+    } finally {
+      entry.completedAt = saved;
+    }
+    expect(await etagFor('/api/study/results')).toBe(index);
+    expect(await etagFor('/api/study/summary')).toBe(summary);
+  });
+
+  it('If-None-Match uses weak comparison and accepts lists and *', async () => {
+    const path = '/api/study/results/rail';
+    const etag = await etagFor(path);
+    const strong = etag.replace(/^W\//, '');
+    const status = async (inm: string): Promise<number> =>
+      (await get(path, { headers: { 'If-None-Match': inm } })).status;
+    expect(await status(etag)).toBe(304);
+    expect(await status(strong)).toBe(304);
+    expect(await status(`"0000000000000000", ${etag}`)).toBe(304);
+    expect(await status(`W/"0000000000000000",${strong}`)).toBe(304);
+    expect(await status('*')).toBe(304);
+    expect(await status('"0000000000000000"')).toBe(200);
+    expect(await status('W/"0000000000000000", "1111111111111111"')).toBe(200);
+    expect(await status(etag.slice(3, -1))).toBe(200);
+    const r = await get(path, { headers: { 'If-None-Match': strong } });
+    expect(r.headers.get('ETag')).toBe(etag);
+    expect(await r.text()).toBe('');
+    expect(ifNoneMatch(null, etag)).toBe(false);
+    expect(ifNoneMatch(' * ', etag)).toBe(true);
+  });
+
+  it('If-None-Match never turns an error or an uncached response into 304', async () => {
+    expect((await get('/api/study/results/nope', { headers: { 'If-None-Match': '*' } })).status).toBe(404);
+    expect((await get('/api/health', { headers: { 'If-None-Match': '*' } })).status).toBe(200);
   });
 });
 

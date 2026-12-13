@@ -32,23 +32,65 @@ const CACHE: Record<CachePolicy, string> = {
   revalidate: 'public, max-age=0, must-revalidate',
 };
 
-/** A JSON response with security headers, a cache policy and an optional ETag (answering If-None-Match with 304). */
+const ENCODER = new TextEncoder();
+
+/**
+ * 64-bit FNV-1a of the UTF-8 bytes of a string, as 16 hex digits. Deterministic and synchronous; it identifies a
+ * response body for caching and is not a security measure. The 64-bit state is kept in two 32-bit halves so every
+ * intermediate value stays an exact integer in a double.
+ */
+export function fnv1a64(text: string): string {
+  let hi = 0xcbf29ce4;
+  let lo = 0x84222325;
+  for (const byte of ENCODER.encode(text)) {
+    lo ^= byte;
+    // Multiply by the FNV prime 2^40 + 0x1b3, modulo 2^64.
+    const low = (lo >>> 0) * 0x1b3;
+    hi = (hi * 0x1b3 + Math.floor(low / 0x100000000) + (lo << 8)) >>> 0;
+    lo = low >>> 0;
+  }
+  return hi.toString(16).padStart(8, '0') + lo.toString(16).padStart(8, '0');
+}
+
+/** The weak entity tag of a response body. */
+export const etagOf = (text: string): string => `W/"${fnv1a64(text)}"`;
+
+const opaque = (tag: string): string => tag.replace(/^W\//, '');
+
+/**
+ * Whether an If-None-Match header matches the current entity tag, by the weak comparison RFC 9110 (13.1.2) requires:
+ * W/"x" and "x" match. The header may list several tags; `*` matches any current representation.
+ */
+export function ifNoneMatch(header: string | null, etag: string): boolean {
+  if (header == null) return false;
+  if (header.trim() === '*') return true;
+  return (header.match(/(?:W\/)?"[^"]*"/g) ?? []).some((t) => opaque(t) === opaque(etag));
+}
+
+/**
+ * A JSON response with security headers and a cache policy. A `revalidate` response carries a weak ETag computed from
+ * the exact serialized body, so the tag changes whenever any byte of the body changes; a successful response whose
+ * tag matches If-None-Match is answered with 304. `no-store` responses (health, errors) carry no ETag.
+ */
 export function json(
   request: Request,
   body: unknown,
-  init: { status?: number; cache?: CachePolicy; etag?: string; headers?: Record<string, string> } = {},
+  init: { status?: number; cache?: CachePolicy; headers?: Record<string, string> } = {},
 ): Response {
+  const cache = init.cache ?? 'no-store';
+  const status = init.status ?? 200;
   const headers = new Headers({
     ...SECURITY_HEADERS,
     'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': CACHE[init.cache || 'no-store'],
+    'Cache-Control': CACHE[cache],
     ...init.headers,
   });
-  if (init.etag) {
-    headers.set('ETag', init.etag);
-    const inm = request.headers.get('If-None-Match');
-    if (inm && inm.split(',').some((t) => t.trim() === init.etag)) return new Response(null, { status: 304, headers });
-  }
   const text = JSON.stringify(body, null, 1);
-  return new Response(request.method === 'HEAD' ? null : text, { status: init.status || 200, headers });
+  if (cache === 'revalidate') {
+    const etag = etagOf(text);
+    headers.set('ETag', etag);
+    if (status >= 200 && status < 300 && ifNoneMatch(request.headers.get('If-None-Match'), etag))
+      return new Response(null, { status: 304, headers });
+  }
+  return new Response(request.method === 'HEAD' ? null : text, { status, headers });
 }
