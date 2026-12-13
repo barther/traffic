@@ -2,6 +2,50 @@
  "description": "Curated study results served by the site (/api/study/*). Each dataset records how it was produced.",
  "datasets": [
   {
+   "id": "baseline",
+   "title": "Baseline: existing signal, detection pilot and unified signal, every design hour",
+   "file": "study/results/published/baseline.json",
+   "rows": 38,
+   "executed": true,
+   "engine": "migrated TypeScript engine (src/simulation)",
+   "simulationVersion": "1.0.0",
+   "gitCommit": "d65e64b3f3a298b64d241c0c37ae6f70d6bd22e9",
+   "completedAt": "2026-12-13T20:58:10.827Z",
+   "comparisons": [
+    {
+     "with": "study/results/archive/2026-12-december-study/final.jsonl",
+     "matched": 38,
+     "identical": 38,
+     "identicalExceptAddedFields": 0,
+     "differing": 0,
+     "onlyHere": 0,
+     "onlyThere": 0
+    }
+   ]
+  },
+  {
+   "id": "capacity",
+   "title": "Capacity: demand multiplier 0.5 to 1.5",
+   "file": "study/results/published/capacity.json",
+   "rows": 60,
+   "executed": true,
+   "engine": "migrated TypeScript engine (src/simulation)",
+   "simulationVersion": "1.0.0",
+   "gitCommit": "d65e64b3f3a298b64d241c0c37ae6f70d6bd22e9",
+   "completedAt": "2026-12-13T20:46:51.984Z",
+   "comparisons": [
+    {
+     "with": "study/results/archive/2026-12-december-study/capacity.jsonl",
+     "matched": 60,
+     "identical": 60,
+     "identicalExceptAddedFields": 0,
+     "differing": 0,
+     "onlyHere": 0,
+     "onlyThere": 0
+    }
+   ]
+  },
+  {
    "id": "followup",
    "title": "Follow-up timing questions",
    "file": "study/results/published/followup.json",
@@ -38,6 +82,28 @@
      "differing": 0,
      "onlyHere": 15,
      "onlyThere": 0
+    }
+   ]
+  },
+  {
+   "id": "geometry",
+   "title": "Geometry sensitivity: westbound left bay and track position",
+   "file": "study/results/published/geometry.json",
+   "rows": 22,
+   "executed": true,
+   "engine": "migrated TypeScript engine (src/simulation)",
+   "simulationVersion": "1.0.0",
+   "gitCommit": "61c77a5cc6793275ea2da206208e5efbcc8290cb",
+   "completedAt": "2026-12-13T20:38:12.691Z",
+   "comparisons": [
+    {
+     "with": "study/results/archive/2026-12-december-study/x.jsonl",
+     "matched": 22,
+     "identical": 22,
+     "identicalExceptAddedFields": 0,
+     "differing": 0,
+     "onlyHere": 0,
+     "onlyThere": 8
     }
    ]
   },

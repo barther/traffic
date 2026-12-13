@@ -38,7 +38,7 @@ Every item below was executed in this environment (Node 22, Linux, 4 cores).
 | geometry | `x.jsonl`                           | 22 of 22 identical                                       |
 | capacity | `capacity.jsonl`                    | 60 of 60 identical                                       |
 | webster  | `webster.json`                      | 20 of 20 identical                                       |
-| baseline | `final.jsonl`                       | pending (running)                                        |
+| baseline | `final.jsonl`                       | 38 of 38 identical                                       |
 
 - A batch stopped with `--max-runs` and resumed gives byte-identical results to an uninterrupted run on a different
   number of threads; an existing output directory is refused.

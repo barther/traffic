@@ -44,16 +44,17 @@ Recorded for the migration (commit history of this branch):
 - Archive reproduction through the new command line (`node study/cli.ts <command>`), compared row by row with the
   archived December 2026 results (`study/results/archive/2026-12-december-study`):
 
-| Archive file                    | Rows        | Result                                                                                              |
-| ------------------------------- | ----------- | --------------------------------------------------------------------------------------------------- |
-| `rail.json`                     | 18          | 18 identical                                                                                        |
-| `x.jsonl` (bay, shift, short)   | 30          | 30 identical                                                                                        |
-| `left.jsonl`                    | 8           | 8 identical except fields added to the study output since (`tag`, `wlBay`, `trackShift`, `leadGrp`) |
-| `tw.jsonl`                      | 5           | 5 identical except the same added fields                                                            |
-| `webster.json`                  | 20          | 20 identical                                                                                        |
-| `best.json`                     | 12 rankings | ranking the archived grid reproduces it exactly                                                     |
-| `final.jsonl`, `capacity.jsonl` | 38, 60      | see the published datasets' `comparisons` (`study/results/published/index.json`)                    |
-| `grid.jsonl`                    | 336         | not expected to match: the grid predates later model corrections (KI-18)                            |
+| Archive file                  | Rows        | Result                                                                                              |
+| ----------------------------- | ----------- | --------------------------------------------------------------------------------------------------- |
+| `rail.json`                   | 18          | 18 identical                                                                                        |
+| `x.jsonl` (bay, shift, short) | 30          | 30 identical                                                                                        |
+| `left.jsonl`                  | 8           | 8 identical except fields added to the study output since (`tag`, `wlBay`, `trackShift`, `leadGrp`) |
+| `tw.jsonl`                    | 5           | 5 identical except the same added fields                                                            |
+| `webster.json`                | 20          | 20 identical                                                                                        |
+| `best.json`                   | 12 rankings | ranking the archived grid reproduces it exactly                                                     |
+| `final.jsonl`                 | 38          | 38 identical                                                                                        |
+| `capacity.jsonl`              | 60          | 60 identical                                                                                        |
+| `grid.jsonl`                  | 336         | not expected to match: the grid predates later model corrections (KI-18)                            |
 
 The legacy engine itself reproduced `final`, `capacity`, `x`, `rail`, `left` and `tw` exactly before the migration
 (`archive-reproduction.json`), and the migrated engine reproduces the legacy engine, so both paths agree.

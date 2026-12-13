@@ -2,6 +2,9 @@
 // (written by `node study/cli.ts publish`). Add an import here when a dataset is published;
 // tests/integration/worker.test.ts fails if a published file is missing from this list.
 import index from '../../study/results/published/index.json' with { type: 'json' };
+import baseline from '../../study/results/published/baseline.json' with { type: 'json' };
+import capacity from '../../study/results/published/capacity.json' with { type: 'json' };
+import geometry from '../../study/results/published/geometry.json' with { type: 'json' };
 import followup from '../../study/results/published/followup.json' with { type: 'json' };
 import rail from '../../study/results/published/rail.json' with { type: 'json' };
 import webster from '../../study/results/published/webster.json' with { type: 'json' };
@@ -22,5 +25,5 @@ export interface PublishedIndex {
 export const INDEX: PublishedIndex = index;
 
 export const DATASETS: Readonly<Record<string, PublishedDataset>> = Object.fromEntries(
-  ([followup, rail, webster] as PublishedDataset[]).map((d) => [d.id, d]),
+  ([baseline, capacity, geometry, followup, rail, webster] as PublishedDataset[]).map((d) => [d.id, d]),
 );
