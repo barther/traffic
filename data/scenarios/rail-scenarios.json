@@ -1,6 +1,6 @@
 {
   "$comment": "Railroad and failure scenarios of the study rail command, verbatim from the legacy study script (legacy/sweetwater-study.js). Event times are seconds after the warm-up. Every run gets its own copy of the events. The repeating block scenario is written out in full (24 cycles of 45 s blocked in every 150 s).",
-  "basis": "legacy-model",
+  "basis": "assumed",
   "sources": ["legacy-model"],
   "scenarios": [
     {
