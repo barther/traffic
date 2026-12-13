@@ -1,0 +1,9 @@
+{
+  // Browser Web Worker (not a Cloudflare Worker): runs scorecard tests off the main thread.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022", "WebWorker"],
+    "types": ["vite/client"]
+  },
+  "include": ["./**/*.ts", "../simulation/**/*.ts", "../signals/**/*.ts", "../geometry/**/*.ts", "../shared/**/*.ts", "../../data/**/*.json"]
+}

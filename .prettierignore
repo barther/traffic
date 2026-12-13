@@ -1,0 +1,14 @@
+# Immutable or generated content: never reformat.
+legacy/
+dist/
+coverage/
+node_modules/
+package-lock.json
+study/results/
+tests/regression/baselines/
+test-results/
+playwright-report/
+.wrangler/
+# Verbatim content carried over from the legacy page.
+src/ui/study/*.html
+data/reference/

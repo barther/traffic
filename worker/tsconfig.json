@@ -1,0 +1,9 @@
+{
+  // Cloudflare Worker (server side, not a browser Web Worker).
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": ["@cloudflare/workers-types"]
+  },
+  "include": ["./**/*.ts", "../src/simulation/version.ts", "../data/**/*.json", "../study/results/published/*.json"]
+}
