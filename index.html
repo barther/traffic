@@ -12,10 +12,11 @@
 <body>
 <!--
   The page shell. The interactive markup below is the legacy page's (legacy/sweetwater-signal-demo.html, lines 168 to
-  292) unchanged: same element ids, classes and text. The two <template> elements are mount points: src/ui/study/
-  replaces them with the study findings (src/ui/study/findings.html) and the assumptions block
-  (src/ui/study/assumptions.html), so the panels sit directly in .wrap exactly as they did in the legacy page.
-  Everything else is wired up by src/main.ts. No inline scripts, no style attributes, no external URLs.
+  292) unchanged: same element ids, classes and text. The two <template> elements are mount points: the build
+  (vite.config.ts, studyContent) replaces them with the study findings (src/ui/study/findings.html) and the
+  assumptions block (src/ui/study/assumptions.html), so the panels sit directly in .wrap as static HTML exactly as
+  they did in the legacy page. Everything else is wired up by src/main.ts. No inline scripts, no style attributes, no
+  external URLs.
 -->
 <div class="wrap">
   <header>

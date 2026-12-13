@@ -72,6 +72,17 @@ test.describe('the page', () => {
       for (const [id, r] of Object.entries(tests)) if (r.status !== 'na') (want[s] ??= {})[id] = r.status;
     expect(got).toEqual(want);
   });
+
+  // KI-23, kept from the legacy page on purpose: in the "Performance in this run" list the first value's long
+  // unbroken text takes the whole width of the `auto` column, so the label column is 0 px wide and the labels wrap one
+  // word per line (the legacy page renders the same at 1400 px). Fixing the layout is a separate change; this fails
+  // when it lands.
+  test('KI-23: the performance list label column collapses, as in the legacy page', async ({ page }) => {
+    await page.goto('/');
+    await page.waitForFunction(() => (globalThis.sweetwater?.sim.S.t ?? 0) > 5);
+    const columns = await page.locator('#kv').evaluate((e) => getComputedStyle(e).gridTemplateColumns);
+    expect(columns.split(' ')[0]).toBe('0px');
+  });
 });
 
 test('the API answers when the page is served by the Cloudflare Worker', async ({ request }) => {

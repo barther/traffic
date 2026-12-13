@@ -14,7 +14,7 @@ import { createControls, type ViewOptions } from './ui/controls.ts';
 import { Dashboard } from './ui/dashboard.ts';
 import { lookup } from './ui/dom.ts';
 import { Scorecard } from './ui/scorecard.ts';
-import { mountStudy, wireCsvCopy } from './ui/study/study.ts';
+import { wireCsvCopy } from './ui/study/study.ts';
 
 export interface App {
   /** The engine the page renders and controls. */
@@ -31,7 +31,6 @@ export interface App {
 /** Wires the page inside root (the element holding the page markup) and starts it. */
 export function createApp(root: HTMLElement): App {
   const doc = root.ownerDocument;
-  mountStudy(root);
   const $ = lookup(root);
   const sim = createSim();
   const S = sim.S;

@@ -38,6 +38,7 @@ How the issues are tested:
 | KI-20 | The scorecard and a watched test can disagree after a timing plan is chosen                                                                                                   | Preserved quirk     | `tests/regression/traces.test.ts`                    |
 | KI-21 | The unified signal as proposed (southbound lefts allowed) does not keep its track clearance zone clear                                                                        | Engineering failure | `tests/safety/baseline.test.ts`                      |
 | KI-22 | The drawn crossing gate arms come down 2 s after the engine counts the gates as down                                                                                          | Preserved defect    | `tests/regression/known-defects.test.ts`             |
+| KI-23 | The label column of the "Performance in this run" list collapses, so its labels wrap one word per line                                                                        | Preserved quirk     | `tests/browser/smoke.spec.ts`                        |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -229,3 +230,13 @@ treats them as down. The drawn timing is also fixed in code: changing the gate d
 moves the engine's gates and not the drawing. It affects only what the page shows, never a simulated result.
 `tests/regression/known-defects.test.ts` demonstrates it at every stage and checks that the legacy page carries both
 rules. Making the drawing follow `gateOn()` is a display change for its own reviewed commit.
+
+## KI-23: the performance list's labels wrap one word per line
+
+The "Performance in this run" panel lays out its list as two grid columns, `minmax(0,1fr) auto`
+(`src/styles/app.css`, from the legacy page). The first value, the delay and level of service of every approach, is
+one long line that does not wrap, so the `auto` column takes the whole width and the label column is 0 px wide: the
+labels overflow and wrap one word per line, the first one over that value. Both legacy pages render it this way at
+every width tested (390, 1024, 1280, 1400 and 1920 px; at 768 px the panel is wide enough). The values are correct;
+only the layout is hard to read. The migration keeps it for visual parity; `tests/browser/smoke.spec.ts` demonstrates
+it. Fixing the layout is a separate change.

@@ -1,26 +1,11 @@
 // The static engineering content below the simulator: the study findings (findings.html) and the model's assumptions
-// (assumptions.html), kept as separate files so engineering content stays apart from the application shell. Both are
-// the legacy page's markup; the only change is that the findings' inline style attributes became classes
+// (assumptions.html). They are kept as separate files so engineering content stays apart from the application shell,
+// and the build writes them into index.html in place of its two <template> mount points (vite.config.ts,
+// studyContent), so they are plain HTML in the page and read without JavaScript, as in the legacy page. Both are the
+// legacy page's markup; the only change is that the findings' inline style attributes became classes
 // (src/styles/app.css, part 3), because the page's Content-Security-Policy blocks style attributes.
 //
-// The two <template> mount points in index.html are replaced by the content itself, so the panels sit directly in
-// .wrap and keep its spacing, as they did in the legacy page. Also wires the results table's "Copy as CSV" button.
-import findingsHtml from './findings.html?raw';
-import assumptionsHtml from './assumptions.html?raw';
-
-function replaceMount(root: ParentNode, id: string, html: string): void {
-  const mount = root.querySelector('#' + id);
-  if (!mount) throw new Error('Missing mount point #' + id);
-  const t = document.createElement('template');
-  t.innerHTML = html;
-  mount.replaceWith(t.content);
-}
-
-/** Inserts the study findings and the assumptions block. */
-export function mountStudy(root: HTMLElement): void {
-  replaceMount(root, 'study-findings', findingsHtml);
-  replaceMount(root, 'study-assumptions', assumptionsHtml);
-}
+// The page script only wires the results table's "Copy as CSV" button.
 
 /** "Copy as CSV": copies the results table, or selects it for a manual copy if the clipboard is unavailable. */
 export function wireCsvCopy(root: HTMLElement): void {
