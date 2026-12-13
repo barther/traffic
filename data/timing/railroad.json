@@ -1,7 +1,8 @@
 {
   "id": "railroad",
-  "version": "1.0.0",
-  "description": "Railroad preemption and train assumptions. The train figures were reported by the requester; the number of locomotives and the gap between units are modelling assumptions. Not verified against railroad or crossing-equipment records.",
+  "version": "1.0.1",
+  "description": "Railroad preemption and train assumptions. The train consist and speeds were reported by the requester (basis 'reported'); the number of locomotives, the gap between units and the preemption warning and gate times are modelling assumptions. Not verified against railroad or crossing-equipment records.",
+  "sources": ["requester-report", "legacy-model"],
   "parameters": {
     "warn": {
       "value": 28,
@@ -37,18 +38,18 @@
     "loco": {
       "value": 22.86,
       "unit": "m",
-      "basis": "measured",
+      "basis": "reported",
       "sources": ["requester-report"],
       "description": "Locomotive length (75 ft)"
     },
     "car": {
       "value": 15.24,
       "unit": "m",
-      "basis": "measured",
+      "basis": "reported",
       "sources": ["requester-report"],
       "description": "Car length (50 ft)"
     },
-    "cars": { "value": 115, "basis": "measured", "sources": ["requester-report"], "description": "Cars per train" },
+    "cars": { "value": 115, "basis": "reported", "sources": ["requester-report"], "description": "Cars per train" },
     "gap": {
       "value": 1.5,
       "unit": "m",
@@ -59,14 +60,14 @@
     "east": {
       "value": 18.8,
       "unit": "m/s",
-      "basis": "measured",
+      "basis": "reported",
       "sources": ["requester-report"],
       "description": "Eastbound speed (42 mph)"
     },
     "west": {
       "value": 11.2,
       "unit": "m/s",
-      "basis": "measured",
+      "basis": "reported",
       "sources": ["requester-report"],
       "description": "Westbound speed on the grade (25 mph)"
     }

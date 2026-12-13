@@ -1,7 +1,8 @@
 {
   "id": "driver-behavior",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Driver behaviour parameters of the legacy model. Not calibrated to this site.",
+  "sources": ["legacy-model", "hcm-default"],
   "parameters": {
     "gapLeft": {
       "value": 4.5,

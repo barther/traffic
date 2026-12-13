@@ -1,13 +1,41 @@
 # Assumptions
 
-Every engineering input of the model lives in `data/`, separate from the code, with its provenance. The generated
-[assumption register](register.md) lists each value with its unit, condition, basis, confidence and sources, and
-`tests/unit/provenance.test.ts` fails if the register falls behind the data or if a value cites an unknown source or
-an unknown basis.
+The engineering inputs of the model (geometry, controller defaults, railroad timing, demand, vehicle and driver
+parameters, timing plans and scenarios) live in `data/`, separate from the code, with their provenance. The generated
+[assumption register](register.md) lists every value that records its own provenance, and the file-level provenance
+of every data file.
+
+Some numbers the legacy engine wrote as literals inside its rules are still in code, for example the 4 s minimum
+green of the US 78 and northbound left-turn arrows and the 2 s gap of the northbound left arrow
+(`src/signals/controller.ts`). The positions among them are named in `fixedPoints` of the geometry data (KI-16).
 
 Nothing in this repository has been measured in the field. "Measured" means read from a document or drawing at a
-stated scale; most geometry is "estimated" (traced from imagery or a concept drawing) and most controller and driver
-values are "assumed" (model values with no source value).
+stated scale; "reported" means stated by a person (the train consist and speeds); most geometry is "estimated"
+(traced from imagery or a concept drawing, or placed by judgment) and most controller and driver values are
+"assumed" (model values with no source value). The vocabularies are in `data/reference/sources.json`.
+
+## What each file records
+
+Not every file records the same provenance. This is what each records:
+
+| File                                                                                                                                                                                               | Recorded for each value                                                                                                                                                                                                 | Recorded for the whole file   |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+| `data/geometry/model-geometry.json`                                                                                                                                                                | Every parameter, arc, turn, switch point and fixed point: unit, condition, basis, confidence and sources                                                                                                                | sources                       |
+| `data/timing/controller-defaults.json`                                                                                                                                                             | Every parameter and the time step: basis, confidence and sources; unit where the value has one; condition only for the time step (`model`) and for parameters of the detection pilot or the unified signal (`proposed`) | sources                       |
+| `data/timing/railroad.json`                                                                                                                                                                        | Every parameter and train figure: basis and sources; unit where the value has one                                                                                                                                       | sources                       |
+| `data/traffic/driver-behavior.json`                                                                                                                                                                | Every parameter: unit, basis and sources                                                                                                                                                                                | sources                       |
+| `data/reference/gdot-no-build-delay.json`                                                                                                                                                          | The GDOT column (condition, basis `measured`, confidence, sources) and the model column (basis `model-output`, sources), each as a whole                                                                                | sources                       |
+| `data/timing/best-plans.json`, `data/timing/page-plans.json`                                                                                                                                       | Nothing                                                                                                                                                                                                                 | basis `model-output`, sources |
+| `data/scenarios/rail-scenarios.json`                                                                                                                                                               | Nothing                                                                                                                                                                                                                 | basis `assumed`, sources      |
+| `data/timing/study-plans.json`, `data/traffic/gdot-design-hour-volumes.json`, `data/traffic/gdot-truck-percentages.json`, `data/traffic/synthetic-streams.json`, `data/traffic/vehicle-types.json` | Nothing                                                                                                                                                                                                                 | sources                       |
+
+`tests/unit/provenance.test.ts` requires file-level sources in every data file, and a basis and sources on every object
+in `data/geometry`, `data/timing` and `data/traffic` that holds a `value` or a position (`stop`, `at`); it fails if a
+file in those directories other than the ones marked "Nothing" above comes to rely on file-level provenance alone. It
+requires all five fields on every geometry entry and a confidence on every controller default. It also checks that every
+basis and condition is a term of the vocabulary, that every cited source is in the registry, that "measured" is used
+only for values read from an agency document or drawing, that values only a person reported are "reported", that values
+taken from model output are "model-output", and that the register is current.
 
 ## Where the inputs are
 
@@ -25,7 +53,7 @@ values are "assumed" (model values with no source value).
 | `data/traffic/vehicle-types.json`            | Vehicle classes and their performance                                                                                  |
 | `data/traffic/driver-behavior.json`          | Gap acceptance, braking, creep and other driver parameters                                                             |
 | `data/scenarios/rail-scenarios.json`         | Railroad and failure scenarios (trains, stalls, blockages, detector failure)                                           |
-| `data/reference/gdot-no-build-delay.json`    | GDOT no-build delays per approach, used only for comparison                                                            |
+| `data/reference/gdot-no-build-delay.json`    | GDOT no-build delays per approach and the findings report's model column, used only for comparison                     |
 | `data/reference/sources.json`                | The source registry and the basis and condition vocabularies                                                           |
 
 The engine reads these through `src/simulation/parameters.ts`; `tests/unit/parameters.test.ts` proves the values

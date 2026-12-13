@@ -9,7 +9,7 @@ proven and what was verified.
 between its `/*CORE-START*/` and `/*CORE-END*/` markers (SHA-256 `bf0256c6...`), with a CommonJS export added after
 it. The original page and study script ran this text through `new Function`; the frozen copy lets tests run it as an
 ordinary module. `tests/regression/legacy-integrity.test.ts` checks it is still the page's exact core and that every
-preserved file matches `legacy/CHECKSUMS.sha256`.
+preserved file matches `legacy/CHECKSUMS.sha256`. It runs in `npm test` and in CI's regression job.
 
 ## Baselines
 
@@ -42,7 +42,9 @@ Recorded for the migration (commit history of this branch):
 
 - Regression suite: 207 tests, all identical to the legacy engine.
 - Archive reproduction through the new command line (`node study/cli.ts <command>`), compared row by row with the
-  archived December 2026 results (`study/results/archive/2026-12-december-study`):
+  archived December 2026 results (`study/results/archive/2026-12-december-study`). This was run once and is not part
+  of the test suite, which reads only `best.json` from the archive (the ranking); each published dataset records its
+  own comparison with the archive in `provenance.comparisons`:
 
 | Archive file                  | Rows        | Result                                                                                              |
 | ----------------------------- | ----------- | --------------------------------------------------------------------------------------------------- |

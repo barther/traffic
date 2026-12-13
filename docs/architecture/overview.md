@@ -25,7 +25,7 @@ a thin host around it.
 
 | Layer              | Path                                   | Responsibility                                                                                                     | May depend on                    |
 | ------------------ | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | -------------------------------- |
-| Data               | `data/`                                | Every engineering value with units, basis, confidence and sources                                                  | nothing                          |
+| Data               | `data/`                                | Engineering inputs with their provenance (what each file records: `docs/assumptions/README.md`)                    | nothing                          |
 | Simulation         | `src/simulation/`                      | State, demand and arrival streams, routing, detection, driver behaviour, kinematics, metrics, scorecard tests      | data, signals                    |
 | Signals            | `src/signals/`                         | Controller decisions, phases, clearance, preemption, head indications, movement permissions, displayed indications | simulation types                 |
 | Geometry           | `src/geometry/`                        | Model coordinates to drawing coordinates and paths, shared by both renderers                                       | data                             |

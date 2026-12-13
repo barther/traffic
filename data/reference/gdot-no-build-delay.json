@@ -1,23 +1,32 @@
 {
   "id": "gdot-no-build-delay",
-  "version": "1.0.0",
-  "description": "No-build average delay per vehicle (s) and level of service by approach from the GDOT concept report's capacity analysis, as transcribed in the legacy findings report (legacy/Sweetwater Road unified signal feasibility findings.md, 'Existing signal: model against the GDOT capacity table'). Used for comparison only: the report gives no signal timings, phasing or detection, and does not name its software.",
-  "sources": ["gdot-concept-report", "requester-report"],
-  "basis": "measured",
-  "confidence": "medium",
-  "verification": "Transcribed from the findings report table, which cites PDF page 57 of the concept report. Not re-checked against the PDF during the migration.",
+  "version": "1.1.0",
+  "description": "No-build average delay per vehicle (s) and level of service by approach from the GDOT concept report's capacity analysis, as transcribed in the legacy findings report (legacy/Sweetwater Road unified signal feasibility findings.md, 'Existing signal: model against the GDOT capacity table'), together with the model column of the same table. Used for comparison only: the report gives no signal timings, phasing or detection, and does not name its software. The two parts have different provenance: gdot is read from an agency document, modelAsReported is simulated output of the legacy model. Version 1.1.0 separated their provenance and moved each part's figures under 'hours'; no figure changed.",
+  "sources": ["gdot-concept-report", "legacy-findings-report"],
   "approachMap": { "Eastbound US 78": "EB", "Westbound US 78": "WB", "Northbound Sweetwater": "NB", "Southbound Sweetwater": "SB", "Temple Street (stop sign)": "Temple", "US 78 intersection": "delayInt" },
   "gdot": {
-    "2023AM": { "EB": [20.0, "C"], "WB": [15.3, "B"], "NB": [19.2, "B"], "SB": [19.0, "B"], "delayInt": [18.7, "B"], "Temple": [10.7, "B"] },
-    "2023PM": { "EB": [18.9, "B"], "WB": [20.0, "C"], "NB": [19.4, "B"], "SB": [18.8, "B"], "delayInt": [19.4, "B"], "Temple": [10.7, "B"] },
-    "2053AM": { "EB": [34.8, "C"], "WB": [18.5, "B"], "NB": [39.4, "D"], "SB": [91.6, "F"], "delayInt": [40.2, "D"], "Temple": [12.4, "B"] },
-    "2053PM": { "EB": [22.2, "C"], "WB": [37.0, "D"], "NB": [44.7, "D"], "SB": [41.0, "D"], "delayInt": [34.5, "C"], "Temple": [12.4, "B"] }
+    "description": "GDOT's no-build delay (s) and level of service by approach and design hour: [delay, LOS].",
+    "condition": "existing",
+    "basis": "measured",
+    "confidence": "medium",
+    "sources": ["gdot-concept-report"],
+    "verification": "Transcribed from the findings report table (legacy-findings-report), which cites PDF page 57 of the concept report. Not re-checked against the PDF during the migration.",
+    "hours": {
+      "2023AM": { "EB": [20.0, "C"], "WB": [15.3, "B"], "NB": [19.2, "B"], "SB": [19.0, "B"], "delayInt": [18.7, "B"], "Temple": [10.7, "B"] },
+      "2023PM": { "EB": [18.9, "B"], "WB": [20.0, "C"], "NB": [19.4, "B"], "SB": [18.8, "B"], "delayInt": [19.4, "B"], "Temple": [10.7, "B"] },
+      "2053AM": { "EB": [34.8, "C"], "WB": [18.5, "B"], "NB": [39.4, "D"], "SB": [91.6, "F"], "delayInt": [40.2, "D"], "Temple": [12.4, "B"] },
+      "2053PM": { "EB": [22.2, "C"], "WB": [37.0, "D"], "NB": [44.7, "D"], "SB": [41.0, "D"], "delayInt": [34.5, "C"], "Temple": [12.4, "B"] }
+    }
   },
   "modelAsReported": {
-    "description": "The model column of the same table in the findings report (detection pilot, Webster maxima, five one-hour runs), rounded to whole seconds.",
-    "2023AM": { "EB": 27, "WB": 42, "NB": 26, "SB": 109, "delayInt": 40, "Temple": 86 },
-    "2023PM": { "EB": 26, "WB": 55, "NB": 29, "SB": 36, "delayInt": 39, "Temple": 55 },
-    "2053AM": { "EB": 65, "WB": 457, "NB": 57, "SB": 1134, "delayInt": 206, "Temple": 573 },
-    "2053PM": { "EB": 92, "WB": 767, "NB": 40, "SB": 57, "delayInt": 277, "Temple": 603 }
+    "description": "The model column of the same table in the findings report (detection pilot, Webster maxima, five one-hour runs), rounded to whole seconds. Simulated output of the legacy model, not a GDOT or field figure.",
+    "basis": "model-output",
+    "sources": ["legacy-model", "legacy-findings-report"],
+    "hours": {
+      "2023AM": { "EB": 27, "WB": 42, "NB": 26, "SB": 109, "delayInt": 40, "Temple": 86 },
+      "2023PM": { "EB": 26, "WB": 55, "NB": 29, "SB": 36, "delayInt": 39, "Temple": 55 },
+      "2053AM": { "EB": 65, "WB": 457, "NB": 57, "SB": 1134, "delayInt": 206, "Temple": 573 },
+      "2053PM": { "EB": 92, "WB": 767, "NB": 40, "SB": 57, "delayInt": 277, "Temple": 603 }
+    }
   }
 }

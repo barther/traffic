@@ -49,35 +49,82 @@ export function dataFiles(): DataFile[] {
 
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === 'object' && x !== null && !Array.isArray(x);
 
+/** Keys that hold a position on a path, in metres (turn stop lines, where a turn joins or leaves a path). */
+const POSITION_KEYS = ['stop', 'at'] as const;
+
+/** What an object holds: its `value`, or else its numeric positions (`stop`, `at`); undefined if neither. */
+export function heldValue(o: Record<string, unknown>): unknown {
+  if ('value' in o) return o.value;
+  const pos = POSITION_KEYS.filter((k) => typeof o[k] === 'number').map((k) => [k, o[k]]);
+  return pos.length ? Object.fromEntries(pos) : undefined;
+}
+
+/** Calls fn for every object in a data file, with its dotted path ('' for the file itself). */
+function walkObjects(json: unknown, fn: (o: Record<string, unknown>, path: string) => void): void {
+  const visit = (o: unknown, path: string): void => {
+    if (Array.isArray(o)) {
+      o.forEach((x, i) => visit(x, `${path}[${i}]`));
+      return;
+    }
+    if (!isObject(o)) return;
+    fn(o, path);
+    for (const [k, v] of Object.entries(o)) visit(v, path ? `${path}.${k}` : k);
+  };
+  visit(json, '');
+}
+
+export interface ValueHolder {
+  file: string;
+  path: string;
+  basis?: string;
+  sources: string[];
+}
+
+/**
+ * Every object below the top level of a data file that holds a value: a `value` key, or a numeric position (`stop`,
+ * `at`). Only files under the given directories (default: the engine's geometry, timing and traffic inputs).
+ */
+export function valueHolders(
+  files: DataFile[] = dataFiles(),
+  dirs: string[] = ['data/geometry/', 'data/timing/', 'data/traffic/'],
+): ValueHolder[] {
+  const out: ValueHolder[] = [];
+  for (const { file, json } of files) {
+    if (!dirs.some((d) => file.startsWith(d))) continue;
+    walkObjects(json, (o, path) => {
+      if (path === '' || heldValue(o) === undefined) return;
+      out.push({
+        file,
+        path,
+        basis: typeof o.basis === 'string' ? o.basis : undefined,
+        sources: Array.isArray(o.sources) ? o.sources.map(String) : [],
+      });
+    });
+  }
+  return out;
+}
+
 /** Every object in the data files (except the source registry) that states a basis. */
 export function provenanceEntries(files: DataFile[] = dataFiles()): ProvenanceEntry[] {
   const out: ProvenanceEntry[] = [];
   for (const { file, json } of files) {
     if (file === SOURCES_FILE) continue;
-    const visit = (o: unknown, path: string): void => {
-      if (Array.isArray(o)) {
-        o.forEach((x, i) => visit(x, `${path}[${i}]`));
-        return;
-      }
-      if (!isObject(o)) return;
-      if ('basis' in o) {
-        const fileLevel = path === '';
-        out.push({
-          file,
-          path: fileLevel ? '(whole file)' : path,
-          value: fileLevel ? undefined : o.value,
-          unit: typeof o.unit === 'string' ? o.unit : undefined,
-          condition: typeof o.condition === 'string' ? o.condition : undefined,
-          basis: String(o.basis),
-          confidence: typeof o.confidence === 'string' ? o.confidence : undefined,
-          sources: Array.isArray(o.sources) ? o.sources.map(String) : [],
-          description:
-            typeof o.description === 'string' ? o.description : typeof o.$comment === 'string' ? o.$comment : undefined,
-        });
-      }
-      for (const [k, v] of Object.entries(o)) visit(v, path ? `${path}.${k}` : k);
-    };
-    visit(json, '');
+    walkObjects(json, (o, path) => {
+      if (!('basis' in o)) return;
+      const fileLevel = path === '';
+      out.push({
+        file,
+        path: fileLevel ? '(whole file)' : path,
+        value: fileLevel ? undefined : heldValue(o),
+        unit: typeof o.unit === 'string' ? o.unit : undefined,
+        condition: typeof o.condition === 'string' ? o.condition : undefined,
+        basis: String(o.basis),
+        confidence: typeof o.confidence === 'string' ? o.confidence : undefined,
+        sources: Array.isArray(o.sources) ? o.sources.map(String) : [],
+        description:
+          typeof o.description === 'string' ? o.description : typeof o.$comment === 'string' ? o.$comment : undefined,
+      });
+    });
   }
   return out;
 }
@@ -108,8 +155,11 @@ export function buildRegister(files: DataFile[] = dataFiles()): string {
   lines.push('');
   lines.push(
     'Every value in `data/` that records its own provenance, with the file-level provenance of each data file. ' +
-      'Nothing here has been surveyed or measured in the field: "measured" means read from a document or drawing. ' +
-      'See [the assumptions overview](README.md) for how to read and change these values.',
+      'A data file whose values record no provenance of their own (0 in the last column of the data files table) is ' +
+      'covered only by its file-level provenance: its sources, and its basis where it states one (a "(whole file)" ' +
+      'row). For turns and switch points the value shown is the position they hold (`stop`, `at`). Nothing here has ' +
+      'been surveyed or measured in the field: "measured" means read from a document or drawing. See ' +
+      '[the assumptions overview](README.md) for how to read and change these values.',
   );
   lines.push('');
   lines.push('## Vocabulary');
@@ -132,14 +182,15 @@ export function buildRegister(files: DataFile[] = dataFiles()): string {
   lines.push('');
   lines.push('## Data files');
   lines.push('');
-  lines.push('| File | Id and version | Sources | Description |');
-  lines.push('| --- | --- | --- | --- |');
+  lines.push('| File | Id and version | Sources | Description | Values with own provenance |');
+  lines.push('| --- | --- | --- | --- | ---: |');
   for (const { file, json } of files) {
     if (file === SOURCES_FILE) continue;
     const id = json.id ? `${String(json.id)}@${String(json.version ?? '-')}` : '-';
     const sources = Array.isArray(json.sources) ? json.sources.join(', ') : '';
     const desc = typeof json.description === 'string' ? json.description : (json.$comment ?? '');
-    lines.push(`| \`${file}\` | ${cell(id)} | ${cell(sources)} | ${cell(desc)} |`);
+    const own = entries.filter((e) => e.file === file && e.path !== '(whole file)').length;
+    lines.push(`| \`${file}\` | ${cell(id)} | ${cell(sources)} | ${cell(desc)} | ${own} |`);
   }
   lines.push('');
   lines.push('## Values');

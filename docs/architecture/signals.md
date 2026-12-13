@@ -3,13 +3,13 @@
 The legacy page mixed signal logic into its drawing code. The migrated code separates five things, and each has one
 owner. Renderers and UI never compute any of them.
 
-| Concern               | Where                                                                                                                | What it is                                                                                                      |
-| --------------------- | -------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
-| Controller decisions  | `src/signals/controller.ts` (`ctl13` stages 1 to 3, `ctl4` stage 4), `preemption.ts` (`wantPreempt`), `clearance.ts` | Which phase runs and which heads it wants green this step (`Wants`)                                             |
-| Signal indications    | `src/signals/indications.ts` (`updateHeads`, `updateArrows`)                                                         | The authoritative state of every head (`S.heads`: G, Y, R, F) with yellow and all-red timing                    |
-| Movement permissions  | `src/signals/permissions.ts`                                                                                         | What each turning movement may do now: protected, permitted, permissive, stop or prohibited (railroad lock-out) |
-| Vehicle responses     | `src/simulation/behavior.ts`, `kinematics.ts`, `vehicles.ts`                                                         | Drivers act on heads and permissions: stop, yield, accept gaps, creep, turn on red                              |
-| Visual representation | `src/signals/display.ts` (`displayedIndications`) read by `src/rendering/*` and `src/ui/*`                           | What each face shows the driver, including derived faces such as the flashing yellow arrows                     |
+| Concern               | Where                                                                                                                | What it is                                                                                                                               |
+| --------------------- | -------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Controller decisions  | `src/signals/controller.ts` (`ctl13` stages 1 to 3, `ctl4` stage 4), `preemption.ts` (`wantPreempt`), `clearance.ts` | Which phase runs and which heads it wants green this step (`Wants`)                                                                      |
+| Signal indications    | `src/signals/indications.ts` (`updateHeads`, `updateArrows`)                                                         | The authoritative state of every head (`S.heads`: G, Y, R, F) with yellow and all-red timing                                             |
+| Movement permissions  | `src/signals/permissions.ts`                                                                                         | What each turning movement may do now: protected, permitted, permissive, stop or prohibited (railroad lock-out: preemption or zone hold) |
+| Vehicle responses     | `src/simulation/behavior.ts`, `kinematics.ts`, `vehicles.ts`                                                         | Drivers act on heads and permissions: stop, yield, accept gaps, creep, turn on red                                                       |
+| Visual representation | `src/signals/display.ts` (`displayedIndications`) read by `src/rendering/*` and `src/ui/*`                           | What each face shows the driver, including derived faces such as the flashing yellow arrows                                              |
 
 ## Heads
 
@@ -34,9 +34,14 @@ the southbound left face shows one whenever the southbound ball is green.
 Because display and permission are now separate, their disagreements are visible and tested
 (`tests/regression/known-defects.test.ts`):
 
-- **KI-01**: during preemption the eastbound left face shows a flashing yellow arrow while `turnLocked` prohibits the
-  movement.
-- **KI-02**: during preemption the westbound right is held while its US 78 ball is green; no blank-out sign is shown.
+- **KI-01**: during railroad preemption (every stage) and during a stage-4 zone hold, the eastbound left face shows a
+  flashing yellow arrow while `turnLocked` prohibits the movement.
+- **KI-02**: in the same two situations the westbound right is held while its US 78 ball is green; no blank-out sign
+  is shown.
+
+Both follow from one rule: `turnLocked` holds the turns toward the railroad while `S.pre` or `S.zoneHold` is set, and
+US 78 can keep its green in both cases. A correction keyed only on preemption would leave the zone-hold case; the
+inventory test covers both.
 
 They are kept for the baseline and are to be fixed in separate, reviewed changes (see
 [known issues](../engineering/known-issues.md)).

@@ -42,6 +42,12 @@
       "kind": "model-output",
       "used_for": "Maximum-green timing plans offered on the page and used by the study",
       "verified": "Model output, not field settings; the concept report does not give field timings"
+    },
+    "legacy-findings-report": {
+      "title": "Sweetwater Road unified signal: feasibility findings, the report of the December 2026 legacy study (legacy/Sweetwater Road unified signal feasibility findings.md; copy in docs/findings/2026-12-unified-signal-feasibility-findings.md)",
+      "kind": "model-report",
+      "used_for": "The model column of its table 'Existing signal: model against the GDOT capacity table' (simulated output of the legacy model), and its transcription of GDOT's no-build delays in the same table",
+      "verified": "Its model figures are simulated output, reproduced by the published baseline (tests/validation/gdot-comparison.test.ts). Its transcription of the GDOT figures was not re-checked against the concept report PDF"
     }
   },
   "basis": {
@@ -49,6 +55,7 @@
     "derived": "Computed from other values by a stated formula",
     "estimated": "Traced, digitized or placed by judgment; not checked against a measured source",
     "assumed": "A modelling assumption with no source value",
+    "reported": "Stated by a person; not read from a document or drawing and not measured",
     "model-output": "Produced by running this model (for example a timing search)"
   },
   "condition": {

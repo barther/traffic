@@ -3,8 +3,10 @@
 // permission is defined in one place. They reproduce the legacy engine's inline expressions exactly.
 //
 // Note the deliberate difference from display.ts: the displayed indication for the eastbound US 78 left can show a
-// flashing yellow arrow while turnLocked() prohibits the movement during railroad preemption. That is a preserved
-// legacy defect; see docs/engineering/known-issues.md (KI-01) and tests/regression/known-defects.test.ts.
+// flashing yellow arrow, and the westbound right a green ball, while turnLocked() prohibits the movement. This happens
+// during railroad preemption and during a stage-4 zone hold (turnLocked reads S.pre || S.zoneHold). That is a
+// preserved legacy defect; see docs/engineering/known-issues.md (KI-01, KI-02) and
+// tests/regression/known-defects.test.ts.
 import type { Sim, TurnDef } from '../simulation/types.ts';
 
 /** A green arrow is protected only while it is displayed (US 78 lefts: ML; northbound left: NLA). */

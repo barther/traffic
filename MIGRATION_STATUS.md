@@ -58,6 +58,12 @@ The interactive page port (Phases 7 and 8) is in progress. This section is updat
   stays inert until the owner sets `DEPLOY_ENABLED` and the two secrets.
 - **GitHub Actions** have not run on GitHub yet; the same commands were run locally.
 - **Known issues are not fixed.** By design: each needs its own reviewed change (see `docs/engineering/known-issues.md`).
+- **Republish every dataset from a clean commit.** Outstanding. The datasets in `study/results/published/` were
+  produced from uncommitted runner code: five record a working tree with uncommitted changes, and `rail` cites a
+  commit that does not contain the study runner. Each must be re-run and republished (`npm run study -- publish`) from
+  a clean commit that contains the runner and its configurations, so that its recorded commit identifies the code. The
+  republished datasets will also record the new versions of the data files whose provenance metadata was completed
+  (`model-geometry`, `controller-defaults`, `railroad`, `driver-behavior` 1.0.1; no value changed).
 
 ## Continuing
 

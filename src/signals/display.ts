@@ -4,8 +4,9 @@
 //
 // KNOWN DEFECT (preserved for the baseline migration, KI-01 in docs/engineering/known-issues.md): the US 78 left-turn
 // faces (ML) show a flashing yellow arrow whenever the US 78 through head is green and the arrow is red. During
-// railroad preemption US 78 holds green, so the eastbound left face shows a flashing yellow arrow while the engine
-// prohibits the movement (permissions.ts, turnLocked). Correcting this belongs in a separate, reviewed change.
+// railroad preemption, and during a stage-4 zone hold, US 78 holds green, so the eastbound left face shows a flashing
+// yellow arrow while the engine prohibits the movement (permissions.ts, turnLocked). The westbound right is likewise
+// held under a green ball (KI-02). Correcting this belongs in a separate, reviewed change.
 import type { SignalState, SimState } from '../simulation/types.ts';
 
 export interface DisplayedIndications {

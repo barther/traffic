@@ -19,11 +19,19 @@ agencies, so correctness and honesty about what the model is come before everyth
 
 What these mean in practice here:
 
-- **Assumptions live in `data/`**, each with units, condition (existing, proposed, model), basis (measured,
-  derived, estimated, assumed, model-output), confidence and sources; the vocabularies and the source registry are in
-  `data/reference/sources.json`. Changing a value is a reviewed change with a note in the commit message, a new data
-  `version`, a refreshed register (`node scripts/docs/assumptions-register.ts`) and updated docs where it matters.
-  See `docs/assumptions/README.md`.
+- **Assumptions live in `data/`**, with their provenance. Every value or position in the geometry, controller,
+  railroad and driver files records its basis (measured, derived, estimated, assumed, reported, model-output) and
+  sources. Beyond that the files differ: every geometry entry also records its unit, condition (existing, proposed,
+  model) and confidence; every controller default a confidence, a unit where the value has one, and a condition only
+  for the time step and the detection-pilot and unified-signal parameters; railroad and driver values a unit where the
+  value has one and neither a condition nor a confidence. Timing plans, volumes, truck percentages, vehicle types,
+  synthetic streams and rail scenarios state their sources once for the whole file. `docs/assumptions/README.md` says
+  exactly what each file records. `tests/unit/provenance.test.ts` checks the basis and sources of every value or
+  position, the extra geometry fields, a confidence on every controller default, the vocabularies, the rules for
+  `measured`, `reported` and `model-output`, and that the register is current. The vocabularies and the source
+  registry are in `data/reference/sources.json`. Changing a value is a reviewed change with a note in the commit
+  message, a new data `version`, a refreshed register (`node scripts/docs/assumptions-register.ts`) and updated docs
+  where it matters.
 - **Unserved vehicles stay in the results.** Pending arrivals queue off the edge of the model and are counted as
   unserved; `tests/validation/model-integrity.test.ts` checks every vehicle is accounted for. Do not filter, cap or
   drop them to improve delay figures.
@@ -48,8 +56,9 @@ What these mean in practice here:
 ## Known defects are preserved on purpose
 
 The migration kept every legacy behaviour, defects included, as the regression baseline. In particular KI-01 (the
-eastbound US 78 left shows a flashing yellow arrow during railroad preemption while the engine prohibits the
-movement) is demonstrated by `tests/regression/known-defects.test.ts`. Fix a known issue only in its own change, with
+eastbound US 78 left shows a flashing yellow arrow while the engine prohibits the movement, during railroad preemption
+and during a stage-4 zone hold) and KI-02 (the westbound right held under a green ball in the same two situations)
+are demonstrated by `tests/regression/known-defects.test.ts`. Fix a known issue only in its own change, with
 its tests, documentation and version updated together. See `docs/engineering/known-issues.md`.
 
 ## Map
