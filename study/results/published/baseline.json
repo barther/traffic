@@ -7,23 +7,24 @@
   "engine": "migrated TypeScript engine (src/simulation)",
   "simulationVersion": "1.0.0",
   "legacyCoreSha256": "bf0256c6f6c14cebd80fbbe71c5ae06596a5b2092a202eacbadc6c08fa82775d",
-  "gitCommit": "d65e64b3f3a298b64d241c0c37ae6f70d6bd22e9",
-  "gitDirty": true,
+  "gitCommit": "c3deb742708fdf7b766ec6f31ed8eaedbe73bf7a",
+  "gitDirty": false,
+  "allowDirty": false,
   "configHash": "d5b2e9d7c7443d7125bfbe0785ca70a062e719cb2624fb81b2de5fd61577c4cb",
   "config": "study/configs/baseline.json",
   "overrides": {},
   "dataVersions": {
-   "geometry": "sweetwater-model-geometry@1.0.0#b4c14f00cf539855",
-   "controller": "controller-defaults@1.0.0",
-   "railroad": "railroad@1.0.0",
-   "driver": "driver-behavior@1.0.0",
+   "geometry": "sweetwater-model-geometry@1.0.1#c1d0958d654a1fd2",
+   "controller": "controller-defaults@1.0.1",
+   "railroad": "railroad@1.0.1",
+   "driver": "driver-behavior@1.0.1",
    "vehicleTypes": "vehicle-types@1.0.0",
    "demand": "gdot-design-hour-volumes@1.0.0#eea0cbff117d240a",
    "syntheticStreams": "synthetic-streams@1.0.0",
    "truckPercentages": "gdot-truck-percentages@1.0.0",
    "studyPlans": "study-plans@1.0.0",
    "bestPlans": "best-plans@1.0.0",
-   "railScenarios": "3283413d74865f98"
+   "railScenarios": "12ac6e0746817da3"
   },
   "seeds": [
    20261212,
@@ -32,8 +33,8 @@
    2137,
    4099
   ],
-  "createdAt": "2026-12-13T20:46:52.125Z",
-  "completedAt": "2026-12-13T20:58:10.827Z",
+  "createdAt": "2026-12-13T23:40:27.322Z",
+  "completedAt": "2026-12-13T23:48:18.253Z",
   "resultsSha256": "a7214afe7411968f9da0c39ed07324d1b9b44375312d20fc959c2f496bc79c15",
   "node": "v22.23.5",
   "comparisons": [

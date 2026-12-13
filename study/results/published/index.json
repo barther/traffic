@@ -9,8 +9,10 @@
    "executed": true,
    "engine": "migrated TypeScript engine (src/simulation)",
    "simulationVersion": "1.0.0",
-   "gitCommit": "d65e64b3f3a298b64d241c0c37ae6f70d6bd22e9",
-   "completedAt": "2026-12-13T20:58:10.827Z",
+   "gitCommit": "c3deb742708fdf7b766ec6f31ed8eaedbe73bf7a",
+   "gitDirty": false,
+   "allowDirty": false,
+   "completedAt": "2026-12-13T23:48:18.253Z",
    "comparisons": [
     {
      "with": "study/results/archive/2026-12-december-study/final.jsonl",
@@ -31,8 +33,10 @@
    "executed": true,
    "engine": "migrated TypeScript engine (src/simulation)",
    "simulationVersion": "1.0.0",
-   "gitCommit": "d65e64b3f3a298b64d241c0c37ae6f70d6bd22e9",
-   "completedAt": "2026-12-13T20:46:51.984Z",
+   "gitCommit": "c3deb742708fdf7b766ec6f31ed8eaedbe73bf7a",
+   "gitDirty": false,
+   "allowDirty": false,
+   "completedAt": "2026-12-13T23:53:58.834Z",
    "comparisons": [
     {
      "with": "study/results/archive/2026-12-december-study/capacity.jsonl",
@@ -53,8 +57,10 @@
    "executed": true,
    "engine": "migrated TypeScript engine (src/simulation)",
    "simulationVersion": "1.0.0",
-   "gitCommit": "61c77a5cc6793275ea2da206208e5efbcc8290cb",
-   "completedAt": "2026-12-13T20:32:29.586Z",
+   "gitCommit": "c3deb742708fdf7b766ec6f31ed8eaedbe73bf7a",
+   "gitDirty": false,
+   "allowDirty": false,
+   "completedAt": "2026-12-13T23:40:27.176Z",
    "comparisons": [
     {
      "with": "study/results/archive/2026-12-december-study/x.jsonl",
@@ -93,8 +99,10 @@
    "executed": true,
    "engine": "migrated TypeScript engine (src/simulation)",
    "simulationVersion": "1.0.0",
-   "gitCommit": "61c77a5cc6793275ea2da206208e5efbcc8290cb",
-   "completedAt": "2026-12-13T20:38:12.691Z",
+   "gitCommit": "c3deb742708fdf7b766ec6f31ed8eaedbe73bf7a",
+   "gitDirty": false,
+   "allowDirty": false,
+   "completedAt": "2026-12-13T23:36:41.285Z",
    "comparisons": [
     {
      "with": "study/results/archive/2026-12-december-study/x.jsonl",
@@ -115,8 +123,10 @@
    "executed": true,
    "engine": "migrated TypeScript engine (src/simulation)",
    "simulationVersion": "1.0.0",
-   "gitCommit": "61c77a5cc6793275ea2da206208e5efbcc8290cb",
-   "completedAt": "2026-12-13T20:27:58.075Z",
+   "gitCommit": "c3deb742708fdf7b766ec6f31ed8eaedbe73bf7a",
+   "gitDirty": false,
+   "allowDirty": false,
+   "completedAt": "2026-12-13T23:32:04.560Z",
    "comparisons": [
     {
      "with": "study/results/archive/2026-12-december-study/rail.json",
@@ -135,10 +145,12 @@
    "file": "study/results/published/webster.json",
    "rows": 20,
    "executed": true,
-   "engine": "migrated TypeScript engine (src/simulation)",
+   "engine": "Webster formula (study/analysis/stats.ts)",
    "simulationVersion": "1.0.0",
-   "gitCommit": "82e2d942ad259f51f10ef615d5a1ddc7f89c46e1",
-   "completedAt": "2026-12-13T20:36:03.068Z",
+   "gitCommit": "c3deb742708fdf7b766ec6f31ed8eaedbe73bf7a",
+   "gitDirty": false,
+   "allowDirty": false,
+   "completedAt": "2026-12-13T23:30:05.807Z",
    "comparisons": [
     {
      "with": "study/results/archive/2026-12-december-study/webster.json",

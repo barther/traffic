@@ -4,30 +4,31 @@
  "description": "Webster's optimum cycle and green splits for every documented design hour, with the Sweetwater directions together and split (legacy study webster command). A calculation, not a simulation.",
  "provenance": {
   "executed": true,
-  "engine": "migrated TypeScript engine (src/simulation)",
+  "engine": "Webster formula (study/analysis/stats.ts)",
   "simulationVersion": "1.0.0",
   "legacyCoreSha256": "bf0256c6f6c14cebd80fbbe71c5ae06596a5b2092a202eacbadc6c08fa82775d",
-  "gitCommit": "82e2d942ad259f51f10ef615d5a1ddc7f89c46e1",
-  "gitDirty": true,
+  "gitCommit": "c3deb742708fdf7b766ec6f31ed8eaedbe73bf7a",
+  "gitDirty": false,
+  "allowDirty": false,
   "configHash": "2338b3563efa389ac3a1b4457559303938160964c492101bf0a5ac368d0ee7d6",
   "config": "study/configs/webster.json",
   "overrides": {},
   "dataVersions": {
-   "geometry": "sweetwater-model-geometry@1.0.0#b4c14f00cf539855",
-   "controller": "controller-defaults@1.0.0",
-   "railroad": "railroad@1.0.0",
-   "driver": "driver-behavior@1.0.0",
+   "geometry": "sweetwater-model-geometry@1.0.1#c1d0958d654a1fd2",
+   "controller": "controller-defaults@1.0.1",
+   "railroad": "railroad@1.0.1",
+   "driver": "driver-behavior@1.0.1",
    "vehicleTypes": "vehicle-types@1.0.0",
    "demand": "gdot-design-hour-volumes@1.0.0#eea0cbff117d240a",
    "syntheticStreams": "synthetic-streams@1.0.0",
    "truckPercentages": "gdot-truck-percentages@1.0.0",
    "studyPlans": "study-plans@1.0.0",
    "bestPlans": "best-plans@1.0.0",
-   "railScenarios": "3283413d74865f98"
+   "railScenarios": "12ac6e0746817da3"
   },
   "seeds": [],
-  "createdAt": "2026-12-13T20:36:03.022Z",
-  "completedAt": "2026-12-13T20:36:03.068Z",
+  "createdAt": "2026-12-13T23:30:05.791Z",
+  "completedAt": "2026-12-13T23:30:05.807Z",
   "resultsSha256": "f67ecd5dffc771a8b31e5681a69b510753a37261873f762f5407797ddad2b904",
   "node": "v22.23.5",
   "comparisons": [
@@ -41,7 +42,7 @@
     "onlyThere": 0
    }
   ],
-  "note": "Simulated results from a model. They are not field measurements; see docs/engineering/known-issues.md for the limitations that apply."
+  "note": "Calculated with Webster's method from the documented GDOT design-hour volumes (data/traffic/gdot-design-hour-volumes.json). A calculation, not a simulation, and not a field measurement."
  },
  "rows": [
   {
