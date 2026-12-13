@@ -11,4 +11,9 @@ playwright-report/
 .wrangler/
 # Verbatim content carried over from the legacy page.
 src/ui/study/*.html
+index.html
+src/styles/app.css
 data/reference/
+docs/assumptions/register.md
+# Reports carried over verbatim from legacy/.
+docs/findings/2026-12-*.md
