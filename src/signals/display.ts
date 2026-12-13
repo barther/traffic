@@ -1,6 +1,7 @@
 // Displayed indications: what each signal face shows the driver. Every display (DOM signal panel, overhead canvas,
 // 3D scene) reads this one function, so no renderer computes signal logic of its own. The mappings are the legacy
-// page's nlaState, mlState and sbArrowState, unchanged, including the known defect described below.
+// page's nlaState, mlState and sbArrowState, unchanged, including the known defect described below. The railroad
+// crossing's gate arms and flashers, as drawn, are at the end of this file (gateArmTarget, flasherPhase).
 //
 // KNOWN DEFECT (preserved for the baseline migration, KI-01 in docs/engineering/known-issues.md): the US 78 left-turn
 // faces (ML) show a flashing yellow arrow whenever the US 78 through head is green and the arrow is red. During
@@ -65,4 +66,26 @@ export function displayedIndications(S: Pick<SimState, 'heads' | 'stage'>): Disp
     TL: st4 ? H.TL.s : '',
     TR: st4 ? H.TR.s : '',
   };
+}
+
+// Railroad crossing hardware as the page draws it (legacy draw and render3d each carried a copy of these two rules).
+// Renderers read them here and keep only their own easing of the arms toward the target.
+//
+// KNOWN DISCREPANCY (preserved, KI-22 in docs/engineering/known-issues.md): the arms start down 14 s (unified signal)
+// or 5 s (stages 1 to 3) after preemption starts, the legacy page's literals. The engine counts the gates as down at
+// gateOn() (src/signals/crossing.ts), 12 s or 3 s from data/timing/railroad.json, so for about 2 s the picture shows
+// the arms up while vehicles respond to lowered gates; the drawn timing also does not follow the data file. Display
+// only: no simulated result depends on it.
+
+/** Gate-arm target: 1 (down) once preemption has run 14 s (unified signal) or 5 s (stages 1 to 3), otherwise 0. */
+export function gateArmTarget(S: Pick<SimState, 'pre' | 't' | 'stage'>): 0 | 1 {
+  return S.pre && S.t >= S.pre.start + (S.stage === 4 ? 14 : 5) ? 1 : 0;
+}
+
+/**
+ * Crossing flashers during preemption: 0 or 1, the flasher that is lit, alternating every 0.5 s of simulated time;
+ * -1 when there is no preemption (both dark).
+ */
+export function flasherPhase(S: Pick<SimState, 'pre' | 't'>): number {
+  return S.pre ? Math.floor(S.t * 2) % 2 : -1;
 }

@@ -58,7 +58,8 @@ What these mean in practice here:
 The migration kept every legacy behaviour, defects included, as the regression baseline. In particular KI-01 (the
 eastbound US 78 left shows a flashing yellow arrow while the engine prohibits the movement, during railroad preemption
 and during a stage-4 zone hold) and KI-02 (the westbound right held under a green ball in the same two situations)
-are demonstrated by `tests/regression/known-defects.test.ts`. Fix a known issue only in its own change, with
+are demonstrated by `tests/regression/known-defects.test.ts`, as is KI-22 (the drawn crossing gate arms come down 2 s
+after the engine counts the gates as down). Fix a known issue only in its own change, with
 its tests, documentation and version updated together. See `docs/engineering/known-issues.md`.
 
 ## Map

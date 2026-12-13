@@ -138,11 +138,14 @@ regression baseline and the engineering limits of the study, including:
 
 - the eastbound US 78 left shows a flashing yellow arrow, and the westbound right a green ball, while the engine
   prohibits the movement, during railroad preemption and during a stage-4 zone hold (KI-01, KI-02),
+- the drawn crossing gate arms come down 2 s after the engine counts the gates as down (KI-22),
 - incomplete recovery from stalled vehicles and blockages, and detector-failure fallback limits,
 - prohibited movements removed from demand instead of rerouted,
 - unverified geometry, westbound left-turn storage and railroad timing,
 - the existing-condition model does not match the GDOT capacity table, and the unified signal does not meet the
-  90-second lead-vehicle criterion.
+  90-second lead-vehicle criterion,
+- the unified signal as proposed (southbound lefts allowed) lets vehicles stop in the track clearance zone on the
+  design-hour traffic (KI-21), the study's first finding.
 
 ## Repository map
 

@@ -2,16 +2,15 @@
 // all renderer state: the vehicle and train meshes, the camera, the gate animation and each vehicle's previous pose
 // for interpolation, which the legacy page stored on the vehicles themselves (v._p) and is kept here in a WeakMap so
 // that rendering never writes to simulation objects. Signal heads and arrow faces are lit from the displayed
-// indications (signals/display.ts), the crossing gates and flashers from ../crossing.ts.
+// indications, the crossing gates and flashers from gateArmTarget and flasherPhase (all in signals/display.ts).
 import * as THREE from 'three';
 import { SK, warp } from '../../geometry/coordinates.ts';
 import { geom, type Pose } from '../../geometry/paths.ts';
 import { fmt } from '../../shared/format.ts';
-import { displayedIndications } from '../../signals/display.ts';
+import { displayedIndications, flasherPhase, gateArmTarget } from '../../signals/display.ts';
 import type { Simulation } from '../../simulation/engine.ts';
 import type { Train, Vehicle } from '../../simulation/types.ts';
 import { createPen, paintStatic } from '../overhead.ts';
-import { flasherPhase, gateArmTarget } from '../crossing.ts';
 import type { Palette } from '../palette.ts';
 import { CameraRig, type ViewName } from './camera.ts';
 import { lin, PAL } from './materials.ts';
@@ -296,7 +295,7 @@ export class ThreeView {
       F.arrow.material.color.copy(G.COL[ni === 0 ? 0 : ni === 3 ? 2 : 1]);
       F.glow.material.color.copy(F.arrow.material.color);
     });
-    // gates (the arms' visual timing, not the engine's gate-down rule; see ../crossing.ts)
+    // gates (the arms' visual timing, not the engine's gate-down rule: KI-22, see signals/display.ts)
     const target = gateArmTarget(S);
     this.gateG += (target - this.gateG) * 0.06;
     if (reduce) this.gateG = target;

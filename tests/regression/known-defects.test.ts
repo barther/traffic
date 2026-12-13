@@ -11,9 +11,19 @@
 //
 // Both follow from one rule: turns toward the railroad are locked during preemption and during a zone hold
 // (turnLocked in src/signals/permissions.ts), while US 78 keeps its green.
+//
+//   KI-22  The drawn crossing gate arms trail the engine's gate state: the page lowers them 14 s (unified signal) or
+//          5 s after preemption starts, while the engine counts the gates as down at 12 s or 3 s (gateOn()).
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createSim } from '../../src/simulation/engine.ts';
-import { displayedIndications, type DisplayedIndications } from '../../src/signals/display.ts';
+import { gateOn } from '../../src/signals/crossing.ts';
+import {
+  displayedIndications,
+  flasherPhase,
+  gateArmTarget,
+  type DisplayedIndications,
+} from '../../src/signals/display.ts';
 import { movementPermission, movementPermissions, type MovementPermission } from '../../src/signals/permissions.ts';
 import { buildTurns } from '../../src/simulation/parameters.ts';
 import type { Sim } from '../../src/simulation/types.ts';
@@ -204,4 +214,53 @@ describe('inventory of display/permission discrepancies (trains at every stage, 
     expect(inventory(ENGINES.migrated)).toEqual(DOCUMENTED));
 
   it('legacy engine: finds exactly the same ones', () => expect(inventory(ENGINES.legacy)).toEqual(DOCUMENTED));
+});
+
+describe("KI-22: the drawn gate arms trail the engine's gate state by 2 s", () => {
+  /** Seconds after preemption starts at which the engine counts the gates as down, and the page lowers the arms. */
+  function gateTimes(stage: number): { engine: number; drawn: number } {
+    const sim = createSim();
+    sim.setStage(stage);
+    sim.advance(60);
+    sim.addTrain(1);
+    let engine = NaN;
+    let drawn = NaN;
+    for (let i = 0; i < 8000 && (Number.isNaN(engine) || Number.isNaN(drawn)); i++) {
+      sim.step();
+      const pre = sim.S.pre;
+      if (!pre) continue;
+      if (Number.isNaN(engine) && gateOn(sim.context)) engine = sim.S.t - pre.start;
+      if (Number.isNaN(drawn) && gateArmTarget(sim.S) === 1) drawn = sim.S.t - pre.start;
+    }
+    return { engine, drawn };
+  }
+
+  for (const [stage, engine, drawn] of [
+    [1, 3, 5],
+    [2, 3, 5],
+    [3, 3, 5],
+    [4, 12, 14],
+  ])
+    it(`stage ${stage}: gates down for the engine at ${engine} s, drawn down from ${drawn} s`, () => {
+      const got = gateTimes(stage);
+      // Each is the first step at or past its threshold, so it lands within one 0.05 s step of it.
+      expect(got.engine).toBeGreaterThanOrEqual(engine);
+      expect(got.engine).toBeLessThan(engine + 0.05 + 1e-9);
+      expect(got.drawn).toBeGreaterThanOrEqual(drawn);
+      expect(got.drawn).toBeLessThan(drawn + 0.05 + 1e-9);
+      expect(got.drawn - got.engine).toBeCloseTo(2, 6);
+    });
+
+  it('the legacy page has the same two rules: gateOn at +12/+3, and the arms at +14/+5 in both renderers', () => {
+    const page = readFileSync(new URL('../../legacy/sweetwater-signal-demo.html', import.meta.url), 'utf8');
+    expect(page).toContain('function gateOn(){ return !!S.pre && S.t>=S.pre.start+(S.stage===4?12:3); }');
+    expect(page).toContain('var target=S.pre&&t>=S.pre.start+(st===4?14:5)?1:0; gateG+=(target-gateG)*0.12;');
+    expect(page).toContain('var target=S.pre&&S.t>=S.pre.start+(st===4?14:5)?1:0; gateG+=(target-gateG)*0.06;');
+  });
+
+  it('the flashers alternate every 0.5 s of simulated time during preemption and are dark otherwise', () => {
+    expect(flasherPhase({ pre: null, t: 10 })).toBe(-1);
+    const pre = { start: 0 } as NonNullable<Parameters<typeof flasherPhase>[0]['pre']>;
+    expect([10, 10.25, 10.5, 10.75, 11].map((t) => flasherPhase({ pre, t }))).toEqual([0, 0, 1, 1, 0]);
+  });
 });

@@ -3,13 +3,12 @@
 // paintStatic() to paint its ground texture (rendering/three/render.ts, paintGround).
 //
 // Drawing order, constants and arithmetic are the legacy page's, unchanged. Signal lamps read the displayed
-// indications from signals/display.ts and the crossing gates and flashers read crossing.ts; nothing here computes
-// signal logic. Drawing never changes the simulation.
+// indications, and the crossing gates and flashers read gateArmTarget and flasherPhase, all from signals/display.ts;
+// nothing here computes signal logic. Drawing never changes the simulation.
 import { geom } from '../geometry/paths.ts';
 import { SK } from '../geometry/coordinates.ts';
 import { fmt } from '../shared/format.ts';
-import { flasherPhase, gateArmTarget } from './crossing.ts';
-import { displayedIndications } from '../signals/display.ts';
+import { displayedIndications, flasherPhase, gateArmTarget } from '../signals/display.ts';
 import type { Simulation } from '../simulation/engine.ts';
 import type { Palette } from './palette.ts';
 
@@ -515,7 +514,7 @@ export class OverheadMap {
       ctx.stroke();
       text(lbl, al === 'right' ? lx - 0.6 : lx + 0.6, ly + 0.2, C.accent, 3.6, 700, al);
     }
-    // gates (the arms' visual timing, not the engine's gate-down rule; see crossing.ts)
+    // gates (the arms' visual timing, not the engine's gate-down rule: KI-22, see signals/display.ts)
     const target = gateArmTarget(S);
     this.gateG += (target - this.gateG) * 0.12;
     if (this.reduceMotion) this.gateG = target;

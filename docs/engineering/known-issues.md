@@ -37,6 +37,7 @@ How the issues are tested:
 | KI-19 | A replicated set with scripted events applies the events to its first seed only                                                                                               | Preserved quirk     | `tests/regression/sets-events.test.ts`               |
 | KI-20 | The scorecard and a watched test can disagree after a timing plan is chosen                                                                                                   | Preserved quirk     | `tests/regression/traces.test.ts`                    |
 | KI-21 | The unified signal as proposed (southbound lefts allowed) does not keep its track clearance zone clear                                                                        | Engineering failure | `tests/safety/baseline.test.ts`                      |
+| KI-22 | The drawn crossing gate arms come down 2 s after the engine counts the gates as down                                                                                          | Preserved defect    | `tests/regression/known-defects.test.ts`             |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -212,7 +213,19 @@ cell.
 As drawn in the four-page plan (arrangement C: southbound lefts allowed), the unified signal lets vehicles stand in the
 track clearance zone on GDOT's design-hour traffic. In the published baseline (five one-hour runs per hour) vehicles
 stopped in the zone 230 times, on the tracks 52 times and in the intersection 7 times in the 2023 AM peak, and in the
-zone in every hour tested with this arrangement (intersection stops also in the 2053 AM and PM peaks). In the December 2026 timing search a vehicle stood in the zone under every one of the 48 plans
-tried with southbound lefts allowed. The modified arrangements (P: southbound lefts prohibited; S: Sweetwater split)
+zone in every hour tested with this arrangement (intersection stops also in the 2053 AM and PM peaks). In the December
+2026 timing search a vehicle stood in the zone under every one of the 48 plans tried with southbound lefts allowed. The modified arrangements (P: southbound lefts prohibited; S: Sweetwater split)
 had no such stop in any baseline run. This is the first finding of the feasibility report, not a software defect;
 `tests/safety/baseline.test.ts` states the criterion for every arrangement and marks C as a known failure.
+
+## KI-22: the drawn gate arms trail the engine's gate state
+
+The engine counts the crossing gates as down 3 s after preemption starts at the existing signal and 12 s after under
+the unified signal (`gateOn()` in `src/signals/crossing.ts`, from `data/timing/railroad.json`), and the preemption
+sequence acts on that. The page lowers the drawn gate arms 2 s later, at 5 s and 14 s, the legacy page's literals
+(`gateArmTarget()` in `src/signals/display.ts`, read by the overhead map and the 3D view), and the arms then ease down
+over a fraction of a second. For about two seconds of every preemption the picture shows the arms up while the model
+treats them as down. The drawn timing is also fixed in code: changing the gate delays in `data/timing/railroad.json`
+moves the engine's gates and not the drawing. It affects only what the page shows, never a simulated result.
+`tests/regression/known-defects.test.ts` demonstrates it at every stage and checks that the legacy page carries both
+rules. Making the drawing follow `gateOn()` is a display change for its own reviewed commit.
