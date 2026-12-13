@@ -1,0 +1,15 @@
+{
+  "name": "rail",
+  "description": "Railroad and failure scenarios (archive rail.json; data/scenarios/rail-scenarios.json) for the 2023 PM hour: the existing signal on Webster maxima and the unified signal on the hour's best lefts-prohibited plan. Three one-hour runs per scenario after a five-minute warm-up, counts summed over the runs.",
+  "type": "rail",
+  "defaults": { "dur": 3600, "warm": 300 },
+  "groups": [
+    {
+      "profile": "2023PM",
+      "stages": [1, 4],
+      "plans": { "1": "existing", "4": "best:P" },
+      "scenarios": "all",
+      "reps": 3
+    }
+  ]
+}

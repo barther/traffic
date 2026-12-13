@@ -1,0 +1,7 @@
+{
+  "name": "validate",
+  "description": "Model validation runs of the legacy study script's validate command: the existing signal (stage 1) and the detection pilot (stage 3) on the original placeholder timing, for the 2023 and 2053 design hours. Five one-hour runs after a five-minute warm-up.",
+  "type": "sets",
+  "defaults": { "seeds": 5, "dur": 3600, "warm": 300 },
+  "groups": [{ "profiles": ["2023AM", "2023PM", "2053AM", "2053PM"], "stages": [1, 3], "plans": ["placeholder"] }]
+}

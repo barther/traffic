@@ -4,9 +4,22 @@
   "description": "Timing plans of the headless study (legacy sweetwater-study.js PLANS, SEEDS, gridPlans and the existing signal's Webster maxima). A plan is {max: [US 78 through, Sweetwater (southbound when split), northbound-left arrow (northbound when split), Temple, US 78 lefts], split, noSBL, ...}: maximum greens in seconds. These are model plans, not field settings.",
   "sources": ["legacy-model", "legacy-timing-search"],
   "plans": {
-    "placeholder": { "max": [30, 24, 14, 14, 12], "split": false, "note": "original placeholder timing, Sweetwater directions together" },
-    "split": { "max": [30, 24, 24, 14, 12], "split": true, "note": "placeholder timing, Sweetwater directions served one at a time" },
-    "nolefts": { "max": [30, 24, 14, 14, 12], "split": false, "noSBL": true, "note": "placeholder timing, southbound left turns prohibited at Temple and at US 78" }
+    "placeholder": {
+      "max": [30, 24, 14, 14, 12],
+      "split": false,
+      "note": "original placeholder timing, Sweetwater directions together"
+    },
+    "split": {
+      "max": [30, 24, 24, 14, 12],
+      "split": true,
+      "note": "placeholder timing, Sweetwater directions served one at a time"
+    },
+    "nolefts": {
+      "max": [30, 24, 14, 14, 12],
+      "split": false,
+      "noSBL": true,
+      "note": "placeholder timing, southbound left turns prohibited at Temple and at US 78"
+    }
   },
   "seeds": [20261212, 71, 815, 2137, 4099, 90210, 31337, 5150, 777, 123457],
   "existingSignal": {

@@ -1,0 +1,5 @@
+{
+  "name": "webster",
+  "description": "Webster's optimum cycle and green splits for every documented design hour, with the Sweetwater directions together and split (legacy study webster command). A calculation, not a simulation.",
+  "type": "webster"
+}

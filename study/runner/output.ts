@@ -1,0 +1,128 @@
+// Study output: result directories that are never overwritten, checkpoints, CSV, and reproducibility metadata.
+import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import geometry from '../../data/geometry/model-geometry.json' with { type: 'json' };
+import volumes from '../../data/traffic/gdot-design-hour-volumes.json' with { type: 'json' };
+import streams from '../../data/traffic/synthetic-streams.json' with { type: 'json' };
+import trucks from '../../data/traffic/gdot-truck-percentages.json' with { type: 'json' };
+import studyPlans from '../../data/timing/study-plans.json' with { type: 'json' };
+import bestPlans from '../../data/timing/best-plans.json' with { type: 'json' };
+import { canonical } from './config.ts';
+import { DATA_VERSIONS } from '../../src/simulation/parameters.ts';
+import { LEGACY_CORE_SHA256, SIMULATION_VERSION } from '../../src/simulation/version.ts';
+
+export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
+export const RUNS_DIR = resolve(REPO_ROOT, 'study/results/runs');
+
+export const sha256 = (s: string): string => createHash('sha256').update(s).digest('hex');
+export const shortHash = (s: string): string => sha256(s).slice(0, 16);
+
+/** Hash of a data file's content (parsed and re-serialized with sorted keys, so formatting does not change it). */
+const fileHash = (rel: string): string =>
+  sha256(canonical(JSON.parse(readFileSync(resolve(REPO_ROOT, rel), 'utf8')))).slice(0, 16);
+
+/** Versions and content hashes of everything a result depends on. */
+export function dataVersions(): Record<string, string> {
+  return {
+    ...DATA_VERSIONS,
+    geometry: `${geometry.id}@${geometry.version}#${fileHash('data/geometry/model-geometry.json')}`,
+    demand: `${volumes.id}@${volumes.version}#${fileHash('data/traffic/gdot-design-hour-volumes.json')}`,
+    syntheticStreams: `${streams.id}@${streams.version}`,
+    truckPercentages: `${trucks.id}@${trucks.version}`,
+    studyPlans: `${studyPlans.id}@${studyPlans.version}`,
+    bestPlans: `${bestPlans.id}@${bestPlans.version}`,
+    railScenarios: fileHash('data/scenarios/rail-scenarios.json'),
+  };
+}
+
+export function gitInfo(): { commit: string | null; dirty: boolean | null } {
+  try {
+    const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: REPO_ROOT, encoding: 'utf8' }).trim();
+    const status = execFileSync('git', ['status', '--porcelain', '--untracked-files=no'], {
+      cwd: REPO_ROOT,
+      encoding: 'utf8',
+    });
+    return { commit, dirty: status.trim().length > 0 };
+  } catch {
+    return { commit: process.env.GITHUB_SHA || null, dirty: null };
+  }
+}
+
+export function engineInfo(): Record<string, unknown> {
+  return {
+    simulationVersion: SIMULATION_VERSION,
+    legacyCoreSha256: LEGACY_CORE_SHA256,
+    node: process.version,
+    platform: `${process.platform}-${process.arch}`,
+  };
+}
+
+/** Creates a new result directory; refuses to reuse one, so earlier results are never overwritten. */
+export function createRunDir(dir: string): string {
+  const d = resolve(dir);
+  if (existsSync(d))
+    throw new Error(
+      `Result directory ${d} already exists. Results are never overwritten: choose another --out, or --resume it.`,
+    );
+  mkdirSync(d, { recursive: true });
+  return d;
+}
+
+/** Default result directory: study/results/runs/<command>/<UTC timestamp>-<config hash>. */
+export function defaultRunDir(command: string, configHash: string, now: Date): string {
+  const ts = now
+    .toISOString()
+    .replace(/[-:]/g, '')
+    .replace(/\.\d+Z$/, 'Z');
+  return resolve(RUNS_DIR, command, `${ts}-${configHash.slice(0, 8)}`);
+}
+
+export function readCheckpoint(file: string): Map<string, unknown> {
+  const m = new Map<string, unknown>();
+  if (!existsSync(file)) return m;
+  for (const line of readFileSync(file, 'utf8').split('\n')) {
+    if (!line.trim()) continue;
+    try {
+      const { id, result } = JSON.parse(line) as { id: string; result: unknown };
+      m.set(id, result);
+    } catch {
+      // A line cut short by an interrupted write: that unit simply runs again.
+    }
+  }
+  return m;
+}
+
+export function appendCheckpoint(file: string, id: string, result: unknown, ms?: number): void {
+  appendFileSync(file, JSON.stringify({ id, ms, result }) + '\n');
+}
+
+export function writeJson(file: string, v: unknown): void {
+  writeFileSync(file, JSON.stringify(v, null, 1) + '\n');
+}
+
+function flatten(v: unknown, prefix: string, out: Record<string, unknown>): void {
+  if (v && typeof v === 'object' && !Array.isArray(v)) {
+    for (const [k, x] of Object.entries(v)) flatten(x, prefix ? `${prefix}.${k}` : k, out);
+  } else out[prefix] = Array.isArray(v) ? JSON.stringify(v) : v;
+}
+
+const cell = (v: unknown): string => {
+  if (v == null) return '';
+  const s = String(v);
+  return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+};
+
+/** Rows as CSV: nested objects become dotted columns (delay.EB.mean), arrays are JSON in one cell. */
+export function toCsv(rows: unknown[]): string {
+  const flat = rows.map((r) => {
+    const o: Record<string, unknown> = {};
+    flatten(r, '', o);
+    return o;
+  });
+  const cols: string[] = [];
+  for (const r of flat) for (const k of Object.keys(r)) if (!cols.includes(k)) cols.push(k);
+  return [cols.join(','), ...flat.map((r) => cols.map((c) => cell(r[c])).join(','))].join('\n') + '\n';
+}

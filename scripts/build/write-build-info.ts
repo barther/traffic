@@ -16,7 +16,9 @@ const pkg = JSON.parse(readFileSync(resolve(root, 'package.json'), 'utf8')) as {
 
 function git(args: string[]): string | null {
   try {
-    return execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null;
+    return (
+      execFileSync('git', args, { cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim() || null
+    );
   } catch {
     return null;
   }
@@ -34,4 +36,6 @@ const info = {
   gitDirty: dirty === null ? null : dirty.length > 0,
 };
 writeFileSync(resolve(out, 'build-info.json'), JSON.stringify(info, null, 2) + '\n');
-console.log(`build-info.json: ${info.appVersion} / simulation ${info.simulationVersion} / ${info.gitCommit ?? 'no git commit'}`);
+console.log(
+  `build-info.json: ${info.appVersion} / simulation ${info.simulationVersion} / ${info.gitCommit ?? 'no git commit'}`,
+);

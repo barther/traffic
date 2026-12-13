@@ -1,0 +1,122 @@
+// Row-by-row comparison of two result sets (a new batch against the archive, or two batches against each other).
+// Rows are matched on their identifying fields, not their position, because batches may list rows in any order.
+import { existsSync, readFileSync, statSync } from 'node:fs';
+import { resolve } from 'node:path';
+
+type Row = Record<string, unknown>;
+
+/** Identifying fields of a row: a replicated set, a rail scenario row or a Webster row. */
+export function rowKey(r: Row): string {
+  if ('scenario' in r) return ['rail', r.scenario, r.stage, r.profile, r.plan, r.reps].join('|');
+  if ('Y' in r) return ['webster', r.profile, r.split].join('|');
+  return [
+    'set',
+    r.tag ?? '',
+    r.wlBay ?? '',
+    r.trackShift ?? '',
+    r.stage,
+    r.profile,
+    r.load,
+    r.plan,
+    r.reps,
+    r.dur,
+  ].join('|');
+}
+
+/** Reads rows from a result directory (results.json), a JSON array file or a JSON-lines file. */
+export function readRows(path: string): Row[] {
+  let p = resolve(path);
+  if (existsSync(p) && statSync(p).isDirectory()) p = resolve(p, 'results.json');
+  const text = readFileSync(p, 'utf8');
+  if (p.endsWith('.jsonl'))
+    return text
+      .split('\n')
+      .filter((l) => l.trim())
+      .map((l) => JSON.parse(l) as Row);
+  return JSON.parse(text) as Row[];
+}
+
+export interface FieldDiff {
+  path: string;
+  a: unknown;
+  b: unknown;
+}
+
+export function diffFields(a: unknown, b: unknown, path = '', out: FieldDiff[] = []): FieldDiff[] {
+  if (Object.is(a, b)) return out;
+  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') {
+    out.push({ path: path || '(row)', a, b });
+    return out;
+  }
+  const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+  for (const k of keys) diffFields((a as Row)[k], (b as Row)[k], path ? `${path}.${k}` : k, out);
+  return out;
+}
+
+const mean = (v: unknown): number | null => {
+  if (v && typeof v === 'object' && 'mean' in v) return (v as { mean: number | null }).mean;
+  return typeof v === 'number' ? v : null;
+};
+
+export interface Comparison {
+  a: string;
+  b: string;
+  rowsA: number;
+  rowsB: number;
+  matched: number;
+  identical: number;
+  /** Matched rows that differ only in fields one side lacks (fields added to the study output since). */
+  identicalExceptAddedFields: number;
+  differing: { key: string; fields: FieldDiff[]; headline: Record<string, { a: number | null; b: number | null }> }[];
+  onlyA: string[];
+  onlyB: string[];
+}
+
+const HEADLINE = [
+  'delayAll',
+  'delayInt',
+  'tripAll',
+  'left',
+  'lead',
+  'longest',
+  'zoneStops',
+  'trackStops',
+  'boxStops',
+  'protBad',
+];
+
+export function compareRows(a: Row[], b: Row[], labels: [string, string] = ['A', 'B'], maxFields = 20): Comparison {
+  const mb = new Map(b.map((r) => [rowKey(r), r]));
+  const ka = new Set(a.map(rowKey));
+  const c: Comparison = {
+    a: labels[0],
+    b: labels[1],
+    rowsA: a.length,
+    rowsB: b.length,
+    matched: 0,
+    identical: 0,
+    identicalExceptAddedFields: 0,
+    differing: [],
+    onlyA: [],
+    onlyB: b.map(rowKey).filter((k) => !ka.has(k)),
+  };
+  for (const ra of a) {
+    const k = rowKey(ra);
+    const rb = mb.get(k);
+    if (!rb) {
+      c.onlyA.push(k);
+      continue;
+    }
+    c.matched++;
+    const d = diffFields(ra, rb);
+    const real = d.filter((x) => x.a !== undefined && x.b !== undefined);
+    if (!d.length) c.identical++;
+    else if (!real.length) c.identicalExceptAddedFields++;
+    else {
+      const headline: Record<string, { a: number | null; b: number | null }> = {};
+      for (const h of HEADLINE) if (h in ra || h in rb) headline[h] = { a: mean(ra[h]), b: mean(rb[h]) };
+      c.differing.push({ key: k, fields: real.slice(0, maxFields), headline });
+    }
+  }
+  return c;
+}

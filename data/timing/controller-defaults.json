@@ -3,30 +3,101 @@
   "version": "1.0.0",
   "description": "Default controller timing of the legacy model (the 'placeholder' plan). These are model placeholders, not field settings: the GDOT concept report does not give the controller timing. Copied exactly from the legacy engine.",
   "simulation": {
-    "dt": { "value": 0.05, "unit": "s", "description": "Fixed simulation time step. Every run, interactive or headless, advances in steps of exactly this size." }
+    "dt": {
+      "value": 0.05,
+      "unit": "s",
+      "description": "Fixed simulation time step. Every run, interactive or headless, advances in steps of exactly this size."
+    }
   },
   "parameters": {
     "yellow": { "value": 3.5, "unit": "s", "basis": "assumed", "description": "Yellow change interval, every head" },
-    "allRed": { "value": 1.5, "unit": "s", "basis": "assumed", "description": "All-red clearance: a conflicting head must have been red this long" },
+    "allRed": {
+      "value": 1.5,
+      "unit": "s",
+      "basis": "assumed",
+      "description": "All-red clearance: a conflicting head must have been red this long"
+    },
     "mainMin": { "value": 18, "unit": "s", "basis": "assumed", "description": "US 78 minimum green" },
     "mainMax": { "value": 30, "unit": "s", "basis": "assumed", "description": "US 78 maximum green (actuated)" },
-    "gap": { "value": 2.5, "unit": "s", "basis": "assumed", "description": "Passage (gap-out) time for actuated greens" },
+    "gap": {
+      "value": 2.5,
+      "unit": "s",
+      "basis": "assumed",
+      "description": "Passage (gap-out) time for actuated greens"
+    },
     "swMin": { "value": 5, "unit": "s", "basis": "assumed", "description": "Sweetwater minimum green, stages 1 and 3" },
     "swMax": { "value": 28, "unit": "s", "basis": "assumed", "description": "Sweetwater maximum green, stages 1 to 3" },
-    "carry": { "value": 7, "unit": "s", "basis": "assumed", "description": "Stage 3: how long a call on advance detector 'b' keeps extending the southbound green" },
-    "clearGreen": { "value": 8, "unit": "s", "basis": "assumed", "description": "Stages 1 to 3: track clearance green during railroad preemption" },
-    "fbMin": { "value": 12, "unit": "s", "basis": "assumed", "description": "Minimum green on detector-failure fallback recall" },
-    "entryMin": { "value": 4, "unit": "s", "basis": "assumed", "description": "Unified signal: Sweetwater minimum green" },
-    "entryMax": { "value": 24, "unit": "s", "basis": "assumed", "description": "Unified signal: Sweetwater maximum green" },
+    "carry": {
+      "value": 7,
+      "unit": "s",
+      "basis": "assumed",
+      "description": "Stage 3: how long a call on advance detector 'b' keeps extending the southbound green"
+    },
+    "clearGreen": {
+      "value": 8,
+      "unit": "s",
+      "basis": "assumed",
+      "description": "Stages 1 to 3: track clearance green during railroad preemption"
+    },
+    "fbMin": {
+      "value": 12,
+      "unit": "s",
+      "basis": "assumed",
+      "description": "Minimum green on detector-failure fallback recall"
+    },
+    "entryMin": {
+      "value": 4,
+      "unit": "s",
+      "basis": "assumed",
+      "description": "Unified signal: Sweetwater minimum green"
+    },
+    "entryMax": {
+      "value": 24,
+      "unit": "s",
+      "basis": "assumed",
+      "description": "Unified signal: Sweetwater maximum green"
+    },
     "nlMax": { "value": 14, "unit": "s", "basis": "assumed", "description": "Northbound protected left arrow maximum" },
-    "templeMax": { "value": 14, "unit": "s", "basis": "assumed", "description": "Unified signal: Temple Street maximum green" },
+    "templeMax": {
+      "value": 14,
+      "unit": "s",
+      "basis": "assumed",
+      "description": "Unified signal: Temple Street maximum green"
+    },
     "leftMax": { "value": 12, "unit": "s", "basis": "assumed", "description": "US 78 protected left arrows maximum" },
-    "nbMax": { "value": 24, "unit": "s", "basis": "assumed", "description": "Unified signal, split phasing: northbound maximum green" },
-    "split": { "value": false, "basis": "assumed", "description": "Unified signal: split phasing for Sweetwater (southbound and northbound run separately)" },
-    "noSBL": { "value": false, "basis": "assumed", "description": "Unified signal option: southbound lefts prohibited at Temple and at US 78 (removed from demand, not rerouted)" },
-    "nlProt": { "value": false, "basis": "assumed", "description": "Unified signal option: the northbound left moves on its green arrow only" },
-    "faultClear": { "value": 16, "unit": "s", "basis": "assumed", "description": "Unified signal with failed detection: fixed clearance time before releasing the next movement" },
-    "zoneStill": { "value": 4, "unit": "s", "basis": "assumed", "description": "Unified signal: a vehicle standing this long inside the clear zone is reported and locks out Sweetwater and Temple" }
+    "nbMax": {
+      "value": 24,
+      "unit": "s",
+      "basis": "assumed",
+      "description": "Unified signal, split phasing: northbound maximum green"
+    },
+    "split": {
+      "value": false,
+      "basis": "assumed",
+      "description": "Unified signal: split phasing for Sweetwater (southbound and northbound run separately)"
+    },
+    "noSBL": {
+      "value": false,
+      "basis": "assumed",
+      "description": "Unified signal option: southbound lefts prohibited at Temple and at US 78 (removed from demand, not rerouted)"
+    },
+    "nlProt": {
+      "value": false,
+      "basis": "assumed",
+      "description": "Unified signal option: the northbound left moves on its green arrow only"
+    },
+    "faultClear": {
+      "value": 16,
+      "unit": "s",
+      "basis": "assumed",
+      "description": "Unified signal with failed detection: fixed clearance time before releasing the next movement"
+    },
+    "zoneStill": {
+      "value": 4,
+      "unit": "s",
+      "basis": "assumed",
+      "description": "Unified signal: a vehicle standing this long inside the clear zone is reported and locks out Sweetwater and Temple"
+    }
   },
   "unsetOptions": {
     "description": "Plan options the legacy engine leaves undefined until a timing plan sets them. They are kept undefined so that the state matches the legacy engine exactly.",
