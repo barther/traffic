@@ -1,0 +1,8454 @@
+[
+ {
+  "id": "profile-2023AM-stage1-placeholder",
+  "options": {
+   "stage": 1,
+   "profile": "2023AM",
+   "plan": "placeholder",
+   "seed": 20261212,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "placeholder",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 27.4,
+    "WB": 24.7,
+    "NB": 25.2,
+    "SB": 208,
+    "Temple": 149.1
+   },
+   "served": {
+    "EB": 201,
+    "WB": 94,
+    "NB": 70,
+    "SB": 34,
+    "Temple": 13
+   },
+   "delayInt": 41.8,
+   "delayAll": 45.2,
+   "servedAll": 412,
+   "trip": {
+    "EB": 44.6,
+    "WB": 42.4,
+    "NB": 45.4,
+    "SB": 227.1,
+    "Temple": 176.7
+   },
+   "tripAll": 63.6,
+   "tripN": 416,
+   "left": 28,
+   "leftBy": {
+    "SB": 17,
+    "WB": 2,
+    "NB": 5,
+    "Temple": 2,
+    "EB": 2
+   },
+   "qMax": {
+    "EB": 17,
+    "WB": 9,
+    "NB": 7,
+    "SB": 18,
+    "Temple": 5
+   },
+   "qMean": {
+    "EB": 6.6,
+    "WB": 3.4,
+    "NB": 2.6,
+    "SB": 10.6,
+    "Temple": 2.3
+   },
+   "growth": [],
+   "lead": 238,
+   "leadGrp": "Southbound",
+   "longest": 267,
+   "p95": 213,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 2,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 17,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2023AM-stage3-webster",
+  "options": {
+   "stage": 3,
+   "profile": "2023AM",
+   "plan": {
+    "max": [
+     58,
+     32,
+     6,
+     8,
+     10
+    ],
+    "split": false
+   },
+   "planName": "webster",
+   "seed": 20261212,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 3,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "webster",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 32.7,
+    "WB": 39.7,
+    "NB": 30.3,
+    "SB": 56.6,
+    "Temple": 44
+   },
+   "served": {
+    "EB": 185,
+    "WB": 95,
+    "NB": 74,
+    "SB": 48,
+    "Temple": 13
+   },
+   "delayInt": 36.7,
+   "delayAll": 37,
+   "servedAll": 415,
+   "trip": {
+    "EB": 48.8,
+    "WB": 57.7,
+    "NB": 50.4,
+    "SB": 75.3,
+    "Temple": 88.6
+   },
+   "tripAll": 55.6,
+   "tripN": 418,
+   "left": 16,
+   "leftBy": {
+    "SB": 6,
+    "WB": 2,
+    "NB": 5,
+    "Temple": 2,
+    "EB": 1
+   },
+   "qMax": {
+    "EB": 18,
+    "WB": 11,
+    "NB": 9,
+    "SB": 8,
+    "Temple": 3
+   },
+   "qMean": {
+    "EB": 7.7,
+    "WB": 5,
+    "NB": 2.9,
+    "SB": 3.5,
+    "Temple": 0.8
+   },
+   "growth": [],
+   "lead": 141,
+   "leadGrp": "Southbound",
+   "longest": 161,
+   "p95": 84,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 2,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 1,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 12,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2023AM-stage4-P45/24/8/8/16",
+  "options": {
+   "stage": 4,
+   "profile": "2023AM",
+   "plan": {
+    "max": [
+     45,
+     24,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P45/24/8/8/16",
+   "seed": 20261212,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "P45/24/8/8/16",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 29.2,
+    "WB": 28.9,
+    "NB": 30.8,
+    "SB": 36.1,
+    "Temple": 65.5
+   },
+   "served": {
+    "EB": 190,
+    "WB": 96,
+    "NB": 75,
+    "SB": 39,
+    "Temple": 13
+   },
+   "delayInt": 30.1,
+   "delayAll": 31.2,
+   "servedAll": 413,
+   "trip": {
+    "EB": 45.7,
+    "WB": 46.5,
+    "NB": 51.2,
+    "SB": 55.7,
+    "Temple": 89.1
+   },
+   "tripAll": 49.2,
+   "tripN": 418,
+   "left": 14,
+   "leftBy": {
+    "SB": 5,
+    "NB": 4,
+    "Temple": 2,
+    "EB": 2,
+    "WB": 1
+   },
+   "qMax": {
+    "EB": 19,
+    "WB": 9,
+    "NB": 8,
+    "SB": 6,
+    "Temple": 4
+   },
+   "qMean": {
+    "EB": 7.1,
+    "WB": 3.9,
+    "NB": 3,
+    "SB": 1.6,
+    "Temple": 1.1
+   },
+   "growth": [],
+   "lead": 110,
+   "leadGrp": "Temple",
+   "longest": 172,
+   "p95": 74,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 13,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2023PM-stage1-placeholder",
+  "options": {
+   "stage": 1,
+   "profile": "2023PM",
+   "plan": "placeholder",
+   "seed": 71,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "placeholder",
+   "seed": 71,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 25.3,
+    "WB": 44.3,
+    "NB": 26.2,
+    "SB": 42.6,
+    "Temple": 178.4
+   },
+   "served": {
+    "EB": 133,
+    "WB": 171,
+    "NB": 94,
+    "SB": 41,
+    "Temple": 23
+   },
+   "delayInt": 34.5,
+   "delayAll": 41.7,
+   "servedAll": 462,
+   "trip": {
+    "EB": 42.1,
+    "WB": 61.3,
+    "NB": 46.7,
+    "SB": 61.1,
+    "Temple": 224
+   },
+   "tripAll": 60.6,
+   "tripN": 460,
+   "left": 37,
+   "leftBy": {
+    "WB": 29,
+    "NB": 4,
+    "EB": 3,
+    "SB": 1
+   },
+   "qMax": {
+    "EB": 9,
+    "WB": 29,
+    "NB": 9,
+    "SB": 7,
+    "Temple": 9
+   },
+   "qMean": {
+    "EB": 4.3,
+    "WB": 11.6,
+    "NB": 3.5,
+    "SB": 2.3,
+    "Temple": 4.5
+   },
+   "growth": [],
+   "lead": 74,
+   "leadGrp": "Temple",
+   "longest": 326,
+   "p95": 102,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 2,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 15,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2023PM-stage3-webster",
+  "options": {
+   "stage": 3,
+   "profile": "2023PM",
+   "plan": {
+    "max": [
+     58,
+     32,
+     6,
+     8,
+     10
+    ],
+    "split": false
+   },
+   "planName": "webster",
+   "seed": 71,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 3,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "webster",
+   "seed": 71,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 23.2,
+    "WB": 43,
+    "NB": 29.9,
+    "SB": 32.4,
+    "Temple": 51.7
+   },
+   "served": {
+    "EB": 130,
+    "WB": 162,
+    "NB": 98,
+    "SB": 40,
+    "Temple": 21
+   },
+   "delayInt": 33,
+   "delayAll": 33.9,
+   "servedAll": 451,
+   "trip": {
+    "EB": 39.8,
+    "WB": 60,
+    "NB": 50.8,
+    "SB": 50.7,
+    "Temple": 99.5
+   },
+   "tripAll": 53.4,
+   "tripN": 452,
+   "left": 40,
+   "leftBy": {
+    "WB": 34,
+    "EB": 5,
+    "SB": 1
+   },
+   "qMax": {
+    "EB": 12,
+    "WB": 34,
+    "NB": 11,
+    "SB": 8,
+    "Temple": 5
+   },
+   "qMean": {
+    "EB": 4,
+    "WB": 11.9,
+    "NB": 4,
+    "SB": 1.8,
+    "Temple": 1.3
+   },
+   "growth": [],
+   "lead": 80,
+   "leadGrp": "Northbound left",
+   "longest": 179,
+   "p95": 90,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 1,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 14,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2023PM-stage4-P90/24/8/8/12",
+  "options": {
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": {
+    "max": [
+     90,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P90/24/8/8/12",
+   "seed": 71,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "P90/24/8/8/12",
+   "seed": 71,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 39.7,
+    "WB": 53.1,
+    "NB": 59.4,
+    "SB": 47.1,
+    "Temple": 69.4
+   },
+   "served": {
+    "EB": 131,
+    "WB": 182,
+    "NB": 98,
+    "SB": 42,
+    "Temple": 19
+   },
+   "delayInt": 50,
+   "delayAll": 50.8,
+   "servedAll": 472,
+   "trip": {
+    "EB": 56.3,
+    "WB": 70,
+    "NB": 79.6,
+    "SB": 66.6,
+    "Temple": 91.4
+   },
+   "tripAll": 68.7,
+   "tripN": 475,
+   "left": 29,
+   "leftBy": {
+    "WB": 18,
+    "NB": 7,
+    "Temple": 1,
+    "EB": 3
+   },
+   "qMax": {
+    "EB": 15,
+    "WB": 25,
+    "NB": 18,
+    "SB": 8,
+    "Temple": 6
+   },
+   "qMean": {
+    "EB": 6.5,
+    "WB": 12.9,
+    "NB": 7.2,
+    "SB": 2.3,
+    "Temple": 1.7
+   },
+   "growth": [],
+   "lead": 142,
+   "leadGrp": "Northbound left",
+   "longest": 223,
+   "p95": 108,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 1,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 10,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2031AM-stage1-placeholder",
+  "options": {
+   "stage": 1,
+   "profile": "2031AM",
+   "plan": "placeholder",
+   "seed": 815,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2031AM",
+   "load": 1,
+   "plan": "placeholder",
+   "seed": 815,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 53.6,
+    "WB": 49.1,
+    "NB": 26.3,
+    "SB": 178.8,
+    "Temple": 163.3
+   },
+   "served": {
+    "EB": 189,
+    "WB": 95,
+    "NB": 92,
+    "SB": 53,
+    "Temple": 18
+   },
+   "delayInt": 62.2,
+   "delayAll": 66.3,
+   "servedAll": 447,
+   "trip": {
+    "EB": 69.8,
+    "WB": 66,
+    "NB": 47.1,
+    "SB": 197.3,
+    "Temple": 189.4
+   },
+   "tripAll": 84.3,
+   "tripN": 450,
+   "left": 43,
+   "leftBy": {
+    "Temple": 5,
+    "SB": 10,
+    "WB": 4,
+    "EB": 22,
+    "NB": 2
+   },
+   "qMax": {
+    "EB": 29,
+    "WB": 17,
+    "NB": 8,
+    "SB": 17,
+    "Temple": 8
+   },
+   "qMean": {
+    "EB": 13.1,
+    "WB": 6.3,
+    "NB": 3.3,
+    "SB": 10.1,
+    "Temple": 4.4
+   },
+   "growth": [],
+   "lead": 154,
+   "leadGrp": "Southbound",
+   "longest": 276,
+   "p95": 190,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 3,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 2,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 15,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2031AM-stage3-webster",
+  "options": {
+   "stage": 3,
+   "profile": "2031AM",
+   "plan": {
+    "max": [
+     58,
+     32,
+     6,
+     8,
+     10
+    ],
+    "split": false
+   },
+   "planName": "webster",
+   "seed": 815,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 3,
+   "profile": "2031AM",
+   "load": 1,
+   "plan": "webster",
+   "seed": 815,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 26.7,
+    "WB": 87.8,
+    "NB": 23.6,
+    "SB": 162.6,
+    "Temple": 127.2
+   },
+   "served": {
+    "EB": 208,
+    "WB": 70,
+    "NB": 85,
+    "SB": 45,
+    "Temple": 18
+   },
+   "delayInt": 51.5,
+   "delayAll": 54.7,
+   "servedAll": 426,
+   "trip": {
+    "EB": 43.6,
+    "WB": 105.4,
+    "NB": 43.1,
+    "SB": 177.9,
+    "Temple": 163.2
+   },
+   "tripAll": 74,
+   "tripN": 428,
+   "left": 58,
+   "leftBy": {
+    "WB": 36,
+    "Temple": 5,
+    "SB": 10,
+    "NB": 5,
+    "EB": 2
+   },
+   "qMax": {
+    "EB": 18,
+    "WB": 36,
+    "NB": 7,
+    "SB": 16,
+    "Temple": 7
+   },
+   "qMean": {
+    "EB": 7.1,
+    "WB": 12.8,
+    "NB": 3,
+    "SB": 9.1,
+    "Temple": 3.7
+   },
+   "growth": [],
+   "lead": 183,
+   "leadGrp": "Southbound",
+   "longest": 306,
+   "p95": 211,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 1,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 1,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 13,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2031AM-stage4-P45/24/8/8/16",
+  "options": {
+   "stage": 4,
+   "profile": "2031AM",
+   "plan": {
+    "max": [
+     45,
+     24,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P45/24/8/8/16",
+   "seed": 815,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2031AM",
+   "load": 1,
+   "plan": "P45/24/8/8/16",
+   "seed": 815,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 44.9,
+    "WB": 75.9,
+    "NB": 37.9,
+    "SB": 48.2,
+    "Temple": 80.7
+   },
+   "served": {
+    "EB": 185,
+    "WB": 76,
+    "NB": 91,
+    "SB": 42,
+    "Temple": 22
+   },
+   "delayInt": 49.6,
+   "delayAll": 51.3,
+   "servedAll": 416,
+   "trip": {
+    "EB": 61.5,
+    "WB": 86.7,
+    "NB": 58.2,
+    "SB": 67.9,
+    "Temple": 102.7
+   },
+   "tripAll": 68,
+   "tripN": 418,
+   "left": 56,
+   "leftBy": {
+    "WB": 23,
+    "EB": 26,
+    "SB": 3,
+    "NB": 4
+   },
+   "qMax": {
+    "EB": 25,
+    "WB": 27,
+    "NB": 11,
+    "SB": 7,
+    "Temple": 5
+   },
+   "qMean": {
+    "EB": 11.3,
+    "WB": 9.8,
+    "NB": 4.4,
+    "SB": 2.3,
+    "Temple": 2.2
+   },
+   "growth": [],
+   "lead": 118,
+   "leadGrp": "Temple",
+   "longest": 213,
+   "p95": 136,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 11,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2031PM-stage1-placeholder",
+  "options": {
+   "stage": 1,
+   "profile": "2031PM",
+   "plan": "placeholder",
+   "seed": 2137,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2031PM",
+   "load": 1,
+   "plan": "placeholder",
+   "seed": 2137,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 21.2,
+    "WB": 82,
+    "NB": 25.7,
+    "SB": 122.5,
+    "Temple": 135
+   },
+   "served": {
+    "EB": 158,
+    "WB": 176,
+    "NB": 81,
+    "SB": 43,
+    "Temple": 20
+   },
+   "delayInt": 54.9,
+   "delayAll": 58.2,
+   "servedAll": 478,
+   "trip": {
+    "EB": 37.7,
+    "WB": 98.8,
+    "NB": 45.7,
+    "SB": 142.6,
+    "Temple": 156.3
+   },
+   "tripAll": 75.8,
+   "tripN": 476,
+   "left": 57,
+   "leftBy": {
+    "Temple": 8,
+    "NB": 7,
+    "SB": 2,
+    "EB": 7,
+    "WB": 33
+   },
+   "qMax": {
+    "EB": 11,
+    "WB": 37,
+    "NB": 8,
+    "SB": 13,
+    "Temple": 9
+   },
+   "qMean": {
+    "EB": 4.8,
+    "WB": 20.2,
+    "NB": 2.9,
+    "SB": 6.3,
+    "Temple": 4.7
+   },
+   "growth": [],
+   "lead": 122,
+   "leadGrp": "Southbound",
+   "longest": 327,
+   "p95": 150,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 15,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2031PM-stage3-webster",
+  "options": {
+   "stage": 3,
+   "profile": "2031PM",
+   "plan": {
+    "max": [
+     58,
+     32,
+     6,
+     8,
+     10
+    ],
+    "split": false
+   },
+   "planName": "webster",
+   "seed": 2137,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 3,
+   "profile": "2031PM",
+   "load": 1,
+   "plan": "webster",
+   "seed": 2137,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 21.3,
+    "WB": 89.4,
+    "NB": 29.4,
+    "SB": 42.7,
+    "Temple": 71.7
+   },
+   "served": {
+    "EB": 156,
+    "WB": 175,
+    "NB": 82,
+    "SB": 43,
+    "Temple": 27
+   },
+   "delayInt": 50.9,
+   "delayAll": 52.1,
+   "servedAll": 483,
+   "trip": {
+    "EB": 37.3,
+    "WB": 103.7,
+    "NB": 49.2,
+    "SB": 61.1,
+    "Temple": 109.4
+   },
+   "tripAll": 69.6,
+   "tripN": 480,
+   "left": 48,
+   "leftBy": {
+    "WB": 32,
+    "EB": 8,
+    "Temple": 1,
+    "SB": 2,
+    "NB": 5
+   },
+   "qMax": {
+    "EB": 13,
+    "WB": 41,
+    "NB": 9,
+    "SB": 9,
+    "Temple": 6
+   },
+   "qMean": {
+    "EB": 4.8,
+    "WB": 21.5,
+    "NB": 3.2,
+    "SB": 2.5,
+    "Temple": 2.4
+   },
+   "growth": [],
+   "lead": 114,
+   "leadGrp": "Northbound left",
+   "longest": 204,
+   "p95": 142,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 12,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2031PM-stage4-P90/24/8/8/12",
+  "options": {
+   "stage": 4,
+   "profile": "2031PM",
+   "plan": {
+    "max": [
+     90,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P90/24/8/8/12",
+   "seed": 2137,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2031PM",
+   "load": 1,
+   "plan": "P90/24/8/8/12",
+   "seed": 2137,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 40,
+    "WB": 129.5,
+    "NB": 50.3,
+    "SB": 57,
+    "Temple": 69.7
+   },
+   "served": {
+    "EB": 157,
+    "WB": 191,
+    "NB": 79,
+    "SB": 40,
+    "Temple": 26
+   },
+   "delayInt": 79.8,
+   "delayAll": 79.2,
+   "servedAll": 493,
+   "trip": {
+    "EB": 56.6,
+    "WB": 146.1,
+    "NB": 70.2,
+    "SB": 76.7,
+    "Temple": 91.2
+   },
+   "tripAll": 97,
+   "tripN": 492,
+   "left": 55,
+   "leftBy": {
+    "EB": 12,
+    "WB": 30,
+    "SB": 4,
+    "NB": 8,
+    "Temple": 1
+   },
+   "qMax": {
+    "EB": 21,
+    "WB": 52,
+    "NB": 14,
+    "SB": 7,
+    "Temple": 7
+   },
+   "qMean": {
+    "EB": 8.4,
+    "WB": 30.8,
+    "NB": 5.1,
+    "SB": 2.9,
+    "Temple": 2.3
+   },
+   "growth": [],
+   "lead": 160,
+   "leadGrp": "Temple",
+   "longest": 248,
+   "p95": 169,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 10,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2033AM-stage1-placeholder",
+  "options": {
+   "stage": 1,
+   "profile": "2033AM",
+   "plan": "placeholder",
+   "seed": 4099,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2033AM",
+   "load": 1,
+   "plan": "placeholder",
+   "seed": 4099,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 94.3,
+    "WB": 28.9,
+    "NB": 23.8,
+    "SB": 84.3,
+    "Temple": 44.7
+   },
+   "served": {
+    "EB": 223,
+    "WB": 100,
+    "NB": 75,
+    "SB": 47,
+    "Temple": 11
+   },
+   "delayInt": 66.6,
+   "delayAll": 66.1,
+   "servedAll": 456,
+   "trip": {
+    "EB": 108.2,
+    "WB": 46,
+    "NB": 43.7,
+    "SB": 103,
+    "Temple": 70.3
+   },
+   "tripAll": 82.3,
+   "tripN": 458,
+   "left": 38,
+   "leftBy": {
+    "SB": 8,
+    "Temple": 3,
+    "NB": 4,
+    "WB": 3,
+    "EB": 20
+   },
+   "qMax": {
+    "EB": 37,
+    "WB": 11,
+    "NB": 8,
+    "SB": 11,
+    "Temple": 4
+   },
+   "qMean": {
+    "EB": 25.6,
+    "WB": 4.2,
+    "NB": 2.6,
+    "SB": 5.1,
+    "Temple": 0.8
+   },
+   "growth": [],
+   "lead": 131,
+   "leadGrp": "Southbound",
+   "longest": 181,
+   "p95": 153,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 14,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2033AM-stage3-webster",
+  "options": {
+   "stage": 3,
+   "profile": "2033AM",
+   "plan": {
+    "max": [
+     58,
+     32,
+     6,
+     8,
+     10
+    ],
+    "split": false
+   },
+   "planName": "webster",
+   "seed": 4099,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 3,
+   "profile": "2033AM",
+   "load": 1,
+   "plan": "webster",
+   "seed": 4099,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 28.4,
+    "WB": 43.7,
+    "NB": 30.8,
+    "SB": 72.4,
+    "Temple": 56.3
+   },
+   "served": {
+    "EB": 231,
+    "WB": 99,
+    "NB": 80,
+    "SB": 53,
+    "Temple": 12
+   },
+   "delayInt": 37.1,
+   "delayAll": 37.6,
+   "servedAll": 475,
+   "trip": {
+    "EB": 44.6,
+    "WB": 60.6,
+    "NB": 51,
+    "SB": 91.1,
+    "Temple": 82.2
+   },
+   "tripAll": 55,
+   "tripN": 478,
+   "left": 18,
+   "leftBy": {
+    "EB": 9,
+    "Temple": 2,
+    "WB": 4,
+    "SB": 2,
+    "NB": 1
+   },
+   "qMax": {
+    "EB": 19,
+    "WB": 12,
+    "NB": 9,
+    "SB": 10,
+    "Temple": 4
+   },
+   "qMean": {
+    "EB": 8.7,
+    "WB": 5.8,
+    "NB": 3.2,
+    "SB": 4.5,
+    "Temple": 1
+   },
+   "growth": [],
+   "lead": 117,
+   "leadGrp": "US 78 left",
+   "longest": 185,
+   "p95": 91,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 2,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 2,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 12,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2033AM-stage4-P45/24/8/8/16",
+  "options": {
+   "stage": 4,
+   "profile": "2033AM",
+   "plan": {
+    "max": [
+     45,
+     24,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P45/24/8/8/16",
+   "seed": 4099,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2033AM",
+   "load": 1,
+   "plan": "P45/24/8/8/16",
+   "seed": 4099,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 70.1,
+    "WB": 50,
+    "NB": 41.7,
+    "SB": 48.9,
+    "Temple": 51.9
+   },
+   "served": {
+    "EB": 218,
+    "WB": 101,
+    "NB": 81,
+    "SB": 45,
+    "Temple": 11
+   },
+   "delayInt": 58.2,
+   "delayAll": 58.1,
+   "servedAll": 456,
+   "trip": {
+    "EB": 83.6,
+    "WB": 67.3,
+    "NB": 61.6,
+    "SB": 68.7,
+    "Temple": 73.3
+   },
+   "tripAll": 74.4,
+   "tripN": 457,
+   "left": 33,
+   "leftBy": {
+    "EB": 20,
+    "SB": 5,
+    "NB": 4,
+    "Temple": 1,
+    "WB": 3
+   },
+   "qMax": {
+    "EB": 34,
+    "WB": 16,
+    "NB": 10,
+    "SB": 8,
+    "Temple": 2
+   },
+   "qMean": {
+    "EB": 19.3,
+    "WB": 6.5,
+    "NB": 4,
+    "SB": 2.5,
+    "Temple": 0.8
+   },
+   "growth": [],
+   "lead": 107,
+   "leadGrp": "Northbound left",
+   "longest": 196,
+   "p95": 120,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 11,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2033PM-stage1-placeholder",
+  "options": {
+   "stage": 1,
+   "profile": "2033PM",
+   "plan": "placeholder",
+   "seed": 90210,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2033PM",
+   "load": 1,
+   "plan": "placeholder",
+   "seed": 90210,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 24.2,
+    "WB": 182.4,
+    "NB": 23,
+    "SB": 57.1,
+    "Temple": 105.8
+   },
+   "served": {
+    "EB": 154,
+    "WB": 172,
+    "NB": 81,
+    "SB": 49,
+    "Temple": 24
+   },
+   "delayInt": 87.2,
+   "delayAll": 88.1,
+   "servedAll": 480,
+   "trip": {
+    "EB": 40.9,
+    "WB": 199.9,
+    "NB": 41.8,
+    "SB": 75.6,
+    "Temple": 136.3
+   },
+   "tripAll": 105.9,
+   "tripN": 483,
+   "left": 74,
+   "leftBy": {
+    "WB": 64,
+    "SB": 2,
+    "NB": 1,
+    "Temple": 1,
+    "EB": 6
+   },
+   "qMax": {
+    "EB": 11,
+    "WB": 67,
+    "NB": 9,
+    "SB": 7,
+    "Temple": 6
+   },
+   "qMean": {
+    "EB": 4.8,
+    "WB": 45.8,
+    "NB": 2.8,
+    "SB": 3.5,
+    "Temple": 2.8
+   },
+   "growth": [],
+   "lead": 85,
+   "leadGrp": "Temple",
+   "longest": 274,
+   "p95": 248,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 1,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 16,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2033PM-stage3-webster",
+  "options": {
+   "stage": 3,
+   "profile": "2033PM",
+   "plan": {
+    "max": [
+     58,
+     32,
+     6,
+     8,
+     10
+    ],
+    "split": false
+   },
+   "planName": "webster",
+   "seed": 90210,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 3,
+   "profile": "2033PM",
+   "load": 1,
+   "plan": "webster",
+   "seed": 90210,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 30.2,
+    "WB": 141.5,
+    "NB": 31.3,
+    "SB": 29.9,
+    "Temple": 49.1
+   },
+   "served": {
+    "EB": 154,
+    "WB": 178,
+    "NB": 84,
+    "SB": 47,
+    "Temple": 25
+   },
+   "delayInt": 73.2,
+   "delayAll": 71.9,
+   "servedAll": 488,
+   "trip": {
+    "EB": 46.9,
+    "WB": 159,
+    "NB": 50.6,
+    "SB": 49.9,
+    "Temple": 90.6
+   },
+   "tripAll": 90.4,
+   "tripN": 495,
+   "left": 64,
+   "leftBy": {
+    "WB": 52,
+    "SB": 2,
+    "NB": 3,
+    "Temple": 1,
+    "EB": 6
+   },
+   "qMax": {
+    "EB": 13,
+    "WB": 57,
+    "NB": 11,
+    "SB": 6,
+    "Temple": 5
+   },
+   "qMean": {
+    "EB": 5.8,
+    "WB": 36,
+    "NB": 3.5,
+    "SB": 2,
+    "Temple": 1.2
+   },
+   "growth": [],
+   "lead": 106,
+   "leadGrp": "US 78 left",
+   "longest": 235,
+   "p95": 199,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 3,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 14,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2033PM-stage4-P90/24/8/8/12",
+  "options": {
+   "stage": 4,
+   "profile": "2033PM",
+   "plan": {
+    "max": [
+     90,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P90/24/8/8/12",
+   "seed": 90210,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2033PM",
+   "load": 1,
+   "plan": "P90/24/8/8/12",
+   "seed": 90210,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 42.3,
+    "WB": 135.6,
+    "NB": 50.5,
+    "SB": 51.1,
+    "Temple": 67.7
+   },
+   "served": {
+    "EB": 154,
+    "WB": 190,
+    "NB": 92,
+    "SB": 49,
+    "Temple": 22
+   },
+   "delayInt": 81.3,
+   "delayAll": 80.7,
+   "servedAll": 507,
+   "trip": {
+    "EB": 59,
+    "WB": 150.6,
+    "NB": 70,
+    "SB": 70.7,
+    "Temple": 88.3
+   },
+   "tripAll": 97.5,
+   "tripN": 507,
+   "left": 57,
+   "leftBy": {
+    "WB": 46,
+    "Temple": 2,
+    "NB": 4,
+    "SB": 2,
+    "EB": 3
+   },
+   "qMax": {
+    "EB": 17,
+    "WB": 54,
+    "NB": 16,
+    "SB": 8,
+    "Temple": 6
+   },
+   "qMean": {
+    "EB": 7.9,
+    "WB": 34.9,
+    "NB": 5.3,
+    "SB": 2.9,
+    "Temple": 1.8
+   },
+   "growth": [],
+   "lead": 155,
+   "leadGrp": "Northbound left",
+   "longest": 240,
+   "p95": 191,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 2,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 10,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2051AM-stage1-placeholder",
+  "options": {
+   "stage": 1,
+   "profile": "2051AM",
+   "plan": "placeholder",
+   "seed": 31337,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2051AM",
+   "load": 1,
+   "plan": "placeholder",
+   "seed": 31337,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 163.8,
+    "WB": 73.3,
+    "NB": 23.4,
+    "SB": 437.2,
+    "Temple": 288.4
+   },
+   "served": {
+    "EB": 194,
+    "WB": 116,
+    "NB": 115,
+    "SB": 15,
+    "Temple": 15
+   },
+   "delayInt": 112.6,
+   "delayAll": 118.4,
+   "servedAll": 455,
+   "trip": {
+    "EB": 179.8,
+    "WB": 90.3,
+    "NB": 44.2,
+    "SB": 457,
+    "Temple": 290.9
+   },
+   "tripAll": 135.7,
+   "tripN": 454,
+   "left": 160,
+   "leftBy": {
+    "SB": 68,
+    "Temple": 15,
+    "WB": 8,
+    "EB": 67,
+    "NB": 2
+   },
+   "qMax": {
+    "EB": 72,
+    "WB": 21,
+    "NB": 11,
+    "SB": 67,
+    "Temple": 17
+   },
+   "qMean": {
+    "EB": 47.5,
+    "WB": 10.7,
+    "NB": 3.9,
+    "SB": 42.2,
+    "Temple": 9.7
+   },
+   "growth": [],
+   "lead": 443,
+   "leadGrp": "Southbound",
+   "longest": 896,
+   "p95": 614,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 2,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 1,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 14,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2051AM-stage3-webster",
+  "options": {
+   "stage": 3,
+   "profile": "2051AM",
+   "plan": {
+    "max": [
+     76,
+     41,
+     6,
+     9,
+     12
+    ],
+    "split": false
+   },
+   "planName": "webster",
+   "seed": 31337,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 3,
+   "profile": "2051AM",
+   "load": 1,
+   "plan": "webster",
+   "seed": 31337,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 47.9,
+    "WB": 159.6,
+    "NB": 59.6,
+    "SB": 249.7,
+    "Temple": 278.1
+   },
+   "served": {
+    "EB": 244,
+    "WB": 87,
+    "NB": 112,
+    "SB": 14,
+    "Temple": 14
+   },
+   "delayInt": 78.2,
+   "delayAll": 84.1,
+   "servedAll": 471,
+   "trip": {
+    "EB": 63.9,
+    "WB": 175.1,
+    "NB": 79.8,
+    "SB": 269.2,
+    "Temple": 304.9
+   },
+   "tripAll": 102.5,
+   "tripN": 470,
+   "left": 134,
+   "leftBy": {
+    "SB": 58,
+    "Temple": 16,
+    "WB": 44,
+    "NB": 6,
+    "EB": 10
+   },
+   "qMax": {
+    "EB": 34,
+    "WB": 47,
+    "NB": 18,
+    "SB": 57,
+    "Temple": 17
+   },
+   "qMean": {
+    "EB": 13.8,
+    "WB": 23.8,
+    "NB": 8.3,
+    "SB": 30.6,
+    "Temple": 9.8
+   },
+   "growth": [],
+   "lead": 510,
+   "leadGrp": "Southbound",
+   "longest": 770,
+   "p95": 461,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 2,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 1,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 9,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2051AM-stage4-P75/24/8/8/16",
+  "options": {
+   "stage": 4,
+   "profile": "2051AM",
+   "plan": {
+    "max": [
+     75,
+     24,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P75/24/8/8/16",
+   "seed": 31337,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2051AM",
+   "load": 1,
+   "plan": "P75/24/8/8/16",
+   "seed": 31337,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 36.8,
+    "WB": 127,
+    "NB": 89.7,
+    "SB": 70.8,
+    "Temple": 138.4
+   },
+   "served": {
+    "EB": 234,
+    "WB": 90,
+    "NB": 101,
+    "SB": 54,
+    "Temple": 21
+   },
+   "delayInt": 68.7,
+   "delayAll": 71.7,
+   "servedAll": 500,
+   "trip": {
+    "EB": 52.9,
+    "WB": 143.4,
+    "NB": 110.2,
+    "SB": 90.7,
+    "Temple": 160.7
+   },
+   "tripAll": 89.4,
+   "tripN": 502,
+   "left": 72,
+   "leftBy": {
+    "Temple": 7,
+    "NB": 23,
+    "WB": 31,
+    "SB": 7,
+    "EB": 4
+   },
+   "qMax": {
+    "EB": 27,
+    "WB": 34,
+    "NB": 26,
+    "SB": 11,
+    "Temple": 9
+   },
+   "qMean": {
+    "EB": 10.9,
+    "WB": 17.5,
+    "NB": 12.8,
+    "SB": 4.5,
+    "Temple": 4.8
+   },
+   "growth": [],
+   "lead": 150,
+   "leadGrp": "Northbound left",
+   "longest": 340,
+   "p95": 204,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 3,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 9,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2051PM-stage1-placeholder",
+  "options": {
+   "stage": 1,
+   "profile": "2051PM",
+   "plan": "placeholder",
+   "seed": 5150,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2051PM",
+   "load": 1,
+   "plan": "placeholder",
+   "seed": 5150,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 84.3,
+    "WB": 329.3,
+    "NB": 29.4,
+    "SB": 38.7,
+    "Temple": 194.6
+   },
+   "served": {
+    "EB": 202,
+    "WB": 152,
+    "NB": 122,
+    "SB": 61,
+    "Temple": 22
+   },
+   "delayInt": 136,
+   "delayAll": 138.3,
+   "servedAll": 559,
+   "trip": {
+    "EB": 101.1,
+    "WB": 346.5,
+    "NB": 50,
+    "SB": 56,
+    "Temple": 226.8
+   },
+   "tripAll": 155.9,
+   "tripN": 563,
+   "left": 164,
+   "leftBy": {
+    "Temple": 10,
+    "SB": 5,
+    "WB": 140,
+    "NB": 3,
+    "EB": 6
+   },
+   "qMax": {
+    "EB": 30,
+    "WB": 141,
+    "NB": 14,
+    "SB": 9,
+    "Temple": 11
+   },
+   "qMean": {
+    "EB": 19.8,
+    "WB": 96.7,
+    "NB": 5,
+    "SB": 3.7,
+    "Temple": 6.1
+   },
+   "growth": [],
+   "lead": 91,
+   "leadGrp": "Temple",
+   "longest": 534,
+   "p95": 465,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 1,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 14,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2051PM-stage3-webster",
+  "options": {
+   "stage": 3,
+   "profile": "2051PM",
+   "plan": {
+    "max": [
+     76,
+     41,
+     6,
+     9,
+     12
+    ],
+    "split": false
+   },
+   "planName": "webster",
+   "seed": 5150,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 3,
+   "profile": "2051PM",
+   "load": 1,
+   "plan": "webster",
+   "seed": 5150,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 144.5,
+    "WB": 179.7,
+    "NB": 32.8,
+    "SB": 66.2,
+    "Temple": 164.1
+   },
+   "served": {
+    "EB": 175,
+    "WB": 191,
+    "NB": 124,
+    "SB": 68,
+    "Temple": 25
+   },
+   "delayInt": 122.2,
+   "delayAll": 124,
+   "servedAll": 583,
+   "trip": {
+    "EB": 161.1,
+    "WB": 195.4,
+    "NB": 54.2,
+    "SB": 84.9,
+    "Temple": 203
+   },
+   "tripAll": 141.1,
+   "tripN": 587,
+   "left": 132,
+   "leftBy": {
+    "Temple": 5,
+    "WB": 89,
+    "SB": 3,
+    "EB": 33,
+    "NB": 2
+   },
+   "qMax": {
+    "EB": 49,
+    "WB": 89,
+    "NB": 13,
+    "SB": 15,
+    "Temple": 9
+   },
+   "qMean": {
+    "EB": 33.1,
+    "WB": 55.9,
+    "NB": 5.5,
+    "SB": 5.5,
+    "Temple": 5.1
+   },
+   "growth": [],
+   "lead": 135,
+   "leadGrp": "US 78 left",
+   "longest": 356,
+   "p95": 294,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 3,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 11,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2051PM-stage4-P75/24/8/8/12",
+  "options": {
+   "stage": 4,
+   "profile": "2051PM",
+   "plan": {
+    "max": [
+     75,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P75/24/8/8/12",
+   "seed": 5150,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2051PM",
+   "load": 1,
+   "plan": "P75/24/8/8/12",
+   "seed": 5150,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 159.2,
+    "WB": 235.9,
+    "NB": 56.4,
+    "SB": 65.7,
+    "Temple": 82.1
+   },
+   "served": {
+    "EB": 180,
+    "WB": 158,
+    "NB": 124,
+    "SB": 64,
+    "Temple": 27
+   },
+   "delayInt": 146.6,
+   "delayAll": 143.5,
+   "servedAll": 553,
+   "trip": {
+    "EB": 173.6,
+    "WB": 243.9,
+    "NB": 76.9,
+    "SB": 85.6,
+    "Temple": 103.5
+   },
+   "tripAll": 156.1,
+   "tripN": 551,
+   "left": 166,
+   "leftBy": {
+    "Temple": 3,
+    "WB": 125,
+    "NB": 7,
+    "EB": 29,
+    "SB": 2
+   },
+   "qMax": {
+    "EB": 52,
+    "WB": 132,
+    "NB": 17,
+    "SB": 12,
+    "Temple": 6
+   },
+   "qMean": {
+    "EB": 35.8,
+    "WB": 75.2,
+    "NB": 8.6,
+    "SB": 5.1,
+    "Temple": 2.6
+   },
+   "growth": [],
+   "lead": 145,
+   "leadGrp": "Northbound left",
+   "longest": 496,
+   "p95": 411,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 2,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 10,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2053AM-stage1-placeholder",
+  "options": {
+   "stage": 1,
+   "profile": "2053AM",
+   "plan": "placeholder",
+   "seed": 777,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2053AM",
+   "load": 1,
+   "plan": "placeholder",
+   "seed": 777,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 180.2,
+    "WB": 84.9,
+    "NB": 26.9,
+    "SB": 265.2,
+    "Temple": 224
+   },
+   "served": {
+    "EB": 204,
+    "WB": 137,
+    "NB": 105,
+    "SB": 44,
+    "Temple": 19
+   },
+   "delayInt": 128.3,
+   "delayAll": 131.9,
+   "servedAll": 509,
+   "trip": {
+    "EB": 188.6,
+    "WB": 103,
+    "NB": 45.7,
+    "SB": 284.6,
+    "Temple": 242
+   },
+   "tripAll": 145.6,
+   "tripN": 503,
+   "left": 144,
+   "leftBy": {
+    "Temple": 7,
+    "SB": 33,
+    "EB": 90,
+    "WB": 7,
+    "NB": 7
+   },
+   "qMax": {
+    "EB": 93,
+    "WB": 27,
+    "NB": 11,
+    "SB": 33,
+    "Temple": 9
+   },
+   "qMean": {
+    "EB": 59.9,
+    "WB": 14,
+    "NB": 4.2,
+    "SB": 20.8,
+    "Temple": 6.4
+   },
+   "growth": [],
+   "lead": 251,
+   "leadGrp": "Southbound",
+   "longest": 415,
+   "p95": 366,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 5,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 2,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 12,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2053AM-stage3-webster",
+  "options": {
+   "stage": 3,
+   "profile": "2053AM",
+   "plan": {
+    "max": [
+     76,
+     41,
+     6,
+     9,
+     12
+    ],
+    "split": false
+   },
+   "planName": "webster",
+   "seed": 777,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 3,
+   "profile": "2053AM",
+   "load": 1,
+   "plan": "webster",
+   "seed": 777,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 41.6,
+    "WB": 259.2,
+    "NB": 56.4,
+    "SB": 321.1,
+    "Temple": 210.1
+   },
+   "served": {
+    "EB": 253,
+    "WB": 85,
+    "NB": 112,
+    "SB": 39,
+    "Temple": 21
+   },
+   "delayInt": 105.1,
+   "delayAll": 109.4,
+   "servedAll": 510,
+   "trip": {
+    "EB": 56.8,
+    "WB": 269.3,
+    "NB": 75.6,
+    "SB": 339.9,
+    "Temple": 233.2
+   },
+   "tripAll": 125.3,
+   "tripN": 506,
+   "left": 127,
+   "leftBy": {
+    "Temple": 5,
+    "SB": 43,
+    "WB": 53,
+    "NB": 9,
+    "EB": 17
+   },
+   "qMax": {
+    "EB": 28,
+    "WB": 66,
+    "NB": 17,
+    "SB": 43,
+    "Temple": 8
+   },
+   "qMean": {
+    "EB": 13.7,
+    "WB": 37.3,
+    "NB": 8,
+    "SB": 26.5,
+    "Temple": 5.8
+   },
+   "growth": [],
+   "lead": 305,
+   "leadGrp": "Southbound",
+   "longest": 490,
+   "p95": 411,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 5,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 8,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2053AM-stage4-P75/24/8/8/16",
+  "options": {
+   "stage": 4,
+   "profile": "2053AM",
+   "plan": {
+    "max": [
+     75,
+     24,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P75/24/8/8/16",
+   "seed": 777,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2053AM",
+   "load": 1,
+   "plan": "P75/24/8/8/16",
+   "seed": 777,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 44.5,
+    "WB": 234.6,
+    "NB": 112.6,
+    "SB": 139.7,
+    "Temple": 84.5
+   },
+   "served": {
+    "EB": 260,
+    "WB": 102,
+    "NB": 98,
+    "SB": 55,
+    "Temple": 22
+   },
+   "delayInt": 105.3,
+   "delayAll": 104.4,
+   "servedAll": 537,
+   "trip": {
+    "EB": 60.7,
+    "WB": 247.3,
+    "NB": 130.4,
+    "SB": 157.6,
+    "Temple": 104.9
+   },
+   "tripAll": 120.6,
+   "tripN": 538,
+   "left": 105,
+   "leftBy": {
+    "NB": 23,
+    "WB": 49,
+    "EB": 13,
+    "SB": 20
+   },
+   "qMax": {
+    "EB": 31,
+    "WB": 64,
+    "NB": 33,
+    "SB": 21,
+    "Temple": 4
+   },
+   "qMean": {
+    "EB": 14.6,
+    "WB": 37,
+    "NB": 18.7,
+    "SB": 11.1,
+    "Temple": 2.2
+   },
+   "growth": [],
+   "lead": 151,
+   "leadGrp": "Northbound left",
+   "longest": 638,
+   "p95": 357,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 4,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 8,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2053PM-stage1-placeholder",
+  "options": {
+   "stage": 1,
+   "profile": "2053PM",
+   "plan": "placeholder",
+   "seed": 123457,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2053PM",
+   "load": 1,
+   "plan": "placeholder",
+   "seed": 123457,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 59,
+    "WB": 269.9,
+    "NB": 29.7,
+    "SB": 55.7,
+    "Temple": 395.4
+   },
+   "served": {
+    "EB": 190,
+    "WB": 144,
+    "NB": 120,
+    "SB": 65,
+    "Temple": 17
+   },
+   "delayInt": 110.3,
+   "delayAll": 119.4,
+   "servedAll": 536,
+   "trip": {
+    "EB": 75.5,
+    "WB": 277.2,
+    "NB": 50.1,
+    "SB": 74.2,
+    "Temple": 412.7
+   },
+   "tripAll": 135,
+   "tripN": 541,
+   "left": 203,
+   "leftBy": {
+    "Temple": 24,
+    "WB": 152,
+    "EB": 19,
+    "SB": 4,
+    "NB": 4
+   },
+   "qMax": {
+    "EB": 26,
+    "WB": 151,
+    "NB": 11,
+    "SB": 10,
+    "Temple": 24
+   },
+   "qMean": {
+    "EB": 14.3,
+    "WB": 85.6,
+    "NB": 4.8,
+    "SB": 4.4,
+    "Temple": 12.5
+   },
+   "growth": [],
+   "lead": 84,
+   "leadGrp": "Northbound left",
+   "longest": 508,
+   "p95": 436,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 13,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2053PM-stage3-webster",
+  "options": {
+   "stage": 3,
+   "profile": "2053PM",
+   "plan": {
+    "max": [
+     76,
+     41,
+     6,
+     9,
+     12
+    ],
+    "split": false
+   },
+   "planName": "webster",
+   "seed": 123457,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 3,
+   "profile": "2053PM",
+   "load": 1,
+   "plan": "webster",
+   "seed": 123457,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 54.7,
+    "WB": 239.5,
+    "NB": 39.5,
+    "SB": 54.8,
+    "Temple": 352
+   },
+   "served": {
+    "EB": 205,
+    "WB": 143,
+    "NB": 114,
+    "SB": 62,
+    "Temple": 18
+   },
+   "delayInt": 101.8,
+   "delayAll": 110.2,
+   "servedAll": 542,
+   "trip": {
+    "EB": 72,
+    "WB": 252.9,
+    "NB": 59.9,
+    "SB": 73.2,
+    "Temple": 374.5
+   },
+   "tripAll": 128.8,
+   "tripN": 543,
+   "left": 191,
+   "leftBy": {
+    "Temple": 23,
+    "WB": 146,
+    "SB": 7,
+    "NB": 10,
+    "EB": 5
+   },
+   "qMax": {
+    "EB": 28,
+    "WB": 144,
+    "NB": 14,
+    "SB": 12,
+    "Temple": 23
+   },
+   "qMean": {
+    "EB": 13.2,
+    "WB": 77.7,
+    "NB": 6.2,
+    "SB": 4.4,
+    "Temple": 11.5
+   },
+   "growth": [],
+   "lead": 121,
+   "leadGrp": "Northbound left",
+   "longest": 504,
+   "p95": 428,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 10,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2053PM-stage4-P75/24/8/8/12",
+  "options": {
+   "stage": 4,
+   "profile": "2053PM",
+   "plan": {
+    "max": [
+     75,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P75/24/8/8/12",
+   "seed": 123457,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2053PM",
+   "load": 1,
+   "plan": "P75/24/8/8/12",
+   "seed": 123457,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 71,
+    "WB": 295,
+    "NB": 61.8,
+    "SB": 76.4,
+    "Temple": 170.1
+   },
+   "served": {
+    "EB": 205,
+    "WB": 159,
+    "NB": 114,
+    "SB": 63,
+    "Temple": 24
+   },
+   "delayInt": 135.6,
+   "delayAll": 137,
+   "servedAll": 565,
+   "trip": {
+    "EB": 87.5,
+    "WB": 308.9,
+    "NB": 82,
+    "SB": 91.7,
+    "Temple": 191.5
+   },
+   "tripAll": 155.6,
+   "tripN": 561,
+   "left": 196,
+   "leftBy": {
+    "Temple": 15,
+    "NB": 12,
+    "WB": 158,
+    "SB": 5,
+    "EB": 6
+   },
+   "qMax": {
+    "EB": 36,
+    "WB": 156,
+    "NB": 17,
+    "SB": 12,
+    "Temple": 15
+   },
+   "qMean": {
+    "EB": 16.9,
+    "WB": 95.2,
+    "NB": 9.3,
+    "SB": 5.6,
+    "Temple": 6
+   },
+   "growth": [],
+   "lead": 149,
+   "leadGrp": "Temple",
+   "longest": 543,
+   "p95": 436,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 2,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 10,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2023AM-stage2",
+  "options": {
+   "stage": 2,
+   "profile": "2023AM",
+   "plan": "placeholder",
+   "seed": 20261212,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 2,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "placeholder",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 33.5,
+    "WB": 27.7,
+    "NB": 20.5,
+    "SB": 183.6,
+    "Temple": 120.7
+   },
+   "served": {
+    "EB": 180,
+    "WB": 91,
+    "NB": 76,
+    "SB": 39,
+    "Temple": 13
+   },
+   "delayInt": 44.7,
+   "delayAll": 47.2,
+   "servedAll": 399,
+   "trip": {
+    "EB": 49.9,
+    "WB": 45.5,
+    "NB": 41.3,
+    "SB": 199.9,
+    "Temple": 154.4
+   },
+   "tripAll": 66.1,
+   "tripN": 402,
+   "left": 36,
+   "leftBy": {
+    "SB": 15,
+    "EB": 12,
+    "WB": 5,
+    "Temple": 2,
+    "NB": 2
+   },
+   "qMax": {
+    "EB": 16,
+    "WB": 9,
+    "NB": 6,
+    "SB": 18,
+    "Temple": 4
+   },
+   "qMean": {
+    "EB": 8.3,
+    "WB": 3.8,
+    "NB": 2.2,
+    "SB": 9.9,
+    "Temple": 1.9
+   },
+   "growth": [],
+   "lead": 126,
+   "leadGrp": "Southbound",
+   "longest": 299,
+   "p95": 191,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 1,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 16,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "profile-2023PM-stage2",
+  "options": {
+   "stage": 2,
+   "profile": "2023PM",
+   "plan": "placeholder",
+   "seed": 71,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 2,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "placeholder",
+   "seed": 71,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 25.4,
+    "WB": 42.6,
+    "NB": 23.4,
+    "SB": 71.5,
+    "Temple": 53.8
+   },
+   "served": {
+    "EB": 132,
+    "WB": 166,
+    "NB": 95,
+    "SB": 40,
+    "Temple": 21
+   },
+   "delayInt": 35.8,
+   "delayAll": 36.6,
+   "servedAll": 454,
+   "trip": {
+    "EB": 42.3,
+    "WB": 58.9,
+    "NB": 43.3,
+    "SB": 88.4,
+    "Temple": 103.2
+   },
+   "tripAll": 55.5,
+   "tripN": 454,
+   "left": 36,
+   "leftBy": {
+    "WB": 28,
+    "NB": 4,
+    "EB": 3,
+    "SB": 1
+   },
+   "qMax": {
+    "EB": 10,
+    "WB": 29,
+    "NB": 10,
+    "SB": 12,
+    "Temple": 6
+   },
+   "qMean": {
+    "EB": 4.4,
+    "WB": 11.2,
+    "NB": 3.3,
+    "SB": 3.6,
+    "Temple": 1.4
+   },
+   "growth": [],
+   "lead": 107,
+   "leadGrp": "Southbound",
+   "longest": 167,
+   "p95": 91,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 3,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 16,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "heavy-stage1",
+  "options": {
+   "stage": 1,
+   "profile": "heavy",
+   "plan": "placeholder",
+   "seed": 71,
+   "warm": 120,
+   "dur": 600
+  },
+  "result": {
+   "stage": 1,
+   "profile": "heavy",
+   "load": 1,
+   "plan": "placeholder",
+   "seed": 71,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 119.9,
+    "WB": 158.7,
+    "NB": 32.9,
+    "SB": 175.8,
+    "Temple": 341.6
+   },
+   "served": {
+    "EB": 127,
+    "WB": 97,
+    "NB": 119,
+    "SB": 51,
+    "Temple": 10
+   },
+   "delayInt": 110.4,
+   "delayAll": 116.1,
+   "servedAll": 404,
+   "trip": {
+    "EB": 136.9,
+    "WB": 173.5,
+    "NB": 49.9,
+    "SB": 195.4,
+    "Temple": 332.3
+   },
+   "tripAll": 133.3,
+   "tripN": 399,
+   "left": 263,
+   "leftBy": {
+    "Temple": 65,
+    "EB": 78,
+    "SB": 48,
+    "NB": 6,
+    "WB": 66
+   },
+   "qMax": {
+    "EB": 78,
+    "WB": 65,
+    "NB": 16,
+    "SB": 49,
+    "Temple": 65
+   },
+   "qMean": {
+    "EB": 44.7,
+    "WB": 41.2,
+    "NB": 8.2,
+    "SB": 27.3,
+    "Temple": 36.7
+   },
+   "growth": [],
+   "lead": 98,
+   "leadGrp": "Temple",
+   "longest": 563,
+   "p95": 337,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 1,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 7,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "heavy-stage2",
+  "options": {
+   "stage": 2,
+   "profile": "heavy",
+   "plan": "placeholder",
+   "seed": 815,
+   "warm": 120,
+   "dur": 600
+  },
+  "result": {
+   "stage": 2,
+   "profile": "heavy",
+   "load": 1,
+   "plan": "placeholder",
+   "seed": 815,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 132.9,
+    "WB": 170.7,
+    "NB": 33.4,
+    "SB": 187,
+    "Temple": 326.7
+   },
+   "served": {
+    "EB": 120,
+    "WB": 90,
+    "NB": 123,
+    "SB": 51,
+    "Temple": 11
+   },
+   "delayInt": 117.1,
+   "delayAll": 122.9,
+   "servedAll": 395,
+   "trip": {
+    "EB": 145.4,
+    "WB": 183.8,
+    "NB": 51.7,
+    "SB": 206.8,
+    "Temple": 344.7
+   },
+   "tripAll": 138.6,
+   "tripN": 398,
+   "left": 281,
+   "leftBy": {
+    "Temple": 63,
+    "SB": 56,
+    "WB": 80,
+    "EB": 75,
+    "NB": 7
+   },
+   "qMax": {
+    "EB": 74,
+    "WB": 79,
+    "NB": 16,
+    "SB": 55,
+    "Temple": 63
+   },
+   "qMean": {
+    "EB": 45.3,
+    "WB": 45.8,
+    "NB": 8.4,
+    "SB": 32.6,
+    "Temple": 35.9
+   },
+   "growth": [],
+   "lead": 90,
+   "leadGrp": "US 78 left",
+   "longest": 548,
+   "p95": 338,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 1,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 1,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 8,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "heavy-stage3",
+  "options": {
+   "stage": 3,
+   "profile": "heavy",
+   "plan": "placeholder",
+   "seed": 2137,
+   "warm": 120,
+   "dur": 600
+  },
+  "result": {
+   "stage": 3,
+   "profile": "heavy",
+   "load": 1,
+   "plan": "placeholder",
+   "seed": 2137,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 134,
+    "WB": 144.3,
+    "NB": 34.8,
+    "SB": 207.9,
+    "Temple": 330.2
+   },
+   "served": {
+    "EB": 126,
+    "WB": 101,
+    "NB": 119,
+    "SB": 42,
+    "Temple": 13
+   },
+   "delayInt": 114.3,
+   "delayAll": 121.3,
+   "servedAll": 401,
+   "trip": {
+    "EB": 144.8,
+    "WB": 158.3,
+    "NB": 53.5,
+    "SB": 218.6,
+    "Temple": 329.4
+   },
+   "tripAll": 134.8,
+   "tripN": 401,
+   "left": 275,
+   "leftBy": {
+    "Temple": 64,
+    "SB": 61,
+    "EB": 77,
+    "NB": 14,
+    "WB": 59
+   },
+   "qMax": {
+    "EB": 80,
+    "WB": 66,
+    "NB": 16,
+    "SB": 60,
+    "Temple": 63
+   },
+   "qMean": {
+    "EB": 47.4,
+    "WB": 36.8,
+    "NB": 8.6,
+    "SB": 35.3,
+    "Temple": 35.5
+   },
+   "growth": [],
+   "lead": 89,
+   "leadGrp": "Temple",
+   "longest": 508,
+   "p95": 352,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 1,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 7,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "heavy-stage4",
+  "options": {
+   "stage": 4,
+   "profile": "heavy",
+   "plan": "placeholder",
+   "seed": 4099,
+   "warm": 120,
+   "dur": 600
+  },
+  "result": {
+   "stage": 4,
+   "profile": "heavy",
+   "load": 1,
+   "plan": "placeholder",
+   "seed": 4099,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 147.5,
+    "WB": 197,
+    "NB": 50.3,
+    "SB": 186.6,
+    "Temple": 65.5
+   },
+   "served": {
+    "EB": 109,
+    "WB": 80,
+    "NB": 118,
+    "SB": 57,
+    "Temple": 53
+   },
+   "delayInt": 133,
+   "delayAll": 124.4,
+   "servedAll": 417,
+   "trip": {
+    "EB": 163.8,
+    "WB": 214.3,
+    "NB": 68.4,
+    "SB": 206.6,
+    "Temple": 83.5
+   },
+   "tripAll": 141.4,
+   "tripN": 423,
+   "left": 260,
+   "leftBy": {
+    "EB": 101,
+    "Temple": 18,
+    "NB": 8,
+    "WB": 88,
+    "SB": 45
+   },
+   "qMax": {
+    "EB": 99,
+    "WB": 87,
+    "NB": 21,
+    "SB": 51,
+    "Temple": 17
+   },
+   "qMean": {
+    "EB": 57,
+    "WB": 51.3,
+    "NB": 11.7,
+    "SB": 28.6,
+    "Temple": 8.7
+   },
+   "growth": [],
+   "lead": 106,
+   "leadGrp": "US 78 left",
+   "longest": 383,
+   "p95": 316,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 6,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "plan-placeholder",
+  "options": {
+   "stage": 4,
+   "profile": "2023AM",
+   "plan": "placeholder",
+   "seed": 815,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "placeholder",
+   "seed": 815,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 47.6,
+    "WB": 35,
+    "NB": 28.8,
+    "SB": 44.2,
+    "Temple": 39.4
+   },
+   "served": {
+    "EB": 178,
+    "WB": 82,
+    "NB": 81,
+    "SB": 42,
+    "Temple": 22
+   },
+   "delayInt": 40.6,
+   "delayAll": 40.5,
+   "servedAll": 405,
+   "trip": {
+    "EB": 64.8,
+    "WB": 52.8,
+    "NB": 49.3,
+    "SB": 70.4,
+    "Temple": 61.1
+   },
+   "tripAll": 59.7,
+   "tripN": 410,
+   "left": 35,
+   "leftBy": {
+    "WB": 10,
+    "EB": 15,
+    "SB": 5,
+    "NB": 5
+   },
+   "qMax": {
+    "EB": 21,
+    "WB": 12,
+    "NB": 11,
+    "SB": 7,
+    "Temple": 6
+   },
+   "qMean": {
+    "EB": 10.4,
+    "WB": 4.2,
+    "NB": 3.3,
+    "SB": 2.4,
+    "Temple": 1.2
+   },
+   "growth": [],
+   "lead": 89,
+   "leadGrp": "US 78 left",
+   "longest": 144,
+   "p95": 79,
+   "zoneStops": 19,
+   "zoneSec": 209.5,
+   "boxStops": 0,
+   "trackStops": 4,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 14,
+   "stalls": 0,
+   "holdSec": 31.7
+  }
+ },
+ {
+  "id": "plan-split",
+  "options": {
+   "stage": 4,
+   "profile": "2023AM",
+   "plan": "split",
+   "seed": 815,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "split",
+   "seed": 815,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 178,
+    "WB": 64.5,
+    "NB": 108.2,
+    "SB": 42.3,
+    "Temple": 61.2
+   },
+   "served": {
+    "EB": 149,
+    "WB": 78,
+    "NB": 73,
+    "SB": 49,
+    "Temple": 21
+   },
+   "delayInt": 118.9,
+   "delayAll": 115.7,
+   "servedAll": 370,
+   "trip": {
+    "EB": 194.2,
+    "WB": 83.3,
+    "NB": 128.7,
+    "SB": 64.7,
+    "Temple": 83.1
+   },
+   "tripAll": 134.8,
+   "tripN": 371,
+   "left": 91,
+   "leftBy": {
+    "NB": 15,
+    "WB": 18,
+    "Temple": 1,
+    "EB": 57
+   },
+   "qMax": {
+    "EB": 65,
+    "WB": 18,
+    "NB": 18,
+    "SB": 7,
+    "Temple": 6
+   },
+   "qMean": {
+    "EB": 39,
+    "WB": 7.2,
+    "NB": 10.7,
+    "SB": 2.4,
+    "Temple": 1.7
+   },
+   "growth": [],
+   "lead": 110,
+   "leadGrp": "Temple",
+   "longest": 366,
+   "p95": 326,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 1,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 21,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "plan-nolefts",
+  "options": {
+   "stage": 4,
+   "profile": "2023AM",
+   "plan": "nolefts",
+   "seed": 815,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "nolefts",
+   "seed": 815,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 77.3,
+    "WB": 55.1,
+    "NB": 29.5,
+    "SB": 28.4,
+    "Temple": 37.1
+   },
+   "served": {
+    "EB": 177,
+    "WB": 77,
+    "NB": 79,
+    "SB": 32,
+    "Temple": 22
+   },
+   "delayInt": 58,
+   "delayAll": 56.8,
+   "servedAll": 387,
+   "trip": {
+    "EB": 92.9,
+    "WB": 72.7,
+    "NB": 49.8,
+    "SB": 46,
+    "Temple": 59
+   },
+   "tripAll": 73.5,
+   "tripN": 389,
+   "left": 40,
+   "leftBy": {
+    "WB": 15,
+    "Temple": 1,
+    "NB": 6,
+    "SB": 3,
+    "EB": 15
+   },
+   "qMax": {
+    "EB": 26,
+    "WB": 17,
+    "NB": 9,
+    "SB": 4,
+    "Temple": 5
+   },
+   "qMean": {
+    "EB": 16.5,
+    "WB": 6.1,
+    "NB": 3.4,
+    "SB": 1.3,
+    "Temple": 1.1
+   },
+   "growth": [],
+   "lead": 90,
+   "leadGrp": "US 78 left",
+   "longest": 169,
+   "p95": 123,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 1,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 13,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "plan-asproposed-C",
+  "options": {
+   "stage": 4,
+   "profile": "2023AM",
+   "plan": {
+    "max": [
+     60,
+     28,
+     8,
+     8,
+     10
+    ],
+    "split": false,
+    "noSBL": false
+   },
+   "planName": "C60/28/8/8/10",
+   "seed": 815,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "C60/28/8/8/10",
+   "seed": 815,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 33.5,
+    "WB": 67.7,
+    "NB": 30,
+    "SB": 57.7,
+    "Temple": 68.2
+   },
+   "served": {
+    "EB": 172,
+    "WB": 64,
+    "NB": 84,
+    "SB": 50,
+    "Temple": 22
+   },
+   "delayInt": 41.9,
+   "delayAll": 43.4,
+   "servedAll": 392,
+   "trip": {
+    "EB": 49.9,
+    "WB": 85.3,
+    "NB": 50.6,
+    "SB": 80.5,
+    "Temple": 80.3
+   },
+   "tripAll": 61.2,
+   "tripN": 395,
+   "left": 46,
+   "leftBy": {
+    "WB": 28,
+    "EB": 11,
+    "NB": 3,
+    "SB": 4
+   },
+   "qMax": {
+    "EB": 17,
+    "WB": 28,
+    "NB": 9,
+    "SB": 12,
+    "Temple": 6
+   },
+   "qMean": {
+    "EB": 7.6,
+    "WB": 8.3,
+    "NB": 3.4,
+    "SB": 2.9,
+    "Temple": 1.9
+   },
+   "growth": [],
+   "lead": 121,
+   "leadGrp": "Temple",
+   "longest": 270,
+   "p95": 137,
+   "zoneStops": 12,
+   "zoneSec": 108.5,
+   "boxStops": 1,
+   "trackStops": 1,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 12,
+   "stalls": 0,
+   "holdSec": 37.5
+  }
+ },
+ {
+  "id": "plan-split-S",
+  "options": {
+   "stage": 4,
+   "profile": "2023AM",
+   "plan": {
+    "max": [
+     75,
+     24,
+     32,
+     8,
+     16
+    ],
+    "split": true,
+    "noSBL": false
+   },
+   "planName": "S75/24/32/8/16",
+   "seed": 815,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "S75/24/32/8/16",
+   "seed": 815,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 46.4,
+    "WB": 94.7,
+    "NB": 101.1,
+    "SB": 63.5,
+    "Temple": 100
+   },
+   "served": {
+    "EB": 183,
+    "WB": 65,
+    "NB": 89,
+    "SB": 38,
+    "Temple": 23
+   },
+   "delayInt": 69.5,
+   "delayAll": 71.2,
+   "servedAll": 398,
+   "trip": {
+    "EB": 63.8,
+    "WB": 112.1,
+    "NB": 121.9,
+    "SB": 81.9,
+    "Temple": 121.8
+   },
+   "tripAll": 90.1,
+   "tripN": 398,
+   "left": 48,
+   "leftBy": {
+    "WB": 28,
+    "Temple": 2,
+    "SB": 8,
+    "NB": 9,
+    "EB": 1
+   },
+   "qMax": {
+    "EB": 25,
+    "WB": 28,
+    "NB": 18,
+    "SB": 11,
+    "Temple": 6
+   },
+   "qMean": {
+    "EB": 10.4,
+    "WB": 10.4,
+    "NB": 9.3,
+    "SB": 3.4,
+    "Temple": 2.7
+   },
+   "growth": [],
+   "lead": 165,
+   "leadGrp": "Temple",
+   "longest": 274,
+   "p95": 162,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 16,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "plan-noTW",
+  "options": {
+   "stage": 4,
+   "profile": "2023AM",
+   "plan": {
+    "max": [
+     45,
+     24,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "noTW": true
+   },
+   "planName": "X-noTemple",
+   "seed": 815,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "X-noTemple",
+   "seed": 815,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 28.9,
+    "WB": 37.7,
+    "NB": 30.7,
+    "SB": 38.5,
+    "Temple": 71.5
+   },
+   "served": {
+    "EB": 178,
+    "WB": 79,
+    "NB": 84,
+    "SB": 48,
+    "Temple": 21
+   },
+   "delayInt": 32.2,
+   "delayAll": 34.3,
+   "servedAll": 410,
+   "trip": {
+    "EB": 45.3,
+    "WB": 55.4,
+    "NB": 52.8,
+    "SB": 66,
+    "Temple": 93.6
+   },
+   "tripAll": 53.6,
+   "tripN": 411,
+   "left": 24,
+   "leftBy": {
+    "Temple": 2,
+    "WB": 11,
+    "NB": 3,
+    "EB": 7,
+    "SB": 1
+   },
+   "qMax": {
+    "EB": 18,
+    "WB": 11,
+    "NB": 9,
+    "SB": 10,
+    "Temple": 6
+   },
+   "qMean": {
+    "EB": 6.7,
+    "WB": 4.5,
+    "NB": 3.4,
+    "SB": 1.9,
+    "Temple": 2
+   },
+   "growth": [],
+   "lead": 103,
+   "leadGrp": "US 78 left",
+   "longest": 138,
+   "p95": 81,
+   "zoneStops": 12,
+   "zoneSec": 104.3,
+   "boxStops": 0,
+   "trackStops": 3,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 13,
+   "stalls": 0,
+   "holdSec": 36.1
+  }
+ },
+ {
+  "id": "plan-noSL",
+  "options": {
+   "stage": 4,
+   "profile": "2023AM",
+   "plan": {
+    "max": [
+     45,
+     24,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "noSL": true
+   },
+   "planName": "X-noUS78",
+   "seed": 815,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "X-noUS78",
+   "seed": 815,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 33.6,
+    "WB": 33.4,
+    "NB": 30.9,
+    "SB": 27.3,
+    "Temple": 51.7
+   },
+   "served": {
+    "EB": 177,
+    "WB": 83,
+    "NB": 83,
+    "SB": 36,
+    "Temple": 21
+   },
+   "delayInt": 32.4,
+   "delayAll": 33.4,
+   "servedAll": 400,
+   "trip": {
+    "EB": 50.1,
+    "WB": 50.6,
+    "NB": 51.5,
+    "SB": 45.3,
+    "Temple": 73.7
+   },
+   "tripAll": 51.3,
+   "tripN": 400,
+   "left": 27,
+   "leftBy": {
+    "WB": 11,
+    "EB": 12,
+    "Temple": 1,
+    "SB": 2,
+    "NB": 1
+   },
+   "qMax": {
+    "EB": 19,
+    "WB": 13,
+    "NB": 9,
+    "SB": 5,
+    "Temple": 6
+   },
+   "qMean": {
+    "EB": 7.7,
+    "WB": 4,
+    "NB": 3.5,
+    "SB": 1.4,
+    "Temple": 1.5
+   },
+   "growth": [],
+   "lead": 103,
+   "leadGrp": "Temple",
+   "longest": 141,
+   "p95": 76,
+   "zoneStops": 3,
+   "zoneSec": 12,
+   "boxStops": 1,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 13,
+   "stalls": 0,
+   "holdSec": 1.7
+  }
+ },
+ {
+  "id": "plan-noSL-twHold",
+  "options": {
+   "stage": 4,
+   "profile": "2023AM",
+   "plan": {
+    "max": [
+     45,
+     24,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "noSL": true,
+    "twHold": true,
+    "nlProt": true
+   },
+   "planName": "X-noUS78-hold",
+   "seed": 815,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "X-noUS78-hold",
+   "seed": 815,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 28.6,
+    "WB": 63,
+    "NB": 34.7,
+    "SB": 57.5,
+    "Temple": 74.9
+   },
+   "served": {
+    "EB": 181,
+    "WB": 74,
+    "NB": 78,
+    "SB": 41,
+    "Temple": 19
+   },
+   "delayInt": 39.9,
+   "delayAll": 41.5,
+   "servedAll": 393,
+   "trip": {
+    "EB": 45.3,
+    "WB": 79.7,
+    "NB": 55.3,
+    "SB": 76.9,
+    "Temple": 97
+   },
+   "tripAll": 59.6,
+   "tripN": 395,
+   "left": 36,
+   "leftBy": {
+    "Temple": 3,
+    "WB": 15,
+    "SB": 4,
+    "NB": 9,
+    "EB": 5
+   },
+   "qMax": {
+    "EB": 18,
+    "WB": 17,
+    "NB": 10,
+    "SB": 8,
+    "Temple": 7
+   },
+   "qMean": {
+    "EB": 6.6,
+    "WB": 6.7,
+    "NB": 4,
+    "SB": 2.8,
+    "Temple": 2.2
+   },
+   "growth": [],
+   "lead": 121,
+   "leadGrp": "Southbound",
+   "longest": 196,
+   "p95": 107,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 11,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "plan-nlProt",
+  "options": {
+   "stage": 4,
+   "profile": "2023AM",
+   "plan": {
+    "max": [
+     45,
+     24,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "nlProt": true
+   },
+   "planName": "X-arrowonly",
+   "seed": 815,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "X-arrowonly",
+   "seed": 815,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 38.8,
+    "WB": 61.1,
+    "NB": 47.4,
+    "SB": 54.2,
+    "Temple": 97
+   },
+   "served": {
+    "EB": 184,
+    "WB": 78,
+    "NB": 81,
+    "SB": 46,
+    "Temple": 19
+   },
+   "delayInt": 46.9,
+   "delayAll": 49.2,
+   "servedAll": 408,
+   "trip": {
+    "EB": 55.6,
+    "WB": 78.7,
+    "NB": 68.5,
+    "SB": 81.7,
+    "Temple": 118.9
+   },
+   "tripAll": 68.7,
+   "tripN": 404,
+   "left": 37,
+   "leftBy": {
+    "Temple": 3,
+    "WB": 15,
+    "SB": 7,
+    "NB": 9,
+    "EB": 3
+   },
+   "qMax": {
+    "EB": 19,
+    "WB": 15,
+    "NB": 11,
+    "SB": 11,
+    "Temple": 7
+   },
+   "qMean": {
+    "EB": 8.7,
+    "WB": 6.6,
+    "NB": 4.7,
+    "SB": 2.9,
+    "Temple": 2.7
+   },
+   "growth": [],
+   "lead": 279,
+   "leadGrp": "Northbound left",
+   "longest": 279,
+   "p95": 117,
+   "zoneStops": 13,
+   "zoneSec": 237.1,
+   "boxStops": 0,
+   "trackStops": 3,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 11,
+   "stalls": 0,
+   "holdSec": 60.9
+  }
+ },
+ {
+  "id": "plan-ntor-false",
+  "options": {
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": {
+    "max": [
+     90,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true,
+    "ntor": false
+   },
+   "planName": "P90-ntor-off",
+   "seed": 2137,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "P90-ntor-off",
+   "seed": 2137,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 30.9,
+    "WB": 139.7,
+    "NB": 40.2,
+    "SB": 52.9,
+    "Temple": 39.8
+   },
+   "served": {
+    "EB": 140,
+    "WB": 192,
+    "NB": 63,
+    "SB": 36,
+    "Temple": 21
+   },
+   "delayInt": 82.6,
+   "delayAll": 80.6,
+   "servedAll": 452,
+   "trip": {
+    "EB": 47.2,
+    "WB": 158.3,
+    "NB": 61.3,
+    "SB": 72.1,
+    "Temple": 61.5
+   },
+   "tripAll": 98.2,
+   "tripN": 454,
+   "left": 41,
+   "leftBy": {
+    "Temple": 3,
+    "NB": 11,
+    "SB": 3,
+    "EB": 9,
+    "WB": 15
+   },
+   "qMax": {
+    "EB": 16,
+    "WB": 45,
+    "NB": 10,
+    "SB": 7,
+    "Temple": 4
+   },
+   "qMean": {
+    "EB": 6,
+    "WB": 31,
+    "NB": 3.9,
+    "SB": 2.5,
+    "Temple": 1.4
+   },
+   "growth": [],
+   "lead": 151,
+   "leadGrp": "Northbound left",
+   "longest": 231,
+   "p95": 170,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 4,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 11,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "plan-mainMin-12",
+  "options": {
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": {
+    "max": [
+     90,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true,
+    "mainMin": 12
+   },
+   "planName": "P90-min12",
+   "seed": 2137,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "P90-min12",
+   "seed": 2137,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 32.6,
+    "WB": 143.9,
+    "NB": 40.4,
+    "SB": 44.7,
+    "Temple": 53.3
+   },
+   "served": {
+    "EB": 140,
+    "WB": 165,
+    "NB": 72,
+    "SB": 38,
+    "Temple": 24
+   },
+   "delayInt": 79.3,
+   "delayAll": 77.9,
+   "servedAll": 439,
+   "trip": {
+    "EB": 48,
+    "WB": 160.8,
+    "NB": 61.3,
+    "SB": 64.2,
+    "Temple": 75.3
+   },
+   "tripAll": 95.2,
+   "tripN": 438,
+   "left": 55,
+   "leftBy": {
+    "WB": 42,
+    "EB": 9,
+    "NB": 3,
+    "SB": 1
+   },
+   "qMax": {
+    "EB": 16,
+    "WB": 40,
+    "NB": 10,
+    "SB": 8,
+    "Temple": 5
+   },
+   "qMean": {
+    "EB": 6.1,
+    "WB": 30.9,
+    "NB": 3.6,
+    "SB": 2.1,
+    "Temple": 1.6
+   },
+   "growth": [],
+   "lead": 135,
+   "leadGrp": "Northbound left",
+   "longest": 223,
+   "p95": 163,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 2,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 12,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "plan-short-24",
+  "options": {
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": {
+    "max": [
+     24,
+     16,
+     6,
+     6,
+     8
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P24/16/6/6/8",
+   "seed": 4099,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "P24/16/6/6/8",
+   "seed": 4099,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 29.9,
+    "WB": 203.5,
+    "NB": 27.1,
+    "SB": 29.9,
+    "Temple": 35.1
+   },
+   "served": {
+    "EB": 166,
+    "WB": 134,
+    "NB": 72,
+    "SB": 41,
+    "Temple": 20
+   },
+   "delayInt": 85.7,
+   "delayAll": 83.4,
+   "servedAll": 433,
+   "trip": {
+    "EB": 45.8,
+    "WB": 220.1,
+    "NB": 47.4,
+    "SB": 49.4,
+    "Temple": 57
+   },
+   "tripAll": 100.7,
+   "tripN": 437,
+   "left": 63,
+   "leftBy": {
+    "WB": 52,
+    "NB": 5,
+    "EB": 4,
+    "SB": 1,
+    "Temple": 1
+   },
+   "qMax": {
+    "EB": 14,
+    "WB": 59,
+    "NB": 9,
+    "SB": 5,
+    "Temple": 3
+   },
+   "qMean": {
+    "EB": 6.5,
+    "WB": 38.6,
+    "NB": 2.9,
+    "SB": 1.5,
+    "Temple": 1
+   },
+   "growth": [],
+   "lead": 80,
+   "leadGrp": "US 78 left",
+   "longest": 338,
+   "p95": 280,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 15,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "load-0.5-stage4",
+  "options": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 0.5,
+   "plan": {
+    "max": [
+     90,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P90/24/8/8/12",
+   "seed": 90210,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 0.5,
+   "plan": "P90/24/8/8/12",
+   "seed": 90210,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 15.3,
+    "WB": 16.8,
+    "NB": 21.3,
+    "SB": 20.1,
+    "Temple": 29.1
+   },
+   "served": {
+    "EB": 62,
+    "WB": 93,
+    "NB": 44,
+    "SB": 24,
+    "Temple": 14
+   },
+   "delayInt": 17.7,
+   "delayAll": 18.3,
+   "servedAll": 237,
+   "trip": {
+    "EB": 31.9,
+    "WB": 34.8,
+    "NB": 42.7,
+    "SB": 39.8,
+    "Temple": 49.3
+   },
+   "tripAll": 36.9,
+   "tripN": 237,
+   "left": 5,
+   "leftBy": {
+    "SB": 2,
+    "NB": 2,
+    "EB": 1
+   },
+   "qMax": {
+    "EB": 7,
+    "WB": 8,
+    "NB": 7,
+    "SB": 3,
+    "Temple": 4
+   },
+   "qMean": {
+    "EB": 1.3,
+    "WB": 2.5,
+    "NB": 1.4,
+    "SB": 0.7,
+    "Temple": 0.5
+   },
+   "growth": [],
+   "lead": 55,
+   "leadGrp": "US 78 through",
+   "longest": 55,
+   "p95": 42,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 1,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 19,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "load-1.5-stage4",
+  "options": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1.5,
+   "plan": {
+    "max": [
+     90,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P90/24/8/8/12",
+   "seed": 90210,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1.5,
+   "plan": "P90/24/8/8/12",
+   "seed": 90210,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 57.1,
+    "WB": 322.5,
+    "NB": 59.8,
+    "SB": 63.9,
+    "Temple": 81.1
+   },
+   "served": {
+    "EB": 195,
+    "WB": 164,
+    "NB": 115,
+    "SB": 61,
+    "Temple": 24
+   },
+   "delayInt": 139.8,
+   "delayAll": 137.3,
+   "servedAll": 559,
+   "trip": {
+    "EB": 73.7,
+    "WB": 338.9,
+    "NB": 80.4,
+    "SB": 83.5,
+    "Temple": 95.9
+   },
+   "tripAll": 154.7,
+   "tripN": 563,
+   "left": 222,
+   "leftBy": {
+    "Temple": 9,
+    "NB": 12,
+    "WB": 178,
+    "EB": 18,
+    "SB": 5
+   },
+   "qMax": {
+    "EB": 29,
+    "WB": 176,
+    "NB": 21,
+    "SB": 13,
+    "Temple": 10
+   },
+   "qMean": {
+    "EB": 13.6,
+    "WB": 110,
+    "NB": 9.1,
+    "SB": 4.8,
+    "Temple": 3.6
+   },
+   "growth": [],
+   "lead": 145,
+   "leadGrp": "Temple",
+   "longest": 607,
+   "p95": 509,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 10,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "load-1.25-stage1",
+  "options": {
+   "stage": 1,
+   "profile": "2053AM",
+   "load": 1.25,
+   "plan": {
+    "max": [
+     76,
+     41,
+     6,
+     9,
+     12
+    ],
+    "split": false
+   },
+   "planName": "webster",
+   "seed": 90210,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2053AM",
+   "load": 1.25,
+   "plan": "webster",
+   "seed": 90210,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 96.2,
+    "WB": 190.9,
+    "NB": 66.5,
+    "SB": 714.8,
+    "Temple": 307.7
+   },
+   "served": {
+    "EB": 262,
+    "WB": 113,
+    "NB": 135,
+    "SB": 1,
+    "Temple": 17
+   },
+   "delayInt": 110.5,
+   "delayAll": 116.9,
+   "servedAll": 528,
+   "trip": {
+    "EB": 109.7,
+    "WB": 208.7,
+    "NB": 86.4,
+    "SB": 737,
+    "Temple": 325.7
+   },
+   "tripAll": 133.3,
+   "tripN": 521,
+   "left": 259,
+   "leftBy": {
+    "SB": 101,
+    "Temple": 15,
+    "NB": 16,
+    "WB": 76,
+    "EB": 51
+   },
+   "qMax": {
+    "EB": 62,
+    "WB": 76,
+    "NB": 23,
+    "SB": 100,
+    "Temple": 15
+   },
+   "qMean": {
+    "EB": 34.7,
+    "WB": 39.6,
+    "NB": 11.8,
+    "SB": 65.4,
+    "Temple": 8.9
+   },
+   "growth": [],
+   "lead": 1027,
+   "leadGrp": "Southbound",
+   "longest": 1081,
+   "p95": 742,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 8,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "load-0.75-heavy",
+  "options": {
+   "stage": 3,
+   "profile": "heavy",
+   "load": 0.75,
+   "plan": "placeholder",
+   "seed": 31337,
+   "warm": 120,
+   "dur": 600
+  },
+  "result": {
+   "stage": 3,
+   "profile": "heavy",
+   "load": 0.75,
+   "plan": "placeholder",
+   "seed": 31337,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 95.8,
+    "WB": 83.8,
+    "NB": 26.9,
+    "SB": 135.7,
+    "Temple": 274.1
+   },
+   "served": {
+    "EB": 109,
+    "WB": 91,
+    "NB": 87,
+    "SB": 52,
+    "Temple": 13
+   },
+   "delayInt": 81,
+   "delayAll": 88.1,
+   "servedAll": 352,
+   "trip": {
+    "EB": 112.2,
+    "WB": 101,
+    "NB": 45.5,
+    "SB": 141.2,
+    "Temple": 298.1
+   },
+   "tripAll": 104.3,
+   "tripN": 353,
+   "left": 150,
+   "leftBy": {
+    "Temple": 45,
+    "EB": 45,
+    "WB": 30,
+    "SB": 24,
+    "NB": 6
+   },
+   "qMax": {
+    "EB": 44,
+    "WB": 30,
+    "NB": 10,
+    "SB": 29,
+    "Temple": 45
+   },
+   "qMean": {
+    "EB": 25.7,
+    "WB": 17.7,
+    "NB": 5,
+    "SB": 16.5,
+    "Temple": 25.2
+   },
+   "growth": [],
+   "lead": 79,
+   "leadGrp": "Northbound left",
+   "longest": 490,
+   "p95": 295,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 1,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 8,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "geom-wlBay-61-stage3",
+  "options": {
+   "stage": 3,
+   "profile": "2023PM",
+   "plan": {
+    "max": [
+     58,
+     32,
+     6,
+     8,
+     10
+    ],
+    "split": false
+   },
+   "planName": "webster",
+   "wlBay": 61,
+   "seed": 5150,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 3,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "webster",
+   "seed": 5150,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 25.8,
+    "WB": 60.5,
+    "NB": 26.2,
+    "SB": 45,
+    "Temple": 43.5
+   },
+   "served": {
+    "EB": 150,
+    "WB": 197,
+    "NB": 94,
+    "SB": 48,
+    "Temple": 19
+   },
+   "delayInt": 41.7,
+   "delayAll": 41.8,
+   "servedAll": 508,
+   "trip": {
+    "EB": 42.3,
+    "WB": 78.6,
+    "NB": 46.7,
+    "SB": 63.5,
+    "Temple": 90.2
+   },
+   "tripAll": 60.9,
+   "tripN": 506,
+   "left": 12,
+   "leftBy": {
+    "NB": 5,
+    "SB": 3,
+    "EB": 2,
+    "WB": 2
+   },
+   "qMax": {
+    "EB": 13,
+    "WB": 29,
+    "NB": 10,
+    "SB": 10,
+    "Temple": 4
+   },
+   "qMean": {
+    "EB": 5.1,
+    "WB": 15.1,
+    "NB": 3.2,
+    "SB": 2.8,
+    "Temple": 0.9
+   },
+   "growth": [],
+   "lead": 135,
+   "leadGrp": "Southbound",
+   "longest": 163,
+   "p95": 112,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 1,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 13,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "geom-wlBay-61-stage4",
+  "options": {
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": {
+    "max": [
+     90,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P90/24/8/8/12",
+   "wlBay": 61,
+   "seed": 5150,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "P90/24/8/8/12",
+   "seed": 5150,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 42.2,
+    "WB": 44.5,
+    "NB": 38.4,
+    "SB": 45.9,
+    "Temple": 56.9
+   },
+   "served": {
+    "EB": 146,
+    "WB": 196,
+    "NB": 94,
+    "SB": 44,
+    "Temple": 19
+   },
+   "delayInt": 42.8,
+   "delayAll": 43.3,
+   "servedAll": 499,
+   "trip": {
+    "EB": 57.2,
+    "WB": 61.3,
+    "NB": 59,
+    "SB": 65.7,
+    "Temple": 78.5
+   },
+   "tripAll": 60.7,
+   "tripN": 500,
+   "left": 24,
+   "leftBy": {
+    "WB": 14,
+    "EB": 4,
+    "SB": 3,
+    "NB": 3
+   },
+   "qMax": {
+    "EB": 19,
+    "WB": 21,
+    "NB": 11,
+    "SB": 7,
+    "Temple": 4
+   },
+   "qMean": {
+    "EB": 7.8,
+    "WB": 11.7,
+    "NB": 4.6,
+    "SB": 2.5,
+    "Temple": 1.2
+   },
+   "growth": [],
+   "lead": 137,
+   "leadGrp": "Temple",
+   "longest": 158,
+   "p95": 103,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 1,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 11,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "geom-elBay-45-stage4",
+  "options": {
+   "stage": 4,
+   "profile": "2023AM",
+   "plan": {
+    "max": [
+     45,
+     24,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P45/24/8/8/16",
+   "elBay": 45,
+   "seed": 5150,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "P45/24/8/8/16",
+   "seed": 5150,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 30.1,
+    "WB": 31,
+    "NB": 31,
+    "SB": 40.9,
+    "Temple": 77.5
+   },
+   "served": {
+    "EB": 184,
+    "WB": 101,
+    "NB": 88,
+    "SB": 48,
+    "Temple": 13
+   },
+   "delayInt": 31.8,
+   "delayAll": 33.1,
+   "servedAll": 434,
+   "trip": {
+    "EB": 46.1,
+    "WB": 48.4,
+    "NB": 51.3,
+    "SB": 60.4,
+    "Temple": 99.4
+   },
+   "tripAll": 50.9,
+   "tripN": 429,
+   "left": 14,
+   "leftBy": {
+    "NB": 3,
+    "Temple": 2,
+    "WB": 4,
+    "EB": 2,
+    "SB": 3
+   },
+   "qMax": {
+    "EB": 17,
+    "WB": 12,
+    "NB": 11,
+    "SB": 7,
+    "Temple": 4
+   },
+   "qMean": {
+    "EB": 7.2,
+    "WB": 4.5,
+    "NB": 3.4,
+    "SB": 2.3,
+    "Temple": 1.3
+   },
+   "growth": [],
+   "lead": 110,
+   "leadGrp": "Temple",
+   "longest": 151,
+   "p95": 74,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 12,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "geom-trackShift-stage1",
+  "options": {
+   "stage": 1,
+   "profile": "2023AM",
+   "plan": {
+    "max": [
+     58,
+     32,
+     6,
+     8,
+     10
+    ],
+    "split": false
+   },
+   "planName": "webster",
+   "trackShift": 2.1,
+   "seed": 777,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "webster",
+   "seed": 777,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 24.9,
+    "WB": 41.7,
+    "NB": 24.3,
+    "SB": 77.5,
+    "Temple": 57.4
+   },
+   "served": {
+    "EB": 178,
+    "WB": 104,
+    "NB": 78,
+    "SB": 45,
+    "Temple": 19
+   },
+   "delayInt": 35,
+   "delayAll": 36,
+   "servedAll": 424,
+   "trip": {
+    "EB": 41.1,
+    "WB": 59.9,
+    "NB": 43.5,
+    "SB": 95.7,
+    "Temple": 91.9
+   },
+   "tripAll": 54.4,
+   "tripN": 421,
+   "left": 22,
+   "leftBy": {
+    "SB": 13,
+    "NB": 4,
+    "EB": 5
+   },
+   "qMax": {
+    "EB": 17,
+    "WB": 13,
+    "NB": 10,
+    "SB": 12,
+    "Temple": 3
+   },
+   "qMean": {
+    "EB": 6,
+    "WB": 5.8,
+    "NB": 2.8,
+    "SB": 5.4,
+    "Temple": 1.3
+   },
+   "growth": [],
+   "lead": 100,
+   "leadGrp": "Southbound",
+   "longest": 166,
+   "p95": 109,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 14,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "geom-trackShift-stage4",
+  "options": {
+   "stage": 4,
+   "profile": "2023AM",
+   "plan": {
+    "max": [
+     45,
+     24,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P45/24/8/8/16",
+   "trackShift": 2.1,
+   "seed": 777,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "P45/24/8/8/16",
+   "seed": 777,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 32.9,
+    "WB": 36.5,
+    "NB": 57.4,
+    "SB": 46.3,
+    "Temple": 58.7
+   },
+   "served": {
+    "EB": 176,
+    "WB": 99,
+    "NB": 81,
+    "SB": 46,
+    "Temple": 16
+   },
+   "delayInt": 40.3,
+   "delayAll": 41,
+   "servedAll": 418,
+   "trip": {
+    "EB": 49.5,
+    "WB": 54.1,
+    "NB": 76.7,
+    "SB": 66.1,
+    "Temple": 79.1
+   },
+   "tripAll": 58.8,
+   "tripN": 420,
+   "left": 23,
+   "leftBy": {
+    "SB": 7,
+    "WB": 4,
+    "NB": 3,
+    "EB": 9
+   },
+   "qMax": {
+    "EB": 18,
+    "WB": 11,
+    "NB": 14,
+    "SB": 9,
+    "Temple": 4
+   },
+   "qMean": {
+    "EB": 7.6,
+    "WB": 5,
+    "NB": 5.8,
+    "SB": 2.8,
+    "Temple": 1.1
+   },
+   "growth": [],
+   "lead": 117,
+   "leadGrp": "Northbound left",
+   "longest": 278,
+   "p95": 86,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 1,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 11,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "rail-eastbound-train-stage1",
+  "options": {
+   "stage": 1,
+   "profile": "2023PM",
+   "plan": "placeholder",
+   "planName": "existing",
+   "seed": 20261212,
+   "events": [
+    {
+     "type": "train",
+     "dir": 1,
+     "at": 600
+    }
+   ]
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "existing",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 26,
+    "WB": 87.8,
+    "NB": 32.5,
+    "SB": 55.4,
+    "Temple": 156
+   },
+   "served": {
+    "EB": 576,
+    "WB": 720,
+    "NB": 318,
+    "SB": 174,
+    "Temple": 89
+   },
+   "delayInt": 54.9,
+   "delayAll": 59.7,
+   "servedAll": 1877,
+   "trip": {
+    "EB": 42.9,
+    "WB": 104.9,
+    "NB": 52.8,
+    "SB": 73.7,
+    "Temple": 199.3
+   },
+   "tripAll": 78.6,
+   "tripN": 1878,
+   "left": 41,
+   "leftBy": {
+    "WB": 34,
+    "NB": 4,
+    "Temple": 2,
+    "EB": 1
+   },
+   "qMax": {
+    "EB": 16,
+    "WB": 34,
+    "NB": 16,
+    "SB": 10,
+    "Temple": 9
+   },
+   "qMean": {
+    "EB": 4.9,
+    "WB": 19.7,
+    "NB": 3.5,
+    "SB": 3.1,
+    "Temple": 4
+   },
+   "growth": [
+    27,
+    34,
+    33
+   ],
+   "lead": 134,
+   "leadGrp": "Southbound",
+   "longest": 351,
+   "p95": 130,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 1,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 3,
+   "empty": 0,
+   "recovery": [
+    -1
+   ],
+   "cycles": 48,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "rail-westbound-train-stage1",
+  "options": {
+   "stage": 1,
+   "profile": "2023PM",
+   "plan": "placeholder",
+   "planName": "existing",
+   "seed": 20261212,
+   "events": [
+    {
+     "type": "train",
+     "dir": -1,
+     "at": 600
+    }
+   ]
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "existing",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 30.5,
+    "WB": 113.4,
+    "NB": 33.8,
+    "SB": 82.6,
+    "Temple": 246.6
+   },
+   "served": {
+    "EB": 577,
+    "WB": 708,
+    "NB": 318,
+    "SB": 170,
+    "Temple": 88
+   },
+   "delayInt": 69.2,
+   "delayAll": 77.6,
+   "servedAll": 1861,
+   "trip": {
+    "EB": 47.3,
+    "WB": 130.1,
+    "NB": 54.1,
+    "SB": 100.9,
+    "Temple": 280.9
+   },
+   "tripAll": 96,
+   "tripN": 1858,
+   "left": 57,
+   "leftBy": {
+    "SB": 4,
+    "WB": 46,
+    "Temple": 3,
+    "NB": 4
+   },
+   "qMax": {
+    "EB": 26,
+    "WB": 50,
+    "NB": 23,
+    "SB": 14,
+    "Temple": 13
+   },
+   "qMean": {
+    "EB": 5.6,
+    "WB": 25,
+    "NB": 3.6,
+    "SB": 4.4,
+    "Temple": 6.2
+   },
+   "growth": [
+    53,
+    45,
+    43
+   ],
+   "lead": 167,
+   "leadGrp": "Southbound",
+   "longest": 490,
+   "p95": 207,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 2,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 5,
+   "empty": 0,
+   "recovery": [
+    -1
+   ],
+   "cycles": 46,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "rail-two-trains-5-min-apart-stage1",
+  "options": {
+   "stage": 1,
+   "profile": "2023PM",
+   "plan": "placeholder",
+   "planName": "existing",
+   "seed": 20261212,
+   "events": [
+    {
+     "type": "train",
+     "dir": 1,
+     "at": 600
+    },
+    {
+     "type": "train",
+     "dir": -1,
+     "at": 900
+    }
+   ]
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "existing",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 27.6,
+    "WB": 62.9,
+    "NB": 44.6,
+    "SB": 114.9,
+    "Temple": 377.3
+   },
+   "served": {
+    "EB": 576,
+    "WB": 726,
+    "NB": 318,
+    "SB": 170,
+    "Temple": 83
+   },
+   "delayInt": 53.2,
+   "delayAll": 67.6,
+   "servedAll": 1873,
+   "trip": {
+    "EB": 44.3,
+    "WB": 80.1,
+    "NB": 64.8,
+    "SB": 133.5,
+    "Temple": 411.2
+   },
+   "tripAll": 86.1,
+   "tripN": 1874,
+   "left": 45,
+   "leftBy": {
+    "Temple": 8,
+    "SB": 4,
+    "WB": 28,
+    "NB": 4,
+    "EB": 1
+   },
+   "qMax": {
+    "EB": 20,
+    "WB": 31,
+    "NB": 29,
+    "SB": 21,
+    "Temple": 17
+   },
+   "qMean": {
+    "EB": 5.2,
+    "WB": 14.6,
+    "NB": 4.6,
+    "SB": 5.9,
+    "Temple": 9.2
+   },
+   "growth": [
+    27,
+    40,
+    40
+   ],
+   "lead": 166,
+   "leadGrp": "Southbound",
+   "longest": 635,
+   "p95": 205,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 2,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 6,
+   "empty": 0,
+   "recovery": [
+    164.99999999984993,
+    960.0000000005912
+   ],
+   "cycles": 45,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "rail-train-every-20-min-stage1",
+  "options": {
+   "stage": 1,
+   "profile": "2023PM",
+   "plan": "placeholder",
+   "planName": "existing",
+   "seed": 20261212,
+   "events": [
+    {
+     "type": "train",
+     "dir": 1,
+     "at": 300
+    },
+    {
+     "type": "train",
+     "dir": -1,
+     "at": 1500
+    },
+    {
+     "type": "train",
+     "dir": 1,
+     "at": 2700
+    }
+   ]
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "existing",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 44.6,
+    "WB": 52.7,
+    "NB": 46.9,
+    "SB": 91.1,
+    "Temple": 192.7
+   },
+   "served": {
+    "EB": 571,
+    "WB": 730,
+    "NB": 319,
+    "SB": 174,
+    "Temple": 89
+   },
+   "delayInt": 52.8,
+   "delayAll": 59.4,
+   "servedAll": 1883,
+   "trip": {
+    "EB": 61.2,
+    "WB": 69.7,
+    "NB": 67.1,
+    "SB": 109.4,
+    "Temple": 232.3
+   },
+   "tripAll": 78,
+   "tripN": 1882,
+   "left": 35,
+   "leftBy": {
+    "WB": 24,
+    "EB": 6,
+    "Temple": 2,
+    "NB": 3
+   },
+   "qMax": {
+    "EB": 41,
+    "WB": 27,
+    "NB": 28,
+    "SB": 13,
+    "Temple": 12
+   },
+   "qMean": {
+    "EB": 7.9,
+    "WB": 12.5,
+    "NB": 4.8,
+    "SB": 4.8,
+    "Temple": 4.9
+   },
+   "growth": [
+    20,
+    59,
+    34
+   ],
+   "lead": 133,
+   "leadGrp": "Southbound",
+   "longest": 431,
+   "p95": 181,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 3,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 4,
+   "empty": 0,
+   "recovery": [
+    14.999999999986358,
+    330.00000000102773,
+    0
+   ],
+   "cycles": 45,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "rail-exit-blocked-during-a-train-stage1",
+  "options": {
+   "stage": 1,
+   "profile": "2023PM",
+   "plan": "placeholder",
+   "planName": "existing",
+   "seed": 20261212,
+   "events": [
+    {
+     "type": "train",
+     "dir": -1,
+     "at": 600
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 640
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 760
+    }
+   ]
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "existing",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 32,
+    "WB": 127.1,
+    "NB": 32.8,
+    "SB": 76.9,
+    "Temple": 254.7
+   },
+   "served": {
+    "EB": 576,
+    "WB": 710,
+    "NB": 318,
+    "SB": 169,
+    "Temple": 87
+   },
+   "delayInt": 74.5,
+   "delayAll": 82.9,
+   "servedAll": 1860,
+   "trip": {
+    "EB": 48.7,
+    "WB": 144.9,
+    "NB": 53,
+    "SB": 95.2,
+    "Temple": 291.4
+   },
+   "tripAll": 101.7,
+   "tripN": 1862,
+   "left": 58,
+   "leftBy": {
+    "Temple": 4,
+    "SB": 5,
+    "NB": 4,
+    "WB": 44,
+    "EB": 1
+   },
+   "qMax": {
+    "EB": 26,
+    "WB": 48,
+    "NB": 23,
+    "SB": 15,
+    "Temple": 13
+   },
+   "qMean": {
+    "EB": 5.9,
+    "WB": 27.6,
+    "NB": 3.6,
+    "SB": 4.1,
+    "Temple": 6.4
+   },
+   "growth": [
+    54,
+    54,
+    50
+   ],
+   "lead": 170,
+   "leadGrp": "Southbound",
+   "longest": 442,
+   "p95": 201,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 2,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 3,
+   "empty": 0,
+   "recovery": [
+    -1
+   ],
+   "cycles": 46,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "rail-detector-failure-whole-hour-stage1",
+  "options": {
+   "stage": 1,
+   "profile": "2023PM",
+   "plan": "placeholder",
+   "planName": "existing",
+   "seed": 20261212,
+   "events": [
+    {
+     "type": "fault",
+     "on": true,
+     "at": 0
+    }
+   ]
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "existing",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 21.6,
+    "WB": 83.6,
+    "NB": 25.7,
+    "SB": 62.8,
+    "Temple": 110.6
+   },
+   "served": {
+    "EB": 577,
+    "WB": 724,
+    "NB": 318,
+    "SB": 174,
+    "Temple": 89
+   },
+   "delayInt": 51.4,
+   "delayAll": 54.2,
+   "servedAll": 1882,
+   "trip": {
+    "EB": 38.3,
+    "WB": 100.7,
+    "NB": 46,
+    "SB": 81.1,
+    "Temple": 151.4
+   },
+   "tripAll": 72.9,
+   "tripN": 1875,
+   "left": 36,
+   "leftBy": {
+    "WB": 30,
+    "NB": 4,
+    "Temple": 2
+   },
+   "qMax": {
+    "EB": 15,
+    "WB": 35,
+    "NB": 11,
+    "SB": 13,
+    "Temple": 7
+   },
+   "qMean": {
+    "EB": 4.2,
+    "WB": 18.8,
+    "NB": 2.9,
+    "SB": 3.4,
+    "Temple": 2.9
+   },
+   "growth": [
+    18,
+    27,
+    37
+   ],
+   "lead": 175,
+   "leadGrp": "Southbound",
+   "longest": 221,
+   "p95": 131,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 1,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 6,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 49,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "rail-detector-failure-with-a-train-stage1",
+  "options": {
+   "stage": 1,
+   "profile": "2023PM",
+   "plan": "placeholder",
+   "planName": "existing",
+   "seed": 20261212,
+   "events": [
+    {
+     "type": "fault",
+     "on": true,
+     "at": 0
+    },
+    {
+     "type": "train",
+     "dir": -1,
+     "at": 600
+    }
+   ]
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "existing",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 30.5,
+    "WB": 113.4,
+    "NB": 33.8,
+    "SB": 82.6,
+    "Temple": 246.6
+   },
+   "served": {
+    "EB": 577,
+    "WB": 708,
+    "NB": 318,
+    "SB": 170,
+    "Temple": 88
+   },
+   "delayInt": 69.2,
+   "delayAll": 77.6,
+   "servedAll": 1861,
+   "trip": {
+    "EB": 47.3,
+    "WB": 130.1,
+    "NB": 54.1,
+    "SB": 100.9,
+    "Temple": 280.9
+   },
+   "tripAll": 96,
+   "tripN": 1858,
+   "left": 57,
+   "leftBy": {
+    "SB": 4,
+    "WB": 46,
+    "Temple": 3,
+    "NB": 4
+   },
+   "qMax": {
+    "EB": 26,
+    "WB": 50,
+    "NB": 23,
+    "SB": 14,
+    "Temple": 13
+   },
+   "qMean": {
+    "EB": 5.6,
+    "WB": 25,
+    "NB": 3.6,
+    "SB": 4.4,
+    "Temple": 6.2
+   },
+   "growth": [
+    53,
+    45,
+    43
+   ],
+   "lead": 167,
+   "leadGrp": "Southbound",
+   "longest": 490,
+   "p95": 207,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 2,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 5,
+   "empty": 0,
+   "recovery": [
+    -1
+   ],
+   "cycles": 46,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "rail-vehicle-stalled-in-the-zone-60-s-stage1",
+  "options": {
+   "stage": 1,
+   "profile": "2023PM",
+   "plan": "placeholder",
+   "planName": "existing",
+   "seed": 20261212,
+   "events": [
+    {
+     "type": "stall",
+     "at": 600,
+     "for": 60
+    }
+   ]
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "existing",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 24.4,
+    "WB": 98.6,
+    "NB": 27.1,
+    "SB": 47.4,
+    "Temple": 98.7
+   },
+   "served": {
+    "EB": 576,
+    "WB": 710,
+    "NB": 318,
+    "SB": 170,
+    "Temple": 88
+   },
+   "delayInt": 56.8,
+   "delayAll": 58.8,
+   "servedAll": 1862,
+   "trip": {
+    "EB": 41.2,
+    "WB": 115.7,
+    "NB": 47.5,
+    "SB": 65.7,
+    "Temple": 142
+   },
+   "tripAll": 77.6,
+   "tripN": 1865,
+   "left": 56,
+   "leftBy": {
+    "SB": 4,
+    "Temple": 3,
+    "NB": 4,
+    "WB": 44,
+    "EB": 1
+   },
+   "qMax": {
+    "EB": 13,
+    "WB": 48,
+    "NB": 11,
+    "SB": 10,
+    "Temple": 7
+   },
+   "qMean": {
+    "EB": 4.7,
+    "WB": 22,
+    "NB": 3.1,
+    "SB": 2.7,
+    "Temple": 2.6
+   },
+   "growth": [
+    17,
+    28,
+    42
+   ],
+   "lead": 86,
+   "leadGrp": "Temple",
+   "longest": 251,
+   "p95": 164,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 1,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 3,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 50,
+   "stalls": 1,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "rail-exit-blocked-45-s-of-every-150-s-stage1",
+  "options": {
+   "stage": 1,
+   "profile": "2023PM",
+   "plan": "placeholder",
+   "planName": "existing",
+   "seed": 20261212,
+   "events": [
+    {
+     "type": "block",
+     "on": true,
+     "at": 60
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 105
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 210
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 255
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 360
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 405
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 510
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 555
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 660
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 705
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 810
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 855
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 960
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 1005
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 1110
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 1155
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 1260
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 1305
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 1410
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 1455
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 1560
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 1605
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 1710
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 1755
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 1860
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 1905
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 2010
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 2055
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 2160
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 2205
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 2310
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 2355
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 2460
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 2505
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 2610
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 2655
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 2760
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 2805
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 2910
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 2955
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 3060
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 3105
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 3210
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 3255
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 3360
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 3405
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 3510
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 3555
+    }
+   ]
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "existing",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 24.8,
+    "WB": 168.1,
+    "NB": 24.6,
+    "SB": 49.2,
+    "Temple": 111.7
+   },
+   "served": {
+    "EB": 573,
+    "WB": 697,
+    "NB": 319,
+    "SB": 173,
+    "Temple": 89
+   },
+   "delayInt": 83.8,
+   "delayAll": 85.2,
+   "servedAll": 1851,
+   "trip": {
+    "EB": 43,
+    "WB": 186.8,
+    "NB": 44.9,
+    "SB": 75.6,
+    "Temple": 155.5
+   },
+   "tripAll": 105.8,
+   "tripN": 1849,
+   "left": 67,
+   "leftBy": {
+    "WB": 57,
+    "SB": 1,
+    "EB": 4,
+    "Temple": 2,
+    "NB": 3
+   },
+   "qMax": {
+    "EB": 14,
+    "WB": 58,
+    "NB": 13,
+    "SB": 10,
+    "Temple": 7
+   },
+   "qMean": {
+    "EB": 4.7,
+    "WB": 36,
+    "NB": 2.8,
+    "SB": 2.8,
+    "Temple": 2.9
+   },
+   "growth": [
+    31,
+    48,
+    51
+   ],
+   "lead": 137,
+   "leadGrp": "US 78 left",
+   "longest": 327,
+   "p95": 214,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 1,
+   "trackStops": 3,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 6,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 49,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "rail-eastbound-train-stage4",
+  "options": {
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": {
+    "max": [
+     90,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P90/24/8/8/12",
+   "seed": 20261212,
+   "events": [
+    {
+     "type": "train",
+     "dir": 1,
+     "at": 600
+    }
+   ]
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "P90/24/8/8/12",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 37,
+    "WB": 65.6,
+    "NB": 55.5,
+    "SB": 52.1,
+    "Temple": 88.6
+   },
+   "served": {
+    "EB": 574,
+    "WB": 731,
+    "NB": 326,
+    "SB": 168,
+    "Temple": 89
+   },
+   "delayInt": 53.4,
+   "delayAll": 55,
+   "servedAll": 1888,
+   "trip": {
+    "EB": 53.5,
+    "WB": 82.6,
+    "NB": 75.9,
+    "SB": 71.6,
+    "Temple": 110.5
+   },
+   "tripAll": 73,
+   "tripN": 1884,
+   "left": 29,
+   "leftBy": {
+    "WB": 21,
+    "Temple": 3,
+    "EB": 2,
+    "NB": 3
+   },
+   "qMax": {
+    "EB": 19,
+    "WB": 33,
+    "NB": 19,
+    "SB": 11,
+    "Temple": 8
+   },
+   "qMean": {
+    "EB": 6.7,
+    "WB": 15.1,
+    "NB": 5.6,
+    "SB": 2.7,
+    "Temple": 2.3
+   },
+   "growth": [
+    36,
+    20,
+    43
+   ],
+   "lead": 137,
+   "leadGrp": "Northbound left",
+   "longest": 376,
+   "p95": 120,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 8,
+   "empty": 0,
+   "recovery": [
+    99.99999999990905
+   ],
+   "cycles": 33,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "rail-westbound-train-stage4",
+  "options": {
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": {
+    "max": [
+     90,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P90/24/8/8/12",
+   "seed": 20261212,
+   "events": [
+    {
+     "type": "train",
+     "dir": -1,
+     "at": 600
+    }
+   ]
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "P90/24/8/8/12",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 45.1,
+    "WB": 65.2,
+    "NB": 62.3,
+    "SB": 56.2,
+    "Temple": 107.3
+   },
+   "served": {
+    "EB": 573,
+    "WB": 725,
+    "NB": 325,
+    "SB": 168,
+    "Temple": 89
+   },
+   "delayInt": 57.4,
+   "delayAll": 59.7,
+   "servedAll": 1880,
+   "trip": {
+    "EB": 61.5,
+    "WB": 82.2,
+    "NB": 83.1,
+    "SB": 75.9,
+    "Temple": 129.2
+   },
+   "tripAll": 77.7,
+   "tripN": 1877,
+   "left": 37,
+   "leftBy": {
+    "NB": 4,
+    "WB": 27,
+    "Temple": 3,
+    "EB": 3
+   },
+   "qMax": {
+    "EB": 29,
+    "WB": 33,
+    "NB": 26,
+    "SB": 13,
+    "Temple": 9
+   },
+   "qMean": {
+    "EB": 7.9,
+    "WB": 15,
+    "NB": 6.3,
+    "SB": 2.8,
+    "Temple": 2.8
+   },
+   "growth": [
+    56,
+    28,
+    39
+   ],
+   "lead": 135,
+   "leadGrp": "Temple",
+   "longest": 376,
+   "p95": 133,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 7,
+   "empty": 0,
+   "recovery": [
+    364.99999999966803
+   ],
+   "cycles": 34,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "rail-two-trains-5-min-apart-stage4",
+  "options": {
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": {
+    "max": [
+     90,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P90/24/8/8/12",
+   "seed": 20261212,
+   "events": [
+    {
+     "type": "train",
+     "dir": 1,
+     "at": 600
+    },
+    {
+     "type": "train",
+     "dir": -1,
+     "at": 900
+    }
+   ]
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "P90/24/8/8/12",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 74.7,
+    "WB": 80.8,
+    "NB": 72.5,
+    "SB": 62,
+    "Temple": 119.5
+   },
+   "served": {
+    "EB": 576,
+    "WB": 724,
+    "NB": 325,
+    "SB": 168,
+    "Temple": 89
+   },
+   "delayInt": 75.6,
+   "delayAll": 77.7,
+   "servedAll": 1882,
+   "trip": {
+    "EB": 91.6,
+    "WB": 97.8,
+    "NB": 92.9,
+    "SB": 81.7,
+    "Temple": 141.3
+   },
+   "tripAll": 95.7,
+   "tripN": 1881,
+   "left": 35,
+   "leftBy": {
+    "WB": 28,
+    "Temple": 3,
+    "NB": 4
+   },
+   "qMax": {
+    "EB": 49,
+    "WB": 43,
+    "NB": 31,
+    "SB": 12,
+    "Temple": 10
+   },
+   "qMean": {
+    "EB": 12.7,
+    "WB": 18.2,
+    "NB": 7.1,
+    "SB": 3.1,
+    "Temple": 3.1
+   },
+   "growth": [
+    36,
+    41,
+    51
+   ],
+   "lead": 160,
+   "leadGrp": "Temple",
+   "longest": 467,
+   "p95": 197,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 5,
+   "empty": 0,
+   "recovery": [
+    99.99999999990905,
+    389.9999999996453
+   ],
+   "cycles": 31,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "rail-train-every-20-min-stage4",
+  "options": {
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": {
+    "max": [
+     90,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P90/24/8/8/12",
+   "seed": 20261212,
+   "events": [
+    {
+     "type": "train",
+     "dir": 1,
+     "at": 300
+    },
+    {
+     "type": "train",
+     "dir": -1,
+     "at": 1500
+    },
+    {
+     "type": "train",
+     "dir": 1,
+     "at": 2700
+    }
+   ]
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "P90/24/8/8/12",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 67.3,
+    "WB": 96.9,
+    "NB": 70.2,
+    "SB": 59.4,
+    "Temple": 187.5
+   },
+   "served": {
+    "EB": 573,
+    "WB": 725,
+    "NB": 327,
+    "SB": 168,
+    "Temple": 89
+   },
+   "delayInt": 79.1,
+   "delayAll": 84.2,
+   "servedAll": 1882,
+   "trip": {
+    "EB": 83.6,
+    "WB": 113.7,
+    "NB": 91.2,
+    "SB": 79.2,
+    "Temple": 209.3
+   },
+   "tripAll": 102.1,
+   "tripN": 1879,
+   "left": 35,
+   "leftBy": {
+    "WB": 27,
+    "Temple": 3,
+    "EB": 3,
+    "NB": 2
+   },
+   "qMax": {
+    "EB": 42,
+    "WB": 49,
+    "NB": 29,
+    "SB": 11,
+    "Temple": 14
+   },
+   "qMean": {
+    "EB": 11.5,
+    "WB": 21.4,
+    "NB": 7,
+    "SB": 3,
+    "Temple": 4.8
+   },
+   "growth": [
+    33,
+    76,
+    56
+   ],
+   "lead": 155,
+   "leadGrp": "US 78 left",
+   "longest": 509,
+   "p95": 222,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 3,
+   "empty": 0,
+   "recovery": [
+    109.99999999989996,
+    350.0000000011232,
+    0
+   ],
+   "cycles": 30,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "rail-exit-blocked-during-a-train-stage4",
+  "options": {
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": {
+    "max": [
+     90,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P90/24/8/8/12",
+   "seed": 20261212,
+   "events": [
+    {
+     "type": "train",
+     "dir": -1,
+     "at": 600
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 640
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 760
+    }
+   ]
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "P90/24/8/8/12",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 45.5,
+    "WB": 64.7,
+    "NB": 61.9,
+    "SB": 55.8,
+    "Temple": 109.5
+   },
+   "served": {
+    "EB": 575,
+    "WB": 746,
+    "NB": 322,
+    "SB": 164,
+    "Temple": 89
+   },
+   "delayInt": 57.3,
+   "delayAll": 59.8,
+   "servedAll": 1896,
+   "trip": {
+    "EB": 62,
+    "WB": 82.8,
+    "NB": 82.2,
+    "SB": 75.5,
+    "Temple": 131.4
+   },
+   "tripAll": 78,
+   "tripN": 1895,
+   "left": 21,
+   "leftBy": {
+    "NB": 7,
+    "SB": 4,
+    "Temple": 3,
+    "EB": 1,
+    "WB": 6
+   },
+   "qMax": {
+    "EB": 29,
+    "WB": 33,
+    "NB": 26,
+    "SB": 13,
+    "Temple": 9
+   },
+   "qMean": {
+    "EB": 8,
+    "WB": 15,
+    "NB": 6.2,
+    "SB": 2.8,
+    "Temple": 2.8
+   },
+   "growth": [
+    56,
+    29,
+    39
+   ],
+   "lead": 133,
+   "leadGrp": "Temple",
+   "longest": 376,
+   "p95": 135,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 7,
+   "empty": 0,
+   "recovery": [
+    369.9999999996635
+   ],
+   "cycles": 33,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "rail-detector-failure-whole-hour-stage4",
+  "options": {
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": {
+    "max": [
+     90,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P90/24/8/8/12",
+   "seed": 20261212,
+   "events": [
+    {
+     "type": "fault",
+     "on": true,
+     "at": 0
+    }
+   ]
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "P90/24/8/8/12",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 74.5,
+    "WB": 299.8,
+    "NB": 67.1,
+    "SB": 62.1,
+    "Temple": 290.6
+   },
+   "served": {
+    "EB": 565,
+    "WB": 600,
+    "NB": 317,
+    "SB": 162,
+    "Temple": 86
+   },
+   "delayInt": 154.1,
+   "delayAll": 160.9,
+   "servedAll": 1730,
+   "trip": {
+    "EB": 90.8,
+    "WB": 315.7,
+    "NB": 87.4,
+    "SB": 81.8,
+    "Temple": 312.4
+   },
+   "tripAll": 178.5,
+   "tripN": 1735,
+   "left": 187,
+   "leftBy": {
+    "Temple": 6,
+    "EB": 11,
+    "NB": 12,
+    "SB": 6,
+    "WB": 152
+   },
+   "qMax": {
+    "EB": 37,
+    "WB": 159,
+    "NB": 19,
+    "SB": 9,
+    "Temple": 15
+   },
+   "qMean": {
+    "EB": 12.7,
+    "WB": 66.4,
+    "NB": 6.7,
+    "SB": 3.1,
+    "Temple": 7.2
+   },
+   "growth": [
+    58,
+    76,
+    123
+   ],
+   "lead": 177,
+   "leadGrp": "Temple",
+   "longest": 777,
+   "p95": 641,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 63,
+   "falseClear": 0,
+   "hard": 4,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 27,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "rail-detector-failure-with-a-train-stage4",
+  "options": {
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": {
+    "max": [
+     90,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P90/24/8/8/12",
+   "seed": 20261212,
+   "events": [
+    {
+     "type": "fault",
+     "on": true,
+     "at": 0
+    },
+    {
+     "type": "train",
+     "dir": -1,
+     "at": 600
+    }
+   ]
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "P90/24/8/8/12",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 81.4,
+    "WB": 393,
+    "NB": 79.2,
+    "SB": 70.7,
+    "Temple": 418
+   },
+   "served": {
+    "EB": 565,
+    "WB": 551,
+    "NB": 322,
+    "SB": 164,
+    "Temple": 87
+   },
+   "delayInt": 187,
+   "delayAll": 198.9,
+   "servedAll": 1689,
+   "trip": {
+    "EB": 97.4,
+    "WB": 404.2,
+    "NB": 99.5,
+    "SB": 90.3,
+    "Temple": 439.8
+   },
+   "tripAll": 215.1,
+   "tripN": 1683,
+   "left": 228,
+   "leftBy": {
+    "Temple": 5,
+    "WB": 201,
+    "NB": 7,
+    "SB": 4,
+    "EB": 11
+   },
+   "qMax": {
+    "EB": 39,
+    "WB": 205,
+    "NB": 29,
+    "SB": 13,
+    "Temple": 17
+   },
+   "qMean": {
+    "EB": 13.7,
+    "WB": 87.7,
+    "NB": 7.7,
+    "SB": 3.5,
+    "Temple": 10.3
+   },
+   "growth": [
+    87,
+    128,
+    172
+   ],
+   "lead": 176,
+   "leadGrp": "Temple",
+   "longest": 969,
+   "p95": 786,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 62,
+   "falseClear": 0,
+   "hard": 2,
+   "empty": 0,
+   "recovery": [
+    -1
+   ],
+   "cycles": 26,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "rail-vehicle-stalled-in-the-zone-60-s-stage4",
+  "options": {
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": {
+    "max": [
+     90,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P90/24/8/8/12",
+   "seed": 20261212,
+   "events": [
+    {
+     "type": "stall",
+     "at": 600,
+     "for": 60
+    }
+   ]
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "P90/24/8/8/12",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 36.4,
+    "WB": 65,
+    "NB": 45.8,
+    "SB": 46.8,
+    "Temple": 92.6
+   },
+   "served": {
+    "EB": 575,
+    "WB": 741,
+    "NB": 323,
+    "SB": 164,
+    "Temple": 89
+   },
+   "delayInt": 50.8,
+   "delayAll": 52.7,
+   "servedAll": 1892,
+   "trip": {
+    "EB": 52.9,
+    "WB": 82.1,
+    "NB": 66.2,
+    "SB": 67.7,
+    "Temple": 114.6
+   },
+   "tripAll": 70.8,
+   "tripN": 1890,
+   "left": 25,
+   "leftBy": {
+    "SB": 4,
+    "NB": 6,
+    "Temple": 3,
+    "EB": 1,
+    "WB": 11
+   },
+   "qMax": {
+    "EB": 19,
+    "WB": 33,
+    "NB": 14,
+    "SB": 9,
+    "Temple": 8
+   },
+   "qMean": {
+    "EB": 6.6,
+    "WB": 15,
+    "NB": 4.7,
+    "SB": 2.4,
+    "Temple": 2.4
+   },
+   "growth": [
+    32,
+    16,
+    34
+   ],
+   "lead": 172,
+   "leadGrp": "Northbound left",
+   "longest": 376,
+   "p95": 109,
+   "zoneStops": 2,
+   "zoneSec": 131.2,
+   "boxStops": 0,
+   "trackStops": 1,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 4,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 34,
+   "stalls": 1,
+   "holdSec": 63.9
+  }
+ },
+ {
+  "id": "rail-exit-blocked-45-s-of-every-150-s-stage4",
+  "options": {
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": {
+    "max": [
+     90,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P90/24/8/8/12",
+   "seed": 20261212,
+   "events": [
+    {
+     "type": "block",
+     "on": true,
+     "at": 60
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 105
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 210
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 255
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 360
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 405
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 510
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 555
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 660
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 705
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 810
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 855
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 960
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 1005
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 1110
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 1155
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 1260
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 1305
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 1410
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 1455
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 1560
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 1605
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 1710
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 1755
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 1860
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 1905
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 2010
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 2055
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 2160
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 2205
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 2310
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 2355
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 2460
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 2505
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 2610
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 2655
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 2760
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 2805
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 2910
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 2955
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 3060
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 3105
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 3210
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 3255
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 3360
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 3405
+    },
+    {
+     "type": "block",
+     "on": true,
+     "at": 3510
+    },
+    {
+     "type": "block",
+     "on": false,
+     "at": 3555
+    }
+   ]
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "P90/24/8/8/12",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 39.5,
+    "WB": 163,
+    "NB": 43,
+    "SB": 59.2,
+    "Temple": 287.7
+   },
+   "served": {
+    "EB": 567,
+    "WB": 691,
+    "NB": 327,
+    "SB": 168,
+    "Temple": 84
+   },
+   "delayInt": 90.7,
+   "delayAll": 99.7,
+   "servedAll": 1837,
+   "trip": {
+    "EB": 57,
+    "WB": 182.4,
+    "NB": 63.5,
+    "SB": 81,
+    "Temple": 310.2
+   },
+   "tripAll": 119.1,
+   "tripN": 1840,
+   "left": 80,
+   "leftBy": {
+    "Temple": 8,
+    "EB": 9,
+    "WB": 61,
+    "NB": 2
+   },
+   "qMax": {
+    "EB": 21,
+    "WB": 73,
+    "NB": 16,
+    "SB": 11,
+    "Temple": 14
+   },
+   "qMean": {
+    "EB": 7.1,
+    "WB": 35,
+    "NB": 4.5,
+    "SB": 3,
+    "Temple": 7.2
+   },
+   "growth": [
+    39,
+    46,
+    62
+   ],
+   "lead": 335,
+   "leadGrp": "Temple",
+   "longest": 657,
+   "p95": 300,
+   "zoneStops": 1,
+   "zoneSec": 8.2,
+   "boxStops": 1,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 3,
+   "empty": 1,
+   "recovery": [],
+   "cycles": 34,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "rail-fault-stage3",
+  "options": {
+   "stage": 3,
+   "profile": "2023PM",
+   "plan": {
+    "max": [
+     58,
+     32,
+     6,
+     8,
+     10
+    ],
+    "split": false
+   },
+   "planName": "webster",
+   "seed": 71,
+   "warm": 300,
+   "dur": 900,
+   "events": [
+    {
+     "type": "fault",
+     "on": true,
+     "at": 100
+    },
+    {
+     "type": "train",
+     "dir": 1,
+     "at": 300
+    }
+   ]
+  },
+  "result": {
+   "stage": 3,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "webster",
+   "seed": 71,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 31.1,
+    "WB": 40,
+    "NB": 46.8,
+    "SB": 45.6,
+    "Temple": 78.6
+   },
+   "served": {
+    "EB": 130,
+    "WB": 164,
+    "NB": 98,
+    "SB": 40,
+    "Temple": 21
+   },
+   "delayInt": 39.4,
+   "delayAll": 41.2,
+   "servedAll": 453,
+   "trip": {
+    "EB": 47.8,
+    "WB": 57.1,
+    "NB": 67.6,
+    "SB": 64.1,
+    "Temple": 116.4
+   },
+   "tripAll": 60.4,
+   "tripN": 454,
+   "left": 38,
+   "leftBy": {
+    "WB": 32,
+    "EB": 5,
+    "SB": 1
+   },
+   "qMax": {
+    "EB": 17,
+    "WB": 32,
+    "NB": 20,
+    "SB": 9,
+    "Temple": 5
+   },
+   "qMean": {
+    "EB": 5.2,
+    "WB": 11.1,
+    "NB": 5.9,
+    "SB": 2.4,
+    "Temple": 2
+   },
+   "growth": [],
+   "lead": 86,
+   "leadGrp": "US 78 left",
+   "longest": 228,
+   "p95": 122,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [
+    29.999999999972715
+   ],
+   "cycles": 13,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "rail-trainEvery-stage4",
+  "options": {
+   "stage": 4,
+   "profile": "2023AM",
+   "plan": {
+    "max": [
+     45,
+     24,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P45/24/8/8/16",
+   "trainEvery": 600,
+   "seed": 815,
+   "warm": 300,
+   "dur": 1500
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "P45/24/8/8/16",
+   "seed": 815,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 30.2,
+    "WB": 45.9,
+    "NB": 89.4,
+    "SB": 66.4,
+    "Temple": 161.1
+   },
+   "served": {
+    "EB": 286,
+    "WB": 135,
+    "NB": 139,
+    "SB": 70,
+    "Temple": 27
+   },
+   "delayInt": 50.6,
+   "delayAll": 55.2,
+   "servedAll": 657,
+   "trip": {
+    "EB": 47.2,
+    "WB": 62.8,
+    "NB": 109.3,
+    "SB": 87.1,
+    "Temple": 182.8
+   },
+   "tripAll": 72.9,
+   "tripN": 663,
+   "left": 22,
+   "leftBy": {
+    "NB": 7,
+    "Temple": 7,
+    "WB": 4,
+    "EB": 4
+   },
+   "qMax": {
+    "EB": 20,
+    "WB": 16,
+    "NB": 20,
+    "SB": 10,
+    "Temple": 9
+   },
+   "qMean": {
+    "EB": 6.5,
+    "WB": 4.9,
+    "NB": 9.3,
+    "SB": 3.3,
+    "Temple": 3.5
+   },
+   "growth": [
+    48
+   ],
+   "lead": 129,
+   "leadGrp": "Temple",
+   "longest": 408,
+   "p95": 185,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 1,
+   "empty": 0,
+   "recovery": [
+    40.000000000009095,
+    264.999999999759,
+    109.99999999989996
+   ],
+   "cycles": 14,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "rail-trainEvery-stage1",
+  "options": {
+   "stage": 1,
+   "profile": "2023AM",
+   "plan": {
+    "max": [
+     58,
+     32,
+     6,
+     8,
+     10
+    ],
+    "split": false
+   },
+   "planName": "webster",
+   "trainEvery": 450,
+   "seed": 815,
+   "warm": 300,
+   "dur": 1500
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "webster",
+   "seed": 815,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 19.8,
+    "WB": 50.4,
+    "NB": 51.5,
+    "SB": 412.2,
+    "Temple": 211.5
+   },
+   "served": {
+    "EB": 289,
+    "WB": 142,
+    "NB": 128,
+    "SB": 32,
+    "Temple": 30
+   },
+   "delayInt": 55.3,
+   "delayAll": 62.8,
+   "servedAll": 621,
+   "trip": {
+    "EB": 36.2,
+    "WB": 68.3,
+    "NB": 71.8,
+    "SB": 430.9,
+    "Temple": 243.2
+   },
+   "tripAll": 81.2,
+   "tripN": 622,
+   "left": 83,
+   "leftBy": {
+    "SB": 59,
+    "Temple": 7,
+    "NB": 16,
+    "EB": 1
+   },
+   "qMax": {
+    "EB": 15,
+    "WB": 19,
+    "NB": 20,
+    "SB": 59,
+    "Temple": 8
+   },
+   "qMean": {
+    "EB": 4.6,
+    "WB": 5.5,
+    "NB": 6,
+    "SB": 28,
+    "Temple": 4.7
+   },
+   "growth": [
+    56
+   ],
+   "lead": 288,
+   "leadGrp": "Southbound",
+   "longest": 1084,
+   "p95": 502,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 2,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [
+    40.000000000009095,
+    244.99999999977717,
+    9.999999999990905
+   ],
+   "cycles": 15,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "seed-20261212",
+  "options": {
+   "stage": 4,
+   "profile": "2023AM",
+   "plan": {
+    "max": [
+     45,
+     24,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P45/24/8/8/16",
+   "seed": 20261212,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "P45/24/8/8/16",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 29.2,
+    "WB": 28.9,
+    "NB": 30.8,
+    "SB": 36.1,
+    "Temple": 65.5
+   },
+   "served": {
+    "EB": 190,
+    "WB": 96,
+    "NB": 75,
+    "SB": 39,
+    "Temple": 13
+   },
+   "delayInt": 30.1,
+   "delayAll": 31.2,
+   "servedAll": 413,
+   "trip": {
+    "EB": 45.7,
+    "WB": 46.5,
+    "NB": 51.2,
+    "SB": 55.7,
+    "Temple": 89.1
+   },
+   "tripAll": 49.2,
+   "tripN": 418,
+   "left": 14,
+   "leftBy": {
+    "SB": 5,
+    "NB": 4,
+    "Temple": 2,
+    "EB": 2,
+    "WB": 1
+   },
+   "qMax": {
+    "EB": 19,
+    "WB": 9,
+    "NB": 8,
+    "SB": 6,
+    "Temple": 4
+   },
+   "qMean": {
+    "EB": 7.1,
+    "WB": 3.9,
+    "NB": 3,
+    "SB": 1.6,
+    "Temple": 1.1
+   },
+   "growth": [],
+   "lead": 110,
+   "leadGrp": "Temple",
+   "longest": 172,
+   "p95": 74,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 13,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "seed-71",
+  "options": {
+   "stage": 4,
+   "profile": "2023AM",
+   "plan": {
+    "max": [
+     45,
+     24,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P45/24/8/8/16",
+   "seed": 71,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "P45/24/8/8/16",
+   "seed": 71,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 36,
+    "WB": 37.9,
+    "NB": 47.7,
+    "SB": 35.5,
+    "Temple": 71.9
+   },
+   "served": {
+    "EB": 169,
+    "WB": 87,
+    "NB": 92,
+    "SB": 36,
+    "Temple": 15
+   },
+   "delayInt": 39.2,
+   "delayAll": 40.4,
+   "servedAll": 399,
+   "trip": {
+    "EB": 53,
+    "WB": 56.1,
+    "NB": 67.4,
+    "SB": 56.9,
+    "Temple": 95.2
+   },
+   "tripAll": 59.1,
+   "tripN": 396,
+   "left": 11,
+   "leftBy": {
+    "SB": 4,
+    "NB": 3,
+    "Temple": 2,
+    "WB": 1,
+    "EB": 1
+   },
+   "qMax": {
+    "EB": 18,
+    "WB": 13,
+    "NB": 14,
+    "SB": 6,
+    "Temple": 5
+   },
+   "qMean": {
+    "EB": 7.6,
+    "WB": 4.5,
+    "NB": 5.2,
+    "SB": 1.8,
+    "Temple": 1.4
+   },
+   "growth": [],
+   "lead": 114,
+   "leadGrp": "Northbound left",
+   "longest": 227,
+   "p95": 104,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 2,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 12,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "seed-815",
+  "options": {
+   "stage": 4,
+   "profile": "2023AM",
+   "plan": {
+    "max": [
+     45,
+     24,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P45/24/8/8/16",
+   "seed": 815,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "P45/24/8/8/16",
+   "seed": 815,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 28.8,
+    "WB": 61,
+    "NB": 34.4,
+    "SB": 41.1,
+    "Temple": 74.9
+   },
+   "served": {
+    "EB": 187,
+    "WB": 74,
+    "NB": 78,
+    "SB": 37,
+    "Temple": 19
+   },
+   "delayInt": 37.5,
+   "delayAll": 39.3,
+   "servedAll": 395,
+   "trip": {
+    "EB": 46.6,
+    "WB": 77,
+    "NB": 55.1,
+    "SB": 60.7,
+    "Temple": 97.1
+   },
+   "tripAll": 57.8,
+   "tripN": 397,
+   "left": 31,
+   "leftBy": {
+    "Temple": 3,
+    "WB": 15,
+    "NB": 9,
+    "SB": 3,
+    "EB": 1
+   },
+   "qMax": {
+    "EB": 16,
+    "WB": 16,
+    "NB": 10,
+    "SB": 6,
+    "Temple": 7
+   },
+   "qMean": {
+    "EB": 6.7,
+    "WB": 6.5,
+    "NB": 3.9,
+    "SB": 1.9,
+    "Temple": 2.2
+   },
+   "growth": [],
+   "lead": 110,
+   "leadGrp": "Temple",
+   "longest": 196,
+   "p95": 95,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 11,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "seed-2137",
+  "options": {
+   "stage": 4,
+   "profile": "2023AM",
+   "plan": {
+    "max": [
+     45,
+     24,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P45/24/8/8/16",
+   "seed": 2137,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "P45/24/8/8/16",
+   "seed": 2137,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 30.8,
+    "WB": 32.7,
+    "NB": 39.6,
+    "SB": 46,
+    "Temple": 66.6
+   },
+   "served": {
+    "EB": 187,
+    "WB": 85,
+    "NB": 67,
+    "SB": 39,
+    "Temple": 13
+   },
+   "delayInt": 34.3,
+   "delayAll": 35.4,
+   "servedAll": 391,
+   "trip": {
+    "EB": 47.4,
+    "WB": 50.5,
+    "NB": 59.3,
+    "SB": 64.7,
+    "Temple": 89.4
+   },
+   "tripAll": 53.3,
+   "tripN": 392,
+   "left": 13,
+   "leftBy": {
+    "WB": 5,
+    "Temple": 2,
+    "EB": 6
+   },
+   "qMax": {
+    "EB": 16,
+    "WB": 11,
+    "NB": 10,
+    "SB": 9,
+    "Temple": 3
+   },
+   "qMean": {
+    "EB": 7.5,
+    "WB": 4,
+    "NB": 3.3,
+    "SB": 2.2,
+    "Temple": 1.1
+   },
+   "growth": [],
+   "lead": 113,
+   "leadGrp": "Temple",
+   "longest": 144,
+   "p95": 75,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 0,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 12,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "seed-4099",
+  "options": {
+   "stage": 4,
+   "profile": "2023AM",
+   "plan": {
+    "max": [
+     45,
+     24,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "noSBL": true
+   },
+   "planName": "P45/24/8/8/16",
+   "seed": 4099,
+   "warm": 300,
+   "dur": 900
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "P45/24/8/8/16",
+   "seed": 4099,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 31.6,
+    "WB": 32,
+    "NB": 35.5,
+    "SB": 43.3,
+    "Temple": 49.9
+   },
+   "served": {
+    "EB": 210,
+    "WB": 93,
+    "NB": 73,
+    "SB": 42,
+    "Temple": 9
+   },
+   "delayInt": 33.5,
+   "delayAll": 33.9,
+   "servedAll": 427,
+   "trip": {
+    "EB": 46.9,
+    "WB": 49.6,
+    "NB": 55.3,
+    "SB": 62.9,
+    "Temple": 70.9
+   },
+   "tripAll": 51,
+   "tripN": 424,
+   "left": 18,
+   "leftBy": {
+    "EB": 12,
+    "SB": 4,
+    "WB": 1,
+    "NB": 1
+   },
+   "qMax": {
+    "EB": 21,
+    "WB": 11,
+    "NB": 9,
+    "SB": 8,
+    "Temple": 3
+   },
+   "qMean": {
+    "EB": 8.9,
+    "WB": 4.2,
+    "NB": 3.2,
+    "SB": 2.1,
+    "Temple": 0.6
+   },
+   "growth": [],
+   "lead": 107,
+   "leadGrp": "Northbound left",
+   "longest": 176,
+   "p95": 73,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 1,
+   "empty": 0,
+   "recovery": [],
+   "cycles": 12,
+   "stalls": 0,
+   "holdSec": 0
+  }
+ }
+]

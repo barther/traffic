@@ -1,0 +1,1005 @@
+{
+ "byProfile": {
+  "2023AM": {
+   "C": {
+    "name": "C60/28/8/8/10",
+    "max": [
+     60,
+     28,
+     8,
+     8,
+     10
+    ],
+    "split": false,
+    "noSBL": false
+   },
+   "S": {
+    "name": "S75/24/32/8/16",
+    "max": [
+     75,
+     24,
+     32,
+     8,
+     16
+    ],
+    "split": true,
+    "noSBL": false
+   },
+   "P": {
+    "name": "P45/24/8/8/16",
+    "max": [
+     45,
+     24,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "noSBL": true
+   }
+  },
+  "2023PM": {
+   "C": {
+    "name": "C60/20/8/8/10",
+    "max": [
+     60,
+     20,
+     8,
+     8,
+     10
+    ],
+    "split": false,
+    "noSBL": false
+   },
+   "S": {
+    "name": "S75/24/28/8/16",
+    "max": [
+     75,
+     24,
+     28,
+     8,
+     16
+    ],
+    "split": true,
+    "noSBL": false
+   },
+   "P": {
+    "name": "P90/24/8/8/12",
+    "max": [
+     90,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true
+   }
+  },
+  "2053AM": {
+   "C": {
+    "name": "C60/28/8/8/16",
+    "max": [
+     60,
+     28,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "noSBL": false
+   },
+   "S": {
+    "name": "S90/24/24/8/22",
+    "max": [
+     90,
+     24,
+     24,
+     8,
+     22
+    ],
+    "split": true,
+    "noSBL": false
+   },
+   "P": {
+    "name": "P75/24/8/8/16",
+    "max": [
+     75,
+     24,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "noSBL": true
+   }
+  },
+  "2053PM": {
+   "C": {
+    "name": "C60/28/8/8/16",
+    "max": [
+     60,
+     28,
+     8,
+     8,
+     16
+    ],
+    "split": false,
+    "noSBL": false
+   },
+   "S": {
+    "name": "S90/24/32/8/16",
+    "max": [
+     90,
+     24,
+     32,
+     8,
+     16
+    ],
+    "split": true,
+    "noSBL": false
+   },
+   "P": {
+    "name": "P75/24/8/8/12",
+    "max": [
+     75,
+     24,
+     8,
+     8,
+     12
+    ],
+    "split": false,
+    "noSBL": true
+   }
+  }
+ },
+ "grid": {
+  "2023AM": {
+   "C": {
+    "candidates": 12,
+    "clean": 0,
+    "best": "C60/28/8/8/10",
+    "bestCost": 51.3,
+    "bestDelay": 29.3,
+    "bestLeft": 21,
+    "bestViol": 57,
+    "worstCost": 58.7,
+    "minViol": 50,
+    "maxViol": 70,
+    "top": [
+     {
+      "plan": "C60/28/8/8/10",
+      "cost": 51.3,
+      "delay": 29.3,
+      "left": 21,
+      "lead": 114,
+      "viol": 57
+     },
+     {
+      "plan": "C75/28/8/8/10",
+      "cost": 53.6,
+      "delay": 29.6,
+      "left": 23,
+      "lead": 127,
+      "viol": 50
+     },
+     {
+      "plan": "C45/28/8/8/10",
+      "cost": 53.9,
+      "delay": 30.9,
+      "left": 22,
+      "lead": 130,
+      "viol": 65
+     },
+     {
+      "plan": "C45/20/8/8/10",
+      "cost": 55.3,
+      "delay": 31.9,
+      "left": 22.5,
+      "lead": 118,
+      "viol": 63
+     },
+     {
+      "plan": "C75/28/8/8/16",
+      "cost": 56.3,
+      "delay": 32.9,
+      "left": 22.5,
+      "lead": 128,
+      "viol": 67
+     }
+    ]
+   },
+   "S": {
+    "candidates": 36,
+    "clean": 36,
+    "best": "S75/24/32/8/16",
+    "bestCost": 83.6,
+    "bestDelay": 53,
+    "bestLeft": 30.5,
+    "bestViol": 0,
+    "worstCost": 123.3,
+    "minViol": 0,
+    "maxViol": 0,
+    "top": [
+     {
+      "plan": "S75/24/32/8/16",
+      "cost": 83.6,
+      "delay": 53,
+      "left": 30.5,
+      "lead": 163,
+      "viol": 0
+     },
+     {
+      "plan": "S90/24/32/8/16",
+      "cost": 83.6,
+      "delay": 53,
+      "left": 30.5,
+      "lead": 163,
+      "viol": 0
+     },
+     {
+      "plan": "S60/24/32/8/16",
+      "cost": 90.7,
+      "delay": 56.2,
+      "left": 34.5,
+      "lead": 154,
+      "viol": 0
+     },
+     {
+      "plan": "S60/24/28/8/16",
+      "cost": 92.4,
+      "delay": 58.5,
+      "left": 34,
+      "lead": 151,
+      "viol": 0
+     },
+     {
+      "plan": "S60/24/32/8/22",
+      "cost": 93.8,
+      "delay": 57.3,
+      "left": 36.5,
+      "lead": 166,
+      "viol": 0
+     }
+    ]
+   },
+   "P": {
+    "candidates": 36,
+    "clean": 36,
+    "best": "P45/24/8/8/16",
+    "bestCost": 50.9,
+    "bestDelay": 31.8,
+    "bestLeft": 18,
+    "bestViol": 0,
+    "worstCost": 61.9,
+    "minViol": 0,
+    "maxViol": 0,
+    "top": [
+     {
+      "plan": "P45/24/8/8/16",
+      "cost": 50.9,
+      "delay": 31.8,
+      "left": 18,
+      "lead": 117,
+      "viol": 0
+     },
+     {
+      "plan": "P75/24/8/8/12",
+      "cost": 51.5,
+      "delay": 33,
+      "left": 17.5,
+      "lead": 139,
+      "viol": 0
+     },
+     {
+      "plan": "P90/24/8/8/12",
+      "cost": 51.5,
+      "delay": 33,
+      "left": 17.5,
+      "lead": 143,
+      "viol": 0
+     },
+     {
+      "plan": "P90/24/8/8/22",
+      "cost": 53.1,
+      "delay": 33,
+      "left": 19,
+      "lead": 142,
+      "viol": 0
+     },
+     {
+      "plan": "P60/34/8/8/22",
+      "cost": 53.4,
+      "delay": 33.3,
+      "left": 19,
+      "lead": 121,
+      "viol": 0
+     }
+    ]
+   }
+  },
+  "2023PM": {
+   "C": {
+    "candidates": 12,
+    "clean": 0,
+    "best": "C60/20/8/8/10",
+    "bestCost": 69.9,
+    "bestDelay": 47.5,
+    "bestLeft": 25.5,
+    "bestViol": 6,
+    "worstCost": 111,
+    "minViol": 3,
+    "maxViol": 6,
+    "top": [
+     {
+      "plan": "C60/20/8/8/10",
+      "cost": 69.9,
+      "delay": 47.5,
+      "left": 25.5,
+      "lead": 152,
+      "viol": 6
+     },
+     {
+      "plan": "C75/20/8/8/10",
+      "cost": 70.3,
+      "delay": 47.4,
+      "left": 26,
+      "lead": 152,
+      "viol": 6
+     },
+     {
+      "plan": "C75/20/8/8/16",
+      "cost": 73.4,
+      "delay": 53.8,
+      "left": 22.5,
+      "lead": 165,
+      "viol": 4
+     },
+     {
+      "plan": "C75/28/8/8/16",
+      "cost": 81.3,
+      "delay": 55.2,
+      "left": 30,
+      "lead": 145,
+      "viol": 4
+     },
+     {
+      "plan": "C60/20/8/8/16",
+      "cost": 85.4,
+      "delay": 54.9,
+      "left": 35,
+      "lead": 119,
+      "viol": 5
+     }
+    ]
+   },
+   "S": {
+    "candidates": 36,
+    "clean": 36,
+    "best": "S75/24/28/8/16",
+    "bestCost": 225.4,
+    "bestDelay": 139.1,
+    "bestLeft": 111.5,
+    "bestViol": 0,
+    "worstCost": 293,
+    "minViol": 0,
+    "maxViol": 0,
+    "top": [
+     {
+      "plan": "S75/24/28/8/16",
+      "cost": 225.4,
+      "delay": 139.1,
+      "left": 111.5,
+      "lead": 169,
+      "viol": 0
+     },
+     {
+      "plan": "S75/24/24/8/22",
+      "cost": 227.6,
+      "delay": 143.4,
+      "left": 109.5,
+      "lead": 168,
+      "viol": 0
+     },
+     {
+      "plan": "S60/24/32/8/16",
+      "cost": 230.6,
+      "delay": 136.5,
+      "left": 121.5,
+      "lead": 161,
+      "viol": 0
+     },
+     {
+      "plan": "S90/28/28/8/16",
+      "cost": 233.9,
+      "delay": 139.3,
+      "left": 122.5,
+      "lead": 179,
+      "viol": 0
+     },
+     {
+      "plan": "S90/24/24/8/22",
+      "cost": 238.5,
+      "delay": 145.8,
+      "left": 121,
+      "lead": 186,
+      "viol": 0
+     }
+    ]
+   },
+   "P": {
+    "candidates": 36,
+    "clean": 35,
+    "best": "P90/24/8/8/12",
+    "bestCost": 78.7,
+    "bestDelay": 50.3,
+    "bestLeft": 32.5,
+    "bestViol": 0,
+    "worstCost": 155.7,
+    "minViol": 0,
+    "maxViol": 2,
+    "top": [
+     {
+      "plan": "P90/24/8/8/12",
+      "cost": 78.7,
+      "delay": 50.3,
+      "left": 32.5,
+      "lead": 144,
+      "viol": 0
+     },
+     {
+      "plan": "P75/24/8/8/16",
+      "cost": 81.3,
+      "delay": 53,
+      "left": 32.5,
+      "lead": 144,
+      "viol": 0
+     },
+     {
+      "plan": "P90/24/8/8/16",
+      "cost": 89,
+      "delay": 57.4,
+      "left": 36.5,
+      "lead": 144,
+      "viol": 0
+     },
+     {
+      "plan": "P60/24/8/8/12",
+      "cost": 89.8,
+      "delay": 60,
+      "left": 34.5,
+      "lead": 129,
+      "viol": 0
+     },
+     {
+      "plan": "P75/24/8/8/12",
+      "cost": 97.3,
+      "delay": 55.1,
+      "left": 48.5,
+      "lead": 141,
+      "viol": 0
+     }
+    ]
+   }
+  },
+  "2053AM": {
+   "C": {
+    "candidates": 12,
+    "clean": 0,
+    "best": "C60/28/8/8/16",
+    "bestCost": 210.2,
+    "bestDelay": 120.2,
+    "bestLeft": 141.5,
+    "bestViol": 95,
+    "worstCost": 283.1,
+    "minViol": 82,
+    "maxViol": 137,
+    "top": [
+     {
+      "plan": "C60/28/8/8/16",
+      "cost": 210.2,
+      "delay": 120.2,
+      "left": 141.5,
+      "lead": 235,
+      "viol": 95
+     },
+     {
+      "plan": "C75/28/8/8/16",
+      "cost": 231.1,
+      "delay": 122.4,
+      "left": 171.5,
+      "lead": 241,
+      "viol": 104
+     },
+     {
+      "plan": "C60/28/8/8/10",
+      "cost": 239.6,
+      "delay": 129.2,
+      "left": 176,
+      "lead": 230,
+      "viol": 110
+     },
+     {
+      "plan": "C75/20/8/8/16",
+      "cost": 244.9,
+      "delay": 136.2,
+      "left": 175,
+      "lead": 153,
+      "viol": 94
+     },
+     {
+      "plan": "C60/20/8/8/16",
+      "cost": 246.1,
+      "delay": 135.3,
+      "left": 178.5,
+      "lead": 211,
+      "viol": 97
+     }
+    ]
+   },
+   "S": {
+    "candidates": 36,
+    "clean": 36,
+    "best": "S90/24/24/8/22",
+    "bestCost": 328.2,
+    "bestDelay": 175.3,
+    "bestLeft": 260.5,
+    "bestViol": 0,
+    "worstCost": 376.9,
+    "minViol": 0,
+    "maxViol": 0,
+    "top": [
+     {
+      "plan": "S90/24/24/8/22",
+      "cost": 328.2,
+      "delay": 175.3,
+      "left": 260.5,
+      "lead": 190,
+      "viol": 0
+     },
+     {
+      "plan": "S90/24/24/8/16",
+      "cost": 331.6,
+      "delay": 179.4,
+      "left": 260.5,
+      "lead": 184,
+      "viol": 0
+     },
+     {
+      "plan": "S75/24/24/8/22",
+      "cost": 332.2,
+      "delay": 189.6,
+      "left": 248,
+      "lead": 174,
+      "viol": 0
+     },
+     {
+      "plan": "S90/24/28/8/22",
+      "cost": 332.9,
+      "delay": 186.6,
+      "left": 253.5,
+      "lead": 199,
+      "viol": 0
+     },
+     {
+      "plan": "S90/24/32/8/22",
+      "cost": 335.6,
+      "delay": 191.4,
+      "left": 251.5,
+      "lead": 199,
+      "viol": 0
+     }
+    ]
+   },
+   "P": {
+    "candidates": 36,
+    "clean": 36,
+    "best": "P75/24/8/8/16",
+    "bestCost": 139.1,
+    "bestDelay": 77,
+    "bestLeft": 90.5,
+    "bestViol": 0,
+    "worstCost": 258.6,
+    "minViol": 0,
+    "maxViol": 0,
+    "top": [
+     {
+      "plan": "P75/24/8/8/16",
+      "cost": 139.1,
+      "delay": 77,
+      "left": 90.5,
+      "lead": 156,
+      "viol": 0
+     },
+     {
+      "plan": "P75/28/8/8/22",
+      "cost": 140.9,
+      "delay": 78.3,
+      "left": 91.5,
+      "lead": 163,
+      "viol": 0
+     },
+     {
+      "plan": "P75/24/8/8/22",
+      "cost": 143.3,
+      "delay": 81,
+      "left": 91.5,
+      "lead": 163,
+      "viol": 0
+     },
+     {
+      "plan": "P75/28/8/8/16",
+      "cost": 144.5,
+      "delay": 81.3,
+      "left": 93,
+      "lead": 160,
+      "viol": 0
+     },
+     {
+      "plan": "P90/34/8/8/22",
+      "cost": 146.4,
+      "delay": 81.3,
+      "left": 95.5,
+      "lead": 184,
+      "viol": 0
+     }
+    ]
+   }
+  },
+  "2053PM": {
+   "C": {
+    "candidates": 12,
+    "clean": 0,
+    "best": "C60/28/8/8/16",
+    "bestCost": 332.9,
+    "bestDelay": 188.2,
+    "bestLeft": 285.5,
+    "bestViol": 5,
+    "worstCost": 362.8,
+    "minViol": 3,
+    "maxViol": 5,
+    "top": [
+     {
+      "plan": "C60/28/8/8/16",
+      "cost": 332.9,
+      "delay": 188.2,
+      "left": 285.5,
+      "lead": 152,
+      "viol": 5
+     },
+     {
+      "plan": "C60/20/8/8/16",
+      "cost": 336.2,
+      "delay": 193.9,
+      "left": 283,
+      "lead": 184,
+      "viol": 3
+     },
+     {
+      "plan": "C75/20/8/8/16",
+      "cost": 337.2,
+      "delay": 192.8,
+      "left": 286.5,
+      "lead": 160,
+      "viol": 4
+     },
+     {
+      "plan": "C75/28/8/8/10",
+      "cost": 341.6,
+      "delay": 187.2,
+      "left": 303.5,
+      "lead": 272,
+      "viol": 5
+     },
+     {
+      "plan": "C75/28/8/8/16",
+      "cost": 345.2,
+      "delay": 189.3,
+      "left": 308,
+      "lead": 205,
+      "viol": 5
+     }
+    ]
+   },
+   "S": {
+    "candidates": 36,
+    "clean": 36,
+    "best": "S90/24/32/8/16",
+    "bestCost": 462.9,
+    "bestDelay": 273.9,
+    "bestLeft": 428.5,
+    "bestViol": 0,
+    "worstCost": 514.4,
+    "minViol": 0,
+    "maxViol": 0,
+    "top": [
+     {
+      "plan": "S90/24/32/8/16",
+      "cost": 462.9,
+      "delay": 273.9,
+      "left": 428.5,
+      "lead": 191,
+      "viol": 0
+     },
+     {
+      "plan": "S90/28/32/8/16",
+      "cost": 472.2,
+      "delay": 276.1,
+      "left": 447.5,
+      "lead": 196,
+      "viol": 0
+     },
+     {
+      "plan": "S90/24/24/8/16",
+      "cost": 473.9,
+      "delay": 272,
+      "left": 456,
+      "lead": 185,
+      "viol": 0
+     },
+     {
+      "plan": "S90/24/28/8/22",
+      "cost": 475.4,
+      "delay": 286,
+      "left": 438,
+      "lead": 191,
+      "viol": 0
+     },
+     {
+      "plan": "S90/24/28/8/16",
+      "cost": 476.5,
+      "delay": 278.8,
+      "left": 451.5,
+      "lead": 189,
+      "viol": 0
+     }
+    ]
+   },
+   "P": {
+    "candidates": 36,
+    "clean": 36,
+    "best": "P75/24/8/8/12",
+    "bestCost": 332.6,
+    "bestDelay": 189.2,
+    "bestLeft": 282.5,
+    "bestViol": 0,
+    "worstCost": 394.6,
+    "minViol": 0,
+    "maxViol": 0,
+    "top": [
+     {
+      "plan": "P75/24/8/8/12",
+      "cost": 332.6,
+      "delay": 189.2,
+      "left": 282.5,
+      "lead": 151,
+      "viol": 0
+     },
+     {
+      "plan": "P75/24/8/8/16",
+      "cost": 334.1,
+      "delay": 191.6,
+      "left": 281.5,
+      "lead": 154,
+      "viol": 0
+     },
+     {
+      "plan": "P90/24/8/8/12",
+      "cost": 336.9,
+      "delay": 197,
+      "left": 279,
+      "lead": 163,
+      "viol": 0
+     },
+     {
+      "plan": "P60/24/8/8/12",
+      "cost": 337.5,
+      "delay": 190.9,
+      "left": 291,
+      "lead": 135,
+      "viol": 0
+     },
+     {
+      "plan": "P90/28/8/8/22",
+      "cost": 338.3,
+      "delay": 193.8,
+      "left": 286,
+      "lead": 173,
+      "viol": 0
+     }
+    ]
+   }
+  }
+ },
+ "planList": [
+  {
+   "id": "placeholder",
+   "name": "Placeholder",
+   "max": [
+    30,
+    24,
+    14,
+    14,
+    12
+   ],
+   "split": false
+  },
+  {
+   "id": "split",
+   "name": "Placeholder, Sweetwater split",
+   "max": [
+    30,
+    24,
+    24,
+    14,
+    12
+   ],
+   "split": true
+  },
+  {
+   "id": "S2023AM",
+   "name": "2023 AM, split (75/24/32/8/16)",
+   "max": [
+    75,
+    24,
+    32,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  },
+  {
+   "id": "P2023AM",
+   "name": "2023 AM, lefts prohibited (45/24/8/8/16)",
+   "max": [
+    45,
+    24,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSBL": true
+  },
+  {
+   "id": "S2023PM",
+   "name": "2023 PM, split (75/24/28/8/16)",
+   "max": [
+    75,
+    24,
+    28,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  },
+  {
+   "id": "P2023PM",
+   "name": "2023 PM, lefts prohibited (90/24/8/8/12)",
+   "max": [
+    90,
+    24,
+    8,
+    8,
+    12
+   ],
+   "split": false,
+   "noSBL": true
+  },
+  {
+   "id": "S2053AM",
+   "name": "2053 AM, split (90/24/24/8/22)",
+   "max": [
+    90,
+    24,
+    24,
+    8,
+    22
+   ],
+   "split": true,
+   "noSBL": false
+  },
+  {
+   "id": "P2053AM",
+   "name": "2053 AM, lefts prohibited (75/24/8/8/16)",
+   "max": [
+    75,
+    24,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSBL": true
+  },
+  {
+   "id": "S2053PM",
+   "name": "2053 PM, split (90/24/32/8/16)",
+   "max": [
+    90,
+    24,
+    32,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  },
+  {
+   "id": "P2053PM",
+   "name": "2053 PM, lefts prohibited (75/24/8/8/12)",
+   "max": [
+    75,
+    24,
+    8,
+    8,
+    12
+   ],
+   "split": false,
+   "noSBL": true
+  },
+  {
+   "id": "U2023AM",
+   "name": "2023 AM, US 78 left prohibited, Temple left waits (45/24/8/8/16)",
+   "max": [
+    45,
+    24,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSL": true,
+   "twHold": true,
+   "nlProt": true
+  },
+  {
+   "id": "U2023PM",
+   "name": "2023 PM, US 78 left prohibited, Temple left waits (90/24/8/8/12)",
+   "max": [
+    90,
+    24,
+    8,
+    8,
+    12
+   ],
+   "split": false,
+   "noSL": true,
+   "twHold": true,
+   "nlProt": true
+  },
+  {
+   "id": "U2053AM",
+   "name": "2053 AM, US 78 left prohibited, Temple left waits (75/24/8/8/16)",
+   "max": [
+    75,
+    24,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSL": true,
+   "twHold": true,
+   "nlProt": true
+  },
+  {
+   "id": "U2053PM",
+   "name": "2053 PM, US 78 left prohibited, Temple left waits (75/24/8/8/12)",
+   "max": [
+    75,
+    24,
+    8,
+    8,
+    12
+   ],
+   "split": false,
+   "noSL": true,
+   "twHold": true,
+   "nlProt": true
+  }
+ ],
+ "railVariantName": "lefts prohibited, 90/24/8/8/12"
+}

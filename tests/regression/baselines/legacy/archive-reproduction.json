@@ -1,0 +1,5585 @@
+{
+ "engine": "legacy/engine/legacy-core.cjs",
+ "archive": "study/results/archive/2026-12-december-study (from legacy/sweetwater-study-results.zip)",
+ "note": "grid.jsonl predates the second-review corrections and the Temple no-turn-on-red rule (see legacy/sweetwater-study.js header); a mismatch there is expected and documented, not a regression.",
+ "summary": {
+  "final.jsonl": {
+   "rows": 38,
+   "matched": 38,
+   "resultsMatched": 38,
+   "addedFields": []
+  },
+  "capacity.jsonl": {
+   "rows": 60,
+   "matched": 60,
+   "resultsMatched": 60,
+   "addedFields": []
+  },
+  "x.jsonl": {
+   "rows": 30,
+   "matched": 30,
+   "resultsMatched": 30,
+   "addedFields": []
+  },
+  "left.jsonl": {
+   "rows": 8,
+   "matched": 0,
+   "resultsMatched": 8,
+   "addedFields": [
+    "tag",
+    "wlBay",
+    "trackShift",
+    "leadGrp"
+   ]
+  },
+  "tw.jsonl": {
+   "rows": 5,
+   "matched": 0,
+   "resultsMatched": 5,
+   "addedFields": [
+    "tag",
+    "wlBay",
+    "trackShift",
+    "leadGrp"
+   ]
+  },
+  "grid.jsonl": {
+   "rows": 6,
+   "matched": 0,
+   "resultsMatched": 0,
+   "addedFields": []
+  },
+  "rail.json": {
+   "rows": 18,
+   "matched": 18,
+   "resultsMatched": 18,
+   "addedFields": []
+  }
+ },
+ "rows": [
+  {
+   "file": "final.jsonl",
+   "index": 0,
+   "options": {
+    "stage": 3,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 1,
+   "options": {
+    "stage": 1,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 2,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      60,
+      28,
+      8,
+      8,
+      10
+     ],
+     "split": false,
+     "noSBL": false
+    },
+    "planName": "C60/28/8/8/10"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 3,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      75,
+      24,
+      32,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S75/24/32/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 4,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      45,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P45/24/8/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 5,
+   "options": {
+    "stage": 1,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 6,
+   "options": {
+    "stage": 3,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 7,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      60,
+      20,
+      8,
+      8,
+      10
+     ],
+     "split": false,
+     "noSBL": false
+    },
+    "planName": "C60/20/8/8/10"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 8,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      75,
+      24,
+      28,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S75/24/28/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 9,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      90,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P90/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 10,
+   "options": {
+    "stage": 3,
+    "profile": "2031AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 11,
+   "options": {
+    "stage": 4,
+    "profile": "2031AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      75,
+      24,
+      32,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S75/24/32/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 12,
+   "options": {
+    "stage": 4,
+    "profile": "2031AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      45,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P45/24/8/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 13,
+   "options": {
+    "stage": 3,
+    "profile": "2031PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 14,
+   "options": {
+    "stage": 4,
+    "profile": "2031PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      75,
+      24,
+      28,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S75/24/28/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 15,
+   "options": {
+    "stage": 4,
+    "profile": "2031PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      90,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P90/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 16,
+   "options": {
+    "stage": 3,
+    "profile": "2033AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 17,
+   "options": {
+    "stage": 4,
+    "profile": "2033AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      75,
+      24,
+      32,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S75/24/32/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 18,
+   "options": {
+    "stage": 4,
+    "profile": "2033AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      45,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P45/24/8/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 19,
+   "options": {
+    "stage": 3,
+    "profile": "2033PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 20,
+   "options": {
+    "stage": 4,
+    "profile": "2033PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      75,
+      24,
+      28,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S75/24/28/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 21,
+   "options": {
+    "stage": 4,
+    "profile": "2033PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      90,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P90/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 22,
+   "options": {
+    "stage": 3,
+    "profile": "2051AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      76,
+      41,
+      6,
+      9,
+      12
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 23,
+   "options": {
+    "stage": 4,
+    "profile": "2051AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      90,
+      24,
+      24,
+      8,
+      22
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S90/24/24/8/22"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 24,
+   "options": {
+    "stage": 4,
+    "profile": "2051AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P75/24/8/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 25,
+   "options": {
+    "stage": 3,
+    "profile": "2051PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      76,
+      41,
+      6,
+      9,
+      12
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 26,
+   "options": {
+    "stage": 4,
+    "profile": "2051PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P75/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 27,
+   "options": {
+    "stage": 4,
+    "profile": "2051PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      90,
+      24,
+      32,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S90/24/32/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 28,
+   "options": {
+    "stage": 1,
+    "profile": "2053AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      76,
+      41,
+      6,
+      9,
+      12
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 29,
+   "options": {
+    "stage": 3,
+    "profile": "2053AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      76,
+      41,
+      6,
+      9,
+      12
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 30,
+   "options": {
+    "stage": 4,
+    "profile": "2053AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      60,
+      28,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": false
+    },
+    "planName": "C60/28/8/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 31,
+   "options": {
+    "stage": 4,
+    "profile": "2053AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      90,
+      24,
+      24,
+      8,
+      22
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S90/24/24/8/22"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 32,
+   "options": {
+    "stage": 4,
+    "profile": "2053AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P75/24/8/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 33,
+   "options": {
+    "stage": 1,
+    "profile": "2053PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      76,
+      41,
+      6,
+      9,
+      12
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 34,
+   "options": {
+    "stage": 3,
+    "profile": "2053PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      76,
+      41,
+      6,
+      9,
+      12
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 35,
+   "options": {
+    "stage": 4,
+    "profile": "2053PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      60,
+      28,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": false
+    },
+    "planName": "C60/28/8/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 36,
+   "options": {
+    "stage": 4,
+    "profile": "2053PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      90,
+      24,
+      32,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S90/24/32/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "final.jsonl",
+   "index": 37,
+   "options": {
+    "stage": 4,
+    "profile": "2053PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P75/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 0,
+   "options": {
+    "stage": 3,
+    "profile": "2023AM",
+    "load": 0.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 1,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 0.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      75,
+      24,
+      32,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S75/24/32/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 2,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 0.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      45,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P45/24/8/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 3,
+   "options": {
+    "stage": 3,
+    "profile": "2023AM",
+    "load": 0.75,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 4,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 0.75,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      75,
+      24,
+      32,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S75/24/32/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 5,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 0.75,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      45,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P45/24/8/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 6,
+   "options": {
+    "stage": 3,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 7,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      75,
+      24,
+      32,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S75/24/32/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 8,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      45,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P45/24/8/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 9,
+   "options": {
+    "stage": 3,
+    "profile": "2023AM",
+    "load": 1.25,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 10,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1.25,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      75,
+      24,
+      32,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S75/24/32/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 11,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1.25,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      45,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P45/24/8/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 12,
+   "options": {
+    "stage": 3,
+    "profile": "2023AM",
+    "load": 1.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 13,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      75,
+      24,
+      32,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S75/24/32/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 14,
+   "options": {
+    "stage": 3,
+    "profile": "2023PM",
+    "load": 0.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 15,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 0.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      75,
+      24,
+      28,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S75/24/28/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 16,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 0.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      90,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P90/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 17,
+   "options": {
+    "stage": 3,
+    "profile": "2023PM",
+    "load": 0.75,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 18,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      45,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P45/24/8/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 19,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 0.75,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      90,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P90/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 20,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 0.75,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      75,
+      24,
+      28,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S75/24/28/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 21,
+   "options": {
+    "stage": 3,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 22,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      75,
+      24,
+      28,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S75/24/28/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 23,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      90,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P90/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 24,
+   "options": {
+    "stage": 3,
+    "profile": "2023PM",
+    "load": 1.25,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 25,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1.25,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      75,
+      24,
+      28,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S75/24/28/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 26,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1.25,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      90,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P90/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 27,
+   "options": {
+    "stage": 3,
+    "profile": "2023PM",
+    "load": 1.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 28,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      75,
+      24,
+      28,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S75/24/28/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 29,
+   "options": {
+    "stage": 3,
+    "profile": "2053AM",
+    "load": 0.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      76,
+      41,
+      6,
+      9,
+      12
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 30,
+   "options": {
+    "stage": 4,
+    "profile": "2053AM",
+    "load": 0.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      90,
+      24,
+      24,
+      8,
+      22
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S90/24/24/8/22"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 31,
+   "options": {
+    "stage": 4,
+    "profile": "2053AM",
+    "load": 0.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P75/24/8/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 32,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      90,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P90/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 33,
+   "options": {
+    "stage": 3,
+    "profile": "2053AM",
+    "load": 0.75,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      76,
+      41,
+      6,
+      9,
+      12
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 34,
+   "options": {
+    "stage": 4,
+    "profile": "2053AM",
+    "load": 0.75,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      90,
+      24,
+      24,
+      8,
+      22
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S90/24/24/8/22"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 35,
+   "options": {
+    "stage": 4,
+    "profile": "2053AM",
+    "load": 0.75,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P75/24/8/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 36,
+   "options": {
+    "stage": 3,
+    "profile": "2053AM",
+    "load": 1,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      76,
+      41,
+      6,
+      9,
+      12
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 37,
+   "options": {
+    "stage": 4,
+    "profile": "2053AM",
+    "load": 1,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      90,
+      24,
+      24,
+      8,
+      22
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S90/24/24/8/22"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 38,
+   "options": {
+    "stage": 4,
+    "profile": "2053AM",
+    "load": 1,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P75/24/8/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 39,
+   "options": {
+    "stage": 3,
+    "profile": "2053AM",
+    "load": 1.25,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      76,
+      41,
+      6,
+      9,
+      12
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 40,
+   "options": {
+    "stage": 4,
+    "profile": "2053AM",
+    "load": 1.25,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      90,
+      24,
+      24,
+      8,
+      22
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S90/24/24/8/22"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 41,
+   "options": {
+    "stage": 4,
+    "profile": "2053AM",
+    "load": 1.25,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P75/24/8/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 42,
+   "options": {
+    "stage": 3,
+    "profile": "2053AM",
+    "load": 1.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      76,
+      41,
+      6,
+      9,
+      12
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 43,
+   "options": {
+    "stage": 4,
+    "profile": "2053AM",
+    "load": 1.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      90,
+      24,
+      24,
+      8,
+      22
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S90/24/24/8/22"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 44,
+   "options": {
+    "stage": 3,
+    "profile": "2053PM",
+    "load": 0.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      76,
+      41,
+      6,
+      9,
+      12
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 45,
+   "options": {
+    "stage": 4,
+    "profile": "2053PM",
+    "load": 0.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      90,
+      24,
+      32,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S90/24/32/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 46,
+   "options": {
+    "stage": 4,
+    "profile": "2053PM",
+    "load": 0.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P75/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 47,
+   "options": {
+    "stage": 3,
+    "profile": "2053PM",
+    "load": 0.75,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      76,
+      41,
+      6,
+      9,
+      12
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 48,
+   "options": {
+    "stage": 4,
+    "profile": "2053AM",
+    "load": 1.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P75/24/8/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 49,
+   "options": {
+    "stage": 4,
+    "profile": "2053PM",
+    "load": 0.75,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P75/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 50,
+   "options": {
+    "stage": 4,
+    "profile": "2053PM",
+    "load": 0.75,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      90,
+      24,
+      32,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S90/24/32/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 51,
+   "options": {
+    "stage": 3,
+    "profile": "2053PM",
+    "load": 1,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      76,
+      41,
+      6,
+      9,
+      12
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 52,
+   "options": {
+    "stage": 4,
+    "profile": "2053PM",
+    "load": 1,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      90,
+      24,
+      32,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S90/24/32/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 53,
+   "options": {
+    "stage": 4,
+    "profile": "2053PM",
+    "load": 1,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P75/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 54,
+   "options": {
+    "stage": 3,
+    "profile": "2053PM",
+    "load": 1.25,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      76,
+      41,
+      6,
+      9,
+      12
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 55,
+   "options": {
+    "stage": 4,
+    "profile": "2053PM",
+    "load": 1.25,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      90,
+      24,
+      32,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S90/24/32/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 56,
+   "options": {
+    "stage": 4,
+    "profile": "2053PM",
+    "load": 1.25,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P75/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 57,
+   "options": {
+    "stage": 3,
+    "profile": "2053PM",
+    "load": 1.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      76,
+      41,
+      6,
+      9,
+      12
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 58,
+   "options": {
+    "stage": 4,
+    "profile": "2053PM",
+    "load": 1.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      90,
+      24,
+      32,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S90/24/32/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "capacity.jsonl",
+   "index": 59,
+   "options": {
+    "stage": 4,
+    "profile": "2053PM",
+    "load": 1.5,
+    "seeds": 3,
+    "dur": 2700,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P75/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 0,
+   "options": {
+    "stage": 3,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "bay",
+    "wlBay": 45.7,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 1,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "bay",
+    "wlBay": 45.7,
+    "plan": {
+     "max": [
+      90,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P90/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 2,
+   "options": {
+    "stage": 3,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "bay",
+    "wlBay": 61,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 3,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "bay",
+    "wlBay": 61,
+    "plan": {
+     "max": [
+      90,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P90/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 4,
+   "options": {
+    "stage": 3,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "bay",
+    "wlBay": 91.4,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 5,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "bay",
+    "wlBay": 91.4,
+    "plan": {
+     "max": [
+      90,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P90/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 6,
+   "options": {
+    "stage": 3,
+    "profile": "2033PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "bay",
+    "wlBay": 45.7,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 7,
+   "options": {
+    "stage": 4,
+    "profile": "2033PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "bay",
+    "wlBay": 45.7,
+    "plan": {
+     "max": [
+      90,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P90/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 8,
+   "options": {
+    "stage": 3,
+    "profile": "2033PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "bay",
+    "wlBay": 61,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 9,
+   "options": {
+    "stage": 3,
+    "profile": "2033PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "bay",
+    "wlBay": 91.4,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 10,
+   "options": {
+    "stage": 4,
+    "profile": "2033PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "bay",
+    "wlBay": 61,
+    "plan": {
+     "max": [
+      90,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P90/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 11,
+   "options": {
+    "stage": 4,
+    "profile": "2033PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "bay",
+    "wlBay": 91.4,
+    "plan": {
+     "max": [
+      90,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P90/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 12,
+   "options": {
+    "stage": 3,
+    "profile": "2053PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "bay",
+    "wlBay": 45.7,
+    "plan": {
+     "max": [
+      76,
+      41,
+      6,
+      9,
+      12
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 13,
+   "options": {
+    "stage": 4,
+    "profile": "2053PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "bay",
+    "wlBay": 45.7,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P75/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 14,
+   "options": {
+    "stage": 3,
+    "profile": "2053PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "bay",
+    "wlBay": 61,
+    "plan": {
+     "max": [
+      76,
+      41,
+      6,
+      9,
+      12
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 15,
+   "options": {
+    "stage": 4,
+    "profile": "2053PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "bay",
+    "wlBay": 61,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P75/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 16,
+   "options": {
+    "stage": 3,
+    "profile": "2053PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "bay",
+    "wlBay": 91.4,
+    "plan": {
+     "max": [
+      76,
+      41,
+      6,
+      9,
+      12
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 17,
+   "options": {
+    "stage": 3,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "shift",
+    "trackShift": 2.1,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 18,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "shift",
+    "trackShift": 2.1,
+    "plan": {
+     "max": [
+      45,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P45/24/8/8/16"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 19,
+   "options": {
+    "stage": 3,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "shift",
+    "trackShift": 2.1,
+    "plan": {
+     "max": [
+      58,
+      32,
+      6,
+      8,
+      10
+     ],
+     "split": false
+    },
+    "planName": "webster"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 20,
+   "options": {
+    "stage": 4,
+    "profile": "2053PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "bay",
+    "wlBay": 91.4,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P75/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 21,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "short",
+    "plan": {
+     "max": [
+      30,
+      20,
+      8,
+      8,
+      10
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P30/20/8/8/10"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 22,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "shift",
+    "trackShift": 2.1,
+    "plan": {
+     "max": [
+      90,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P90/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 23,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "short",
+    "plan": {
+     "max": [
+      30,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P30/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 24,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "short",
+    "plan": {
+     "max": [
+      36,
+      20,
+      8,
+      8,
+      10
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P36/20/8/8/10"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 25,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "short",
+    "plan": {
+     "max": [
+      24,
+      16,
+      6,
+      6,
+      8
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P24/16/6/6/8"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 26,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "short",
+    "plan": {
+     "max": [
+      30,
+      20,
+      8,
+      8,
+      10
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P30/20/8/8/10"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 27,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "short",
+    "plan": {
+     "max": [
+      30,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P30/24/8/8/12"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 28,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "short",
+    "plan": {
+     "max": [
+      36,
+      20,
+      8,
+      8,
+      10
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P36/20/8/8/10"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "x.jsonl",
+   "index": 29,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "tag": "short",
+    "plan": {
+     "max": [
+      24,
+      16,
+      6,
+      6,
+      8
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P24/16/6/6/8"
+   },
+   "inferred": [],
+   "match": true,
+   "resultsMatch": true,
+   "addedFields": [],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "left.jsonl",
+   "index": 0,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      45,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSL": true,
+     "nlProt": true
+    },
+    "planName": "X-noUS78"
+   },
+   "inferred": [
+    "X-plan options and maxima reconstructed from the findings text"
+   ],
+   "match": false,
+   "resultsMatch": true,
+   "addedFields": [
+    "tag",
+    "wlBay",
+    "trackShift",
+    "leadGrp"
+   ],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "left.jsonl",
+   "index": 1,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      45,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noTW": true,
+     "nlProt": true
+    },
+    "planName": "X-noTemple"
+   },
+   "inferred": [
+    "X-plan options and maxima reconstructed from the findings text"
+   ],
+   "match": false,
+   "resultsMatch": true,
+   "addedFields": [
+    "tag",
+    "wlBay",
+    "trackShift",
+    "leadGrp"
+   ],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "left.jsonl",
+   "index": 2,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      45,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P45/24/8/8/16"
+   },
+   "inferred": [],
+   "match": false,
+   "resultsMatch": true,
+   "addedFields": [
+    "tag",
+    "wlBay",
+    "trackShift",
+    "leadGrp"
+   ],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "left.jsonl",
+   "index": 3,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      45,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "nlProt": true
+    },
+    "planName": "X-arrowonly"
+   },
+   "inferred": [
+    "X-plan options and maxima reconstructed from the findings text"
+   ],
+   "match": false,
+   "resultsMatch": true,
+   "addedFields": [
+    "tag",
+    "wlBay",
+    "trackShift",
+    "leadGrp"
+   ],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "left.jsonl",
+   "index": 4,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      90,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSL": true,
+     "nlProt": true
+    },
+    "planName": "X-noUS78"
+   },
+   "inferred": [
+    "X-plan options and maxima reconstructed from the findings text"
+   ],
+   "match": false,
+   "resultsMatch": true,
+   "addedFields": [
+    "tag",
+    "wlBay",
+    "trackShift",
+    "leadGrp"
+   ],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "left.jsonl",
+   "index": 5,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      90,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P90/24/8/8/12"
+   },
+   "inferred": [],
+   "match": false,
+   "resultsMatch": true,
+   "addedFields": [
+    "tag",
+    "wlBay",
+    "trackShift",
+    "leadGrp"
+   ],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "left.jsonl",
+   "index": 6,
+   "options": {
+    "stage": 4,
+    "profile": "2053AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSL": true,
+     "nlProt": true
+    },
+    "planName": "X-noUS78"
+   },
+   "inferred": [
+    "X-plan options and maxima reconstructed from the findings text"
+   ],
+   "match": false,
+   "resultsMatch": true,
+   "addedFields": [
+    "tag",
+    "wlBay",
+    "trackShift",
+    "leadGrp"
+   ],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "left.jsonl",
+   "index": 7,
+   "options": {
+    "stage": 4,
+    "profile": "2053AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noTW": true,
+     "nlProt": true
+    },
+    "planName": "X-noTemple"
+   },
+   "inferred": [
+    "X-plan options and maxima reconstructed from the findings text"
+   ],
+   "match": false,
+   "resultsMatch": true,
+   "addedFields": [
+    "tag",
+    "wlBay",
+    "trackShift",
+    "leadGrp"
+   ],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "tw.jsonl",
+   "index": 0,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      45,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSL": true,
+     "twHold": true,
+     "nlProt": true
+    },
+    "planName": "X-noUS78-hold"
+   },
+   "inferred": [
+    "X-plan options and maxima reconstructed from the findings text"
+   ],
+   "match": false,
+   "resultsMatch": true,
+   "addedFields": [
+    "tag",
+    "wlBay",
+    "trackShift",
+    "leadGrp"
+   ],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "tw.jsonl",
+   "index": 1,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      90,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSL": true,
+     "twHold": true,
+     "nlProt": true
+    },
+    "planName": "X-noUS78-hold"
+   },
+   "inferred": [
+    "X-plan options and maxima reconstructed from the findings text"
+   ],
+   "match": false,
+   "resultsMatch": true,
+   "addedFields": [
+    "tag",
+    "wlBay",
+    "trackShift",
+    "leadGrp"
+   ],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "tw.jsonl",
+   "index": 2,
+   "options": {
+    "stage": 4,
+    "profile": "2053AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSL": true,
+     "twHold": true,
+     "nlProt": true
+    },
+    "planName": "X-noUS78-hold"
+   },
+   "inferred": [
+    "X-plan options and maxima reconstructed from the findings text"
+   ],
+   "match": false,
+   "resultsMatch": true,
+   "addedFields": [
+    "tag",
+    "wlBay",
+    "trackShift",
+    "leadGrp"
+   ],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "tw.jsonl",
+   "index": 3,
+   "options": {
+    "stage": 4,
+    "profile": "2053PM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      75,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSL": true,
+     "twHold": true,
+     "nlProt": true
+    },
+    "planName": "X-noUS78-hold"
+   },
+   "inferred": [
+    "X-plan options and maxima reconstructed from the findings text"
+   ],
+   "match": false,
+   "resultsMatch": true,
+   "addedFields": [
+    "tag",
+    "wlBay",
+    "trackShift",
+    "leadGrp"
+   ],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "tw.jsonl",
+   "index": 4,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 5,
+    "dur": 3600,
+    "plan": {
+     "max": [
+      45,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P45/24/8/8/16"
+   },
+   "inferred": [],
+   "match": false,
+   "resultsMatch": true,
+   "addedFields": [
+    "tag",
+    "wlBay",
+    "trackShift",
+    "leadGrp"
+   ],
+   "diffs": [],
+   "ms": null
+  },
+  {
+   "file": "grid.jsonl",
+   "index": 0,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 2,
+    "dur": 1800,
+    "plan": {
+     "max": [
+      45,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P45/24/8/8/12"
+   },
+   "inferred": [],
+   "match": false,
+   "resultsMatch": false,
+   "addedFields": [],
+   "diffs": [
+    {
+     "path": "delay.EB.mean",
+     "archived": 27.5,
+     "reproduced": 29.6
+    },
+    {
+     "path": "delay.EB.ci",
+     "archived": 1.3,
+     "reproduced": 9.5
+    },
+    {
+     "path": "delay.WB.mean",
+     "archived": 31.4,
+     "reproduced": 30.8
+    },
+    {
+     "path": "delay.WB.ci",
+     "archived": 2.5,
+     "reproduced": 0
+    },
+    {
+     "path": "delay.NB.mean",
+     "archived": 35.9,
+     "reproduced": 40.3
+    },
+    {
+     "path": "delay.NB.ci",
+     "archived": 99.8,
+     "reproduced": 159.5
+    },
+    {
+     "path": "delay.SB.mean",
+     "archived": 34.5,
+     "reproduced": 34.8
+    },
+    {
+     "path": "delay.SB.ci",
+     "archived": 28,
+     "reproduced": 38.1
+    },
+    {
+     "path": "delay.Temple.mean",
+     "archived": 52.3,
+     "reproduced": 58
+    },
+    {
+     "path": "delay.Temple.ci",
+     "archived": 17.8,
+     "reproduced": 28
+    },
+    {
+     "path": "served.EB",
+     "archived": 353,
+     "reproduced": 355
+    },
+    {
+     "path": "served.WB",
+     "archived": 169.5,
+     "reproduced": 168.5
+    }
+   ],
+   "ms": null
+  },
+  {
+   "file": "grid.jsonl",
+   "index": 56,
+   "options": {
+    "stage": 4,
+    "profile": "2023AM",
+    "load": 1,
+    "seeds": 2,
+    "dur": 1800,
+    "plan": {
+     "max": [
+      75,
+      28,
+      28,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S75/28/28/8/16"
+   },
+   "inferred": [],
+   "match": false,
+   "resultsMatch": false,
+   "addedFields": [],
+   "diffs": [
+    {
+     "path": "delay.EB.mean",
+     "archived": 43.8,
+     "reproduced": 41.5
+    },
+    {
+     "path": "delay.EB.ci",
+     "archived": 4.4,
+     "reproduced": 37.5
+    },
+    {
+     "path": "delay.WB.mean",
+     "archived": 63.4,
+     "reproduced": 60.9
+    },
+    {
+     "path": "delay.WB.ci",
+     "archived": 49.6,
+     "reproduced": 61.6
+    },
+    {
+     "path": "delay.NB.mean",
+     "archived": 105.4,
+     "reproduced": 88
+    },
+    {
+     "path": "delay.NB.ci",
+     "archived": 387.7,
+     "reproduced": 106.8
+    },
+    {
+     "path": "delay.SB.mean",
+     "archived": 62.8,
+     "reproduced": 60.3
+    },
+    {
+     "path": "delay.SB.ci",
+     "archived": 37.5,
+     "reproduced": 43.2
+    },
+    {
+     "path": "delay.Temple.mean",
+     "archived": 138.8,
+     "reproduced": 126.8
+    },
+    {
+     "path": "delay.Temple.ci",
+     "archived": 394.6,
+     "reproduced": 566.9
+    },
+    {
+     "path": "served.EB",
+     "archived": 348.5,
+     "reproduced": 350
+    },
+    {
+     "path": "served.WB",
+     "archived": 168.5,
+     "reproduced": 166
+    }
+   ],
+   "ms": null
+  },
+  {
+   "file": "grid.jsonl",
+   "index": 112,
+   "options": {
+    "stage": 4,
+    "profile": "2023PM",
+    "load": 1,
+    "seeds": 2,
+    "dur": 1800,
+    "plan": {
+     "max": [
+      90,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P90/24/8/8/16"
+   },
+   "inferred": [],
+   "match": false,
+   "resultsMatch": false,
+   "addedFields": [],
+   "diffs": [
+    {
+     "path": "delay.EB.mean",
+     "archived": 36,
+     "reproduced": 39.9
+    },
+    {
+     "path": "delay.EB.ci",
+     "archived": 103.6,
+     "reproduced": 44.5
+    },
+    {
+     "path": "delay.WB.mean",
+     "archived": 77.7,
+     "reproduced": 118.7
+    },
+    {
+     "path": "delay.WB.ci",
+     "archived": 253.6,
+     "reproduced": 365.4
+    },
+    {
+     "path": "delay.NB.mean",
+     "archived": 45.9,
+     "reproduced": 51.1
+    },
+    {
+     "path": "delay.NB.ci",
+     "archived": 29.2,
+     "reproduced": 62.3
+    },
+    {
+     "path": "delay.SB.mean",
+     "archived": 47.5,
+     "reproduced": 48.1
+    },
+    {
+     "path": "delay.SB.ci",
+     "archived": 47.7,
+     "reproduced": 8.9
+    },
+    {
+     "path": "delay.Temple.mean",
+     "archived": 83.8,
+     "reproduced": 96.5
+    },
+    {
+     "path": "delay.Temple.ci",
+     "archived": 164,
+     "reproduced": 276.4
+    },
+    {
+     "path": "served.EB",
+     "archived": 283,
+     "reproduced": 278.5
+    },
+    {
+     "path": "served.WB",
+     "archived": 360,
+     "reproduced": 343.5
+    }
+   ],
+   "ms": null
+  },
+  {
+   "file": "grid.jsonl",
+   "index": 168,
+   "options": {
+    "stage": 4,
+    "profile": "2053AM",
+    "load": 1,
+    "seeds": 2,
+    "dur": 1800,
+    "plan": {
+     "max": [
+      45,
+      24,
+      8,
+      8,
+      12
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P45/24/8/8/12"
+   },
+   "inferred": [],
+   "match": false,
+   "resultsMatch": false,
+   "addedFields": [],
+   "diffs": [
+    {
+     "path": "delay.EB.mean",
+     "archived": 184.9,
+     "reproduced": 187.2
+    },
+    {
+     "path": "delay.EB.ci",
+     "archived": 205.3,
+     "reproduced": 152.5
+    },
+    {
+     "path": "delay.WB.mean",
+     "archived": 106.4,
+     "reproduced": 108.4
+    },
+    {
+     "path": "delay.WB.ci",
+     "archived": 162.7,
+     "reproduced": 96.6
+    },
+    {
+     "path": "delay.NB.mean",
+     "archived": 62.1,
+     "reproduced": 56
+    },
+    {
+     "path": "delay.NB.ci",
+     "archived": 186.2,
+     "reproduced": 120.1
+    },
+    {
+     "path": "delay.SB.mean",
+     "archived": 51.6,
+     "reproduced": 51
+    },
+    {
+     "path": "delay.SB.ci",
+     "archived": 36.2,
+     "reproduced": 45.1
+    },
+    {
+     "path": "delay.Temple.mean",
+     "archived": 85.5,
+     "reproduced": 95.5
+    },
+    {
+     "path": "delay.Temple.ci",
+     "archived": 197,
+     "reproduced": 216.1
+    },
+    {
+     "path": "served.EB",
+     "archived": 442.5,
+     "reproduced": 445.5
+    },
+    {
+     "path": "served.WB",
+     "archived": 230,
+     "reproduced": 229.5
+    }
+   ],
+   "ms": null
+  },
+  {
+   "file": "grid.jsonl",
+   "index": 224,
+   "options": {
+    "stage": 4,
+    "profile": "2053AM",
+    "load": 1,
+    "seeds": 2,
+    "dur": 1800,
+    "plan": {
+     "max": [
+      75,
+      28,
+      28,
+      8,
+      16
+     ],
+     "split": true,
+     "noSBL": false
+    },
+    "planName": "S75/28/28/8/16"
+   },
+   "inferred": [],
+   "match": false,
+   "resultsMatch": false,
+   "addedFields": [],
+   "diffs": [
+    {
+     "path": "delay.EB.mean",
+     "archived": 155.3,
+     "reproduced": 159.1
+    },
+    {
+     "path": "delay.EB.ci",
+     "archived": 111.2,
+     "reproduced": 197.6
+    },
+    {
+     "path": "delay.WB.mean",
+     "archived": 201.6,
+     "reproduced": 229.4
+    },
+    {
+     "path": "delay.WB.ci",
+     "archived": 544,
+     "reproduced": 536.4
+    },
+    {
+     "path": "delay.NB.mean",
+     "archived": 408.9,
+     "reproduced": 407.5
+    },
+    {
+     "path": "delay.NB.ci",
+     "archived": 75,
+     "reproduced": 80.7
+    },
+    {
+     "path": "delay.SB.mean",
+     "archived": 158.2,
+     "reproduced": 149.7
+    },
+    {
+     "path": "delay.SB.ci",
+     "archived": 31.8,
+     "reproduced": 22.2
+    },
+    {
+     "path": "delay.Temple.mean",
+     "archived": 349.4,
+     "reproduced": 314.1
+    },
+    {
+     "path": "delay.Temple.ci",
+     "archived": 1000.3,
+     "reproduced": 833.8
+    },
+    {
+     "path": "served.EB",
+     "archived": 459.5,
+     "reproduced": 462.5
+    },
+    {
+     "path": "served.WB",
+     "archived": 204.5,
+     "reproduced": 198
+    }
+   ],
+   "ms": null
+  },
+  {
+   "file": "grid.jsonl",
+   "index": 280,
+   "options": {
+    "stage": 4,
+    "profile": "2053PM",
+    "load": 1,
+    "seeds": 2,
+    "dur": 1800,
+    "plan": {
+     "max": [
+      90,
+      24,
+      8,
+      8,
+      16
+     ],
+     "split": false,
+     "noSBL": true
+    },
+    "planName": "P90/24/8/8/16"
+   },
+   "inferred": [],
+   "match": false,
+   "resultsMatch": false,
+   "addedFields": [],
+   "diffs": [
+    {
+     "path": "delay.EB.mean",
+     "archived": 71.1,
+     "reproduced": 57.8
+    },
+    {
+     "path": "delay.EB.ci",
+     "archived": 233.9,
+     "reproduced": 139.2
+    },
+    {
+     "path": "delay.WB.mean",
+     "archived": 441.1,
+     "reproduced": 482.9
+    },
+    {
+     "path": "delay.WB.ci",
+     "archived": 586.6,
+     "reproduced": 732.1
+    },
+    {
+     "path": "delay.NB.mean",
+     "archived": 133.3,
+     "reproduced": 122.3
+    },
+    {
+     "path": "delay.NB.ci",
+     "archived": 597.4,
+     "reproduced": 431.5
+    },
+    {
+     "path": "delay.SB.mean",
+     "archived": 62,
+     "reproduced": 67
+    },
+    {
+     "path": "delay.SB.ci",
+     "archived": 11.4,
+     "reproduced": 96
+    },
+    {
+     "path": "delay.Temple.mean",
+     "archived": 285.7,
+     "reproduced": 279.4
+    },
+    {
+     "path": "delay.Temple.ci",
+     "archived": 1124.8,
+     "reproduced": 1469.3
+    },
+    {
+     "path": "served.EB",
+     "archived": 384.5,
+     "reproduced": 397
+    },
+    {
+     "path": "served.WB",
+     "archived": 318.5,
+     "reproduced": 301
+    }
+   ],
+   "ms": null
+  },
+  {
+   "file": "rail.json",
+   "index": 0,
+   "scenario": "eastbound train",
+   "stage": 1,
+   "match": true,
+   "existingPlan": "webster",
+   "inferred": [
+    "existing-signal plan not recorded in the archive; matched by trial"
+   ],
+   "tried": [
+    {
+     "existingPlan": "placeholder",
+     "match": false,
+     "diffs": [
+      {
+       "path": "trackStops",
+       "archived": 1,
+       "reproduced": 2
+      },
+      {
+       "path": "hard",
+       "archived": 21,
+       "reproduced": 13
+      },
+      {
+       "path": "delayAll.mean",
+       "archived": 37.7,
+       "reproduced": 49
+      },
+      {
+       "path": "delayAll.ci",
+       "archived": 12.6,
+       "reproduced": 27.5
+      },
+      {
+       "path": "left.mean",
+       "archived": 22.7,
+       "reproduced": 32.3
+      },
+      {
+       "path": "left.ci",
+       "archived": 11.5,
+       "reproduced": 21.1
+      },
+      {
+       "path": "lead",
+       "archived": 117,
+       "reproduced": 134
+      },
+      {
+       "path": "recovery.0.0",
+       "archived": 494.9999999995498,
+       "reproduced": -1
+      },
+      {
+       "path": "recovery.1.0",
+       "archived": 119.99999999989086,
+       "reproduced": 74.99999999993179
+      },
+      {
+       "path": "recovery.2.0",
+       "archived": 89.99999999991815,
+       "reproduced": 99.99999999990905
+      }
+     ]
+    },
+    {
+     "existingPlan": "webster",
+     "match": true,
+     "diffs": []
+    }
+   ]
+  },
+  {
+   "file": "rail.json",
+   "index": 1,
+   "scenario": "westbound train",
+   "stage": 1,
+   "match": true,
+   "existingPlan": "webster",
+   "inferred": [
+    "existing-signal plan not recorded in the archive; matched by trial"
+   ],
+   "tried": [
+    {
+     "existingPlan": "placeholder",
+     "match": false,
+     "diffs": [
+      {
+       "path": "trackStops",
+       "archived": 0,
+       "reproduced": 3
+      },
+      {
+       "path": "hard",
+       "archived": 12,
+       "reproduced": 15
+      },
+      {
+       "path": "delayAll.mean",
+       "archived": 42.4,
+       "reproduced": 61.9
+      },
+      {
+       "path": "delayAll.ci",
+       "archived": 18.4,
+       "reproduced": 48.9
+      },
+      {
+       "path": "left.mean",
+       "archived": 32,
+       "reproduced": 45.3
+      },
+      {
+       "path": "left.ci",
+       "archived": 17.4,
+       "reproduced": 39.9
+      },
+      {
+       "path": "lead",
+       "archived": 139,
+       "reproduced": 167
+      },
+      {
+       "path": "recovery.0.0",
+       "archived": 424.99999999961346,
+       "reproduced": -1
+      },
+      {
+       "path": "recovery.1.0",
+       "archived": 349.9999999996817,
+       "reproduced": 169.9999999998454
+      },
+      {
+       "path": "recovery.2.0",
+       "archived": 449.9999999995907,
+       "reproduced": -1
+      }
+     ]
+    },
+    {
+     "existingPlan": "webster",
+     "match": true,
+     "diffs": []
+    }
+   ]
+  },
+  {
+   "file": "rail.json",
+   "index": 2,
+   "scenario": "two trains, 5 min apart",
+   "stage": 1,
+   "match": true,
+   "existingPlan": "webster",
+   "inferred": [
+    "existing-signal plan not recorded in the archive; matched by trial"
+   ],
+   "tried": [
+    {
+     "existingPlan": "placeholder",
+     "match": false,
+     "diffs": [
+      {
+       "path": "trackStops",
+       "archived": 2,
+       "reproduced": 3
+      },
+      {
+       "path": "hard",
+       "archived": 16,
+       "reproduced": 14
+      },
+      {
+       "path": "delayAll.mean",
+       "archived": 46.7,
+       "reproduced": 67.1
+      },
+      {
+       "path": "delayAll.ci",
+       "archived": 26.5,
+       "reproduced": 65.9
+      },
+      {
+       "path": "left.mean",
+       "archived": 31.7,
+       "reproduced": 45
+      },
+      {
+       "path": "left.ci",
+       "archived": 6.2,
+       "reproduced": 44.7
+      },
+      {
+       "path": "lead",
+       "archived": 174,
+       "reproduced": 166
+      },
+      {
+       "path": "recovery.0.1",
+       "archived": 364.99999999966803,
+       "reproduced": 960.0000000005912
+      },
+      {
+       "path": "recovery.1.0",
+       "archived": 119.99999999989086,
+       "reproduced": 74.99999999993179
+      },
+      {
+       "path": "recovery.1.1",
+       "archived": 174.99999999984084,
+       "reproduced": 249.99999999977263
+      },
+      {
+       "path": "recovery.2.0",
+       "archived": 89.99999999991815,
+       "reproduced": 99.99999999990905
+      },
+      {
+       "path": "recovery.2.1",
+       "archived": 189.9999999998272,
+       "reproduced": -1
+      }
+     ]
+    },
+    {
+     "existingPlan": "webster",
+     "match": true,
+     "diffs": []
+    }
+   ]
+  },
+  {
+   "file": "rail.json",
+   "index": 3,
+   "scenario": "train every 20 min",
+   "stage": 1,
+   "match": true,
+   "existingPlan": "webster",
+   "inferred": [
+    "existing-signal plan not recorded in the archive; matched by trial"
+   ],
+   "tried": [
+    {
+     "existingPlan": "placeholder",
+     "match": false,
+     "diffs": [
+      {
+       "path": "trackStops",
+       "archived": 1,
+       "reproduced": 3
+      },
+      {
+       "path": "hard",
+       "archived": 16,
+       "reproduced": 9
+      },
+      {
+       "path": "delayAll.mean",
+       "archived": 49.5,
+       "reproduced": 62.8
+      },
+      {
+       "path": "delayAll.ci",
+       "archived": 8.1,
+       "reproduced": 11.6
+      },
+      {
+       "path": "left.mean",
+       "archived": 22.7,
+       "reproduced": 34.7
+      },
+      {
+       "path": "left.ci",
+       "archived": 11.5,
+       "reproduced": 18.6
+      },
+      {
+       "path": "lead",
+       "archived": 175,
+       "reproduced": 133
+      },
+      {
+       "path": "recovery.0.0",
+       "archived": 0,
+       "reproduced": 14.999999999986358
+      },
+      {
+       "path": "recovery.0.1",
+       "archived": 340.0000000010641,
+       "reproduced": 330.00000000102773
+      },
+      {
+       "path": "recovery.1.0",
+       "archived": 179.9999999998363,
+       "reproduced": 249.99999999977263
+      },
+      {
+       "path": "recovery.1.1",
+       "archived": 80.00000000011823,
+       "reproduced": 115.00000000024556
+      },
+      {
+       "path": "recovery.1.2",
+       "archived": 40.00000000014552,
+       "reproduced": 435.0000000015825
+      }
+     ]
+    },
+    {
+     "existingPlan": "webster",
+     "match": true,
+     "diffs": []
+    }
+   ]
+  },
+  {
+   "file": "rail.json",
+   "index": 4,
+   "scenario": "exit blocked during a train",
+   "stage": 1,
+   "match": true,
+   "existingPlan": "webster",
+   "inferred": [
+    "existing-signal plan not recorded in the archive; matched by trial"
+   ],
+   "tried": [
+    {
+     "existingPlan": "placeholder",
+     "match": false,
+     "diffs": [
+      {
+       "path": "trackStops",
+       "archived": 0,
+       "reproduced": 2
+      },
+      {
+       "path": "hard",
+       "archived": 18,
+       "reproduced": 11
+      },
+      {
+       "path": "delayAll.mean",
+       "archived": 46.4,
+       "reproduced": 71.2
+      },
+      {
+       "path": "delayAll.ci",
+       "archived": 5.4,
+       "reproduced": 28.1
+      },
+      {
+       "path": "left.mean",
+       "archived": 24,
+       "reproduced": 42.7
+      },
+      {
+       "path": "left.ci",
+       "archived": 7.4,
+       "reproduced": 49.7
+      },
+      {
+       "path": "lead",
+       "archived": 142,
+       "reproduced": 170
+      },
+      {
+       "path": "recovery.0.0",
+       "archived": 424.99999999961346,
+       "reproduced": -1
+      },
+      {
+       "path": "recovery.1.0",
+       "archived": 1014.999999999427,
+       "reproduced": 1375.0000000007367
+      },
+      {
+       "path": "recovery.2.0",
+       "archived": 434.99999999960437,
+       "reproduced": -1
+      }
+     ]
+    },
+    {
+     "existingPlan": "webster",
+     "match": true,
+     "diffs": []
+    }
+   ]
+  },
+  {
+   "file": "rail.json",
+   "index": 5,
+   "scenario": "detector failure, whole hour",
+   "stage": 1,
+   "match": true,
+   "existingPlan": "webster",
+   "inferred": [
+    "existing-signal plan not recorded in the archive; matched by trial"
+   ],
+   "tried": [
+    {
+     "existingPlan": "placeholder",
+     "match": false,
+     "diffs": [
+      {
+       "path": "trackStops",
+       "archived": 0,
+       "reproduced": 1
+      },
+      {
+       "path": "hard",
+       "archived": 18,
+       "reproduced": 13
+      },
+      {
+       "path": "delayAll.mean",
+       "archived": 34.8,
+       "reproduced": 51
+      },
+      {
+       "path": "delayAll.ci",
+       "archived": 11,
+       "reproduced": 17
+      },
+      {
+       "path": "left.mean",
+       "archived": 29.7,
+       "reproduced": 30.3
+      },
+      {
+       "path": "left.ci",
+       "archived": 8.7,
+       "reproduced": 13.7
+      },
+      {
+       "path": "lead",
+       "archived": 102,
+       "reproduced": 175
+      }
+     ]
+    },
+    {
+     "existingPlan": "webster",
+     "match": true,
+     "diffs": []
+    }
+   ]
+  },
+  {
+   "file": "rail.json",
+   "index": 6,
+   "scenario": "detector failure with a train",
+   "stage": 1,
+   "match": true,
+   "existingPlan": "webster",
+   "inferred": [
+    "existing-signal plan not recorded in the archive; matched by trial"
+   ],
+   "tried": [
+    {
+     "existingPlan": "placeholder",
+     "match": false,
+     "diffs": [
+      {
+       "path": "trackStops",
+       "archived": 0,
+       "reproduced": 3
+      },
+      {
+       "path": "hard",
+       "archived": 12,
+       "reproduced": 15
+      },
+      {
+       "path": "delayAll.mean",
+       "archived": 42.4,
+       "reproduced": 61.9
+      },
+      {
+       "path": "delayAll.ci",
+       "archived": 18.4,
+       "reproduced": 48.9
+      },
+      {
+       "path": "left.mean",
+       "archived": 32,
+       "reproduced": 45.3
+      },
+      {
+       "path": "left.ci",
+       "archived": 17.4,
+       "reproduced": 39.9
+      },
+      {
+       "path": "lead",
+       "archived": 139,
+       "reproduced": 167
+      },
+      {
+       "path": "recovery.0.0",
+       "archived": 424.99999999961346,
+       "reproduced": -1
+      },
+      {
+       "path": "recovery.1.0",
+       "archived": 349.9999999996817,
+       "reproduced": 169.9999999998454
+      },
+      {
+       "path": "recovery.2.0",
+       "archived": 449.9999999995907,
+       "reproduced": -1
+      }
+     ]
+    },
+    {
+     "existingPlan": "webster",
+     "match": true,
+     "diffs": []
+    }
+   ]
+  },
+  {
+   "file": "rail.json",
+   "index": 7,
+   "scenario": "vehicle stalled in the zone 60 s",
+   "stage": 1,
+   "match": true,
+   "existingPlan": "webster",
+   "inferred": [
+    "existing-signal plan not recorded in the archive; matched by trial"
+   ],
+   "tried": [
+    {
+     "existingPlan": "placeholder",
+     "match": false,
+     "diffs": [
+      {
+       "path": "trackStops",
+       "archived": 1,
+       "reproduced": 2
+      },
+      {
+       "path": "hard",
+       "archived": 21,
+       "reproduced": 10
+      },
+      {
+       "path": "delayAll.mean",
+       "archived": 34.8,
+       "reproduced": 54
+      },
+      {
+       "path": "delayAll.ci",
+       "archived": 11,
+       "reproduced": 24.8
+      },
+      {
+       "path": "left.mean",
+       "archived": 23,
+       "reproduced": 43.7
+      },
+      {
+       "path": "left.ci",
+       "archived": 10.8,
+       "reproduced": 37.2
+      },
+      {
+       "path": "lead",
+       "archived": 156,
+       "reproduced": 132
+      }
+     ]
+    },
+    {
+     "existingPlan": "webster",
+     "match": true,
+     "diffs": []
+    }
+   ]
+  },
+  {
+   "file": "rail.json",
+   "index": 8,
+   "scenario": "exit blocked 45 s of every 150 s",
+   "stage": 1,
+   "match": true,
+   "existingPlan": "webster",
+   "inferred": [
+    "existing-signal plan not recorded in the archive; matched by trial"
+   ],
+   "tried": [
+    {
+     "existingPlan": "placeholder",
+     "match": false,
+     "diffs": [
+      {
+       "path": "trackStops",
+       "archived": 10,
+       "reproduced": 7
+      },
+      {
+       "path": "boxStops",
+       "archived": 6,
+       "reproduced": 7
+      },
+      {
+       "path": "hard",
+       "archived": 22,
+       "reproduced": 24
+      },
+      {
+       "path": "delayAll.mean",
+       "archived": 66.1,
+       "reproduced": 89.1
+      },
+      {
+       "path": "delayAll.ci",
+       "archived": 11.4,
+       "reproduced": 47.7
+      },
+      {
+       "path": "left.mean",
+       "archived": 69,
+       "reproduced": 84.3
+      },
+      {
+       "path": "left.ci",
+       "archived": 49.6,
+       "reproduced": 64.1
+      },
+      {
+       "path": "lead",
+       "archived": 149,
+       "reproduced": 157
+      }
+     ]
+    },
+    {
+     "existingPlan": "webster",
+     "match": true,
+     "diffs": []
+    }
+   ]
+  },
+  {
+   "file": "rail.json",
+   "index": 9,
+   "scenario": "eastbound train",
+   "stage": 4,
+   "match": true,
+   "existingPlan": "recorded",
+   "inferred": [],
+   "tried": [
+    {
+     "existingPlan": "recorded",
+     "match": true,
+     "diffs": []
+    }
+   ]
+  },
+  {
+   "file": "rail.json",
+   "index": 10,
+   "scenario": "westbound train",
+   "stage": 4,
+   "match": true,
+   "existingPlan": "recorded",
+   "inferred": [],
+   "tried": [
+    {
+     "existingPlan": "recorded",
+     "match": true,
+     "diffs": []
+    }
+   ]
+  },
+  {
+   "file": "rail.json",
+   "index": 11,
+   "scenario": "two trains, 5 min apart",
+   "stage": 4,
+   "match": true,
+   "existingPlan": "recorded",
+   "inferred": [],
+   "tried": [
+    {
+     "existingPlan": "recorded",
+     "match": true,
+     "diffs": []
+    }
+   ]
+  },
+  {
+   "file": "rail.json",
+   "index": 12,
+   "scenario": "train every 20 min",
+   "stage": 4,
+   "match": true,
+   "existingPlan": "recorded",
+   "inferred": [],
+   "tried": [
+    {
+     "existingPlan": "recorded",
+     "match": true,
+     "diffs": []
+    }
+   ]
+  },
+  {
+   "file": "rail.json",
+   "index": 13,
+   "scenario": "exit blocked during a train",
+   "stage": 4,
+   "match": true,
+   "existingPlan": "recorded",
+   "inferred": [],
+   "tried": [
+    {
+     "existingPlan": "recorded",
+     "match": true,
+     "diffs": []
+    }
+   ]
+  },
+  {
+   "file": "rail.json",
+   "index": 14,
+   "scenario": "detector failure, whole hour",
+   "stage": 4,
+   "match": true,
+   "existingPlan": "recorded",
+   "inferred": [],
+   "tried": [
+    {
+     "existingPlan": "recorded",
+     "match": true,
+     "diffs": []
+    }
+   ]
+  },
+  {
+   "file": "rail.json",
+   "index": 15,
+   "scenario": "detector failure with a train",
+   "stage": 4,
+   "match": true,
+   "existingPlan": "recorded",
+   "inferred": [],
+   "tried": [
+    {
+     "existingPlan": "recorded",
+     "match": true,
+     "diffs": []
+    }
+   ]
+  },
+  {
+   "file": "rail.json",
+   "index": 16,
+   "scenario": "vehicle stalled in the zone 60 s",
+   "stage": 4,
+   "match": true,
+   "existingPlan": "recorded",
+   "inferred": [],
+   "tried": [
+    {
+     "existingPlan": "recorded",
+     "match": true,
+     "diffs": []
+    }
+   ]
+  },
+  {
+   "file": "rail.json",
+   "index": 17,
+   "scenario": "exit blocked 45 s of every 150 s",
+   "stage": 4,
+   "match": true,
+   "existingPlan": "recorded",
+   "inferred": [],
+   "tried": [
+    {
+     "existingPlan": "recorded",
+     "match": true,
+     "diffs": []
+    }
+   ]
+  }
+ ]
+}

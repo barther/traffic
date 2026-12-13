@@ -1,0 +1,1178 @@
+[
+ {
+  "name": "P45/24/8/8/12",
+  "plan": {
+   "max": [
+    45,
+    24,
+    8,
+    8,
+    12
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P45/24/8/8/16",
+  "plan": {
+   "max": [
+    45,
+    24,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P45/24/8/8/22",
+  "plan": {
+   "max": [
+    45,
+    24,
+    8,
+    8,
+    22
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P45/28/8/8/12",
+  "plan": {
+   "max": [
+    45,
+    28,
+    8,
+    8,
+    12
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P45/28/8/8/16",
+  "plan": {
+   "max": [
+    45,
+    28,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P45/28/8/8/22",
+  "plan": {
+   "max": [
+    45,
+    28,
+    8,
+    8,
+    22
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P45/34/8/8/12",
+  "plan": {
+   "max": [
+    45,
+    34,
+    8,
+    8,
+    12
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P45/34/8/8/16",
+  "plan": {
+   "max": [
+    45,
+    34,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P45/34/8/8/22",
+  "plan": {
+   "max": [
+    45,
+    34,
+    8,
+    8,
+    22
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P60/24/8/8/12",
+  "plan": {
+   "max": [
+    60,
+    24,
+    8,
+    8,
+    12
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P60/24/8/8/16",
+  "plan": {
+   "max": [
+    60,
+    24,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P60/24/8/8/22",
+  "plan": {
+   "max": [
+    60,
+    24,
+    8,
+    8,
+    22
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P60/28/8/8/12",
+  "plan": {
+   "max": [
+    60,
+    28,
+    8,
+    8,
+    12
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P60/28/8/8/16",
+  "plan": {
+   "max": [
+    60,
+    28,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P60/28/8/8/22",
+  "plan": {
+   "max": [
+    60,
+    28,
+    8,
+    8,
+    22
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P60/34/8/8/12",
+  "plan": {
+   "max": [
+    60,
+    34,
+    8,
+    8,
+    12
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P60/34/8/8/16",
+  "plan": {
+   "max": [
+    60,
+    34,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P60/34/8/8/22",
+  "plan": {
+   "max": [
+    60,
+    34,
+    8,
+    8,
+    22
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P75/24/8/8/12",
+  "plan": {
+   "max": [
+    75,
+    24,
+    8,
+    8,
+    12
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P75/24/8/8/16",
+  "plan": {
+   "max": [
+    75,
+    24,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P75/24/8/8/22",
+  "plan": {
+   "max": [
+    75,
+    24,
+    8,
+    8,
+    22
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P75/28/8/8/12",
+  "plan": {
+   "max": [
+    75,
+    28,
+    8,
+    8,
+    12
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P75/28/8/8/16",
+  "plan": {
+   "max": [
+    75,
+    28,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P75/28/8/8/22",
+  "plan": {
+   "max": [
+    75,
+    28,
+    8,
+    8,
+    22
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P75/34/8/8/12",
+  "plan": {
+   "max": [
+    75,
+    34,
+    8,
+    8,
+    12
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P75/34/8/8/16",
+  "plan": {
+   "max": [
+    75,
+    34,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P75/34/8/8/22",
+  "plan": {
+   "max": [
+    75,
+    34,
+    8,
+    8,
+    22
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P90/24/8/8/12",
+  "plan": {
+   "max": [
+    90,
+    24,
+    8,
+    8,
+    12
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P90/24/8/8/16",
+  "plan": {
+   "max": [
+    90,
+    24,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P90/24/8/8/22",
+  "plan": {
+   "max": [
+    90,
+    24,
+    8,
+    8,
+    22
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P90/28/8/8/12",
+  "plan": {
+   "max": [
+    90,
+    28,
+    8,
+    8,
+    12
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P90/28/8/8/16",
+  "plan": {
+   "max": [
+    90,
+    28,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P90/28/8/8/22",
+  "plan": {
+   "max": [
+    90,
+    28,
+    8,
+    8,
+    22
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P90/34/8/8/12",
+  "plan": {
+   "max": [
+    90,
+    34,
+    8,
+    8,
+    12
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P90/34/8/8/16",
+  "plan": {
+   "max": [
+    90,
+    34,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "P90/34/8/8/22",
+  "plan": {
+   "max": [
+    90,
+    34,
+    8,
+    8,
+    22
+   ],
+   "split": false,
+   "noSBL": true
+  }
+ },
+ {
+  "name": "S60/24/24/8/16",
+  "plan": {
+   "max": [
+    60,
+    24,
+    24,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S60/24/24/8/22",
+  "plan": {
+   "max": [
+    60,
+    24,
+    24,
+    8,
+    22
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S60/24/28/8/16",
+  "plan": {
+   "max": [
+    60,
+    24,
+    28,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S60/24/28/8/22",
+  "plan": {
+   "max": [
+    60,
+    24,
+    28,
+    8,
+    22
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S60/24/32/8/16",
+  "plan": {
+   "max": [
+    60,
+    24,
+    32,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S60/24/32/8/22",
+  "plan": {
+   "max": [
+    60,
+    24,
+    32,
+    8,
+    22
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S60/28/24/8/16",
+  "plan": {
+   "max": [
+    60,
+    28,
+    24,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S60/28/24/8/22",
+  "plan": {
+   "max": [
+    60,
+    28,
+    24,
+    8,
+    22
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S60/28/28/8/16",
+  "plan": {
+   "max": [
+    60,
+    28,
+    28,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S60/28/28/8/22",
+  "plan": {
+   "max": [
+    60,
+    28,
+    28,
+    8,
+    22
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S60/28/32/8/16",
+  "plan": {
+   "max": [
+    60,
+    28,
+    32,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S60/28/32/8/22",
+  "plan": {
+   "max": [
+    60,
+    28,
+    32,
+    8,
+    22
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S75/24/24/8/16",
+  "plan": {
+   "max": [
+    75,
+    24,
+    24,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S75/24/24/8/22",
+  "plan": {
+   "max": [
+    75,
+    24,
+    24,
+    8,
+    22
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S75/24/28/8/16",
+  "plan": {
+   "max": [
+    75,
+    24,
+    28,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S75/24/28/8/22",
+  "plan": {
+   "max": [
+    75,
+    24,
+    28,
+    8,
+    22
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S75/24/32/8/16",
+  "plan": {
+   "max": [
+    75,
+    24,
+    32,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S75/24/32/8/22",
+  "plan": {
+   "max": [
+    75,
+    24,
+    32,
+    8,
+    22
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S75/28/24/8/16",
+  "plan": {
+   "max": [
+    75,
+    28,
+    24,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S75/28/24/8/22",
+  "plan": {
+   "max": [
+    75,
+    28,
+    24,
+    8,
+    22
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S75/28/28/8/16",
+  "plan": {
+   "max": [
+    75,
+    28,
+    28,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S75/28/28/8/22",
+  "plan": {
+   "max": [
+    75,
+    28,
+    28,
+    8,
+    22
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S75/28/32/8/16",
+  "plan": {
+   "max": [
+    75,
+    28,
+    32,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S75/28/32/8/22",
+  "plan": {
+   "max": [
+    75,
+    28,
+    32,
+    8,
+    22
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S90/24/24/8/16",
+  "plan": {
+   "max": [
+    90,
+    24,
+    24,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S90/24/24/8/22",
+  "plan": {
+   "max": [
+    90,
+    24,
+    24,
+    8,
+    22
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S90/24/28/8/16",
+  "plan": {
+   "max": [
+    90,
+    24,
+    28,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S90/24/28/8/22",
+  "plan": {
+   "max": [
+    90,
+    24,
+    28,
+    8,
+    22
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S90/24/32/8/16",
+  "plan": {
+   "max": [
+    90,
+    24,
+    32,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S90/24/32/8/22",
+  "plan": {
+   "max": [
+    90,
+    24,
+    32,
+    8,
+    22
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S90/28/24/8/16",
+  "plan": {
+   "max": [
+    90,
+    28,
+    24,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S90/28/24/8/22",
+  "plan": {
+   "max": [
+    90,
+    28,
+    24,
+    8,
+    22
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S90/28/28/8/16",
+  "plan": {
+   "max": [
+    90,
+    28,
+    28,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S90/28/28/8/22",
+  "plan": {
+   "max": [
+    90,
+    28,
+    28,
+    8,
+    22
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S90/28/32/8/16",
+  "plan": {
+   "max": [
+    90,
+    28,
+    32,
+    8,
+    16
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "S90/28/32/8/22",
+  "plan": {
+   "max": [
+    90,
+    28,
+    32,
+    8,
+    22
+   ],
+   "split": true,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "C45/20/8/8/10",
+  "plan": {
+   "max": [
+    45,
+    20,
+    8,
+    8,
+    10
+   ],
+   "split": false,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "C45/20/8/8/16",
+  "plan": {
+   "max": [
+    45,
+    20,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "C45/28/8/8/10",
+  "plan": {
+   "max": [
+    45,
+    28,
+    8,
+    8,
+    10
+   ],
+   "split": false,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "C45/28/8/8/16",
+  "plan": {
+   "max": [
+    45,
+    28,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "C60/20/8/8/10",
+  "plan": {
+   "max": [
+    60,
+    20,
+    8,
+    8,
+    10
+   ],
+   "split": false,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "C60/20/8/8/16",
+  "plan": {
+   "max": [
+    60,
+    20,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "C60/28/8/8/10",
+  "plan": {
+   "max": [
+    60,
+    28,
+    8,
+    8,
+    10
+   ],
+   "split": false,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "C60/28/8/8/16",
+  "plan": {
+   "max": [
+    60,
+    28,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "C75/20/8/8/10",
+  "plan": {
+   "max": [
+    75,
+    20,
+    8,
+    8,
+    10
+   ],
+   "split": false,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "C75/20/8/8/16",
+  "plan": {
+   "max": [
+    75,
+    20,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "C75/28/8/8/10",
+  "plan": {
+   "max": [
+    75,
+    28,
+    8,
+    8,
+    10
+   ],
+   "split": false,
+   "noSBL": false
+  }
+ },
+ {
+  "name": "C75/28/8/8/16",
+  "plan": {
+   "max": [
+    75,
+    28,
+    8,
+    8,
+    16
+   ],
+   "split": false,
+   "noSBL": false
+  }
+ }
+]
