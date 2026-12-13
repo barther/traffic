@@ -1,0 +1,59 @@
+{
+  "description": "Source registry. Every parameter file refers to these ids. A source listed here is a document or a person's report; nothing in this repository has been measured in the field.",
+  "sources": {
+    "gdot-concept-report": {
+      "title": "GDOT PI 0013563 Approved Concept Report (March 2025)",
+      "kind": "agency-document",
+      "used_for": "Design-hour turning-movement volumes (Attachment 5, drawings 10-0004, -0008, -0012, -0016, -0020), truck percentages, capacity analysis, project limits",
+      "verified": "Values digitized from the PDF by hand in the legacy study; not re-checked during the migration"
+    },
+    "gdot-drawing-13-0007": {
+      "title": "GDOT PI 0013563 Concept Report, Attachment 1, Drawing 13-0007 (PDF page 21)",
+      "kind": "agency-drawing",
+      "used_for": "Rail-to-highway distances and pavement widths, extracted from vector linework (legacy/sweetwater-geometry.json)",
+      "verified": "Concept-level sheet; no lane lines, stop bars or signal equipment drawn"
+    },
+    "google-maps-capture": {
+      "title": "Google Maps capture supplied by the requester",
+      "kind": "imagery",
+      "used_for": "Leg angles, distances and widths traced for the model",
+      "verified": "Cross-checked against drawing 13-0007 where the drawing shows the feature"
+    },
+    "requester-report": {
+      "title": "Figures reported by the requester (train consist and speeds, 33 ft sign)",
+      "kind": "personal-report",
+      "used_for": "115 cars of 50 ft, 75 ft locomotives, 25 mph westbound and 42 mph eastbound; '33 FEET BETWEEN TRACKS & HIGHWAY' sign",
+      "verified": "Not verified against railroad records"
+    },
+    "hcm-default": {
+      "title": "Highway Capacity Manual default critical gap for a permissive left turn (4.5 s)",
+      "kind": "manual-default",
+      "used_for": "Permissive left-turn gap acceptance",
+      "verified": "Default value, not calibrated to this site"
+    },
+    "legacy-model": {
+      "title": "Legacy single-file simulation (legacy/sweetwater-signal-demo.html)",
+      "kind": "model-assumption",
+      "used_for": "Every value whose origin the legacy code and its assumptions block do not document further",
+      "verified": "Model value. Not measured, not read from a controller"
+    },
+    "legacy-timing-search": {
+      "title": "Timing plans found by search on the legacy model (December 2026 study)",
+      "kind": "model-output",
+      "used_for": "Maximum-green timing plans offered on the page and used by the study",
+      "verified": "Model output, not field settings; the concept report does not give field timings"
+    }
+  },
+  "basis": {
+    "measured": "Read from a document or drawing at a stated scale",
+    "derived": "Computed from other values by a stated formula",
+    "estimated": "Traced, digitized or placed by judgment; not checked against a measured source",
+    "assumed": "A modelling assumption with no source value",
+    "model-output": "Produced by running this model (for example a timing search)"
+  },
+  "condition": {
+    "existing": "Describes the intersection as it exists",
+    "proposed": "Describes the unified signal or another proposed arrangement",
+    "model": "A model mechanism or behavioural parameter with no physical counterpart"
+  }
+}

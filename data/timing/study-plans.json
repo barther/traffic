@@ -1,0 +1,30 @@
+{
+  "id": "study-plans",
+  "version": "1.0.0",
+  "description": "Timing plans of the headless study (legacy sweetwater-study.js PLANS, SEEDS, gridPlans and the existing signal's Webster maxima). A plan is {max: [US 78 through, Sweetwater (southbound when split), northbound-left arrow (northbound when split), Temple, US 78 lefts], split, noSBL, ...}: maximum greens in seconds. These are model plans, not field settings.",
+  "sources": ["legacy-model", "legacy-timing-search"],
+  "plans": {
+    "placeholder": { "max": [30, 24, 14, 14, 12], "split": false, "note": "original placeholder timing, Sweetwater directions together" },
+    "split": { "max": [30, 24, 24, 14, 12], "split": true, "note": "placeholder timing, Sweetwater directions served one at a time" },
+    "nolefts": { "max": [30, 24, 14, 14, 12], "split": false, "noSBL": true, "note": "placeholder timing, southbound left turns prohibited at Temple and at US 78" }
+  },
+  "seeds": [20261212, 71, 815, 2137, 4099, 90210, 31337, 5150, 777, 123457],
+  "existingSignal": {
+    "description": "The existing signal's maximum greens in the December 2026 runs: Webster's method from the documented volumes (stated in the legacy study script). 2023 to 2033 use the first, 2051 and 2053 the second.",
+    "early": { "max": [58, 32, 6, 8, 10], "split": false },
+    "late": { "max": [76, 41, 6, 9, 12], "split": false }
+  },
+  "grid": {
+    "description": "Candidate plans of the December 2026 timing search. P: southbound lefts prohibited; S: split Sweetwater; C: as proposed.",
+    "P": { "main": [45, 60, 75, 90], "sw": [24, 28, 34], "arrow": 8, "temple": 8, "lefts": [12, 16, 22] },
+    "S": { "main": [60, 75, 90], "sb": [24, 28], "nb": [24, 28, 32], "temple": 8, "lefts": [16, 22] },
+    "C": { "main": [45, 60, 75], "sw": [20, 28], "arrow": 8, "temple": 8, "lefts": [10, 16] }
+  },
+  "followUp": {
+    "description": "Follow-up variants of the December study (left.jsonl, tw.jsonl, x.jsonl). Their options are reconstructed from the findings text and confirmed by re-running them on the legacy engine: every archived row reproduces exactly (tests/regression/baselines/legacy/archive-reproduction.json).",
+    "X-noUS78": { "noSL": true, "nlProt": true },
+    "X-noTemple": { "noTW": true, "nlProt": true },
+    "X-arrowonly": { "nlProt": true },
+    "X-noUS78-hold": { "noSL": true, "twHold": true, "nlProt": true }
+  }
+}

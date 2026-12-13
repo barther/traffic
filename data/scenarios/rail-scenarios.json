@@ -1,0 +1,362 @@
+{
+  "$comment": "Railroad and failure scenarios of the study rail command, verbatim from the legacy study script (legacy/sweetwater-study.js). Event times are seconds after the warm-up. Every run gets its own copy of the events. The repeating block scenario is written out in full (24 cycles of 45 s blocked in every 150 s).",
+  "basis": "legacy-model",
+  "sources": ["legacy-model"],
+  "scenarios": [
+    {
+      "name": "eastbound train",
+      "events": [
+        {
+          "type": "train",
+          "dir": 1,
+          "at": 600
+        }
+      ]
+    },
+    {
+      "name": "westbound train",
+      "events": [
+        {
+          "type": "train",
+          "dir": -1,
+          "at": 600
+        }
+      ]
+    },
+    {
+      "name": "two trains, 5 min apart",
+      "events": [
+        {
+          "type": "train",
+          "dir": 1,
+          "at": 600
+        },
+        {
+          "type": "train",
+          "dir": -1,
+          "at": 900
+        }
+      ]
+    },
+    {
+      "name": "train every 20 min",
+      "events": [
+        {
+          "type": "train",
+          "dir": 1,
+          "at": 300
+        },
+        {
+          "type": "train",
+          "dir": -1,
+          "at": 1500
+        },
+        {
+          "type": "train",
+          "dir": 1,
+          "at": 2700
+        }
+      ]
+    },
+    {
+      "name": "exit blocked during a train",
+      "events": [
+        {
+          "type": "train",
+          "dir": -1,
+          "at": 600
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 640
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 760
+        }
+      ]
+    },
+    {
+      "name": "detector failure, whole hour",
+      "events": [
+        {
+          "type": "fault",
+          "on": true,
+          "at": 0
+        }
+      ]
+    },
+    {
+      "name": "detector failure with a train",
+      "events": [
+        {
+          "type": "fault",
+          "on": true,
+          "at": 0
+        },
+        {
+          "type": "train",
+          "dir": -1,
+          "at": 600
+        }
+      ]
+    },
+    {
+      "name": "vehicle stalled in the zone 60 s",
+      "events": [
+        {
+          "type": "stall",
+          "at": 600,
+          "for": 60
+        }
+      ]
+    },
+    {
+      "name": "exit blocked 45 s of every 150 s",
+      "events": [
+        {
+          "type": "block",
+          "on": true,
+          "at": 60
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 105
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 210
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 255
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 360
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 405
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 510
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 555
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 660
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 705
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 810
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 855
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 960
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 1005
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 1110
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 1155
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 1260
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 1305
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 1410
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 1455
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 1560
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 1605
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 1710
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 1755
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 1860
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 1905
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 2010
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 2055
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 2160
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 2205
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 2310
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 2355
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 2460
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 2505
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 2610
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 2655
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 2760
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 2805
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 2910
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 2955
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 3060
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 3105
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 3210
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 3255
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 3360
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 3405
+        },
+        {
+          "type": "block",
+          "on": true,
+          "at": 3510
+        },
+        {
+          "type": "block",
+          "on": false,
+          "at": 3555
+        }
+      ]
+    }
+  ]
+}

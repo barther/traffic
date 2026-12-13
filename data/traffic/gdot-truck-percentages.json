@@ -1,0 +1,11 @@
+{
+  "id": "gdot-truck-percentages",
+  "version": "1.0.0",
+  "description": "Truck percentages of the design hour by the leg a vehicle enters on: [combination (semi), single unit]. The first figure on the diagram is taken as AM, the one in parentheses as PM.",
+  "sources": ["gdot-concept-report"],
+  "legs": { "W": "west leg (eastbound US 78)", "E": "east leg (westbound US 78)", "N": "north leg (southbound Sweetwater, Temple Street)", "S": "south leg (northbound Sweetwater)" },
+  "percent": {
+    "AM": { "W": [2.5, 4.0], "E": [3.0, 6.5], "N": [1.0, 3.0], "S": [2.0, 5.0] },
+    "PM": { "W": [1.0, 3.0], "E": [1.0, 3.5], "N": [0.5, 1.0], "S": [0.5, 3.5] }
+  }
+}

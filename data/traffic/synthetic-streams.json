@@ -1,0 +1,16 @@
+{
+  "id": "synthetic-streams",
+  "version": "1.0.0",
+  "description": "The legacy 'Light' and 'Heavy' synthetic arrival streams (traffic settings 1 and 2), kept as stress tests. Seconds between arrivals = base + r * span, r uniform in [0, 1), divided by the load multiplier. Heavy is about 900 veh/h each way on US 78, 550 southbound, 480 northbound, 400 from Temple, 240 northbound lefts and 210 eastbound rights: roughly twice the 2023 PM peak. Not derived from counts.",
+  "sources": ["legacy-model"],
+  "initialArrival": { "EB0": 1, "WB0": 2.5, "SB": 2, "NB": 9, "ER": 5, "NL": 7, "TP": 6 },
+  "headway": {
+    "EB0": { "light": { "base": 3, "span": 7 }, "heavy": { "base": 2.4, "span": 3.2 } },
+    "WB0": { "light": { "base": 3, "span": 7 }, "heavy": { "base": 2.4, "span": 3.2 } },
+    "SB": { "light": { "base": 6, "span": 40 }, "heavy": { "base": 3, "span": 7 } },
+    "NB": { "light": { "base": 10, "span": 50 }, "heavy": { "base": 3.5, "span": 8 } },
+    "ER": { "light": { "base": 35, "span": 50 }, "heavy": { "base": 10, "span": 14 } },
+    "NL": { "light": { "base": 30, "span": 50 }, "heavy": { "base": 9, "span": 12 } },
+    "TP": { "light": { "base": 25, "span": 40 }, "heavy": { "base": 5, "span": 8 } }
+  }
+}
