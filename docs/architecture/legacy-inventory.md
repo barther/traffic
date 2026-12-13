@@ -86,6 +86,14 @@ The study findings, charts, CSV and assumptions stay static HTML, as in the lega
 source files into `index.html` in place of its `<template>` mount points (`vite.config.ts`, `studyContent`), so they
 read with JavaScript disabled or if the module bundle fails to load (`tests/browser/no-script.spec.ts`).
 
+The document head differs in metadata only. The legacy page's head (lines 1 to 5) relied on its hosting shell for the
+charset, the viewport and `color-scheme: light`; `index.html` declares the same charset and viewport itself and states
+the colour scheme as a `color-scheme` meta as well as in the shell CSS it carries. It adds `lang="en"`, and the text
+of the host-specific `claude:search` meta becomes a standard `description` meta, word for word. The host-specific
+`claude:viewport-fit-sides` and `claude:search` metas are dropped, and so are the CDN script and the Google Fonts
+stylesheet (see External dependencies). Like the legacy page it sets no `theme-color`. None of this changes what the
+page draws: the screenshot comparison with the hosted legacy page found no pixel difference.
+
 ## Embedded data
 
 | Data                                                | Where                                                       | Moved to                                                                                 |
