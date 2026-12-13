@@ -11,14 +11,25 @@ const rows = (): Loose[] => published('baseline').rows;
 const unified = (variant: string): Loose[] => rows().filter((r) => r.stage === 4 && r.variant === variant);
 const label = (r: Loose): string => `${r.profile} stage ${r.stage} ${r.variant ?? ''} ${r.plan}`.replace(/\s+/g, ' ');
 
-/** Rows where a vehicle stopped in the zone, on the tracks or in the intersection, or an arrow met a conflict. */
-function zoneViolations(rs: Loose[]): string[] {
+/** Rows where a vehicle stopped in the track clearance zone, on the tracks or in the intersection. */
+function stopViolations(rs: Loose[]): string[] {
   return rs
-    .filter((r) => r.zoneStops || r.trackStops || r.boxStops || r.protBad || r.conflicts || r.halts)
+    .filter((r) => r.zoneStops || r.trackStops || r.boxStops)
+    .map((r) => `${label(r)}: zone ${r.zoneStops}, tracks ${r.trackStops}, intersection ${r.boxStops}`);
+}
+
+/**
+ * Rows where a green arrow was shown while a conflicting vehicle fouled its path (protBad, seconds), a conflicting
+ * green was shown while a train occupied the crossing (conflicts, runs), or a run stopped because a vehicle was on the
+ * tracks when a train arrived (halts, runs).
+ */
+function signalViolations(rs: Loose[]): string[] {
+  return rs
+    .filter((r) => r.protBad || r.conflicts || r.halts)
     .map(
       (r) =>
-        `${label(r)}: zone ${r.zoneStops}, tracks ${r.trackStops}, intersection ${r.boxStops}, ` +
-        `arrow conflicts ${r.protBad}, conflicts ${r.conflicts}, halts ${r.halts}`,
+        `${label(r)}: arrow into a fouled path ${r.protBad} s, conflicting green with a train ${r.conflicts}, ` +
+        `vehicle on the tracks at a train ${r.halts}`,
     );
 }
 
@@ -41,14 +52,20 @@ describe('baseline: the data the criteria are applied to', () => {
 
 describe('unified signal: track clearance zone', () => {
   it('southbound lefts prohibited (P): no vehicle stops in the zone, on the tracks or in the intersection, in any hour', () =>
-    expect(zoneViolations(unified('P'))).toEqual([]));
+    expect(stopViolations(unified('P'))).toEqual([]));
 
   it('Sweetwater split (S): no vehicle stops in the zone, on the tracks or in the intersection, in any hour', () =>
-    expect(zoneViolations(unified('S'))).toEqual([]));
+    expect(stopViolations(unified('S'))).toEqual([]));
 
   it.fails('as proposed (C): no vehicle stops in the zone, on the tracks or in the intersection (KI-21)', () =>
-    expect(zoneViolations(unified('C'))).toEqual([]),
+    expect(stopViolations(unified('C'))).toEqual([]),
   );
+});
+
+describe('unified signal: no arrow conflict, no conflicting green with a train, no vehicle on the tracks at a train', () => {
+  // Not covered by KI-21: these hold for every arrangement, including the proposed one (C).
+  for (const v of ['P', 'S', 'C'])
+    it(`arrangement ${v}, every hour`, () => expect(signalViolations(unified(v))).toEqual([]));
 });
 
 describe(`lead-vehicle criterion: no first vehicle in line waits more than ${LEAD_VEHICLE_LIMIT_S} s`, () => {

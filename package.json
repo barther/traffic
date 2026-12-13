@@ -17,7 +17,7 @@
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test": "vitest run tests/unit tests/integration tests/safety tests/validation",
+    "test": "vitest run tests/unit tests/integration tests/safety tests/validation tests/regression/legacy-integrity.test.ts",
     "test:unit": "vitest run tests/unit",
     "test:integration": "vitest run tests/integration",
     "test:regression": "vitest run tests/regression",
