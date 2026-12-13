@@ -137,7 +137,9 @@ export function runTrace(createSim, spec, makeControls) {
   if (spec.seed != null) S.seed = spec.seed;
   const controls = (makeControls || legacyControls)(sim);
   for (const a of spec.setup || []) apply(controls, a);
-  const actions = (spec.actions || []).map((a) => Object.assign({ step: Math.round(a.at / dt) }, a)).sort((x, y) => x.step - y.step);
+  const actions = (spec.actions || [])
+    .map((a) => Object.assign({ step: Math.round(a.at / dt) }, a))
+    .sort((x, y) => x.step - y.step);
   const steps = Math.round(spec.duration / dt);
   const every = Math.max(1, Math.round((spec.every || 5) / dt));
   const digests = [];
@@ -160,7 +162,8 @@ export function runTrace(createSim, spec, makeControls) {
     const d = legacyDisplay(S);
     for (const k of Object.keys(d)) if (d[k] !== prevDisp[k]) display.push([+S.t.toFixed(2), k, prevDisp[k], d[k]]);
     prevDisp = d;
-    if ((i + 1) % every === 0) digests.push([+S.t.toFixed(2), fingerprint(canonicalState(S)), fingerprint(observableState(S))]);
+    if ((i + 1) % every === 0)
+      digests.push([+S.t.toFixed(2), fingerprint(canonicalState(S)), fingerprint(observableState(S))]);
   }
   return {
     id: spec.id,

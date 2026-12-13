@@ -15,7 +15,14 @@ function num(n) {
 }
 
 function isVehicle(o) {
-  return o !== null && typeof o === 'object' && typeof o.id === 'number' && typeof o.path === 'string' && o.T && typeof o.T === 'object';
+  return (
+    o !== null &&
+    typeof o === 'object' &&
+    typeof o.id === 'number' &&
+    typeof o.path === 'string' &&
+    o.T &&
+    typeof o.T === 'object'
+  );
 }
 
 function ser(v, top) {
@@ -32,7 +39,9 @@ function ser(v, top) {
     return s + ']';
   }
   if (!top && isVehicle(v)) return '{"$veh":' + v.id + '}';
-  const keys = Object.keys(v).filter((k) => v[k] !== undefined).sort();
+  const keys = Object.keys(v)
+    .filter((k) => v[k] !== undefined)
+    .sort();
   let s = '{';
   for (let i = 0; i < keys.length; i++) s += (i ? ',' : '') + JSON.stringify(keys[i]) + ':' + ser(v[keys[i]], false);
   return s + '}';
@@ -40,7 +49,9 @@ function ser(v, top) {
 
 /** Full canonical state: every field of S, vehicles in S.veh written in full. */
 export function canonicalState(S) {
-  const keys = Object.keys(S).filter((k) => S[k] !== undefined).sort();
+  const keys = Object.keys(S)
+    .filter((k) => S[k] !== undefined)
+    .sort();
   let s = '{';
   for (let i = 0; i < keys.length; i++) {
     const k = keys[i];

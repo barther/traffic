@@ -49,7 +49,13 @@ export function railRuns(row, existingPlan) {
   const plan = row.stage === 4 ? Object.assign(namedPlan(row.plan), { name: row.plan }) : existingPlan;
   const runs = [];
   for (let i = 0; i < row.reps; i++)
-    runs.push({ stage: row.stage, profile: row.profile, plan, seed: SEEDS[i], events: sc.map((e) => Object.assign({}, e)) });
+    runs.push({
+      stage: row.stage,
+      profile: row.profile,
+      plan,
+      seed: SEEDS[i],
+      events: sc.map((e) => Object.assign({}, e)),
+    });
   return runs;
 }
 
