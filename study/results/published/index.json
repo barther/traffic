@@ -1,0 +1,89 @@
+{
+ "description": "Curated study results served by the site (/api/study/*). Each dataset records how it was produced.",
+ "datasets": [
+  {
+   "id": "followup",
+   "title": "Follow-up timing questions",
+   "file": "study/results/published/followup.json",
+   "rows": 20,
+   "executed": true,
+   "engine": "migrated TypeScript engine (src/simulation)",
+   "simulationVersion": "1.0.0",
+   "gitCommit": "61c77a5cc6793275ea2da206208e5efbcc8290cb",
+   "completedAt": "2026-12-13T20:32:29.586Z",
+   "comparisons": [
+    {
+     "with": "study/results/archive/2026-12-december-study/x.jsonl",
+     "matched": 8,
+     "identical": 8,
+     "identicalExceptAddedFields": 0,
+     "differing": 0,
+     "onlyHere": 12,
+     "onlyThere": 22
+    },
+    {
+     "with": "study/results/archive/2026-12-december-study/left.jsonl",
+     "matched": 8,
+     "identical": 0,
+     "identicalExceptAddedFields": 8,
+     "differing": 0,
+     "onlyHere": 12,
+     "onlyThere": 0
+    },
+    {
+     "with": "study/results/archive/2026-12-december-study/tw.jsonl",
+     "matched": 5,
+     "identical": 0,
+     "identicalExceptAddedFields": 5,
+     "differing": 0,
+     "onlyHere": 15,
+     "onlyThere": 0
+    }
+   ]
+  },
+  {
+   "id": "rail",
+   "title": "Railroad and failure scenarios, 2023 PM",
+   "file": "study/results/published/rail.json",
+   "rows": 18,
+   "executed": true,
+   "engine": "migrated TypeScript engine (src/simulation)",
+   "simulationVersion": "1.0.0",
+   "gitCommit": "61c77a5cc6793275ea2da206208e5efbcc8290cb",
+   "completedAt": "2026-12-13T20:27:58.075Z",
+   "comparisons": [
+    {
+     "with": "study/results/archive/2026-12-december-study/rail.json",
+     "matched": 18,
+     "identical": 18,
+     "identicalExceptAddedFields": 0,
+     "differing": 0,
+     "onlyHere": 0,
+     "onlyThere": 0
+    }
+   ]
+  },
+  {
+   "id": "webster",
+   "title": "Webster's optimum cycle and splits",
+   "file": "study/results/published/webster.json",
+   "rows": 20,
+   "executed": true,
+   "engine": "migrated TypeScript engine (src/simulation)",
+   "simulationVersion": "1.0.0",
+   "gitCommit": "82e2d942ad259f51f10ef615d5a1ddc7f89c46e1",
+   "completedAt": "2026-12-13T20:36:03.068Z",
+   "comparisons": [
+    {
+     "with": "study/results/archive/2026-12-december-study/webster.json",
+     "matched": 20,
+     "identical": 20,
+     "identicalExceptAddedFields": 0,
+     "differing": 0,
+     "onlyHere": 0,
+     "onlyThere": 0
+    }
+   ]
+  }
+ ]
+}

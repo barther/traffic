@@ -1,0 +1,43 @@
+// Cloudflare Worker configuration. One Worker serves the compiled page (Workers Static Assets, from dist/client) and
+// a small read-only JSON API under /api. No database, KV, R2, Durable Object or paid feature is used.
+//
+// Local:       npm run build && npx wrangler dev           (http://localhost:8787, no Cloudflare account needed)
+// Preview:     npm run deploy:preview                      (needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID)
+// Production:  npm run deploy:production                   (same; only with explicit authorization)
+// Nothing in this repository deploys automatically unless the GitHub repository variable DEPLOY_ENABLED is 'true'
+// and both secrets are set; see .github/workflows/deploy.yml and docs/architecture/cloudflare.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "sweetwater-signal-study-dev",
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist/client",
+    "binding": "ASSETS",
+    // Static files are served directly by the asset layer (headers from public/_headers). Only the API runs the
+    // Worker first, so a page view costs no Worker invocation.
+    "run_worker_first": ["/api/*"],
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "observability": { "enabled": true },
+  "upload_source_maps": true,
+  "vars": {
+    "ENVIRONMENT": "development"
+  },
+  "env": {
+    "preview": {
+      "name": "sweetwater-signal-study-preview",
+      "workers_dev": true,
+      "preview_urls": true,
+      "vars": { "ENVIRONMENT": "preview" }
+    },
+    "production": {
+      "name": "sweetwater-signal-study",
+      // No custom domain or route is configured. Add one here (routes) only when the owner of the domain authorizes it.
+      "workers_dev": true,
+      "preview_urls": false,
+      "vars": { "ENVIRONMENT": "production" }
+    }
+  }
+}

@@ -10,6 +10,7 @@ import { runBatch } from './runner/batch.ts';
 import { expandConfig, type BestPlans, type Overrides, type StudyConfig } from './runner/config.ts';
 import { REPO_ROOT, RUNS_DIR, shortHash } from './runner/output.ts';
 import { runOne, runSet } from './runner/run.ts';
+import { publish } from './runner/publish.ts';
 import bestPlans from '../data/timing/best-plans.json' with { type: 'json' };
 import type { RunOptions, SetResult } from './runner/types.ts';
 
@@ -48,6 +49,8 @@ Other commands:
   compare [A] [B]            compare result sets row by row; defaults: the latest complete baseline run
                              against the archived December 2026 final.jsonl
   list                       configurations with their row and run counts
+  publish <dir> [--as <id>] [--title <t>] [--compare <file,...>] [--replace]
+                             promote a complete batch to study/results/published/ (served by the site)
 
 Options:
   --threads <n>        worker threads (default: CPU count - 1)
@@ -244,6 +247,17 @@ async function main(): Promise<number> {
       `compare: ${c.matched} matched rows, ${c.identical} identical, ${c.identicalExceptAddedFields} identical except added fields, ${c.differing.length} differing; ${c.onlyA.length} only in A, ${c.onlyB.length} only in B`,
     );
     if (flags['expect-identical'] && (c.differing.length || c.onlyA.length)) return 1;
+    return 0;
+  }
+  if (cmd === 'publish') {
+    if (!pos[0]) throw new Error('publish needs a complete result directory');
+    const file = publish(pos[0], {
+      id: typeof flags.as === 'string' ? flags.as : undefined,
+      title: typeof flags.title === 'string' ? flags.title : undefined,
+      compareWith: typeof flags.compare === 'string' ? flags.compare.split(',') : [],
+      replace: !!flags.replace,
+    });
+    console.error(`published -> ${file.replace(REPO_ROOT + '/', '')}`);
     return 0;
   }
   if (cmd === 'list') {

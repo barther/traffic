@@ -1,0 +1,772 @@
+{
+ "id": "rail",
+ "title": "Railroad and failure scenarios, 2023 PM",
+ "description": "Railroad and failure scenarios (archive rail.json; data/scenarios/rail-scenarios.json) for the 2023 PM hour: the existing signal on Webster maxima and the unified signal on the hour's best lefts-prohibited plan. Three one-hour runs per scenario after a five-minute warm-up, counts summed over the runs.",
+ "provenance": {
+  "executed": true,
+  "engine": "migrated TypeScript engine (src/simulation)",
+  "simulationVersion": "1.0.0",
+  "legacyCoreSha256": "bf0256c6f6c14cebd80fbbe71c5ae06596a5b2092a202eacbadc6c08fa82775d",
+  "gitCommit": "61c77a5cc6793275ea2da206208e5efbcc8290cb",
+  "gitDirty": false,
+  "configHash": "66a2e5b71f13ced88ef6f5830915ade77d90d37352a17cc0ec738fee865d4c80",
+  "config": "study/configs/rail.json",
+  "overrides": {},
+  "dataVersions": {
+   "geometry": "sweetwater-model-geometry@1.0.0#e22518551365b875",
+   "controller": "controller-defaults@1.0.0",
+   "railroad": "railroad@1.0.0",
+   "driver": "driver-behavior@1.0.0",
+   "vehicleTypes": "vehicle-types@1.0.0",
+   "demand": "gdot-design-hour-volumes@1.0.0#b095b0f8b9ec2ca6",
+   "syntheticStreams": "synthetic-streams@1.0.0",
+   "truckPercentages": "gdot-truck-percentages@1.0.0",
+   "studyPlans": "study-plans@1.0.0",
+   "bestPlans": "best-plans@1.0.0",
+   "railScenarios": "2ac689b87b0a4c5a"
+  },
+  "seeds": [
+   20261212,
+   71,
+   815
+  ],
+  "createdAt": "2026-12-13T20:25:49.292Z",
+  "completedAt": "2026-12-13T20:27:58.075Z",
+  "resultsSha256": "f864c71a40bb87fc1a55ad64318e8257ce56d43b64674ba93dccdf08e29bb7e4",
+  "node": "v22.23.5",
+  "comparisons": [
+   {
+    "with": "study/results/archive/2026-12-december-study/rail.json",
+    "matched": 18,
+    "identical": 18,
+    "identicalExceptAddedFields": 0,
+    "differing": 0,
+    "onlyHere": 0,
+    "onlyThere": 0
+   }
+  ],
+  "note": "Simulated results from a model. They are not field measurements; see docs/engineering/known-issues.md for the limitations that apply."
+ },
+ "rows": [
+  {
+   "scenario": "eastbound train",
+   "stage": 1,
+   "profile": "2023PM",
+   "plan": "existing",
+   "reps": 3,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "trackStops": 1,
+   "boxStops": 0,
+   "halts": 0,
+   "conflicts": 0,
+   "protBad": 0,
+   "hard": 21,
+   "stalls": 0,
+   "holdSec": 0,
+   "falseClear": 0,
+   "unverified": 0,
+   "delayAll": {
+    "mean": 37.7,
+    "ci": 12.6,
+    "n": 3
+   },
+   "left": {
+    "mean": 22.7,
+    "ci": 11.5,
+    "n": 3
+   },
+   "lead": 117,
+   "recovery": [
+    [
+     494.9999999995498
+    ],
+    [
+     119.99999999989086
+    ],
+    [
+     89.99999999991815
+    ]
+   ]
+  },
+  {
+   "scenario": "westbound train",
+   "stage": 1,
+   "profile": "2023PM",
+   "plan": "existing",
+   "reps": 3,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "trackStops": 0,
+   "boxStops": 0,
+   "halts": 0,
+   "conflicts": 0,
+   "protBad": 0,
+   "hard": 12,
+   "stalls": 0,
+   "holdSec": 0,
+   "falseClear": 0,
+   "unverified": 0,
+   "delayAll": {
+    "mean": 42.4,
+    "ci": 18.4,
+    "n": 3
+   },
+   "left": {
+    "mean": 32,
+    "ci": 17.4,
+    "n": 3
+   },
+   "lead": 139,
+   "recovery": [
+    [
+     424.99999999961346
+    ],
+    [
+     349.9999999996817
+    ],
+    [
+     449.9999999995907
+    ]
+   ]
+  },
+  {
+   "scenario": "two trains, 5 min apart",
+   "stage": 1,
+   "profile": "2023PM",
+   "plan": "existing",
+   "reps": 3,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "trackStops": 2,
+   "boxStops": 0,
+   "halts": 0,
+   "conflicts": 0,
+   "protBad": 0,
+   "hard": 16,
+   "stalls": 0,
+   "holdSec": 0,
+   "falseClear": 0,
+   "unverified": 0,
+   "delayAll": {
+    "mean": 46.7,
+    "ci": 26.5,
+    "n": 3
+   },
+   "left": {
+    "mean": 31.7,
+    "ci": 6.2,
+    "n": 3
+   },
+   "lead": 174,
+   "recovery": [
+    [
+     164.99999999984993,
+     364.99999999966803
+    ],
+    [
+     119.99999999989086,
+     174.99999999984084
+    ],
+    [
+     89.99999999991815,
+     189.9999999998272
+    ]
+   ]
+  },
+  {
+   "scenario": "train every 20 min",
+   "stage": 1,
+   "profile": "2023PM",
+   "plan": "existing",
+   "reps": 3,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "trackStops": 1,
+   "boxStops": 0,
+   "halts": 0,
+   "conflicts": 0,
+   "protBad": 0,
+   "hard": 16,
+   "stalls": 0,
+   "holdSec": 0,
+   "falseClear": 0,
+   "unverified": 0,
+   "delayAll": {
+    "mean": 49.5,
+    "ci": 8.1,
+    "n": 3
+   },
+   "left": {
+    "mean": 22.7,
+    "ci": 11.5,
+    "n": 3
+   },
+   "lead": 175,
+   "recovery": [
+    [
+     0,
+     340.0000000010641,
+     0
+    ],
+    [
+     179.9999999998363,
+     80.00000000011823,
+     40.00000000014552
+    ],
+    [
+     69.99999999993634,
+     200.0000000005548,
+     -1
+    ]
+   ]
+  },
+  {
+   "scenario": "exit blocked during a train",
+   "stage": 1,
+   "profile": "2023PM",
+   "plan": "existing",
+   "reps": 3,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "trackStops": 0,
+   "boxStops": 0,
+   "halts": 0,
+   "conflicts": 0,
+   "protBad": 0,
+   "hard": 18,
+   "stalls": 0,
+   "holdSec": 0,
+   "falseClear": 0,
+   "unverified": 0,
+   "delayAll": {
+    "mean": 46.4,
+    "ci": 5.4,
+    "n": 3
+   },
+   "left": {
+    "mean": 24,
+    "ci": 7.4,
+    "n": 3
+   },
+   "lead": 142,
+   "recovery": [
+    [
+     424.99999999961346
+    ],
+    [
+     1014.999999999427
+    ],
+    [
+     434.99999999960437
+    ]
+   ]
+  },
+  {
+   "scenario": "detector failure, whole hour",
+   "stage": 1,
+   "profile": "2023PM",
+   "plan": "existing",
+   "reps": 3,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "trackStops": 0,
+   "boxStops": 0,
+   "halts": 0,
+   "conflicts": 0,
+   "protBad": 0,
+   "hard": 18,
+   "stalls": 0,
+   "holdSec": 0,
+   "falseClear": 0,
+   "unverified": 0,
+   "delayAll": {
+    "mean": 34.8,
+    "ci": 11,
+    "n": 3
+   },
+   "left": {
+    "mean": 29.7,
+    "ci": 8.7,
+    "n": 3
+   },
+   "lead": 102,
+   "recovery": [
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "scenario": "detector failure with a train",
+   "stage": 1,
+   "profile": "2023PM",
+   "plan": "existing",
+   "reps": 3,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "trackStops": 0,
+   "boxStops": 0,
+   "halts": 0,
+   "conflicts": 0,
+   "protBad": 0,
+   "hard": 12,
+   "stalls": 0,
+   "holdSec": 0,
+   "falseClear": 0,
+   "unverified": 0,
+   "delayAll": {
+    "mean": 42.4,
+    "ci": 18.4,
+    "n": 3
+   },
+   "left": {
+    "mean": 32,
+    "ci": 17.4,
+    "n": 3
+   },
+   "lead": 139,
+   "recovery": [
+    [
+     424.99999999961346
+    ],
+    [
+     349.9999999996817
+    ],
+    [
+     449.9999999995907
+    ]
+   ]
+  },
+  {
+   "scenario": "vehicle stalled in the zone 60 s",
+   "stage": 1,
+   "profile": "2023PM",
+   "plan": "existing",
+   "reps": 3,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "trackStops": 1,
+   "boxStops": 0,
+   "halts": 0,
+   "conflicts": 0,
+   "protBad": 0,
+   "hard": 21,
+   "stalls": 3,
+   "holdSec": 0,
+   "falseClear": 0,
+   "unverified": 0,
+   "delayAll": {
+    "mean": 34.8,
+    "ci": 11,
+    "n": 3
+   },
+   "left": {
+    "mean": 23,
+    "ci": 10.8,
+    "n": 3
+   },
+   "lead": 156,
+   "recovery": [
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "scenario": "exit blocked 45 s of every 150 s",
+   "stage": 1,
+   "profile": "2023PM",
+   "plan": "existing",
+   "reps": 3,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "trackStops": 10,
+   "boxStops": 6,
+   "halts": 0,
+   "conflicts": 0,
+   "protBad": 0,
+   "hard": 22,
+   "stalls": 0,
+   "holdSec": 0,
+   "falseClear": 0,
+   "unverified": 0,
+   "delayAll": {
+    "mean": 66.1,
+    "ci": 11.4,
+    "n": 3
+   },
+   "left": {
+    "mean": 69,
+    "ci": 49.6,
+    "n": 3
+   },
+   "lead": 149,
+   "recovery": [
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "scenario": "eastbound train",
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": "P90/24/8/8/12",
+   "reps": 3,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "trackStops": 0,
+   "boxStops": 0,
+   "halts": 0,
+   "conflicts": 0,
+   "protBad": 0,
+   "hard": 20,
+   "stalls": 0,
+   "holdSec": 0,
+   "falseClear": 0,
+   "unverified": 0,
+   "delayAll": {
+    "mean": 67.3,
+    "ci": 27.6,
+    "n": 3
+   },
+   "left": {
+    "mean": 47.7,
+    "ci": 40.4,
+    "n": 3
+   },
+   "lead": 170,
+   "recovery": [
+    [
+     99.99999999990905
+    ],
+    [
+     159.99999999985448
+    ],
+    [
+     729.9999999993361
+    ]
+   ]
+  },
+  {
+   "scenario": "westbound train",
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": "P90/24/8/8/12",
+   "reps": 3,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "trackStops": 0,
+   "boxStops": 0,
+   "halts": 0,
+   "conflicts": 0,
+   "protBad": 0,
+   "hard": 12,
+   "stalls": 0,
+   "holdSec": 0,
+   "falseClear": 0,
+   "unverified": 0,
+   "delayAll": {
+    "mean": 77.2,
+    "ci": 41,
+    "n": 3
+   },
+   "left": {
+    "mean": 44.7,
+    "ci": 19.9,
+    "n": 3
+   },
+   "lead": 168,
+   "recovery": [
+    [
+     364.99999999966803
+    ],
+    [
+     554.9999999994952
+    ],
+    [
+     1134.9999999998863
+    ]
+   ]
+  },
+  {
+   "scenario": "two trains, 5 min apart",
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": "P90/24/8/8/12",
+   "reps": 3,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "trackStops": 0,
+   "boxStops": 0,
+   "halts": 0,
+   "conflicts": 0,
+   "protBad": 0,
+   "hard": 16,
+   "stalls": 0,
+   "holdSec": 0,
+   "falseClear": 0,
+   "unverified": 0,
+   "delayAll": {
+    "mean": 76.4,
+    "ci": 22.3,
+    "n": 3
+   },
+   "left": {
+    "mean": 41.7,
+    "ci": 16.2,
+    "n": 3
+   },
+   "lead": 170,
+   "recovery": [
+    [
+     99.99999999990905,
+     389.9999999996453
+    ],
+    [
+     159.99999999985448,
+     239.99999999978172
+    ],
+    [
+     159.99999999985448,
+     334.9999999996953
+    ]
+   ]
+  },
+  {
+   "scenario": "train every 20 min",
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": "P90/24/8/8/12",
+   "reps": 3,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "trackStops": 0,
+   "boxStops": 0,
+   "halts": 0,
+   "conflicts": 0,
+   "protBad": 0,
+   "hard": 14,
+   "stalls": 0,
+   "holdSec": 0,
+   "falseClear": 0,
+   "unverified": 0,
+   "delayAll": {
+    "mean": 82.1,
+    "ci": 17.3,
+    "n": 3
+   },
+   "left": {
+    "mean": 56,
+    "ci": 52.1,
+    "n": 3
+   },
+   "lead": 165,
+   "recovery": [
+    [
+     109.99999999989996,
+     350.0000000011232,
+     0
+    ],
+    [
+     34.99999999996817,
+     230.00000000068667,
+     25.00000000009095
+    ],
+    [
+     34.99999999996817,
+     220.0000000006503,
+     170.00000000061846
+    ]
+   ]
+  },
+  {
+   "scenario": "exit blocked during a train",
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": "P90/24/8/8/12",
+   "reps": 3,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "trackStops": 0,
+   "boxStops": 0,
+   "halts": 0,
+   "conflicts": 0,
+   "protBad": 0,
+   "hard": 18,
+   "stalls": 0,
+   "holdSec": 0,
+   "falseClear": 0,
+   "unverified": 0,
+   "delayAll": {
+    "mean": 98.5,
+    "ci": 87.2,
+    "n": 3
+   },
+   "left": {
+    "mean": 61.3,
+    "ci": 92.1,
+    "n": 3
+   },
+   "lead": 168,
+   "recovery": [
+    [
+     369.9999999996635
+    ],
+    [
+     549.9999999994998
+    ],
+    [
+     -1
+    ]
+   ]
+  },
+  {
+   "scenario": "detector failure, whole hour",
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": "P90/24/8/8/12",
+   "reps": 3,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "trackStops": 0,
+   "boxStops": 0,
+   "halts": 0,
+   "conflicts": 0,
+   "protBad": 0,
+   "hard": 8,
+   "stalls": 0,
+   "holdSec": 0,
+   "falseClear": 0,
+   "unverified": 181,
+   "delayAll": {
+    "mean": 193.1,
+    "ci": 85.2,
+    "n": 3
+   },
+   "left": {
+    "mean": 201,
+    "ci": 53.9,
+    "n": 3
+   },
+   "lead": 193,
+   "recovery": [
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "scenario": "detector failure with a train",
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": "P90/24/8/8/12",
+   "reps": 3,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "trackStops": 0,
+   "boxStops": 0,
+   "halts": 0,
+   "conflicts": 0,
+   "protBad": 0,
+   "hard": 8,
+   "stalls": 0,
+   "holdSec": 0,
+   "falseClear": 0,
+   "unverified": 178,
+   "delayAll": {
+    "mean": 214.4,
+    "ci": 96.1,
+    "n": 3
+   },
+   "left": {
+    "mean": 229.7,
+    "ci": 56,
+    "n": 3
+   },
+   "lead": 217,
+   "recovery": [
+    [
+     -1
+    ],
+    [
+     -1
+    ],
+    [
+     -1
+    ]
+   ]
+  },
+  {
+   "scenario": "vehicle stalled in the zone 60 s",
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": "P90/24/8/8/12",
+   "reps": 3,
+   "zoneStops": 6,
+   "zoneSec": 394.7,
+   "trackStops": 3,
+   "boxStops": 0,
+   "halts": 0,
+   "conflicts": 0,
+   "protBad": 0,
+   "hard": 8,
+   "stalls": 3,
+   "holdSec": 188.6,
+   "falseClear": 0,
+   "unverified": 0,
+   "delayAll": {
+    "mean": 55.7,
+    "ci": 6.5,
+    "n": 3
+   },
+   "left": {
+    "mean": 34.3,
+    "ci": 25,
+    "n": 3
+   },
+   "lead": 299,
+   "recovery": [
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "scenario": "exit blocked 45 s of every 150 s",
+   "stage": 4,
+   "profile": "2023PM",
+   "plan": "P90/24/8/8/12",
+   "reps": 3,
+   "zoneStops": 1,
+   "zoneSec": 8.2,
+   "trackStops": 0,
+   "boxStops": 1,
+   "halts": 0,
+   "conflicts": 0,
+   "protBad": 0,
+   "hard": 16,
+   "stalls": 0,
+   "holdSec": 0,
+   "falseClear": 0,
+   "unverified": 0,
+   "delayAll": {
+    "mean": 87.5,
+    "ci": 36.3,
+    "n": 3
+   },
+   "left": {
+    "mean": 75,
+    "ci": 17.4,
+    "n": 3
+   },
+   "lead": 335,
+   "recovery": [
+    [],
+    [],
+    []
+   ]
+  }
+ ]
+}
