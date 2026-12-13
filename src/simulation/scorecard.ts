@@ -396,7 +396,11 @@ export function checkTest(sim: Sim): void {
             ' s after the southbound signal turned red, once the last southbound vehicle was through, and before the green arrow came up.',
         );
       else
-        finish(sim, 'fail', 'The vehicle turned in a gap before the protected arrow came up, so the arrow was not exercised.');
+        finish(
+          sim,
+          'fail',
+          'The vehicle turned in a gap before the protected arrow came up, so the arrow was not exercised.',
+        );
     } else if (el >= 200) finish(sim, 'fail', 'No protected arrow was displayed.');
   } else if (T.id === 'arrow-clearing') {
     let done = T.tr.length >= 4;
@@ -437,7 +441,9 @@ export function checkTest(sim: Sim): void {
           'Starts after the green arrow: ' +
             Q.map((x) => (x.m == null ? 'never' : x.m.toFixed(1) + ' s')).join(', ') +
             '. ' +
-            (Q[3].c != null ? 'Average spacing at the stop line ' + hs.toFixed(1) + ' s.' : 'Not all four got through.'),
+            (Q[3].c != null
+              ? 'Average spacing at the stop line ' + hs.toFixed(1) + ' s.'
+              : 'Not all four got through.'),
         );
       }
     } else if (el >= 200) finish(sim, 'fail', 'No protected arrow was displayed.');
@@ -467,7 +473,11 @@ export function checkTest(sim: Sim): void {
           ' were served.',
       );
     else if (el >= 230)
-      finish(sim, 'fail', 'Only ' + out + ' of ' + T.tr.length + ' turning vehicles were served after the exit cleared.');
+      finish(
+        sim,
+        'fail',
+        'Only ' + out + ' of ' + T.tr.length + ' turning vehicles were served after the exit cleared.',
+      );
   } else if (T.id === 'zone-stall') {
     const s = T.vS;
     if (!s) return;
@@ -499,7 +509,11 @@ export function checkTest(sim: Sim): void {
       log(sim, 'Upstream detection failed while the zone was still clearing.', 'warn');
     }
     if (C.falseClear > 0)
-      finish(sim, 'fail', 'A movement was released while a vehicle the failed detection could not see was still in its path.');
+      finish(
+        sim,
+        'fail',
+        'A movement was released while a vehicle the failed detection could not see was still in its path.',
+      );
     else if (T.vA && T.vA.second) finish(sim, 'fail', 'The fallback green ended before the vehicle cleared.');
     else if (T.vA && T.vA.done)
       finish(
@@ -532,7 +546,8 @@ export function checkTest(sim: Sim): void {
         wm +
         ' s. ' +
         (q > 0
-          ? q + ' arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served.'
+          ? q +
+            ' arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served.'
           : 'All arrivals got in.');
       if (why.length) finish(sim, 'fail', why.join('; ').replace(/^./, (c) => c.toUpperCase()) + '. ' + tail);
       else

@@ -54,7 +54,10 @@ export default tseslint.config(
       'no-eval': 'error',
       'no-implied-eval': 'error',
       'no-new-func': 'error',
-      '@typescript-eslint/no-unused-vars': ['error', { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true }],
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_', ignoreRestSiblings: true },
+      ],
       '@typescript-eslint/consistent-type-imports': 'error',
     },
   },
@@ -67,8 +70,14 @@ export default tseslint.config(
         {
           patterns: [
             { group: ['three', 'three/*'], message: 'Rendering libraries belong in src/rendering.' },
-            { group: ['node:*', 'fs', 'path', 'os', 'worker_threads', 'child_process'], message: 'Node APIs belong in study/.' },
-            { group: ['**/ui/**', '**/rendering/**', '**/workers/**', '**/worker/**'], message: 'The core must not depend on UI, rendering or hosting code.' },
+            {
+              group: ['node:*', 'fs', 'path', 'os', 'worker_threads', 'child_process'],
+              message: 'Node APIs belong in study/.',
+            },
+            {
+              group: ['**/ui/**', '**/rendering/**', '**/workers/**', '**/worker/**'],
+              message: 'The core must not depend on UI, rendering or hosting code.',
+            },
           ],
         },
       ],

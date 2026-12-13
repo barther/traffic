@@ -7,6 +7,15 @@
     "allowJs": true,
     "checkJs": false
   },
-  "include": ["study/**/*.ts", "scripts/**/*.ts", "tests/**/*.ts", "tests/**/*.mjs", "src/**/*.ts", "data/**/*.json", "*.config.ts", "vite.config.ts"],
+  "include": [
+    "study/**/*.ts",
+    "scripts/**/*.ts",
+    "tests/**/*.ts",
+    "tests/**/*.mjs",
+    "src/**/*.ts",
+    "data/**/*.json",
+    "*.config.ts",
+    "vite.config.ts"
+  ],
   "exclude": ["src/workers/**", "tests/browser/**"]
 }

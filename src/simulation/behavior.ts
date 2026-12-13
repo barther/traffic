@@ -169,7 +169,11 @@ export function stopHold(sim: Sim, v: Vehicle): boolean {
   v.headT = (v.headT || 0) + K.dt;
   if (v.turn === 'L' && v.headT >= 60) {
     v.turn = 'R';
-    log(sim, 'A Temple Street driver gave up on the left turn after a minute at the stop sign and turned right.', 'warn');
+    log(
+      sim,
+      'A Temple Street driver gave up on the left turn after a minute at the stop sign and turned right.',
+      'warn',
+    );
   }
   return templeBlocked(sim, v, false);
 }
@@ -180,7 +184,14 @@ export function courtesy(sim: Sim): boolean {
   const K = sim.K;
   for (let i = 0; i < S.veh.length; i++) {
     const o = S.veh[i];
-    if (o.path === 'TL' && o.turn !== 'R' && o.stopDone && o.stopped >= 20 && o.x <= K.tStop + 0.05 && K.tStop - o.x < 1)
+    if (
+      o.path === 'TL' &&
+      o.turn !== 'R' &&
+      o.stopDone &&
+      o.stopped >= 20 &&
+      o.x <= K.tStop + 0.05 &&
+      K.tStop - o.x < 1
+    )
       return !templeBlocked(sim, o, true);
   }
   return false;
@@ -303,9 +314,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     if (v.x <= K.tStop + 0.2) {
       room = rt || !sb || sr - T.gap - T.len >= K.tlMerge + 1 || sb.v > 3;
       if (
-        (st4
-          ? sigStop(H.TL, K.tStop, v) || (hold(sim, v, K.tStop) && !exitRoom(sim, v, 'S'))
-          : stopHold(sim, v)) ||
+        (st4 ? sigStop(H.TL, K.tStop, v) || (hold(sim, v, K.tStop) && !exitRoom(sim, v, 'S')) : stopHold(sim, v)) ||
         !room
       )
         cap(K.tStop);

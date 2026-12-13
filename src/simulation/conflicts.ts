@@ -39,7 +39,12 @@ export function arrowFoul(sim: Sim, k: 'NLA' | 'ML'): boolean {
       if (p === 'SB' && f !== 'ER' && f !== 'WL') return true;
     } else {
       if ((p === 'EB0' || p === 'WB0') && f !== 'NR' && f !== 'SR') return true;
-      if ((p === 'SB' && f !== 'ER' && f !== 'WL') || (p === 'NB' && f !== 'EL' && f !== 'WR') || p === 'SL' || p === 'NL')
+      if (
+        (p === 'SB' && f !== 'ER' && f !== 'WL') ||
+        (p === 'NB' && f !== 'EL' && f !== 'WR') ||
+        p === 'SL' ||
+        p === 'NL'
+      )
         return true;
     }
   }

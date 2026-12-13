@@ -73,8 +73,7 @@ export function updatePreempt(sim: Sim): void {
       S.mainNeed = K.mainMin;
       S.ph = 'MAIN';
       S.st4 = S.stage === 4 ? 'CLR' : 'MAIN';
-      S.next4 =
-        S.temSince != null && (S.swSince == null || S.temSince < S.swSince) ? 'TEMPLE' : 'SW';
+      S.next4 = S.temSince != null && (S.swSince == null || S.temSince < S.swSince) ? 'TEMPLE' : 'SW';
       S.cyc = {};
       S.stSince = t;
       log(sim, 'Crossing clear. Gates rising, normal operation resumes.', 'ok');

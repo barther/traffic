@@ -38,9 +38,15 @@ export function reason(sim: Sim): { tone: StatusTone; text: string } {
         text: 'Sweetwater has the whole intersection. One green carries traffic past Temple, over the tracks and through US 78.',
       };
     if (S.st4 === 'TEMPLE')
-      return { tone: 'ok', text: 'Temple Street has the intersection. Left turns run through to US 78 without stopping.' };
+      return {
+        tone: 'ok',
+        text: 'Temple Street has the intersection. Left turns run through to US 78 without stopping.',
+      };
     if (S.st4 === 'CLR')
-      return { tone: 'idle', text: 'All red. Nothing else is released until the zone between Temple and US 78 is empty.' };
+      return {
+        tone: 'idle',
+        text: 'All red. Nothing else is released until the zone between Temple and US 78 is empty.',
+      };
     if (waiting && S.flags.blocked)
       return {
         tone: 'warn',

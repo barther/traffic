@@ -3,15 +3,7 @@
 // interlocks. (Legacy mainDone, setPh, ctl13, go, leaveMain, ctl4.)
 import { clearFor } from './clearance.ts';
 import { log } from '../simulation/state.ts';
-import {
-  occ,
-  sbWaiting,
-  standing,
-  whereOf,
-  zoneMoving,
-  zoneOcc,
-  zoneSouthBusy,
-} from '../simulation/occupancy.ts';
+import { occ, sbWaiting, standing, whereOf, zoneMoving, zoneOcc, zoneSouthBusy } from '../simulation/occupancy.ts';
 import type { Calls, Sim, Wants } from '../simulation/types.ts';
 
 /** US 78 keeps its green from the minimum up to the maximum for as long as vehicles keep arriving over its stop-line detectors. */
