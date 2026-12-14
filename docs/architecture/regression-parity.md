@@ -28,6 +28,14 @@ results in `tests/regression/baselines/legacy/`:
 The canonical state serializer (`tests/regression/support/state-digest.mjs`) writes every number with its shortest
 round-trip text and sorts keys, so two states match only if every number is bit-identical.
 
+A behaviour version later than 1.0.0 has no legacy reference, so its baselines are its own results, captured
+deliberately once when it is released: `scripts/regression/capture-version-baselines.ts <version>` re-runs the same
+83 study runs, 4 replicated sets and whole scorecard on that version and writes `tests/regression/baselines/<version>/`
+(with a manifest that records the version and its corrections). Version 2.0.0's are in
+`tests/regression/baselines/2.0.0/`. The scripted page sessions (`traces.json`) are not re-captured: they drive the
+legacy page, and the page behaviours 2.0.0 changes have their own criteria (`tests/unit/page-controls.test.ts`,
+`tests/browser/`).
+
 ## Tests
 
 `npm run test:regression` re-executes all of it on the migrated engine and requires identical JSON. Every migrated
@@ -36,7 +44,9 @@ that compares the page with the legacy page (`?simulation=1.0.0`), so the suite 
 engine whatever the default version is. The suite covers traces, scorecard, runs (four shards), sets, Webster, grid,
 the archived ranking, plus a live differential test that runs new configurations (other seeds, loads, profiles, events
 and geometry options) on both engines side by side and compares the full state every 50 steps. `tests/regression/known-defects.test.ts` demonstrates the preserved defects
-on both engines.
+on both engines. `version-baselines.test.ts` and `version-runs-*.test.ts` re-run each later version's captured
+baselines on that version and require identical JSON, so a change to what 2.0.0 computes fails as a change to 1.0.0
+does.
 
 ## Verified results
 
