@@ -16,6 +16,8 @@ export const CORRECTIONS = {
     'With the upstream detection failed, the unified signal releases Sweetwater after US 78 only through the timed clearance (K.faultClear), counted as unverified, never straight from US 78.',
   'KI-29':
     'The unified signal looks for a northbound vehicle standing in the clear zone at every step and raises the alarm for it, not only in the clearance state when Temple Street is next; southbound vehicles reach the alarm as before.',
+  'KI-30':
+    "The scorecard's stalled-vehicle test passes only once both vehicles that waited behind the stall, the southbound vehicle and the Temple Street left turn, have been served.",
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -23,7 +25,7 @@ export type CorrectionId = keyof typeof CORRECTIONS;
 /** The behaviour versions the engine can run, each with the corrections it applies. */
 export const SIMULATION_VERSIONS = {
   '1.0.0': [] as CorrectionId[],
-  '2.0.0': ['KI-27', 'KI-28', 'KI-29'] as CorrectionId[],
+  '2.0.0': ['KI-27', 'KI-28', 'KI-29', 'KI-30'] as CorrectionId[],
 } as const;
 
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;

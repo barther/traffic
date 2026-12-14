@@ -433,6 +433,14 @@ the stall has cleared and `vA` has been served, and its note says "the waiting t
 not check `vT`: at stage 4 the test passes at 161.8 s with `vT` still waiting. `tests/safety/model-checks.test.ts`
 demonstrates it. Requiring both vehicles would change a scorecard verdict and belongs in its own reviewed change.
 
+**Corrected in 2.0.0** (`zone-stall` in `src/simulation/scorecard.ts`). The test passes only once the stall has
+cleared and both waiting vehicles, `vA` and `vT`, have been served; otherwise it fails as before after 150 s. The
+criterion in `tests/safety/model-checks.test.ts` passes on 2.0.0 and still fails on 1.0.0.
+
+Measured effect, against 2.0.0 with KI-27 to KI-29: at stage 4 the test still passes with the same note, at 172.6 s
+with both vehicles served instead of at 161.8 s with `vT` still waiting. The test applies only at stage 4, so the
+other 271 scorecard cells are identical. No study uses the scorecard, so no study result changes.
+
 ## KI-31: recovery after a train that is followed by another
 
 The study measures recovery as the time from the gates rising until the number of vehicles waiting is back to what it
@@ -487,3 +495,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 2.0.0 (in development) | The tracks are checked at every step while a train is at the crossing; a vehicle there only in the 0.4 s before arrival is counted (`trackMargin`), not a strike.                     | KI-27  |
 | 2.0.0 (in development) | Under detector failure the unified signal releases Sweetwater after US 78 only through the timed, counted clearance.                                                                  | KI-28  |
 | 2.0.0 (in development) | The unified signal raises the zone alarm for a northbound vehicle standing in the zone at any time, not only when Temple Street is next.                                              | KI-29  |
+| 2.0.0 (in development) | The scorecard's stalled-vehicle test passes only once both vehicles waiting behind the stall have been served.                                                                        | KI-30  |

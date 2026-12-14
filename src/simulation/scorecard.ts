@@ -490,7 +490,9 @@ export function checkTest(sim: Sim): void {
       if (H.M.s === 'G') T.main = true;
     } else if (T.freed != null && !inside) {
       if (!T.held) finish(sim, 'fail', 'The standing vehicle was never reported.');
-      else if (T.vA && T.vA.done)
+      // KI-30 (versions that correct it): both vehicles that waited behind the stall must have been served, the
+      // southbound one and the Temple Street left turn; the legacy test checked only the southbound one.
+      else if (T.vA && T.vA.done && (!sim.B.has('KI-30') || (T.vT && T.vT.done)))
         finish(
           sim,
           T.main ? 'pass' : 'fail',
