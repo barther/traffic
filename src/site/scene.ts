@@ -182,13 +182,32 @@ function paintRoadway(
       head(side * 0.6, 0.7, side < 0 ? Math.PI / 2 : -Math.PI / 2);
     };
     if (sym.type === 'rxr') {
+      // The railroad crossing symbol: an X the length of a car with an R either side of it, elongated along the
+      // lane so that it reads from a driver's eye, and a transverse line before and after.
       ctx.lineWidth = 0.4;
       ctx.beginPath();
-      ctx.moveTo(-1.2, -3);
-      ctx.lineTo(1.2, 3);
-      ctx.moveTo(1.2, -3);
-      ctx.lineTo(-1.2, 3);
+      ctx.moveTo(-1.2, -3.05);
+      ctx.lineTo(1.2, 3.05);
+      ctx.moveTo(1.2, -3.05);
+      ctx.lineTo(-1.2, 3.05);
       ctx.stroke();
+      ctx.lineWidth = 0.16;
+      ctx.lineJoin = 'round';
+      for (const x0 of [-1.22, 0.74]) {
+        // An R 0.48 m wide and 1.8 m long: stem, bowl, leg. +y is away from the driver, the top of the letter.
+        ctx.beginPath();
+        ctx.moveTo(x0, -0.9);
+        ctx.lineTo(x0, 0.9);
+        ctx.lineTo(x0 + 0.34, 0.9);
+        ctx.quadraticCurveTo(x0 + 0.5, 0.9, x0 + 0.5, 0.5);
+        ctx.quadraticCurveTo(x0 + 0.5, 0.1, x0 + 0.34, 0.1);
+        ctx.lineTo(x0, 0.1);
+        ctx.moveTo(x0 + 0.26, 0.1);
+        ctx.lineTo(x0 + 0.5, -0.9);
+        ctx.stroke();
+      }
+      ctx.fillRect(-1.3, -4.6, 2.6, 0.6);
+      ctx.fillRect(-1.3, 4.0, 2.6, 0.6);
     } else if (sym.type.startsWith('arrow')) {
       if (sym.type.includes('through')) {
         shaft();

@@ -56,6 +56,11 @@ export interface LaneSpec {
   b: number[][];
   /** Station of the stop line, for a lane that ends at one. */
   stop?: number;
+  /**
+   * Where a single file of vehicles keeps to, when the lane's pavement is wider than one lane and nothing is painted:
+   * [station, offset] pairs like the edges. Pavement beyond it is room a driver may or may not use; it is not a lane.
+   */
+  markedEdge?: number[][];
   /** Width of the stop bar along the lane, metres. */
   stopBarWidth?: number;
   /** Lines painted along edge a and edge b; defaults follow from the neighbours when absent. */

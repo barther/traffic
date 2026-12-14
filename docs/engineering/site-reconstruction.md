@@ -82,7 +82,8 @@ description, so that moving a stop bar in the data moves it everywhere.
 - **Northbound Sweetwater** widens from one lane into a left-turn lane and a through/right lane, with **staggered
   stop bars** 2.45 m apart.
 - **Southbound Sweetwater is one marked lane over the crossing**, which flares between the track and US 78 to a stop
-  bar 6.9 m long with no lane line. Whether two vehicles stand abreast there is unresolved.
+  bar 6.9 m long with no lane line. It is modelled as one lane with that pavement, not as a lane and a turn pocket.
+  Drivers standing two abreast in the flare is behaviour, to be an option of the simulation and measured as one.
 - Southbound traffic meets **three transverse bars**: north of Temple Street, at the track, and at US 78. Northbound
   traffic has a bar before the track, in an unmarked throat 5.5 m wide.
 - **Temple Street** is two lanes with a centre line and one approach lane ending at a stop bar; its south return runs
@@ -166,9 +167,12 @@ on the same surface.
 The eight observed trains are in `data/scenarios/train-observations.json`, each kept whole: direction, speed, car count
 and length are never separated or altered (`src/simulation/train-observations.ts`). A draw selects a complete
 observation, with configurable weights; when a train comes is a separate input, and no timetable is inferred. A
-consist is made up with exactly the observed car count and length from typical equipment lengths. Two observations
-(41 cars in 7,194 ft and 52 cars in 7,399 ft) average 170 ft and 138 ft a car, longer than any single car; they are
-flagged for review, made up with articulated intermodal cars, and not changed. Occupancy of the crossing is length
+consist is made up with exactly the reported car count and the observed length from typical equipment lengths, and
+the reported count is kept apart from the physical platforms: two trains (41 cars in 7,194 ft and 52 cars in 7,399 ft)
+average 170 ft and 138 ft per reported car, which is what articulated intermodal equipment gives when each
+articulated car is reported as one (a five-unit well car is about 265 ft). They are made up with such cars. The actual
+composition of every observed train, the locomotive count included, is unknown and is not presented as known.
+Occupancy of the crossing is length
 plus crossing width over speed: about 1 minute for the fastest, over 5 minutes for the slowest. The engine does not
 draw from the observations yet.
 

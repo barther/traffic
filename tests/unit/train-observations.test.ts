@@ -72,25 +72,35 @@ describe('train observations', () => {
     }
   });
 
-  it('where single cars can make the train up, every car is within 3% of its type', () => {
+  it('where the reported cars are of single-car length, every car is within 3% of its type', () => {
     for (const o of TRAIN_OBSERVATIONS) {
       const c = buildConsist(o);
-      if (c.flags.length) continue;
+      if (c.articulatedCars) continue;
+      expect(c.platforms, o.id).toBe(o.cars);
       for (const u of c.units)
         expect(Math.abs(u.length / EQUIPMENT[u.type] - 1), `${o.id} ${u.type}`).toBeLessThan(0.03);
     }
   });
 
-  it('flags the two observations whose cars average longer than any single car, and alters neither', () => {
-    const flagged = TRAIN_OBSERVATIONS.filter((o) => buildConsist(o).flags.length > 0);
-    expect(flagged.map((o) => o.id)).toEqual(['T4', 'T6']);
-    for (const o of flagged) {
+  it('keeps reported cars apart from platforms: two observations are made up with articulated equipment', () => {
+    // 41 cars in 7,194 ft and 52 cars in 7,399 ft average 170 and 138 ft a reported car: longer than a single car and
+    // ordinary for articulated intermodal cars (a five-unit well car is about 265 ft) reported as one car each.
+    const articulated = TRAIN_OBSERVATIONS.filter((o) => buildConsist(o).articulatedCars > 0);
+    expect(articulated.map((o) => o.id)).toEqual(['T4', 'T6']);
+    for (const o of TRAIN_OBSERVATIONS) {
       const c = buildConsist(o);
-      expect(c.meanCarLength).toBeGreaterThan(LONGEST_SINGLE_CAR);
-      expect(c.flags[0]).toMatch(/longer than any single car/);
-      expect(c.flags[0]).toMatch(/needs review/);
-      expect([c.observation.cars, c.observation.lengthFt]).toEqual([o.cars, o.lengthFt]);
-      expect(c.units.some((u) => u.type.startsWith('well-'))).toBe(true);
+      // The observation is preserved, and the reported count is never replaced by a platform count.
+      expect([c.observation.cars, c.observation.lengthFt, c.reportedCars]).toEqual([o.cars, o.lengthFt, o.cars]);
+      expect(c.platforms).toBeGreaterThanOrEqual(c.reportedCars);
+      expect(c.platforms > c.reportedCars).toBe(c.articulatedCars > 0);
+      expect(c.interpretation).toMatch(/the actual composition is unknown/);
+      // No observation is called impossible, inconsistent or in need of correction.
+      expect(c.interpretation).not.toMatch(/impossible|inconsistent|needs review|error/i);
+      expect(c).not.toHaveProperty('flags');
+    }
+    for (const o of articulated) {
+      expect(buildConsist(o).meanCarLength).toBeGreaterThan(LONGEST_SINGLE_CAR);
+      expect(buildConsist(o).interpretation).toMatch(/articulated multi-platform equipment/);
     }
   });
 

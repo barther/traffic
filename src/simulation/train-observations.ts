@@ -4,8 +4,10 @@
 //
 // Three rules hold throughout. An observation is used whole: its direction, speed, car count and length stay
 // together, and nothing here changes one of them. When a train comes is not this module's business: the observations
-// carry no times, so sampling which train comes is kept apart from scheduling when one comes. And a combination that
-// ordinary single cars cannot make up is reported, never corrected.
+// carry no times, so sampling which train comes is kept apart from scheduling when one comes. And the reported car
+// count is kept apart from what it may be counting: a report of "cars" can count an articulated multi-platform car
+// (a five-unit intermodal well car is about 265 ft) as one. The observations say how many cars were reported and
+// how long the train was; they do not say what the cars were, and nothing here pretends to know.
 import observed from '../../data/scenarios/train-observations.json' with { type: 'json' };
 import equipment from '../../data/traffic/rail-equipment.json' with { type: 'json' };
 
@@ -30,7 +32,7 @@ export const EQUIPMENT: Readonly<Record<string, number>> = Object.freeze(
   Object.fromEntries(Object.entries(equipment.types).map(([k, v]) => [k, v.value])),
 );
 
-/** The longest single (not articulated) car: an observation whose cars average longer cannot be single cars. */
+/** The longest single (not articulated) car: reported cars that average longer include articulated equipment. */
 export const LONGEST_SINGLE_CAR = EQUIPMENT.autorack;
 /** The shortest car in the catalogue. */
 export const SHORTEST_CAR = EQUIPMENT['hopper-short'];
@@ -63,39 +65,49 @@ export interface Consist {
   observation: TrainObservation;
   /** Locomotives first, then cars, in order from the head of the train. */
   units: ConsistUnit[];
+  /** Locomotives in the consist: an assumption, the observations do not give it. */
   locomotives: number;
+  /** Cars as reported: equal to the observation's count. An articulated car is one of them. */
+  reportedCars: number;
+  /** Physical platforms or wells: a single car is one, a three-unit articulated car three, a five-unit five. */
+  platforms: number;
+  /** How many of the reported cars are articulated multi-platform cars in this make-up. */
+  articulatedCars: number;
   /** Total length, metres: equal to the observed length. */
   length: number;
-  /** Observed length less locomotives, divided by the observed car count, metres. */
+  /** Observed length less locomotives, divided by the reported car count, metres. */
   meanCarLength: number;
-  /** Reasons the observation could not be made up from ordinary single cars; empty when it could. */
-  flags: string[];
+  /**
+   * What the make-up rests on. The composition of an observed train is unknown; this says which equipment was used to
+   * reach the observed count and length, and why.
+   */
+  interpretation: string;
+}
+
+/** Platforms of one unit of a catalogue type. */
+export function platformsOf(type: string): number {
+  const m = /^well-(\d+)$/.exec(type);
+  return type === 'locomotive' ? 0 : m ? Number(m[1]) : 1;
 }
 
 /**
- * A consist with the observed number of cars and the observed total length. The locomotive count is an assumption
- * (two, and a third for a train longer than 2,000 m); the car types are chosen only so that count and length come out
- * as observed: the two catalogue types that bracket the mean car length, mixed in the proportion that gives it, in a
- * repeating pattern, with the last few millimetres spread over the couplers. If the mean car length is outside what
- * single cars can be, the consist uses articulated well cars (or the shortest car) and says so in `flags`.
+ * A consist with the observed number of reported cars and the observed total length. The locomotive count is an
+ * assumption (two, and a third for a train longer than 2,000 m); the car types are chosen only so that count and
+ * length come out as observed: the two catalogue types that bracket the mean length per reported car, mixed in the
+ * proportion that gives it, in a repeating pattern, with the last few millimetres spread over the couplers. Where the
+ * mean length per reported car is more than a single car can be, the report is taken to count articulated
+ * multi-platform cars as one each, which is how such equipment is commonly counted, and the consist is made up with
+ * them; the platforms are counted separately from the reported cars. The actual composition of every observed train
+ * is unknown.
  */
 export function buildConsist(o: TrainObservation): Consist {
   const length = o.lengthFt * FT;
   const locomotives = length > 2000 ? 3 : 2;
   const loco = EQUIPMENT.locomotive;
   const mean = (length - locomotives * loco) / o.cars;
-  const flags: string[] = [];
   const catalogue = Object.entries(EQUIPMENT)
     .filter(([k]) => k !== 'locomotive')
-    .sort((a, b) => a[1] - b[1]);
-  if (mean > LONGEST_SINGLE_CAR)
-    flags.push(
-      `${o.cars} cars in ${o.lengthFt} ft is ${(mean / FT).toFixed(0)} ft a car after ${locomotives} locomotives, longer than any single car (${(LONGEST_SINGLE_CAR / FT).toFixed(0)} ft): consistent only with articulated multi-unit cars counted as one, or with a count or length that needs review`,
-    );
-  if (mean < SHORTEST_CAR)
-    flags.push(
-      `${o.cars} cars in ${o.lengthFt} ft is ${(mean / FT).toFixed(0)} ft a car after ${locomotives} locomotives, shorter than the shortest car in the catalogue (${(SHORTEST_CAR / FT).toFixed(0)} ft): the count or the length needs review`,
-    );
+    .sort((x, y) => x[1] - y[1]);
   // The two types that bracket the mean (or the nearest one, at either end of the catalogue).
   let lo = catalogue[0];
   let hi = catalogue[catalogue.length - 1];
@@ -124,7 +136,22 @@ export function buildConsist(o: TrainObservation): Consist {
   const each = (length - made) / o.cars;
   for (const c of cars) c.length += each;
   const units = [...Array.from({ length: locomotives }, () => ({ type: 'locomotive', length: loco })), ...cars];
-  return { observation: o, units, locomotives, length, meanCarLength: mean, flags };
+  const articulatedCars = cars.filter((c) => platformsOf(c.type) > 1).length;
+  const interpretation =
+    mean > LONGEST_SINGLE_CAR
+      ? `${o.cars} reported cars in ${o.lengthFt} ft is ${(mean / FT).toFixed(0)} ft a car after ${locomotives} assumed locomotives: more than a single car, as expected of a train of articulated multi-platform equipment where each articulated car is reported as one. Made up with ${articulatedCars} articulated cars; the actual composition is unknown.`
+      : `${o.cars} reported cars in ${o.lengthFt} ft is ${(mean / FT).toFixed(0)} ft a car after ${locomotives} assumed locomotives, within the range of single cars. Made up of single cars; the actual composition is unknown.`;
+  return {
+    observation: o,
+    units,
+    locomotives,
+    reportedCars: o.cars,
+    platforms: cars.reduce((n, c) => n + platformsOf(c.type), 0),
+    articulatedCars,
+    length,
+    meanCarLength: mean,
+    interpretation,
+  };
 }
 
 /**

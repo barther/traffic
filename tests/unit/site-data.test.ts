@@ -183,7 +183,8 @@ describe('site data: the roadway', () => {
       expect(stop, lane.spec.id).toBeLessThanOrEqual(lane.to);
       const w = width(lane.spec, stop);
       expect(w, `${lane.spec.id} width at its stop line`).toBeGreaterThan(2.4);
-      expect(w, `${lane.spec.id} width at its stop line`).toBeLessThan(6);
+      // A lane is entered with its actual pavement: the one southbound lane flares to 6.9 m at its US 78 stop bar.
+      expect(w, `${lane.spec.id} width at its stop line`).toBeLessThan(7.5);
     }
   });
 
@@ -199,6 +200,13 @@ describe('site data: the roadway', () => {
       expect(L.taper!, lane.spec.id).toBeGreaterThan(0);
       expect(L.opening, lane.spec.id).toBeGreaterThan(L.fullWidth!);
     }
+  });
+
+  it('southbound Sweetwater reaches US 78 as one lane, with its flare as pavement and not as a second lane', () => {
+    const sb = r.lanes.filter((l) => l.leg === 'sweetwater-crossing' && l.spec.travel === -1 && l.spec.stop === 334.6);
+    expect(sb.map((l) => l.spec.id)).toEqual(['sww-x-sb-us78']);
+    expect(width(sb[0].spec, 334.6)).toBeGreaterThan(6.5);
+    expect(sb[0].spec.provenance.note).toMatch(/not a lane/);
   });
 
   it('everything lies inside the site extent', () => {

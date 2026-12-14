@@ -1,7 +1,7 @@
 {
   "id": "train-observations",
   "version": "1.0.0",
-  "description": "Eight trains observed at crossing 726570V by the requester, in the order supplied. Each row is one observed train: its direction, speed, car count and total length together; the rows are never taken apart. No dates, times or headways were supplied, so the observations say nothing about how often trains come or when: arrival scheduling is a separate input. Whether the car count includes locomotives and whether the length includes them was not stated.",
+  "description": "Eight trains observed at crossing 726570V by the requester, in the order supplied. Each row is one observed train: its direction, speed, car count and total length together; the rows are never taken apart. No dates, times or headways were supplied, so the observations say nothing about how often trains come or when: arrival scheduling is a separate input. The car count is as reported: whether it includes locomotives, whether the length does, and whether an articulated multi-platform car (a five-unit intermodal well car is about 265 ft) was counted as one car, were not stated. Two of the trains (41 cars in 7,194 ft, 52 cars in 7,399 ft) are of the length per reported car that articulated intermodal equipment gives; all eight are plausible trains and none is altered.",
   "basis": "reported",
   "sources": ["requester-train-observations"],
   "units": { "speed": "mph", "length": "ft" },
