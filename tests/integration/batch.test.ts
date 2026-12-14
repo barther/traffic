@@ -386,6 +386,8 @@ describe('publish refuses rows that are not the batch output, and reserved ids',
   });
 
   it('a batch on a simulation version still in development is refused, even with --allow-dirty', () => {
+    // No version is in development once 2.0.0 is released (tests/unit/version.test.ts); the check runs again for the
+    // next version that is.
     for (const v of IN_DEVELOPMENT) {
       const dir = copyOfA(`dev-${v}`);
       editManifest(dir, (m) => (m.simulationVersion = v));

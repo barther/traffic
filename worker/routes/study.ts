@@ -6,7 +6,6 @@ import volumes from '../../data/traffic/gdot-design-hour-volumes.json' with { ty
 import trucks from '../../data/traffic/gdot-truck-percentages.json' with { type: 'json' };
 import bestPlans from '../../data/timing/best-plans.json' with { type: 'json' };
 import sources from '../../data/reference/sources.json' with { type: 'json' };
-import { SIMULATION_VERSION } from '../../src/simulation/version.ts';
 import { DATASETS, INDEX, findDataset, type PublishedDataset } from '../data/published.ts';
 import { ApiError } from '../middleware/errors.ts';
 import { json } from '../middleware/headers.ts';
@@ -123,7 +122,9 @@ export const summary: Handler = ({ request }) => {
   return json(
     request,
     {
-      simulationVersion: SIMULATION_VERSION,
+      // The version that produced the rows served here (the published baseline), not the engine's current default:
+      // the results published under 1.0.0 stay as published after a later version is released.
+      simulationVersion: DATASETS.baseline?.provenance.simulationVersion ?? null,
       notice: `${INDEX_NOTICE} ${SUMMARY_ZONE_NOTICE}`,
       criteria: {
         leadVehicleWaitSeconds: CRITERION_LEAD_S,

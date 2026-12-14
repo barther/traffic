@@ -1,0 +1,1129 @@
+{
+ "recall": 5,
+ "matrix": {
+  "1": {
+   "lone-car": {
+    "status": "fail",
+    "note": "No green after 90 s. No request ever reached the controller."
+   },
+   "lone-moto": {
+    "status": "fail",
+    "note": "No green after 90 s. No request ever reached the controller."
+   },
+   "lone-bus": {
+    "status": "fail",
+    "note": "No green after 90 s. No request ever reached the controller."
+   },
+   "blocked": {
+    "status": "fail",
+    "note": "2 vehicles stopped on the tracks. The signal kept releasing traffic toward an exit with no room."
+   },
+   "train": {
+    "status": "fail",
+    "note": "The train cleared safely, but the waiting vehicle had no green 90 s after the gates rose."
+   },
+   "fault": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "temple": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "both": {
+    "status": "pass",
+    "note": "Southbound and both Temple turns were all served. The longest wait among them was 48 s."
+   },
+   "arrow-lead": {
+    "status": "pass",
+    "note": "The first vehicle left on the flashing yellow arrow 1.9 s after the southbound signal turned red, once the last southbound vehicle was through, and before the green arrow came up."
+   },
+   "arrow-queue": {
+    "status": "pass",
+    "note": "Starts after the green arrow: 1.4 s, 2.4 s, 3.7 s, 5.0 s. Average spacing at the stop line 2.6 s."
+   },
+   "arrow-clearing": {
+    "status": "pass",
+    "note": "Both green arrows stayed dark until the opposing traffic had physically left the intersection, the slow bus included. All four left turns were served."
+   },
+   "turn-blocked": {
+    "status": "pass",
+    "note": "No vehicle stood in the intersection. 0 turning vehicles were held at the stop line until the exit had room, then all 8 were served."
+   },
+   "zone-stall": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "fault-clear": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "heavy": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 92 s for a green. Longest total delay 441 s. 170 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   },
+   "heavy-trains": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 112 s for a green. Longest total delay 737 s. 346 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   }
+  },
+  "2": {
+   "lone-car": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-moto": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-bus": {
+    "status": "fail",
+    "note": "The vehicle was released, then had to stop between the tracks and US 78 because the green ended before it cleared."
+   },
+   "blocked": {
+    "status": "fail",
+    "note": "2 vehicles stopped on the tracks. The signal kept releasing traffic toward an exit with no room."
+   },
+   "train": {
+    "status": "pass",
+    "note": "Held clear while the train passed with no conflicting green, then served 11 s after the gates rose."
+   },
+   "fault": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "temple": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "both": {
+    "status": "pass",
+    "note": "Southbound and both Temple turns were all served. The longest wait among them was 48 s."
+   },
+   "arrow-lead": {
+    "status": "pass",
+    "note": "The first vehicle left on the flashing yellow arrow 2.0 s after the southbound signal turned red, once the last southbound vehicle was through, and before the green arrow came up."
+   },
+   "arrow-queue": {
+    "status": "pass",
+    "note": "Starts after the green arrow: 1.5 s, 2.6 s, 3.8 s, 5.1 s. Average spacing at the stop line 2.6 s."
+   },
+   "arrow-clearing": {
+    "status": "pass",
+    "note": "Both green arrows stayed dark until the opposing traffic had physically left the intersection, the slow bus included. All four left turns were served."
+   },
+   "turn-blocked": {
+    "status": "pass",
+    "note": "No vehicle stood in the intersection. 1 turning vehicle was held at the stop line until the exit had room, then all 8 were served."
+   },
+   "zone-stall": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "fault-clear": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "heavy": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 92 s for a green. Longest total delay 441 s. 170 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   },
+   "heavy-trains": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 112 s for a green. Longest total delay 737 s. 346 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   }
+  },
+  "3": {
+   "lone-car": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-moto": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-bus": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "blocked": {
+    "status": "fail",
+    "note": "2 vehicles stopped on the tracks. The signal kept releasing traffic toward an exit with no room."
+   },
+   "train": {
+    "status": "pass",
+    "note": "Held clear while the train passed with no conflicting green, then served 11 s after the gates rose."
+   },
+   "fault": {
+    "status": "pass",
+    "note": "Alarm raised and fallback recall took over. Served after 19 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "temple": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "both": {
+    "status": "pass",
+    "note": "Southbound and both Temple turns were all served. The longest wait among them was 29 s."
+   },
+   "arrow-lead": {
+    "status": "pass",
+    "note": "The first vehicle left on the flashing yellow arrow 2.0 s after the southbound signal turned red, once the last southbound vehicle was through, and before the green arrow came up."
+   },
+   "arrow-queue": {
+    "status": "pass",
+    "note": "Starts after the green arrow: 1.4 s, 2.4 s, 3.7 s, 5.0 s. Average spacing at the stop line 2.6 s."
+   },
+   "arrow-clearing": {
+    "status": "pass",
+    "note": "Both green arrows stayed dark until the opposing traffic had physically left the intersection, the slow bus included. All four left turns were served."
+   },
+   "turn-blocked": {
+    "status": "pass",
+    "note": "No vehicle stood in the intersection. 0 turning vehicles were held at the stop line until the exit had room, then all 8 were served."
+   },
+   "zone-stall": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "fault-clear": {
+    "status": "pass",
+    "note": "Alarm raised. Fallback recall served the approach."
+   },
+   "heavy": {
+    "status": "fail",
+    "note": "1 vehicle stopped on the tracks. Longest total delay 446 s. 170 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   },
+   "heavy-trains": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 112 s for a green. Longest total delay 685 s. 343 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   }
+  },
+  "4": {
+   "lone-car": {
+    "status": "pass",
+    "note": "Served after 29 s stopped, with no second vehicle and no entry onto the tracks. Nothing stood inside the clear zone."
+   },
+   "lone-moto": {
+    "status": "pass",
+    "note": "Served after 29 s stopped, with no second vehicle and no entry onto the tracks. Nothing stood inside the clear zone."
+   },
+   "lone-bus": {
+    "status": "pass",
+    "note": "Served after 29 s stopped, with no second vehicle and no entry onto the tracks. Nothing stood inside the clear zone."
+   },
+   "blocked": {
+    "status": "pass",
+    "note": "No vehicle stopped on the tracks. The southbound green was withheld north of Temple while the exit was blocked."
+   },
+   "train": {
+    "status": "pass",
+    "note": "Held clear while the train passed with no conflicting green, then served 13 s after the gates rose."
+   },
+   "fault": {
+    "status": "pass",
+    "note": "Alarm raised and fallback recall took over. Served after 32 s stopped, with no second vehicle and no entry onto the tracks. Nothing stood inside the clear zone."
+   },
+   "temple": {
+    "status": "pass",
+    "note": "The left turn ran on a protected green past the tracks and through US 78 without stopping. The right turn was served without waiting on the left."
+   },
+   "both": {
+    "status": "pass",
+    "note": "Southbound and both Temple turns were all served. The longest wait among them was 38 s."
+   },
+   "arrow-lead": {
+    "status": "pass",
+    "note": "The first vehicle moved 1.7 s after the green arrow and crossed its stop line at 2.2 s. The arrow came up 5.9 s after the southbound yellow began, once southbound traffic had cleared."
+   },
+   "arrow-queue": {
+    "status": "pass",
+    "note": "Starts after the green arrow: 1.4 s, 2.4 s, 3.7 s, 5.0 s. Average spacing at the stop line 2.6 s."
+   },
+   "arrow-clearing": {
+    "status": "pass",
+    "note": "Both green arrows stayed dark until the opposing traffic had physically left the intersection, the slow bus included. All four left turns were served."
+   },
+   "turn-blocked": {
+    "status": "pass",
+    "note": "No vehicle stood in the intersection. 3 turning vehicles were held at the stop line until the exit had room, then all 10 were served."
+   },
+   "zone-stall": {
+    "status": "pass",
+    "note": "The controller reported a vehicle standing between Temple Street and the tracks, locked out Sweetwater and Temple, and kept US 78 running because its own conflict area was empty. When the vehicle moved, US 78 was stopped to let it out, and the waiting traffic was served afterwards."
+   },
+   "fault-clear": {
+    "status": "pass",
+    "note": "Alarm raised. The zone was cleared on a fixed 16 s timer because its north end could no longer be seen; every vehicle in this run was out before anything else was released. A vehicle stalled there would not be detected in this mode."
+   },
+   "heavy": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 109 s for a green. Longest total delay 315 s. 160 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   },
+   "heavy-trains": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 right waited 180 s for a green. Longest total delay 640 s. 352 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   }
+  }
+ },
+ "stage2ByRecall": {
+  "4": {
+   "lone-car": {
+    "status": "fail",
+    "note": "The vehicle was released, then had to stop between the tracks and US 78 because the green ended before it cleared."
+   },
+   "lone-moto": {
+    "status": "fail",
+    "note": "The vehicle was released, then had to stop between the tracks and US 78 because the green ended before it cleared."
+   },
+   "lone-bus": {
+    "status": "fail",
+    "note": "The vehicle was released, then had to stop between the tracks and US 78 because the green ended before it cleared."
+   },
+   "blocked": {
+    "status": "fail",
+    "note": "2 vehicles stopped on the tracks. The signal kept releasing traffic toward an exit with no room."
+   },
+   "train": {
+    "status": "fail",
+    "note": "Released after the train, then had to stop between the tracks and US 78."
+   },
+   "fault": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "temple": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "both": {
+    "status": "pass",
+    "note": "Southbound and both Temple turns were all served. The longest wait among them was 48 s."
+   },
+   "arrow-lead": {
+    "status": "pass",
+    "note": "The first vehicle left on the flashing yellow arrow 1.8 s after the southbound signal turned red, once the last southbound vehicle was through, and before the green arrow came up."
+   },
+   "arrow-queue": {
+    "status": "pass",
+    "note": "Starts after the green arrow: 1.3 s, 2.3 s, 3.5 s, 4.8 s. Average spacing at the stop line 2.6 s."
+   },
+   "arrow-clearing": {
+    "status": "pass",
+    "note": "Both green arrows stayed dark until the opposing traffic had physically left the intersection, the slow bus included. All four left turns were served."
+   },
+   "turn-blocked": {
+    "status": "pass",
+    "note": "No vehicle stood in the intersection. 1 turning vehicle was held at the stop line until the exit had room, then all 8 were served."
+   },
+   "zone-stall": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "fault-clear": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "heavy": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 92 s for a green. Longest total delay 441 s. 170 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   },
+   "heavy-trains": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 112 s for a green. Longest total delay 737 s. 346 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   }
+  },
+  "5": {
+   "lone-car": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-moto": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-bus": {
+    "status": "fail",
+    "note": "The vehicle was released, then had to stop between the tracks and US 78 because the green ended before it cleared."
+   },
+   "blocked": {
+    "status": "fail",
+    "note": "2 vehicles stopped on the tracks. The signal kept releasing traffic toward an exit with no room."
+   },
+   "train": {
+    "status": "pass",
+    "note": "Held clear while the train passed with no conflicting green, then served 11 s after the gates rose."
+   },
+   "fault": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "temple": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "both": {
+    "status": "pass",
+    "note": "Southbound and both Temple turns were all served. The longest wait among them was 48 s."
+   },
+   "arrow-lead": {
+    "status": "pass",
+    "note": "The first vehicle left on the flashing yellow arrow 2.0 s after the southbound signal turned red, once the last southbound vehicle was through, and before the green arrow came up."
+   },
+   "arrow-queue": {
+    "status": "pass",
+    "note": "Starts after the green arrow: 1.5 s, 2.6 s, 3.8 s, 5.1 s. Average spacing at the stop line 2.6 s."
+   },
+   "arrow-clearing": {
+    "status": "pass",
+    "note": "Both green arrows stayed dark until the opposing traffic had physically left the intersection, the slow bus included. All four left turns were served."
+   },
+   "turn-blocked": {
+    "status": "pass",
+    "note": "No vehicle stood in the intersection. 1 turning vehicle was held at the stop line until the exit had room, then all 8 were served."
+   },
+   "zone-stall": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "fault-clear": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "heavy": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 92 s for a green. Longest total delay 441 s. 170 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   },
+   "heavy-trains": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 112 s for a green. Longest total delay 737 s. 346 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   }
+  },
+  "6": {
+   "lone-car": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-moto": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-bus": {
+    "status": "fail",
+    "note": "The vehicle was released, then had to stop between the tracks and US 78 because the green ended before it cleared."
+   },
+   "blocked": {
+    "status": "fail",
+    "note": "2 vehicles stopped on the tracks. The signal kept releasing traffic toward an exit with no room."
+   },
+   "train": {
+    "status": "pass",
+    "note": "Held clear while the train passed with no conflicting green, then served 11 s after the gates rose."
+   },
+   "fault": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "temple": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "both": {
+    "status": "pass",
+    "note": "Southbound and both Temple turns were all served. The longest wait among them was 48 s."
+   },
+   "arrow-lead": {
+    "status": "pass",
+    "note": "The first vehicle left on the flashing yellow arrow 2.0 s after the southbound signal turned red, once the last southbound vehicle was through, and before the green arrow came up."
+   },
+   "arrow-queue": {
+    "status": "pass",
+    "note": "Starts after the green arrow: 1.5 s, 2.6 s, 3.8 s, 5.2 s. Average spacing at the stop line 2.6 s."
+   },
+   "arrow-clearing": {
+    "status": "pass",
+    "note": "Both green arrows stayed dark until the opposing traffic had physically left the intersection, the slow bus included. All four left turns were served."
+   },
+   "turn-blocked": {
+    "status": "pass",
+    "note": "No vehicle stood in the intersection. 1 turning vehicle was held at the stop line until the exit had room, then all 8 were served."
+   },
+   "zone-stall": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "fault-clear": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "heavy": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 92 s for a green. Longest total delay 441 s. 170 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   },
+   "heavy-trains": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 112 s for a green. Longest total delay 737 s. 346 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   }
+  },
+  "7": {
+   "lone-car": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-moto": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-bus": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "blocked": {
+    "status": "fail",
+    "note": "2 vehicles stopped on the tracks. The signal kept releasing traffic toward an exit with no room."
+   },
+   "train": {
+    "status": "pass",
+    "note": "Held clear while the train passed with no conflicting green, then served 11 s after the gates rose."
+   },
+   "fault": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "temple": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "both": {
+    "status": "pass",
+    "note": "Southbound and both Temple turns were all served. The longest wait among them was 48 s."
+   },
+   "arrow-lead": {
+    "status": "pass",
+    "note": "The first vehicle left on the flashing yellow arrow 2.0 s after the southbound signal turned red, once the last southbound vehicle was through, and before the green arrow came up."
+   },
+   "arrow-queue": {
+    "status": "pass",
+    "note": "Starts after the green arrow: 1.3 s, 2.4 s, 3.6 s, 5.0 s. Average spacing at the stop line 2.6 s."
+   },
+   "arrow-clearing": {
+    "status": "pass",
+    "note": "Both green arrows stayed dark until the opposing traffic had physically left the intersection, the slow bus included. All four left turns were served."
+   },
+   "turn-blocked": {
+    "status": "pass",
+    "note": "No vehicle stood in the intersection. 1 turning vehicle was held at the stop line until the exit had room, then all 8 were served."
+   },
+   "zone-stall": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "fault-clear": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "heavy": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 92 s for a green. Longest total delay 441 s. 170 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   },
+   "heavy-trains": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 112 s for a green. Longest total delay 737 s. 346 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   }
+  },
+  "8": {
+   "lone-car": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-moto": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-bus": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "blocked": {
+    "status": "fail",
+    "note": "2 vehicles stopped on the tracks. The signal kept releasing traffic toward an exit with no room."
+   },
+   "train": {
+    "status": "pass",
+    "note": "Held clear while the train passed with no conflicting green, then served 11 s after the gates rose."
+   },
+   "fault": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "temple": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "both": {
+    "status": "pass",
+    "note": "Southbound and both Temple turns were all served. The longest wait among them was 48 s."
+   },
+   "arrow-lead": {
+    "status": "pass",
+    "note": "The first vehicle left on the flashing yellow arrow 2.0 s after the southbound signal turned red, once the last southbound vehicle was through, and before the green arrow came up."
+   },
+   "arrow-queue": {
+    "status": "pass",
+    "note": "Starts after the green arrow: 1.3 s, 2.4 s, 3.5 s, 4.9 s. Average spacing at the stop line 2.6 s."
+   },
+   "arrow-clearing": {
+    "status": "pass",
+    "note": "Both green arrows stayed dark until the opposing traffic had physically left the intersection, the slow bus included. All four left turns were served."
+   },
+   "turn-blocked": {
+    "status": "pass",
+    "note": "No vehicle stood in the intersection. 1 turning vehicle was held at the stop line until the exit had room, then all 8 were served."
+   },
+   "zone-stall": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "fault-clear": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "heavy": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 92 s for a green. Longest total delay 441 s. 170 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   },
+   "heavy-trains": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 112 s for a green. Longest total delay 737 s. 346 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   }
+  },
+  "9": {
+   "lone-car": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-moto": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-bus": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "blocked": {
+    "status": "fail",
+    "note": "2 vehicles stopped on the tracks. The signal kept releasing traffic toward an exit with no room."
+   },
+   "train": {
+    "status": "pass",
+    "note": "Held clear while the train passed with no conflicting green, then served 11 s after the gates rose."
+   },
+   "fault": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "temple": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "both": {
+    "status": "pass",
+    "note": "Southbound and both Temple turns were all served. The longest wait among them was 29 s."
+   },
+   "arrow-lead": {
+    "status": "pass",
+    "note": "The first vehicle left on the flashing yellow arrow 2.0 s after the southbound signal turned red, once the last southbound vehicle was through, and before the green arrow came up."
+   },
+   "arrow-queue": {
+    "status": "pass",
+    "note": "Starts after the green arrow: 1.3 s, 2.4 s, 3.5 s, 4.9 s. Average spacing at the stop line 2.6 s."
+   },
+   "arrow-clearing": {
+    "status": "pass",
+    "note": "Both green arrows stayed dark until the opposing traffic had physically left the intersection, the slow bus included. All four left turns were served."
+   },
+   "turn-blocked": {
+    "status": "pass",
+    "note": "No vehicle stood in the intersection. 1 turning vehicle was held at the stop line until the exit had room, then all 8 were served."
+   },
+   "zone-stall": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "fault-clear": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "heavy": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 92 s for a green. Longest total delay 441 s. 170 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   },
+   "heavy-trains": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 112 s for a green. Longest total delay 737 s. 346 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   }
+  },
+  "10": {
+   "lone-car": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-moto": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-bus": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "blocked": {
+    "status": "fail",
+    "note": "2 vehicles stopped on the tracks. The signal kept releasing traffic toward an exit with no room."
+   },
+   "train": {
+    "status": "pass",
+    "note": "Held clear while the train passed with no conflicting green, then served 11 s after the gates rose."
+   },
+   "fault": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "temple": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "both": {
+    "status": "pass",
+    "note": "Southbound and both Temple turns were all served. The longest wait among them was 29 s."
+   },
+   "arrow-lead": {
+    "status": "pass",
+    "note": "The first vehicle left on the flashing yellow arrow 2.0 s after the southbound signal turned red, once the last southbound vehicle was through, and before the green arrow came up."
+   },
+   "arrow-queue": {
+    "status": "pass",
+    "note": "Starts after the green arrow: 1.4 s, 2.5 s, 3.6 s, 5.0 s. Average spacing at the stop line 2.6 s."
+   },
+   "arrow-clearing": {
+    "status": "pass",
+    "note": "Both green arrows stayed dark until the opposing traffic had physically left the intersection, the slow bus included. All four left turns were served."
+   },
+   "turn-blocked": {
+    "status": "pass",
+    "note": "No vehicle stood in the intersection. 0 turning vehicles were held at the stop line until the exit had room, then all 8 were served."
+   },
+   "zone-stall": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "fault-clear": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "heavy": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 92 s for a green. Longest total delay 441 s. 170 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   },
+   "heavy-trains": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 112 s for a green. Longest total delay 737 s. 346 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   }
+  },
+  "11": {
+   "lone-car": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-moto": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-bus": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "blocked": {
+    "status": "fail",
+    "note": "2 vehicles stopped on the tracks. The signal kept releasing traffic toward an exit with no room."
+   },
+   "train": {
+    "status": "pass",
+    "note": "Held clear while the train passed with no conflicting green, then served 11 s after the gates rose."
+   },
+   "fault": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "temple": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "both": {
+    "status": "pass",
+    "note": "Southbound and both Temple turns were all served. The longest wait among them was 29 s."
+   },
+   "arrow-lead": {
+    "status": "pass",
+    "note": "The first vehicle left on the flashing yellow arrow 2.0 s after the southbound signal turned red, once the last southbound vehicle was through, and before the green arrow came up."
+   },
+   "arrow-queue": {
+    "status": "pass",
+    "note": "Starts after the green arrow: 1.4 s, 2.5 s, 3.6 s, 5.0 s. Average spacing at the stop line 2.6 s."
+   },
+   "arrow-clearing": {
+    "status": "pass",
+    "note": "Both green arrows stayed dark until the opposing traffic had physically left the intersection, the slow bus included. All four left turns were served."
+   },
+   "turn-blocked": {
+    "status": "pass",
+    "note": "No vehicle stood in the intersection. 0 turning vehicles were held at the stop line until the exit had room, then all 8 were served."
+   },
+   "zone-stall": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "fault-clear": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "heavy": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 92 s for a green. Longest total delay 441 s. 170 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   },
+   "heavy-trains": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 112 s for a green. Longest total delay 737 s. 346 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   }
+  },
+  "12": {
+   "lone-car": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-moto": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-bus": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "blocked": {
+    "status": "fail",
+    "note": "2 vehicles stopped on the tracks. The signal kept releasing traffic toward an exit with no room."
+   },
+   "train": {
+    "status": "pass",
+    "note": "Held clear while the train passed with no conflicting green, then served 11 s after the gates rose."
+   },
+   "fault": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "temple": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "both": {
+    "status": "pass",
+    "note": "Southbound and both Temple turns were all served. The longest wait among them was 29 s."
+   },
+   "arrow-lead": {
+    "status": "pass",
+    "note": "The first vehicle left on the flashing yellow arrow 2.0 s after the southbound signal turned red, once the last southbound vehicle was through, and before the green arrow came up."
+   },
+   "arrow-queue": {
+    "status": "pass",
+    "note": "Starts after the green arrow: 1.4 s, 2.5 s, 3.7 s, 5.0 s. Average spacing at the stop line 2.6 s."
+   },
+   "arrow-clearing": {
+    "status": "pass",
+    "note": "Both green arrows stayed dark until the opposing traffic had physically left the intersection, the slow bus included. All four left turns were served."
+   },
+   "turn-blocked": {
+    "status": "pass",
+    "note": "No vehicle stood in the intersection. 0 turning vehicles were held at the stop line until the exit had room, then all 8 were served."
+   },
+   "zone-stall": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "fault-clear": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "heavy": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 92 s for a green. Longest total delay 441 s. 170 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   },
+   "heavy-trains": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 112 s for a green. Longest total delay 737 s. 346 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   }
+  },
+  "13": {
+   "lone-car": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-moto": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-bus": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "blocked": {
+    "status": "fail",
+    "note": "2 vehicles stopped on the tracks. The signal kept releasing traffic toward an exit with no room."
+   },
+   "train": {
+    "status": "pass",
+    "note": "Held clear while the train passed with no conflicting green, then served 11 s after the gates rose."
+   },
+   "fault": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "temple": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "both": {
+    "status": "pass",
+    "note": "Southbound and both Temple turns were all served. The longest wait among them was 29 s."
+   },
+   "arrow-lead": {
+    "status": "pass",
+    "note": "The first vehicle left on the flashing yellow arrow 2.0 s after the southbound signal turned red, once the last southbound vehicle was through, and before the green arrow came up."
+   },
+   "arrow-queue": {
+    "status": "pass",
+    "note": "Starts after the green arrow: 1.4 s, 2.5 s, 3.7 s, 5.0 s. Average spacing at the stop line 2.6 s."
+   },
+   "arrow-clearing": {
+    "status": "pass",
+    "note": "Both green arrows stayed dark until the opposing traffic had physically left the intersection, the slow bus included. All four left turns were served."
+   },
+   "turn-blocked": {
+    "status": "pass",
+    "note": "No vehicle stood in the intersection. 0 turning vehicles were held at the stop line until the exit had room, then all 8 were served."
+   },
+   "zone-stall": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "fault-clear": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "heavy": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 92 s for a green. Longest total delay 441 s. 170 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   },
+   "heavy-trains": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 112 s for a green. Longest total delay 737 s. 346 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   }
+  },
+  "14": {
+   "lone-car": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-moto": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-bus": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "blocked": {
+    "status": "fail",
+    "note": "2 vehicles stopped on the tracks. The signal kept releasing traffic toward an exit with no room."
+   },
+   "train": {
+    "status": "pass",
+    "note": "Held clear while the train passed with no conflicting green, then served 11 s after the gates rose."
+   },
+   "fault": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "temple": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "both": {
+    "status": "pass",
+    "note": "Southbound and both Temple turns were all served. The longest wait among them was 29 s."
+   },
+   "arrow-lead": {
+    "status": "pass",
+    "note": "The first vehicle left on the flashing yellow arrow 2.0 s after the southbound signal turned red, once the last southbound vehicle was through, and before the green arrow came up."
+   },
+   "arrow-queue": {
+    "status": "pass",
+    "note": "Starts after the green arrow: 1.4 s, 2.5 s, 3.6 s, 5.0 s. Average spacing at the stop line 2.6 s."
+   },
+   "arrow-clearing": {
+    "status": "pass",
+    "note": "Both green arrows stayed dark until the opposing traffic had physically left the intersection, the slow bus included. All four left turns were served."
+   },
+   "turn-blocked": {
+    "status": "pass",
+    "note": "No vehicle stood in the intersection. 0 turning vehicles were held at the stop line until the exit had room, then all 8 were served."
+   },
+   "zone-stall": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "fault-clear": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "heavy": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 92 s for a green. Longest total delay 441 s. 170 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   },
+   "heavy-trains": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 112 s for a green. Longest total delay 737 s. 346 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   }
+  },
+  "15": {
+   "lone-car": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-moto": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-bus": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "blocked": {
+    "status": "fail",
+    "note": "2 vehicles stopped on the tracks. The signal kept releasing traffic toward an exit with no room."
+   },
+   "train": {
+    "status": "pass",
+    "note": "Held clear while the train passed with no conflicting green, then served 11 s after the gates rose."
+   },
+   "fault": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "temple": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "both": {
+    "status": "pass",
+    "note": "Southbound and both Temple turns were all served. The longest wait among them was 29 s."
+   },
+   "arrow-lead": {
+    "status": "pass",
+    "note": "The first vehicle left on the flashing yellow arrow 2.0 s after the southbound signal turned red, once the last southbound vehicle was through, and before the green arrow came up."
+   },
+   "arrow-queue": {
+    "status": "pass",
+    "note": "Starts after the green arrow: 1.4 s, 2.5 s, 3.6 s, 5.1 s. Average spacing at the stop line 2.6 s."
+   },
+   "arrow-clearing": {
+    "status": "pass",
+    "note": "Both green arrows stayed dark until the opposing traffic had physically left the intersection, the slow bus included. All four left turns were served."
+   },
+   "turn-blocked": {
+    "status": "pass",
+    "note": "No vehicle stood in the intersection. 0 turning vehicles were held at the stop line until the exit had room, then all 8 were served."
+   },
+   "zone-stall": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "fault-clear": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "heavy": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 92 s for a green. Longest total delay 441 s. 170 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   },
+   "heavy-trains": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 112 s for a green. Longest total delay 737 s. 346 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   }
+  },
+  "16": {
+   "lone-car": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-moto": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "lone-bus": {
+    "status": "pass",
+    "note": "Served after 27 s stopped, with no second vehicle and no entry onto the tracks."
+   },
+   "blocked": {
+    "status": "fail",
+    "note": "2 vehicles stopped on the tracks. The signal kept releasing traffic toward an exit with no room."
+   },
+   "train": {
+    "status": "pass",
+    "note": "Held clear while the train passed with no conflicting green, then served 11 s after the gates rose."
+   },
+   "fault": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "temple": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "both": {
+    "status": "pass",
+    "note": "Southbound and both Temple turns were all served. The longest wait among them was 29 s."
+   },
+   "arrow-lead": {
+    "status": "pass",
+    "note": "The first vehicle left on the flashing yellow arrow 2.0 s after the southbound signal turned red, once the last southbound vehicle was through, and before the green arrow came up."
+   },
+   "arrow-queue": {
+    "status": "pass",
+    "note": "Starts after the green arrow: 1.4 s, 2.5 s, 3.6 s, 5.1 s. Average spacing at the stop line 2.6 s."
+   },
+   "arrow-clearing": {
+    "status": "pass",
+    "note": "Both green arrows stayed dark until the opposing traffic had physically left the intersection, the slow bus included. All four left turns were served."
+   },
+   "turn-blocked": {
+    "status": "pass",
+    "note": "No vehicle stood in the intersection. 0 turning vehicles were held at the stop line until the exit had room, then all 8 were served."
+   },
+   "zone-stall": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "fault-clear": {
+    "status": "na",
+    "note": "Not applicable at this stage."
+   },
+   "heavy": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 92 s for a green. Longest total delay 441 s. 170 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   },
+   "heavy-trains": {
+    "status": "fail",
+    "note": "The first vehicle in line on US 78 left waited 112 s for a green. Longest total delay 737 s. 346 arrivals were still queued off the edge of the model at the end, so demand exceeded what these timings served."
+   }
+  }
+ }
+}

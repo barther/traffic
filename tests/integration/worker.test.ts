@@ -76,7 +76,9 @@ describe('API', () => {
 
   it('GET /api/study/summary serves precomputed results with the model notice', async () => {
     const j = await body(await get('/api/study/summary'));
-    expect(j.simulationVersion).toBe(SIMULATION_VERSION);
+    // The version of the baseline it serves (the results published under 1.0.0), not the engine's default.
+    expect(j.simulationVersion).toBe(DATASETS.baseline!.provenance.simulationVersion);
+    expect(j.simulationVersion).toBe('1.0.0');
     expect(j.notice).toBe(`${INDEX_NOTICE} ${SUMMARY_ZONE_NOTICE}`);
     expect(String(j.notice)).toMatch(/^Simulated results from a model\b.*not field measurements/);
     expect(j.datasets).toEqual(INDEX.datasets);

@@ -20,7 +20,8 @@ export const APPS = ['EB', 'WB', 'NB', 'SB', 'Temple'] as const;
 export interface EngineFactory {
   createSim(
     opts?: CreateSimOptions,
-  ): Pick<Simulation, 'S' | 'K' | 'SWITCH' | 'step' | 'setStage' | 'addTrain' | 'headMax' | 'waitMax'>;
+  ): Pick<Simulation, 'S' | 'K' | 'SWITCH' | 'step' | 'setStage' | 'addTrain' | 'headMax' | 'waitMax'> &
+    Partial<Pick<Simulation, 'behavior'>>;
 }
 
 export const migratedEngine: EngineFactory = { createSim: defaultCreateSim };
@@ -119,7 +120,8 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
   // cuts short is censored ('next-train'): it took at least `atLeast` s, and nothing more is observed. Trains whose
   // recoveries overlap form one episode, from the first call back to the waiting count at that call after the last
   // train's gates rose. Times are seconds after the warm-up.
-  const censoring = behaviorOf(o.simulation).has('KI-31');
+  // The engine that ran decides the report, so a run of the frozen legacy engine (no behaviour) reports as 1.0.0.
+  const censoring = !!sim.behavior?.has('KI-31');
   const trains: TrainRecovery[] = [];
   const episodes: CongestionEpisode[] = [];
   let open: TrainRecovery | null = null;

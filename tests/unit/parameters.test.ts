@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { createSim } from '../../src/simulation/engine.ts';
 import { DEMAND_MIX, buildConstants, buildSwitches, buildVehicleTypes } from '../../src/simulation/parameters.ts';
+import { LEGACY_SIMULATION_VERSION } from '../../src/simulation/version.ts';
 import { ROOT, legacyCore } from '../support/legacy.ts';
 
 describe('parameters from data/ equal the legacy literals', () => {
@@ -33,9 +34,15 @@ describe('parameters from data/ equal the legacy literals', () => {
     ];
     expect(expected.filter((x) => !src.includes(x))).toEqual([]);
   });
-  it('a fresh simulation has the legacy initial state', () => {
-    const sim = createSim();
+  it('a fresh simulation of version 1.0.0 has the legacy initial state', () => {
+    const sim = createSim({ version: LEGACY_SIMULATION_VERSION });
     expect(JSON.stringify(sim.S)).toBe(JSON.stringify(legacy.S));
+  });
+  it('a fresh simulation of the default version adds only the counters of its corrections (KI-27: trackMargin)', () => {
+    const sim = createSim();
+    const { trackMargin, ...counters } = sim.S.counters;
+    expect(trackMargin).toBe(0);
+    expect(JSON.stringify({ ...sim.S, counters })).toBe(JSON.stringify(legacy.S));
   });
   it('every simulation gets its own copy of the parameters', () => {
     const a = createSim();

@@ -11,10 +11,13 @@ runner's `--simulation`, the page's `?simulation=`):
 
 - **1.0.0** is the migrated legacy engine, defects included. It stays selectable for good: it reproduces the legacy
   engine and every result published under it, and the regression suite runs on it whatever the default is.
-- **2.0.0** is the correctness release: 1.0.0 plus a correction for each issue it lists in the
-  [change log](#change-log). Each correction is a separate switch (`CORRECTIONS` in `src/simulation/version.ts`), so
-  its effect can be measured on its own, and the issue's entry says what changed. Until the release is complete the
-  default stays 1.0.0.
+- **2.0.0** is the correctness release and the default: 1.0.0 plus a correction for each issue it lists in the
+  [change log](#change-log) (KI-19, KI-27 to KI-33). Each correction is a separate switch (`CORRECTIONS` in
+  `src/simulation/version.ts`), so its effect can be measured on its own, and the issue's entry says what changed.
+
+The results published under 1.0.0 (`study/results/published/`, served by the site) stay as published. The studies
+re-run on 2.0.0 are a separate corrected result set (`study/results/corrected/2.0.0/`), and the discrepancy report
+(`docs/findings/2.0.0-discrepancy-report.md`) compares every one of their results with the published one.
 
 How the issues are tested:
 
@@ -551,14 +554,14 @@ Changes that can alter a simulated result, with the simulation version (`src/sim
 them. A fix to an issue above goes here too, with the issue's ID, and the issue's entry says what changed. Changes that
 only add an entry to this list, or correct its text, do not appear here.
 
-| Simulation version     | Change                                                                                                                                                                                | Issues |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1.0.0                  | Behaviour-preserving TypeScript migration of the legacy engine (legacy core SHA-256 `bf0256c6...`). No simulated result changed; `tests/regression` proves it. No issue was resolved. | —      |
-| 2.0.0 (in development) | The tracks are checked at every step while a train is at the crossing; a vehicle there only in the 0.4 s before arrival is counted (`trackMargin`), not a strike.                     | KI-27  |
-| 2.0.0 (in development) | Under detector failure the unified signal releases Sweetwater after US 78 only through the timed, counted clearance.                                                                  | KI-28  |
-| 2.0.0 (in development) | The unified signal raises the zone alarm for a northbound vehicle standing in the zone at any time, not only when Temple Street is next.                                              | KI-29  |
-| 2.0.0 (in development) | The scorecard's stalled-vehicle test passes only once both vehicles waiting behind the stall have been served.                                                                        | KI-30  |
-| 2.0.0 (in development) | A scorecard test judges the vehicle it sent; the page disables the controls that change a test's scenario while it runs on the map.                                                   | KI-33  |
-| 2.0.0 (in development) | Every seed of a replicated study set gets its own copy of the scripted events.                                                                                                        | KI-19  |
-| 2.0.0 (in development) | Recovery after a train is reported per train, with recoveries the next train interrupts censored, and successive trains whose recoveries overlap reported as congestion episodes.     | KI-31  |
-| 2.0.0 (in development) | Re-running one stage of the page's scorecard (the recall slider) keeps the other stages' queued tests and the test in progress.                                                       | KI-32  |
+| Simulation version | Change                                                                                                                                                                                | Issues |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1.0.0              | Behaviour-preserving TypeScript migration of the legacy engine (legacy core SHA-256 `bf0256c6...`). No simulated result changed; `tests/regression` proves it. No issue was resolved. | —      |
+| 2.0.0              | The tracks are checked at every step while a train is at the crossing; a vehicle there only in the 0.4 s before arrival is counted (`trackMargin`), not a strike.                     | KI-27  |
+| 2.0.0              | Under detector failure the unified signal releases Sweetwater after US 78 only through the timed, counted clearance.                                                                  | KI-28  |
+| 2.0.0              | The unified signal raises the zone alarm for a northbound vehicle standing in the zone at any time, not only when Temple Street is next.                                              | KI-29  |
+| 2.0.0              | The scorecard's stalled-vehicle test passes only once both vehicles waiting behind the stall have been served.                                                                        | KI-30  |
+| 2.0.0              | A scorecard test judges the vehicle it sent; the page disables the controls that change a test's scenario while it runs on the map.                                                   | KI-33  |
+| 2.0.0              | Every seed of a replicated study set gets its own copy of the scripted events.                                                                                                        | KI-19  |
+| 2.0.0              | Recovery after a train is reported per train, with recoveries the next train interrupts censored, and successive trains whose recoveries overlap reported as congestion episodes.     | KI-31  |
+| 2.0.0              | Re-running one stage of the page's scorecard (the recall slider) keeps the other stages' queued tests and the test in progress.                                                       | KI-32  |

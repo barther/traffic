@@ -11,7 +11,8 @@
 import { describe, expect, it } from 'vitest';
 import reference from '../../data/reference/gdot-no-build-delay.json' with { type: 'json' };
 import { LOS_SIG, LOS_STOP } from '../../study/analysis/stats.ts';
-import { published } from '../support/published.ts';
+import { LEGACY_SIMULATION_VERSION, type SimulationVersion } from '../../src/simulation/version.ts';
+import { datasetVersions, published } from '../support/published.ts';
 import type { Loose } from '../support/legacy.ts';
 
 type Approach = 'EB' | 'WB' | 'NB' | 'SB' | 'delayInt' | 'Temple';
@@ -20,12 +21,15 @@ const GDOT = reference.gdot.hours;
 const REPORTED = reference.modelAsReported.hours;
 const HOURS = Object.keys(GDOT) as (keyof typeof GDOT)[];
 
-/** The comparison runs: existing signal with the detection pilot (stage 3), Webster maxima, every design hour. */
-function existingRow(profile: string): Loose {
-  const r = published('baseline').rows.find(
+/**
+ * The comparison runs: existing signal with the detection pilot (stage 3), Webster maxima, every design hour, in the
+ * baseline dataset of `version` (by default the one published under 1.0.0, which the findings report quotes).
+ */
+function existingRow(profile: string, version: SimulationVersion = LEGACY_SIMULATION_VERSION): Loose {
+  const r = published('baseline', version).rows.find(
     (x: Loose) => x.stage === 3 && x.profile === profile && x.plan === 'webster',
   );
-  if (!r) throw new Error(`no stage-3 Webster row for ${profile} in the published baseline`);
+  if (!r) throw new Error(`no stage-3 Webster row for ${profile} in the ${version} baseline`);
   return r;
 }
 
@@ -53,20 +57,21 @@ describe('existing signal against the GDOT no-build table', () => {
       expect(got).toEqual(reported);
     });
 
-  it.fails(
-    'calibration: every approach and hour is in the same level-of-service band as GDOT (KI-09, calibration discrepancies)',
-    () => {
-      const mismatches: string[] = [];
-      for (const h of HOURS) {
-        const r = existingRow(h);
-        for (const a of APPROACHES) {
-          const [gdotDelay, gdotLos] = GDOT[h][a] as [number, string];
-          const d = modelDelay(r, a);
-          if (los(a, d) !== gdotLos)
-            mismatches.push(`${h} ${a}: model ${d} s (${los(a, d)}), GDOT ${gdotDelay} s (${gdotLos})`);
+  for (const version of datasetVersions('baseline'))
+    it.fails(
+      `calibration, ${version} baseline: every approach and hour is in the same level-of-service band as GDOT (KI-09, calibration discrepancies)`,
+      () => {
+        const mismatches: string[] = [];
+        for (const h of HOURS) {
+          const r = existingRow(h, version);
+          for (const a of APPROACHES) {
+            const [gdotDelay, gdotLos] = GDOT[h][a] as [number, string];
+            const d = modelDelay(r, a);
+            if (los(a, d) !== gdotLos)
+              mismatches.push(`${h} ${a}: model ${d} s (${los(a, d)}), GDOT ${gdotDelay} s (${gdotLos})`);
+          }
         }
-      }
-      expect(mismatches).toEqual([]);
-    },
-  );
+        expect(mismatches).toEqual([]);
+      },
+    );
 });

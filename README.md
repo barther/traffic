@@ -94,6 +94,11 @@ stopped and resumed and give the same results on any number of threads. Existing
 Datasets are promoted to `study/results/published/` (served by the site) only by `npm run study -- publish`. See
 [running studies](docs/engineering/studies.md).
 
+The engine runs simulation version 2.0.0 by default, the correctness release; 1.0.0, which reproduces the legacy
+engine, stays selectable (`--simulation 1.0.0`, `?simulation=1.0.0`). The published datasets were produced by 1.0.0
+and stay as published; the studies re-run on 2.0.0 are a separate corrected result set (`study/results/corrected/`).
+See [known issues](docs/engineering/known-issues.md) for what each version changes.
+
 ## API
 
 The Cloudflare Worker answers `GET` (and `HEAD`) on:

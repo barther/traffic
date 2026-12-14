@@ -7,6 +7,7 @@ import {
   behaviorOf,
   CORRECTIONS,
   isSimulationVersion,
+  IN_DEVELOPMENT,
   LEGACY_SIMULATION_VERSION,
   SIMULATION_VERSION,
   SIMULATION_VERSIONS,
@@ -29,6 +30,14 @@ describe('behaviour versions', () => {
   it('the default version is a known version', () => {
     expect(isSimulationVersion(SIMULATION_VERSION)).toBe(true);
     expect(behaviorOf().version).toBe(SIMULATION_VERSION);
+  });
+
+  it('2.0.0 is released and the default, with every correction of the correctness release', () => {
+    expect(SIMULATION_VERSION).toBe('2.0.0');
+    expect(IN_DEVELOPMENT).toEqual([]);
+    expect([...behaviorOf('2.0.0').corrections].sort()).toEqual(
+      ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33'].sort(),
+    );
   });
 
   it('an unknown version is refused, not run as the default', () => {

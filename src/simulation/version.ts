@@ -3,8 +3,8 @@
 //
 //   1.0.0  Behaviour-preserving TypeScript migration of the legacy engine (legacy core SHA-256 bf0256c6...), defects
 //          included. Kept selectable for good: it reproduces the legacy engine and every result published under it.
-//   2.0.0  The correctness release: 1.0.0 plus the corrections below, each tied to its known issue
-//          (docs/engineering/known-issues.md). In development until it becomes the default.
+//   2.0.0  The correctness release, the default: 1.0.0 plus the corrections below, each tied to its known issue
+//          (docs/engineering/known-issues.md).
 //
 // Every correction is a separate switch, so its effect can be measured on its own; a version is a fixed set of them.
 
@@ -39,13 +39,13 @@ export const SIMULATION_VERSIONS = {
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;
 
 /** The version an engine runs when none is named: the page, the study runner and the API's default. */
-export const SIMULATION_VERSION: SimulationVersion = '1.0.0';
+export const SIMULATION_VERSION: SimulationVersion = '2.0.0';
 
 /**
  * Versions still in development: their set of corrections can still change, so nothing run on them is published
  * (study/runner/publish.ts refuses it). A version leaves this list in the change that releases it.
  */
-export const IN_DEVELOPMENT: readonly SimulationVersion[] = ['2.0.0'];
+export const IN_DEVELOPMENT: readonly SimulationVersion[] = [];
 
 /** The version that reproduces the legacy engine and the results published before the correctness release. */
 export const LEGACY_SIMULATION_VERSION: SimulationVersion = '1.0.0';
