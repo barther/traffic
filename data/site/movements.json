@@ -1,0 +1,264 @@
+{
+  "id": "sweetwater-site-movements",
+  "version": "1.0.0",
+  "frame": "sweetwater-site/1",
+  "description": "Which lanes of the site's lane model (data/site/roadway.json) each of the engine's sixteen movement paths uses, with the evidence for each and what the data leaves open. src/site/paths.ts builds the paths from this and the lane model; it holds no coordinates of its own except the single-file edges below. Nothing here is simulated, and nothing here was observed in the field: the mapping is read from the lane kinds, the painted arrows (roadway.json, symbols) and the layout.",
+  "sources": [
+    "usda-naip",
+    "usgs-lidar-ga-central-2018"
+  ],
+  "basis": "derived",
+  "condition": "existing",
+  "singleFile": {
+    "sww-x-nb": {
+      "edge": [
+        [
+          336.1,
+          -5.3
+        ],
+        [
+          338.5,
+          -4.9
+        ],
+        [
+          349,
+          -4.9
+        ]
+      ],
+      "unit": "m",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": [
+        "usda-naip"
+      ],
+      "note": "Northbound lane over the crossing: the east kerb line, 4.9 m from the centre line at stations 338.5 to 341.4, swings out to 7.2 m by station 349 into the Temple Street return, and nothing is painted. A single file is taken to keep the 4.9 m it has before the kerb swings out. Not observed: no lane line, wheel track or stop position was read for it."
+    },
+    "temple-eb": {
+      "edge": [
+        [
+          11.45,
+          -3.5
+        ],
+        [
+          26,
+          -3.5
+        ],
+        [
+          33,
+          -3.35
+        ]
+      ],
+      "unit": "m",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": [
+        "usda-naip"
+      ],
+      "note": "Mouth of the Temple Street lane away from Sweetwater Road: its south edge line is 8.3 m from the centre line at station 11.45 and 3.5 m at station 26 (the large return from the crossing). A single file is taken to keep, through the mouth, the 3.5 m the lane has where the return ends. Not observed."
+    }
+  },
+  "movements": {
+    "SB": {
+      "description": "Southbound Sweetwater Road, through",
+      "kind": "through",
+      "route": [
+        [
+          "sww-n-sb-north",
+          "sww-n-sb",
+          "sww-x-sb-box",
+          "sww-x-sb-us78"
+        ],
+        [
+          "sww-s-sb"
+        ]
+      ],
+      "evidence": "The one marked southbound lane from the north edge of the lane model to US 78: the through lane north of Temple Street (bar at station 374.7), the boxed lane between that bar and the bar at the track (349.75), and the single approach lane over the crossing to the stop bar at US 78 (334.6), then the one southbound lane leaving the intersection. The approach lane is followed along its marked single file (markedEdge), not the middle of its flared pavement.",
+      "choice": "The outer southbound lane north of Temple Street (sww-n-sb-right) carries right-turn arrows and leads to a private driveway, not to US 78: no movement uses it."
+    },
+    "NB": {
+      "description": "Northbound Sweetwater Road, through",
+      "kind": "through",
+      "route": [
+        [
+          "sww-s-nb"
+        ],
+        [
+          "sww-x-nb-bar",
+          "sww-x-nb"
+        ],
+        [
+          "sww-n-nb"
+        ]
+      ],
+      "evidence": "The single approach lane of the south leg, which becomes the through/right lane beside the left-turn lane (through/right arrow at station 281) and ends at its stop bar (305.3); the unmarked throat and the lane over the crossing; the one northbound lane north of Temple Street. Between the crossing and station 374.7 the lane model has no northbound lane (the Temple Street junction): the path crosses it on a curve.",
+      "choice": "The throat north of US 78 and the lane over the crossing are unmarked pavement 5.3 to 7.4 m wide. The path keeps to the middle of the throat as the lane model draws it (5.55 m, the length of the bar before the track); where the east kerb swings out into the Temple Street return it keeps the width it had before (singleFile, estimated)."
+    },
+    "EB0": {
+      "description": "Eastbound US 78, through",
+      "kind": "through",
+      "route": [
+        [
+          "us78w-eb-through"
+        ],
+        [
+          "us78e-eb"
+        ]
+      ],
+      "evidence": "The one eastbound through lane of the west leg to its stop bar (316.4) and the one eastbound lane of the east leg."
+    },
+    "WB0": {
+      "description": "Westbound US 78, through",
+      "kind": "through",
+      "route": [
+        [
+          "us78e-wb"
+        ],
+        [
+          "us78w-wb"
+        ]
+      ],
+      "evidence": "The one westbound through lane of the east leg to its stop bar (341.65) and the one westbound lane of the west leg."
+    },
+    "EL": {
+      "description": "Eastbound US 78 left onto northbound Sweetwater Road",
+      "kind": "turn",
+      "parent": "EB0",
+      "turnLane": "us78w-eb-left",
+      "joins": {
+        "path": "NB",
+        "lane": "sww-x-nb-bar"
+      },
+      "evidence": "Lane kind left, left arrow at US 78 station 308. It opens from the through lane at station 284 and is entered there. It turns into the northbound throat, the only northbound lane north of US 78."
+    },
+    "ER": {
+      "description": "Eastbound US 78 right onto southbound Sweetwater Road",
+      "kind": "turn",
+      "parent": "EB0",
+      "turnLane": "us78w-eb-right",
+      "joins": {
+        "path": "SB",
+        "lane": "sww-s-sb"
+      },
+      "evidence": "Lane kind right, right arrows at stations 277 and 307. It opens at the kerb nose at station 237. The two right-turn lanes further west (us78w-eb-right-plaza-west, -east) serve the shopping-centre driveways and are not part of this movement.",
+      "choice": "The lane's stop line is unresolved in the image (no bar is visible); the lane model puts it level with the through lane's bar (316.4), and the path follows that."
+    },
+    "WL": {
+      "description": "Westbound US 78 left onto southbound Sweetwater Road",
+      "kind": "turn",
+      "parent": "WB0",
+      "turnLane": "us78e-wb-left",
+      "joins": {
+        "path": "SB",
+        "lane": "sww-s-sb"
+      },
+      "evidence": "Lane kind left, left arrows at stations 349 and 365. It opens from the through lane at station 385.5."
+    },
+    "WR": {
+      "description": "Westbound US 78 right onto northbound Sweetwater Road",
+      "kind": "turn",
+      "parent": "WB0",
+      "turnLane": "us78e-wb-right",
+      "joins": {
+        "path": "NB",
+        "lane": "sww-x-nb-bar"
+      },
+      "evidence": "Lane kind right, right arrow at station 347.5. It opens at station 383.",
+      "choice": "No stop bar is painted in this lane; the lane model puts its stop line level with the through lane's bar (341.65)."
+    },
+    "NL": {
+      "description": "Northbound Sweetwater Road left onto westbound US 78",
+      "kind": "turn",
+      "parent": "NB",
+      "turnLane": "sww-s-nb-left",
+      "joins": {
+        "path": "WB0",
+        "lane": "us78w-wb"
+      },
+      "evidence": "Lane kind left, left arrows at Sweetwater stations 274 and 293. It opens from the approach lane at station 237 and has its own stop bar (302.85), 2.45 m short of the through lane's."
+    },
+    "NR": {
+      "description": "Northbound Sweetwater Road right onto eastbound US 78",
+      "kind": "turn",
+      "parent": "NB",
+      "joins": {
+        "path": "EB0",
+        "lane": "us78e-eb"
+      },
+      "evidence": "The through/right lane (sww-s-nb, kind shared; combined arrow at station 281): the right turn has no lane of its own and leaves the through path at the stop line.",
+      "choice": "The arrow's shape is resolved only to about 0.5 m (through/right or right only); it is read as through/right, there being no other lane for the through movement."
+    },
+    "SR": {
+      "description": "Southbound Sweetwater Road right onto westbound US 78",
+      "kind": "turn",
+      "parent": "SB",
+      "joins": {
+        "path": "WB0",
+        "lane": "us78w-wb"
+      },
+      "evidence": "The one southbound approach lane (sww-x-sb-us78, kind shared, no arrows, no lane line) carries through, left and right. The right turn leaves the marked single file at the stop line.",
+      "choice": "The pavement flares west to a 6.9 m stop bar, so a right-turning vehicle can physically stand beside one going through or left. That is driver behaviour, not a lane, and is not in this path: the path is the single file."
+    },
+    "SL": {
+      "description": "Southbound Sweetwater Road left onto eastbound US 78",
+      "kind": "turn",
+      "parent": "SB",
+      "joins": {
+        "path": "EB0",
+        "lane": "us78e-eb"
+      },
+      "evidence": "The one southbound approach lane (see SR). The left turn leaves the single file at the stop line."
+    },
+    "TL": {
+      "description": "Temple Street left onto southbound Sweetwater Road (stages 1 to 3: every Temple Street vehicle as far as the stop line)",
+      "kind": "approach",
+      "lanes": [
+        "temple-wb"
+      ],
+      "joins": {
+        "path": "SB"
+      },
+      "straightToEdgeOf": "NB",
+      "evidence": "The one lane of Temple Street toward Sweetwater Road (kind shared, no arrows), to its stop bar (12.15). The left turn crosses the northbound lane and enters the boxed southbound lane, which runs past the junction and has no start there.",
+      "choice": "Nothing on the ground fixes this turn. The stop bar is 11 m back from the Sweetwater centre line, and the bar at the track is 13 m beyond the point where the Temple lane meets the southbound lane. The largest arc from the stop bar (radius about 14 m) would end at the bar at the track; the path instead runs straight from the stop bar to the near edge of the northbound lane and turns there on one arc into the southbound lane, which leaves a vehicle straight in the lane before the bar at the track. Its radius (about 6 m) is at the limit for a passenger car and too tight for a bus or truck, which would have to start turning at the stop bar."
+    },
+    "TR": {
+      "description": "Temple Street right onto northbound Sweetwater Road",
+      "kind": "approach",
+      "lanes": [
+        "temple-wb"
+      ],
+      "joins": {
+        "path": "NB",
+        "lane": "sww-n-nb"
+      },
+      "evidence": "The same one lane of Temple Street (left and right share it). The right turn runs from the stop bar round the north-east return into the northbound lane, which starts at the north edge of the junction (station 374.7).",
+      "choice": "The unified signal's separate right-turn lane on Temple Street is proposed, not existing: no lane of the lane model stands for it. The engine's geometry places it beside this path (data/geometry/site-geometry.json)."
+    },
+    "TE": {
+      "description": "Northbound Sweetwater Road right into Temple Street",
+      "kind": "exit",
+      "leaves": {
+        "path": "NB"
+      },
+      "lanes": [
+        "temple-eb"
+      ],
+      "evidence": "The one lane of Temple Street away from Sweetwater Road, entered from the northbound lane round the large south return that runs off the crossing.",
+      "choice": "The turn has no marked start. It is the one arc that ends where the Temple Street lane starts (station 11.45) and is tangent to the northbound path; where that arc starts is where the movement leaves the northbound path. The mouth of the lane is flared (the return); the path keeps a single file's width from the centre line (singleFile, estimated)."
+    },
+    "TW": {
+      "description": "Southbound Sweetwater Road left into Temple Street",
+      "kind": "exit",
+      "leaves": {
+        "path": "SB"
+      },
+      "lanes": [
+        "temple-eb"
+      ],
+      "evidence": "The same lane of Temple Street, entered from the boxed southbound lane across the northbound lane.",
+      "choice": "Nothing on the ground fixes this turn: no left-turn lane, arrow or guide line. It is the one arc that ends where the Temple Street lane starts and is tangent to the southbound path; it leaves the southbound lane a few metres south of the bar north of Temple Street."
+    }
+  }
+}

@@ -14,6 +14,10 @@ runner's `--simulation`, the page's `?simulation=`):
 - **2.0.0** is the correctness release and the default: 1.0.0 plus a correction for each issue it lists in the
   [change log](#change-log) (KI-19, KI-27 to KI-33). Each correction is a separate switch (`CORRECTIONS` in
   `src/simulation/version.ts`), so its effect can be measured on its own, and the issue's entry says what changed.
+- **3.0.0** is in development and is not released: 2.0.0's rules on the geometry of the reconstructed site
+  ([site reconstruction](site-reconstruction.md)) instead of the schematic model geometry, plus KI-34. A version names
+  the geometry set it runs on (`VERSION_GEOMETRY`); 1.0.0 and 2.0.0 keep the model set. It has no baselines, no study
+  has been run on it, and nothing run on it can be published.
 
 The results published under 1.0.0 (`study/results/published/`, served by the site) stay as published. The studies
 re-run on 2.0.0 are a separate corrected result set (`study/results/corrected/2.0.0/`), and the discrepancy report
@@ -72,6 +76,7 @@ How the issues are tested:
 | KI-31 | When a second train is called before the queue has recovered from the first, the first train's recovery is reported as ending at that call                                    | Study gap           | `tests/safety/model-checks.test.ts`                                         |
 | KI-32 | Moving the recall slider while the scorecard is still running leaves the other stages' cells pending                                                                          | Preserved quirk     | `tests/browser/scorecard-queue.spec.ts`                                     |
 | KI-33 | The page's controls stay live during a watched test; a vehicle sent meanwhile becomes the one the test judges                                                                 | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/browser/watch-controls.spec.ts`  |
+| KI-34 | The engine cannot tell where a turn lane opens from where it is full width: a vehicle in the taper does not hold the through lane                                             | Model limitation    | `tests/safety/model-checks.test.ts`, `tests/unit/taper-rule.test.ts`        |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -220,6 +225,12 @@ Study options `wlBay`, `elBay` and `trackShift` move the switch points and six t
 `FIXED` (`src/simulation/parameters.ts`, `fixedPoints` in the geometry data), do not move with them (for example
 the stall position at 78 m and the Temple left-turn wait point at 65.3 m). Geometry sensitivity results are
 approximate for that reason.
+
+Since the engine's geometry became a property of each simulation, these positions are part of the engine's context
+(`sim.G`, built for the geometry set of its version) and no longer a constant shared by every engine; on the model
+set they are the same numbers, and the options still do not move them. The site geometry set of 3.0.0 derives each of
+them from the feature it belongs to (`scripts/geometry/site-geometry.ts`), so there they follow the lane model; the
+study options, which shift numbers in `K` and `SWITCH`, do not move them there either.
 
 ## KI-17: two ways of applying a timing plan
 
@@ -549,20 +560,60 @@ Measured effect: none on any result the scorecard or the studies produce. The 27
 2.0.0 with KI-27 to KI-30 (in the scorecard's own runs nothing else is sent, so the vehicle a test sent is always the
 tracked one), and no study uses the scorecard or the page.
 
+## KI-34: a turn lane's opening and its full width are one number
+
+The model geometry gives a turn bay one position: where a turning vehicle leaves the through path. The engine takes
+the vehicle to be clear of the through lane once its rear has passed that position, so the whole distance from the
+opening to the stop line counts as storage beside the through lane. A real bay opens with a taper, in which a stopped
+vehicle still stands partly in the through lane. The lane model of the reconstructed site states the two separately:
+where a lane opens (its width leaves zero) and where it is full width (3.0 m, or 95% of its width at the stop line
+where it is narrower). On the site the westbound right lane opens 41 m before its stop line and is full width for the
+last 16 m; the eastbound left bay 33 m and 12 m; the westbound left bay 44 m and 34 m.
+
+**Corrected in 3.0.0** (in development), as a switch of its own (`leaderOf`, `src/simulation/routing.ts`): a vehicle
+that has moved into a turn lane keeps counting as a vehicle ahead for through traffic until its rear has passed the
+point where the lane is full width (`SWITCH[...].full`), not the point where it opens (`at`). A vehicle bound for a
+bay already lines up behind the last vehicle in it, so a full bay now queues back through its taper, where each
+vehicle holds the through lane, and then in the through lane. A geometry set that does not state the full-width point
+(the model set) takes it to be the opening, and the rule changes nothing: `tests/unit/taper-rule.test.ts` shows the
+state bit-identical with the rule on and off when the two points coincide, and the through vehicle held behind a
+vehicle standing in the taper and not behind one standing beyond the full-width point. The criterion
+(`tests/safety/model-checks.test.ts`, on a bay given a 10 m taper whatever the geometry) fails on 1.0.0 and 2.0.0 and
+passes on 3.0.0.
+
+Not covered: the eastbound right and the northbound left, which the engine carries on paths of their own from the
+edge of the model and which therefore never hold through traffic at all; and the reverse case, a through queue
+standing across the mouth of a taper, which holds a turning vehicle only up to the opening, as before.
+
+Measured effect, on 3.0.0 with the rule on against the same engine and geometry with it off: the 2023 PM hour, the
+placeholder plan, one hour after a 5-minute warm-up, seeds 20261212 and 71, means of the two. This is a check that the
+switch does something of a plausible size, not a study, and nothing of it is published.
+
+| Stage               | Mean delay eastbound | Westbound        | All US 78 signal traffic | Served eastbound, westbound    |
+| ------------------- | -------------------- | ---------------- | ------------------------ | ------------------------------ |
+| 1 (existing signal) | 23.4 to 25.0 s       | 48.1 to 54.3 s   | 37.4 to 41.6 s           | 573.5 to 571.0, 725.5 to 720.5 |
+| 4 (unified signal)  | 33.3 to 34.5 s       | 216.3 to 216.6 s | 104.1 to 104.3 s         | 568.5 to 568.0, 676.5 to 672.0 |
+
+At stage 1 the southbound and Temple Street delays also changed (60.3 to 76.6 s and 113.2 to 155.6 s). No taper
+holds those approaches: the change comes through the signal's timing, and two seeds do not separate it from the
+variation between runs. A comparison at the 2053 PM hour was started and not completed.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
 them. A fix to an issue above goes here too, with the issue's ID, and the issue's entry says what changed. Changes that
 only add an entry to this list, or correct its text, do not appear here.
 
-| Simulation version | Change                                                                                                                                                                                | Issues |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1.0.0              | Behaviour-preserving TypeScript migration of the legacy engine (legacy core SHA-256 `bf0256c6...`). No simulated result changed; `tests/regression` proves it. No issue was resolved. | —      |
-| 2.0.0              | The tracks are checked at every step while a train is at the crossing; a vehicle there only in the 0.4 s before arrival is counted (`trackMargin`), not a strike.                     | KI-27  |
-| 2.0.0              | Under detector failure the unified signal releases Sweetwater after US 78 only through the timed, counted clearance.                                                                  | KI-28  |
-| 2.0.0              | The unified signal raises the zone alarm for a northbound vehicle standing in the zone at any time, not only when Temple Street is next.                                              | KI-29  |
-| 2.0.0              | The scorecard's stalled-vehicle test passes only once both vehicles waiting behind the stall have been served.                                                                        | KI-30  |
-| 2.0.0              | A scorecard test judges the vehicle it sent; the page disables the controls that change a test's scenario while it runs on the map.                                                   | KI-33  |
-| 2.0.0              | Every seed of a replicated study set gets its own copy of the scripted events.                                                                                                        | KI-19  |
-| 2.0.0              | Recovery after a train is reported per train, with recoveries the next train interrupts censored, and successive trains whose recoveries overlap reported as congestion episodes.     | KI-31  |
-| 2.0.0              | Re-running one stage of the page's scorecard (the recall slider) keeps the other stages' queued tests and the test in progress.                                                       | KI-32  |
+| Simulation version     | Change                                                                                                                                                                                                                                                                                | Issues              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| 1.0.0                  | Behaviour-preserving TypeScript migration of the legacy engine (legacy core SHA-256 `bf0256c6...`). No simulated result changed; `tests/regression` proves it. No issue was resolved.                                                                                                 | —                   |
+| 2.0.0                  | The tracks are checked at every step while a train is at the crossing; a vehicle there only in the 0.4 s before arrival is counted (`trackMargin`), not a strike.                                                                                                                     | KI-27               |
+| 2.0.0                  | Under detector failure the unified signal releases Sweetwater after US 78 only through the timed, counted clearance.                                                                                                                                                                  | KI-28               |
+| 2.0.0                  | The unified signal raises the zone alarm for a northbound vehicle standing in the zone at any time, not only when Temple Street is next.                                                                                                                                              | KI-29               |
+| 2.0.0                  | The scorecard's stalled-vehicle test passes only once both vehicles waiting behind the stall have been served.                                                                                                                                                                        | KI-30               |
+| 2.0.0                  | A scorecard test judges the vehicle it sent; the page disables the controls that change a test's scenario while it runs on the map.                                                                                                                                                   | KI-33               |
+| 2.0.0                  | Every seed of a replicated study set gets its own copy of the scripted events.                                                                                                                                                                                                        | KI-19               |
+| 2.0.0                  | Recovery after a train is reported per train, with recoveries the next train interrupts censored, and successive trains whose recoveries overlap reported as congestion episodes.                                                                                                     | KI-31               |
+| 2.0.0                  | Re-running one stage of the page's scorecard (the recall slider) keeps the other stages' queued tests and the test in progress.                                                                                                                                                       | KI-32               |
+| 3.0.0 (in development) | The engine's geometry is a property of each simulation, built for the geometry set of its version. No result of 1.0.0 or 2.0.0 changes (`tests/regression`). 3.0.0 runs on the site geometry set (`data/geometry/site-geometry.json`), so every result of 3.0.0 differs from 2.0.0's. | KI-06, KI-07, KI-16 |
+| 3.0.0 (in development) | A vehicle in the taper of a turn lane holds the through lane until its rear has passed the point where the lane is full width.                                                                                                                                                        | KI-34               |

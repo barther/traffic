@@ -1,6 +1,5 @@
 // Paths, movements and how vehicles pass from one path to another (legacy GRP, APP, LEG, PHASE_OF, SERVED,
 // leaderOf, nearest, lineOf, turnStep, trMergeU).
-import { FIXED } from './parameters.ts';
 import type { HeadKey, Leader, Sim, Vehicle } from './types.ts';
 
 /** Reporting group of each path (performance panel). */
@@ -77,11 +76,18 @@ export const SERVED: Readonly<Record<string, HeadKey | undefined>> = {
 
 /**
  * The nearest vehicle ahead on the same path, or a vehicle on a path that branches off this one that has not yet
- * fully left it (returned as a stub with its position translated onto this path).
+ * fully left it (returned as a stub with its position translated onto this path). A vehicle bound for a turn lane
+ * lines up behind the last vehicle in it (limitFor), so with KI-34 a full bay queues back through the taper, where
+ * each vehicle still holds the through lane, and then in the through lane itself.
  */
 export function leaderOf(sim: Sim, v: { path: string; x: number }): Leader | null {
   const S = sim.S;
   const SWITCH = sim.SWITCH;
+  // KI-34 (versions that correct it): a vehicle that has moved off this path into a turn lane has left it once its
+  // rear has passed the point where that lane is full width (sw.full), not the point where the lane opens (sw.at).
+  // Until then it stands partly in this lane. A geometry set that does not state where a lane is full width (the
+  // model set) takes it to be where the lane opens, and the rule changes nothing.
+  const taper = sim.B.has('KI-34');
   let best: Vehicle | null = null;
   let bx = 1e9;
   for (let i = 0; i < S.veh.length; i++) {
@@ -92,7 +98,7 @@ export function leaderOf(sim: Sim, v: { path: string; x: number }): Leader | nul
     if (o.path !== v.path) {
       if (!sw || sw.from !== v.path) continue;
       if (o.path === 'TE' || o.path === 'TW') ox += sw.at;
-      if (ox - o.len >= sw.at) continue;
+      if (ox - o.len >= (taper && sw.full !== undefined ? sw.full : sw.at)) continue;
     }
     if (ox > v.x && ox < bx) {
       bx = ox;
@@ -134,7 +140,7 @@ export function lineOf(sim: Sim, v: Vehicle): number | null {
 
 /** Where a Temple right turn joins northbound Sweetwater: the unified signal's merge, or the existing one. */
 export function trMergeU(sim: Sim): number {
-  return sim.S.stage === 4 ? sim.K.trMerge : FIXED.trMergeExisting;
+  return sim.S.stage === 4 ? sim.K.trMerge : sim.G.trMergeExisting;
 }
 
 /** Moves a vehicle onto the next path when it completes a turn or reaches its switch point (legacy turnStep). */

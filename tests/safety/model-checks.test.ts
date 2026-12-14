@@ -120,6 +120,12 @@ describe('the zone alarm at stage 4', () => {
               .sort((a: Loose, b: Loose) => b.x - a.x)[0] ?? null;
           if (stalled) stalled.stall = { x: (K.nbTrkA + K.nbTrkB) / 2 + stalled.len / 2, until: S.t + 90 };
         }
+        // The stall lasts 90 s from when it is set, which in the model set is long enough to stand 30 s on the tracks:
+        // the vehicle is at most 91 m from them. On the site set the approach is 340 m long and passes the US 78
+        // signal, so there the 90 s run from when the vehicle reaches the tracks. The model versions are left as
+        // they were.
+        if (sim.behavior.geometry !== 'model' && stalled?.stall && stalled.x <= K.nbTrkA)
+          stalled.stall.until = S.t + 90;
         if (stalled && stalled.v < 0.1 && stalled.x > K.nbTrkA && stalled.x - stalled.len < K.nbTrkB) stood += K.dt;
         if (S.zoneAlarm) alarm = true;
       }),
@@ -195,6 +201,33 @@ describe('recovery after a train (study measurement)', () => {
       expect(e.cleared).toBeGreaterThan(e.called);
       if (e.censored === null) expect(e.duration).toBeGreaterThanOrEqual(e.cleared! - e.called);
       else expect(e.censored).toBe('end');
+    },
+  );
+});
+
+describe('the taper of a turn lane', () => {
+  criterion(
+    'KI-34',
+    'a vehicle standing in the taper of a turn lane holds the through vehicle behind it',
+    (version) => {
+      const sim = createSim({ version }) as Loose;
+      sim.setStage(1);
+      // No arrivals but the two sent here.
+      sim.S.flags.external = true;
+      // The westbound left-turn lane with a taper of 10 m, whatever the version's geometry gives it: the rule is judged
+      // here, not the geometry. The turning vehicle stops with its rear 2 m past the point where the lane opens.
+      const sw = sim.SWITCH.WL;
+      sw.full = sw.at + 10;
+      const turning = sim.add('WB0', 'car', { turn: 'WL' });
+      turning.stall = { x: sw.at + 2 + turning.len, until: 1e9 };
+      for (let i = 0; i < 20 * 6; i++) sim.step();
+      const through = sim.add('WB0', 'car');
+      for (let i = 0; i < 20 * 80; i++) sim.step();
+      expect(turning.path).toBe('WL');
+      expect(turning.v).toBe(0);
+      expect(turning.x - turning.len).toBeLessThan(sw.full);
+      // The through vehicle is behind it, not past it: half of the turning vehicle is still in its lane.
+      expect(through.x).toBeLessThan(turning.x - turning.len);
     },
   );
 });

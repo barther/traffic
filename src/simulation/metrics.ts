@@ -62,11 +62,12 @@ export function perfStep(sim: Sim): void {
   if ((H.NLA.s === 'G' && arrowFoul(sim, 'NLA')) || (H.ML.s === 'G' && arrowFoul(sim, 'ML'))) C.protBad += dt;
   // northbound protected arrow: how long a stopped first vehicle takes to move, and to cross its stop line
   const ag = H.NLA.s === 'G';
+  const nlLine = TURN.NL!.stop;
   if (ag && !P.ag) {
     P.ev = null;
     for (i = 0; i < S.veh.length; i++) {
       v = S.veh[i];
-      if (v.path === 'NL' && v.v < 0.05 && v.x <= K.nbLine + 0.3 && v.x > K.nbLine - 1.5) {
+      if (v.path === 'NL' && v.v < 0.05 && v.x <= nlLine + 0.3 && v.x > nlLine - 1.5) {
         P.ev = { v, t0: t, move: null, cross: null };
         break;
       }
@@ -75,7 +76,7 @@ export function perfStep(sim: Sim): void {
   if (P.ev) {
     const e = P.ev;
     if (e.move == null && e.v.v > 0.05) e.move = t - e.t0;
-    if (e.cross == null && e.v.x > K.nbLine + 0.3) e.cross = t - e.t0;
+    if (e.cross == null && e.v.x > nlLine + 0.3) e.cross = t - e.t0;
     if (e.cross != null || !ag) {
       if (e.move == null) P.nlFail++;
       P.nl.push({ move: e.move, cross: e.cross });

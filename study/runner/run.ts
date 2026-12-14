@@ -21,7 +21,7 @@ export interface EngineFactory {
   createSim(
     opts?: CreateSimOptions,
   ): Pick<Simulation, 'S' | 'K' | 'SWITCH' | 'step' | 'setStage' | 'addTrain' | 'headMax' | 'waitMax'> &
-    Partial<Pick<Simulation, 'behavior'>>;
+    Partial<Pick<Simulation, 'behavior' | 'G' | 'TURN'>>;
 }
 
 export const migratedEngine: EngineFactory = { createSim: defaultCreateSim };
@@ -37,8 +37,14 @@ const EB_LEFT_STOP = TURNS.EL!.stop;
 /** Model bay lengths, m (31.5 and 30 in the data). */
 export const DEFAULT_WL_BAY = WB_LEFT_STOP - SWITCHES.WL!.at;
 export const DEFAULT_EL_BAY = EB_LEFT_STOP - SWITCHES.EL!.at;
-/** Where the 'stall' event stops its vehicle: the scorecard zone-stall test's position (fixedPoints.zoneStallPoint). */
+/**
+ * Where the 'stall' event stops its vehicle on the model geometry: the scorecard zone-stall test's position
+ * (fixedPoints.zoneStallPoint). A run reads the position of its own engine's geometry set (sim.G), which on the model
+ * set is this one; the frozen legacy engine, which carries no geometry of its own, uses this.
+ */
 export const STALL_X = FIXED.zoneStallPoint;
+/** A stall is given to a southbound through vehicle at least this far short of the stall point (the legacy 78 - 50). */
+const STALL_UPSTREAM = STALL_X - 50;
 /**
  * A stalled vehicle counts as stopped in the zone from this position, 0.3 m short of the stall point, so it follows a
  * reviewed change of the stall point. With the data's 78 m it is the legacy script's literal 77.7 (78 - 0.3 === 77.7 in
@@ -85,10 +91,16 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
   // US 78 edge; the model has 40.6 ft). Positions the legacy engine wrote as literals do not move (known issue).
   // Without a bay option the engine keeps the bay start from the data (the legacy script wrote 94 - 31.5 and 54 - 30,
   // the same positions); 0, like a missing option, means the model's bay, as in the legacy script.
+  // The stop lines are those of the engine's own geometry set (the model's, for the frozen legacy engine, which does
+  // not expose its turn table).
   if (sim.SWITCH) {
-    if (o.wlBay) sim.SWITCH.WL!.at = WB_LEFT_STOP - o.wlBay;
-    if (o.elBay) sim.SWITCH.EL!.at = EB_LEFT_STOP - o.elBay;
+    if (o.wlBay) sim.SWITCH.WL!.at = (sim.TURN?.WL?.stop ?? WB_LEFT_STOP) - o.wlBay;
+    if (o.elBay) sim.SWITCH.EL!.at = (sim.TURN?.EL?.stop ?? EB_LEFT_STOP) - o.elBay;
   }
+  // Where a 'stall' event stops its vehicle, on this engine's geometry (on the model set: STALL_X and its companions).
+  const stallX = sim.G ? sim.G.zoneStallPoint : STALL_X;
+  const stallStoppedX = stallX - 0.3;
+  const stallFrom = stallX - STALL_UPSTREAM;
   if (o.trackShift) {
     const d = o.trackShift;
     K.trkN += d;
@@ -153,10 +165,10 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
         else if (e.type === 'fault') S.flags.fault = e.on;
         else if (e.type === 'stall') {
           const c = S.veh
-            .filter((v) => v.path === 'SB' && v.origin === 'SB' && v.x < 50 && !v.turn)
+            .filter((v) => v.path === 'SB' && v.origin === 'SB' && v.x < stallFrom && !v.turn)
             .sort((a, b) => b.x - a.x)[0];
           if (c) {
-            c.stall = { x: STALL_X, until: 1e9 };
+            c.stall = { x: stallX, until: 1e9 };
             stalled.push({ v: c, for: e.for || 60, at: null });
           } else e.done = false; // no southbound through vehicle upstream yet: try again next step
         }
@@ -172,7 +184,7 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
     if (S.zoneHold) holdSec += dt;
     for (const q of stalled) {
       // the stall time starts when the vehicle has actually stopped in the zone
-      if (q.at === null && q.v.x >= STALL_STOPPED_X && q.v.v < 0.1) {
+      if (q.at === null && q.v.x >= stallStoppedX && q.v.v < 0.1) {
         q.at = S.t;
         stalls++;
       }

@@ -30,9 +30,9 @@ export function inBox(sim: Sim, o: Positioned): boolean {
   const r = x - o.len;
   const tc = sim.TURN[p];
   if (p === 'SB') return x > K.boxN && r < K.boxS;
-  if (p === 'NB') return x > K.L - K.boxS && r < K.nbBoxEnd;
-  if (p === 'EB0') return x > K.xEB + 0.3 && r < K.xEB + K.boxW;
-  if (p === 'WB0') return x > K.xWB + 0.3 && r < K.xWB + K.boxW;
+  if (p === 'NB') return x > sim.G.nbBoxStart && r < K.nbBoxEnd;
+  if (p === 'EB0') return x > K.xEB + 0.3 && r < sim.G.ebBoxEnd;
+  if (p === 'WB0') return x > K.xWB + 0.3 && r < sim.G.wbBoxEnd;
   return !!tc && x > tc.stop + 0.3;
 }
 
@@ -162,7 +162,7 @@ export function whereOf(sim: Sim, o: Positioned): string {
 /** Sweetwater traffic inside the US 78 intersection. */
 export function boxBusy(sim: Sim): boolean {
   const K = sim.K;
-  return occ(sim, 'SB', K.boxN, K.boxS) || occ(sim, 'NB', K.L - K.boxS, K.L - K.boxN);
+  return occ(sim, 'SB', K.boxN, K.boxS) || occ(sim, 'NB', sim.G.nbBoxStart, sim.G.nbBoxNorth);
 }
 
 /** Sweetwater traffic crossing US 78. A vehicle that has just finished a turn off US 78 is leaving, not crossing. */
@@ -244,11 +244,11 @@ export function exitRoom(sim: Sim, v: Vehicle, lane: string): boolean {
     if (!st4 && gateOn(sim)) B = K.nbRR + v.T.gap;
   } else if (lane === 'W') {
     tp = 'WB0';
-    edge = K.xWB + K.boxW;
+    edge = sim.G.wbBoxEnd;
     entry = K.xWB + 0.3;
   } else {
     tp = 'EB0';
-    edge = K.xEB + K.boxW;
+    edge = sim.G.ebBoxEnd;
     entry = K.xEB + 0.3;
   }
   for (i = 0; i < S.veh.length; i++) {

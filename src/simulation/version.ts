@@ -5,12 +5,15 @@
 //          included. Kept selectable for good: it reproduces the legacy engine and every result published under it.
 //   2.0.0  The correctness release, the default: 1.0.0 plus the corrections below, each tied to its known issue
 //          (docs/engineering/known-issues.md).
-//   3.0.0  In development: the geographic reconstruction (docs/engineering/site-reconstruction.md). It is here so that
-//          the page can be opened on it and work on it can be told apart from released results. So far it changes
-//          what the page draws, not what the engine computes: the engine runs 2.0.0's rules on the model geometry
-//          until the site geometry is connected to it, each step as its own switch. Nothing run on it is published.
+//   3.0.0  In development: the geographic reconstruction (docs/engineering/site-reconstruction.md). 2.0.0's rules on
+//          the site geometry set (the positions along the paths derived from the reconstructed site), plus the
+//          corrections that geometry calls for, each as its own switch (so far KI-34, the taper of a turn lane). Its
+//          set of corrections can still change, it has no baselines, and nothing run on it is published.
 //
 // Every correction is a separate switch, so its effect can be measured on its own; a version is a fixed set of them.
+// A version also names the geometry set it runs on (VERSION_GEOMETRY): the positions along the paths are an input of
+// the engine like its rules, and a result is the result of both.
+import type { GeometrySetName } from './types.ts';
 
 /** The corrections of the correctness release, by known issue. */
 export const CORRECTIONS = {
@@ -30,6 +33,8 @@ export const CORRECTIONS = {
     "Moving the page's recall slider re-runs only the stage 2 column of the scorecard; the other stages' queued tests and the test in progress are kept.",
   'KI-33':
     'A scorecard test judges the vehicle it sent, not the most recently tracked one, and the page disables the controls that change a test scenario while a test runs on the map.',
+  'KI-34':
+    'A vehicle that has moved into a turn lane keeps holding the through lane until its rear has passed the point where the turn lane is full width, not the point where it opens; a full bay therefore queues back through its taper, blocking the through lane, and then in the through lane. Where the geometry does not separate the two points (the model set), nothing changes.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -38,10 +43,20 @@ export type CorrectionId = keyof typeof CORRECTIONS;
 export const SIMULATION_VERSIONS = {
   '1.0.0': [] as CorrectionId[],
   '2.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33'] as CorrectionId[],
-  '3.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33'] as CorrectionId[],
+  '3.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33', 'KI-34'] as CorrectionId[],
 } as const;
 
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;
+
+/**
+ * The geometry set each version runs on (src/simulation/parameters.ts builds it). 'model' is the schematic geometry of
+ * the legacy engine (data/geometry/model-geometry.json), which 1.0.0 and 2.0.0 keep for good.
+ */
+export const VERSION_GEOMETRY: Readonly<Record<SimulationVersion, GeometrySetName>> = {
+  '1.0.0': 'model',
+  '2.0.0': 'model',
+  '3.0.0': 'site',
+};
 
 /** The version an engine runs when none is named: the page, the study runner and the API's default. */
 export const SIMULATION_VERSION: SimulationVersion = '2.0.0';
@@ -62,10 +77,11 @@ export function isSimulationVersion(v: unknown): v is SimulationVersion {
   return typeof v === 'string' && Object.hasOwn(SIMULATION_VERSIONS, v);
 }
 
-/** How an engine behaves: its version and the corrections that version applies. */
+/** How an engine behaves: its version, the corrections that version applies and the geometry set it runs on. */
 export interface Behavior {
   readonly version: SimulationVersion;
   readonly corrections: readonly CorrectionId[];
+  readonly geometry: GeometrySetName;
   has(id: CorrectionId): boolean;
 }
 
@@ -77,5 +93,5 @@ export function behaviorOf(version: SimulationVersion = SIMULATION_VERSION): Beh
     );
   const corrections = SIMULATION_VERSIONS[version];
   const set = new Set<CorrectionId>(corrections);
-  return { version, corrections, has: (id) => set.has(id) };
+  return { version, corrections, geometry: VERSION_GEOMETRY[version], has: (id) => set.has(id) };
 }

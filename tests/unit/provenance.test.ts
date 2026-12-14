@@ -89,9 +89,9 @@ describe('source provenance of data/', () => {
 
   it('every geometry entry records its unit, condition, basis, confidence and sources', () => {
     const bad = entries
-      .filter((e) => e.file === 'data/geometry/model-geometry.json' && e.path !== '(whole file)')
+      .filter((e) => e.file.startsWith('data/geometry/') && e.path !== '(whole file)')
       .filter((e) => !e.unit || !e.condition || !e.confidence || e.sources.length === 0)
-      .map((e) => e.path);
+      .map((e) => `${e.file} ${e.path}`);
     expect(bad).toEqual([]);
   });
 
