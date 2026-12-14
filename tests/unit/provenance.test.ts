@@ -151,8 +151,10 @@ describe('source provenance of data/', () => {
     expect(registry.basis.measured).toMatch(/document or drawing/);
   });
 
-  it('a measured value is read from an agency document or drawing, not from a report of a person or of the model', () => {
-    const isDocument = (s: string): boolean => ['agency-document', 'agency-drawing'].includes(kindOf(s) ?? '');
+  it('a measured value is read from an agency document, drawing or survey product, not from a report of a person or of the model', () => {
+    // An agency document or drawing, or an agency survey product read at its stated resolution (orthoimagery, lidar).
+    const isDocument = (s: string): boolean =>
+      ['agency-document', 'agency-drawing', 'agency-imagery', 'agency-survey-data'].includes(kindOf(s) ?? '');
     const isReport = (s: string): boolean =>
       ['personal-report', 'model-output', 'model-report'].includes(kindOf(s) ?? '');
     const bad = entries

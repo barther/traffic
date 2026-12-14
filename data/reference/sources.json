@@ -56,19 +56,56 @@
       "verified": "A tracing over imagery, not a survey: nothing in it has been checked in the field. Whether coordinates derived from Google Earth imagery may be redistributed is not established, so neither the tracing nor anything derived from it (a dataset, a review of it, an image of it) is kept in the repository"
     },
     "usgs-lidar-ga-central-2018": {
-      "title": "USGS 3DEP airborne lidar, project GA_Central_6_2018 (public point cloud), as gridded in the requester's geometry package of 14 December 2026",
+      "title": "USGS 3DEP airborne lidar, project GA_Central_6_2018 (public point cloud, Entwine point tiles on the USGS public bucket)",
+      "kind": "agency-survey-data",
+      "used_for": "The ground surface, the track bed and track centreline, building footprints and heights and tree canopy of the site reconstruction (data/site/, built by scripts/site/ from the points in their original coordinate reference system)",
+      "verified": "Fetched from USGS and transformed here; the GPS times of the returns date the flight to January 2020. Heights are the 2020 ground surface: not rail heights, not current pavement, not surveyed grades. Its stated accuracy is recorded in data/site/sources.json"
+    },
+    "requester-train-observations": {
+      "title": "Eight trains observed at crossing 726570V by the requester (direction, speed, car count, total length), supplied December 2026",
+      "kind": "personal-report",
+      "used_for": "data/scenarios/train-observations.json: the trains a simulation 3.0.0 run can draw from, each used whole",
+      "verified": "As reported. No dates, times or method of measurement were supplied; not checked against railroad records"
+    },
+    "rail-equipment-typical": {
+      "title": "Typical lengths over couplers of North American freight equipment types (round figures in general circulation)",
+      "kind": "reference-values",
+      "used_for": "data/traffic/rail-equipment.json: making up a consist with an observed car count and length",
+      "verified": "Typical figures by type, not checked against builder data and not a record of the equipment on this line"
+    },
+    "usda-naip": {
+      "title": "USDA National Agriculture Imagery Program orthoimagery (public domain), read from the public cloud-optimized copies",
+      "kind": "agency-imagery",
+      "used_for": "The orthoimage on the ground of the site reconstruction (public/site/ortho.jpg) and the evidence the roadway geometry was digitized from (pavement edges, markings where the ground resolution shows them)",
+      "verified": "Image ids, acquisition dates and ground resolution are recorded in data/site/sources.json. An orthoimage is positioned to the program's stated horizontal accuracy, not surveyed"
+    },
+    "usgs-3dep-dem": {
+      "title": "USGS 3D Elevation Program digital elevation models (public domain)",
+      "kind": "agency-survey-data",
+      "used_for": "Ground heights beyond the lidar window, where the site reconstruction extends its terrain",
+      "verified": "Product and resolution recorded in data/site/sources.json where used"
+    },
+    "openstreetmap": {
+      "title": "OpenStreetMap (© OpenStreetMap contributors, Open Database License 1.0)",
+      "kind": "open-data",
+      "used_for": "Road names, classes and lane tags, the railway line and building outlines of data/site/osm.json, used for cross-checking and where no public agency source shows a feature",
+      "verified": "Volunteer-mapped; its own sources are not recorded per feature. Attribution is shown wherever it is drawn, and data derived from it stays under the same licence"
+    },
+    "gdot-public-gis": {
+      "title": "Georgia DOT public GIS services (routes, signals, crossing inventory)",
       "kind": "agency-data",
-      "used_for": "Nothing in the repository yet. A public source retained for the independently sourced geometry (docs/engineering/geographic-geometry-plan.md): ground heights, and the track bed, which it shows sharply. The private reference dataset samples it along its paths. Not an input of the simulation",
-      "verified": "The package's 1 m grid of class 2 (ground) returns, whose GPS times date the flight to 26 January 2020; the package notes the archive label differs from earlier download links and that file equivalence is unverified. Heights approximate the 2020 ground surface: not rail heights, not current pavement, not surveyed grades"
+      "used_for": "Route identification and inventory attributes of the site reconstruction where cited",
+      "verified": "Inventory points are approximate; not used for dimensions"
     }
   },
   "basis": {
-    "measured": "Read from a document or drawing at a stated scale",
+    "measured": "Read from a document or drawing at a stated scale, or from an agency survey product (orthoimagery, lidar) at its stated resolution. Never a field measurement",
     "derived": "Computed from other values by a stated formula",
     "estimated": "Traced, digitized or placed by judgment; not checked against a measured source",
     "assumed": "A modelling assumption with no source value",
     "reported": "Stated by a person; not read from a document or drawing and not measured",
-    "model-output": "Produced by running this model (for example a timing search)"
+    "model-output": "Produced by running this model (for example a timing search)",
+    "unresolved": "Could not be established from the sources available; the value is a placeholder, and its note says what would resolve it"
   },
   "condition": {
     "existing": "Describes the intersection as it exists",

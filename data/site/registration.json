@@ -1,0 +1,1699 @@
+{
+ "frame": "sweetwater-site/1",
+ "origin": {
+  "lon": -84.6609,
+  "lat": 33.7942
+ },
+ "sources": [
+  "usgs-lidar-ga-central-2018",
+  "usda-naip",
+  "openstreetmap"
+ ],
+ "basis": "derived",
+ "condition": "existing",
+ "purpose": "How far apart the public sources place the same features in the site frame. Nothing was shifted to fit.",
+ "conventions": {
+  "trackOffsets": "metres across the track from the primary-lidar centreline, positive to the LEFT of west-to-east travel (the north side)",
+  "edgeDifferences": "NAIP edge minus lidar edge, metres along the road's left normal (US 78 is walked west to east: left = north; Sweetwater north to south: left = east)",
+  "vectors": "[east, north] metres: position in the named source minus position in the primary lidar",
+  "statistics": "median; madSigma = 1.4826 x median absolute deviation; p16/p84 percentiles; n = stations or tiles"
+ },
+ "datum": {
+  "wgs84MinusNad83": [-0.74,0.75],
+  "length": 1.06,
+  "meaning": "the ITRF2014 (= current WGS84 to a few centimetres) coordinates of a fixed ground point, minus its NAD83(2011) coordinates, at the origin, epoch 2020.0, by the EPSG operation 'ITRF2014 to NAD83(2011) (1)' as implemented in PROJ",
+  "consequence": "A source whose coordinates really are WGS84/ITRF (OpenStreetMap, traced over GNSS-aligned imagery) and a source in NAD83(2011) (the lidar) put the same ground point this far apart when both are read as plain longitude/latitude, as this frame does. The term is reported so that it can be recognised in the offsets; it is NOT removed from any coordinate in data/site.",
+  "applied": false
+ },
+ "secondaryLidar": {
+  "dataset": "GA_Statewide_B2_2018",
+  "project": "GA_Statewide_2018_B18_DRRA, work unit GA_Statewide_B2_2018",
+  "acquired": [
+   "2019-04-18",
+   "2019-04-22"
+  ],
+  "coverage": {
+   "xmin": -320.0,
+   "xmax": 40.93,
+   "ymin": -96.71,
+   "ymax": 320.0,
+   "shareOf10mCellsWithPoints": 0.3374
+  },
+  "role": "independent check only; not used in any product",
+  "registryNote": "no id for this dataset exists in data/reference/sources.json; it is recorded in data/site/sources.json (records) and cited here by name"
+ },
+ "track": {
+  "lidarSecondary": {
+   "stations": 50,
+   "offset": {
+    "n": 50,
+    "median": -0.003,
+    "madSigma": 0.074,
+    "p16": -0.066,
+    "p84": 0.059,
+    "standardErrorOfMedian": 0.013
+   },
+   "coverage": "x from -320 to 1 m along the track"
+  },
+  "naip2025": {
+   "stations": 131,
+   "stationsTried": 150,
+   "offset": {
+    "n": 131,
+    "median": 0.308,
+    "madSigma": 0.25,
+    "p16": 0.178,
+    "p84": 0.579,
+    "standardErrorOfMedian": 0.027
+   }
+  },
+  "naip2023": {
+   "stations": 130,
+   "stationsTried": 150,
+   "offset": {
+    "n": 130,
+    "median": 0.176,
+    "madSigma": 0.129,
+    "p16": -0.055,
+    "p84": 0.309,
+    "standardErrorOfMedian": 0.014
+   }
+  },
+  "naip2021": {
+   "stations": 123,
+   "stationsTried": 150,
+   "offset": {
+    "n": 123,
+    "median": 2.079,
+    "madSigma": 0.119,
+    "p16": 1.917,
+    "p84": 2.219,
+    "standardErrorOfMedian": 0.013
+   },
+   "unreliable": "15 November image: low contrast and long shadows (sun about 35 degrees high). The track detector locks on to a dark band about 2 m north of the rails at most stations, and shadows north of every object bias the correlation northwards."
+  },
+  "naip2019": {
+   "stations": 120,
+   "stationsTried": 150,
+   "offset": {
+    "n": 120,
+    "median": 0.371,
+    "madSigma": 0.108,
+    "p16": 0.305,
+    "p84": 0.518,
+    "standardErrorOfMedian": 0.012
+   }
+  },
+  "osm": {
+   "osmWayId": 1056265443,
+   "stations": 153,
+   "offset": {
+    "n": 153,
+    "median": 1.213,
+    "madSigma": 0.244,
+    "p16": 0.982,
+    "p84": 1.469,
+    "standardErrorOfMedian": 0.025
+   },
+   "maxAbs": 1.75,
+   "expectedFromDatumAlone": 1.0,
+   "medianMinusDatumTerm": 0.22
+  }
+ },
+ "pavementEdges": {
+  "us78": {
+   "label": "US 78 (Veterans Memorial Highway)",
+   "stations": 103,
+   "searchCorridor": "the OpenStreetMap centreline, +-16 m (corridor only; no OSM position enters the result)",
+   "meanLeftNormal": [-0.374,0.927],
+   "lidar": {
+    "signal": "intensity of ground returns",
+    "vergeLevel": 8094,
+    "leftEdgesFound": 96,
+    "rightEdgesFound": 33,
+    "widthWhereBothFound": {
+     "n": 32,
+     "median": 12.12,
+     "madSigma": 1.963,
+     "p16": 10.77,
+     "p84": 21.857,
+     "standardErrorOfMedian": 0.435
+    }
+   },
+   "naip2025": {
+    "signal": "NDVI",
+    "vergeLevel": 0.015,
+    "leftEdgeDifference": {
+     "n": 90,
+     "median": -0.595,
+     "madSigma": 0.513,
+     "p16": -1.094,
+     "p84": -0.096,
+     "standardErrorOfMedian": 0.068
+    },
+    "rightEdgeDifference": {
+     "n": 27,
+     "median": 0.488,
+     "madSigma": 0.345,
+     "p16": 0.202,
+     "p84": 0.958,
+     "standardErrorOfMedian": 0.083
+    },
+    "centre": {
+     "shift": -0.05,
+     "standardError": 0.05,
+     "widthDifference": -1.08
+    }
+   },
+   "naip2023": {
+    "signal": "NDVI",
+    "vergeLevel": 0.112,
+    "leftEdgeDifference": {
+     "n": 91,
+     "median": -0.506,
+     "madSigma": 0.412,
+     "p16": -0.881,
+     "p84": -0.019,
+     "standardErrorOfMedian": 0.054
+    },
+    "rightEdgeDifference": {
+     "n": 24,
+     "median": 0.094,
+     "madSigma": 0.305,
+     "p16": -0.159,
+     "p84": 0.603,
+     "standardErrorOfMedian": 0.078
+    },
+    "centre": {
+     "shift": -0.21,
+     "standardError": 0.05,
+     "widthDifference": -0.6
+    }
+   },
+   "naip2021": {
+    "signal": "NDVI",
+    "vergeLevel": 0.03,
+    "leftEdgeDifference": {
+     "n": 89,
+     "median": -0.456,
+     "madSigma": 0.43,
+     "p16": -0.781,
+     "p84": 0.006,
+     "standardErrorOfMedian": 0.057
+    },
+    "rightEdgeDifference": {
+     "n": 28,
+     "median": 0.751,
+     "madSigma": 0.308,
+     "p16": 0.377,
+     "p84": 0.963,
+     "standardErrorOfMedian": 0.073
+    },
+    "centre": {
+     "shift": 0.15,
+     "standardError": 0.05,
+     "widthDifference": -1.21
+    }
+   },
+   "naip2019": {
+    "signal": "NDVI",
+    "vergeLevel": 0.023,
+    "leftEdgeDifference": {
+     "n": 91,
+     "median": -0.253,
+     "madSigma": 0.694,
+     "p16": -0.883,
+     "p84": 0.304,
+     "standardErrorOfMedian": 0.091
+    },
+    "rightEdgeDifference": {
+     "n": 26,
+     "median": 0.084,
+     "madSigma": 0.31,
+     "p16": -0.23,
+     "p84": 0.293,
+     "standardErrorOfMedian": 0.076
+    },
+    "centre": {
+     "shift": -0.08,
+     "standardError": 0.06,
+     "widthDifference": -0.34
+    }
+   }
+  },
+  "sweetwater": {
+   "label": "Sweetwater Road (north and south legs)",
+   "stations": 99,
+   "searchCorridor": "the OpenStreetMap centreline, +-16 m (corridor only; no OSM position enters the result)",
+   "meanLeftNormal": [0.933,0.361],
+   "lidar": {
+    "signal": "intensity of ground returns",
+    "vergeLevel": 8665,
+    "leftEdgesFound": 72,
+    "rightEdgesFound": 62,
+    "widthWhereBothFound": {
+     "n": 54,
+     "median": 10.991,
+     "madSigma": 4.738,
+     "p16": 7.425,
+     "p84": 15.97,
+     "standardErrorOfMedian": 0.808
+    }
+   },
+   "naip2025": {
+    "signal": "NDVI",
+    "vergeLevel": 0.12,
+    "leftEdgeDifference": {
+     "n": 45,
+     "median": 0.334,
+     "madSigma": 1.277,
+     "p16": -0.601,
+     "p84": 1.695,
+     "standardErrorOfMedian": 0.239
+    },
+    "rightEdgeDifference": {
+     "n": 20,
+     "median": -1.828,
+     "madSigma": 0.951,
+     "p16": -2.481,
+     "p84": -0.349,
+     "standardErrorOfMedian": 0.266
+    },
+    "centre": {
+     "shift": -0.75,
+     "standardError": 0.18,
+     "widthDifference": 2.16
+    }
+   },
+   "naip2023": {
+    "signal": "NDVI",
+    "vergeLevel": 0.263,
+    "leftEdgeDifference": {
+     "n": 59,
+     "median": 0.638,
+     "madSigma": 0.903,
+     "p16": -0.108,
+     "p84": 2.139,
+     "standardErrorOfMedian": 0.147
+    },
+    "rightEdgeDifference": {
+     "n": 27,
+     "median": -1.306,
+     "madSigma": 0.369,
+     "p16": -2.398,
+     "p84": -0.371,
+     "standardErrorOfMedian": 0.089
+    },
+    "centre": {
+     "shift": -0.33,
+     "standardError": 0.09,
+     "widthDifference": 1.94
+    }
+   },
+   "naip2021": {
+    "signal": "NDVI",
+    "vergeLevel": 0.158,
+    "leftEdgeDifference": {
+     "n": 56,
+     "median": 0.728,
+     "madSigma": 0.334,
+     "p16": 0.438,
+     "p84": 1.209,
+     "standardErrorOfMedian": 0.056
+    },
+    "rightEdgeDifference": {
+     "n": 36,
+     "median": -0.152,
+     "madSigma": 0.653,
+     "p16": -0.843,
+     "p84": 0.547,
+     "standardErrorOfMedian": 0.136
+    },
+    "centre": {
+     "shift": 0.29,
+     "standardError": 0.07,
+     "widthDifference": 0.88
+    }
+   },
+   "naip2019": {
+    "signal": "NDVI",
+    "vergeLevel": 0.324,
+    "leftEdgeDifference": {
+     "n": 30,
+     "median": 0.241,
+     "madSigma": 1.139,
+     "p16": -0.976,
+     "p84": 1.1,
+     "standardErrorOfMedian": 0.261
+    },
+    "rightEdgeDifference": {
+     "n": 22,
+     "median": -0.214,
+     "madSigma": 0.856,
+     "p16": -1.781,
+     "p84": 0.588,
+     "standardErrorOfMedian": 0.229
+    },
+    "centre": {
+     "shift": 0.01,
+     "standardError": 0.17,
+     "widthDifference": 0.45
+    }
+   }
+  }
+ },
+ "correlation2d": {
+  "naip2025_vs_lidar": {
+   "tiles": 27,
+   "east": {
+    "n": 27,
+    "median": -0.745,
+    "madSigma": 0.262,
+    "p16": -0.931,
+    "p84": 0.111,
+    "standardErrorOfMedian": 0.063
+   },
+   "north": {
+    "n": 27,
+    "median": 0.338,
+    "madSigma": 0.328,
+    "p16": -0.194,
+    "p84": 0.542,
+    "standardErrorOfMedian": 0.079
+   },
+   "medianVector": [-0.74,0.34],
+   "medianLength": 0.82
+  },
+  "naip2023_vs_lidar": {
+   "tiles": 30,
+   "east": {
+    "n": 30,
+    "median": -0.383,
+    "madSigma": 0.391,
+    "p16": -0.778,
+    "p84": 0.15,
+    "standardErrorOfMedian": 0.09
+   },
+   "north": {
+    "n": 30,
+    "median": -0.238,
+    "madSigma": 0.458,
+    "p16": -0.712,
+    "p84": 0.143,
+    "standardErrorOfMedian": 0.105
+   },
+   "medianVector": [-0.38,-0.24],
+   "medianLength": 0.45
+  },
+  "naip2021_vs_lidar": {
+   "tiles": 32,
+   "east": {
+    "n": 32,
+    "median": 0.211,
+    "madSigma": 0.403,
+    "p16": -0.03,
+    "p84": 0.727,
+    "standardErrorOfMedian": 0.089
+   },
+   "north": {
+    "n": 32,
+    "median": 0.455,
+    "madSigma": 0.393,
+    "p16": 0.097,
+    "p84": 0.852,
+    "standardErrorOfMedian": 0.087
+   },
+   "medianVector": [0.21,0.45],
+   "medianLength": 0.5,
+   "unreliable": "15 November image: low contrast and long shadows (sun about 35 degrees high). The track detector locks on to a dark band about 2 m north of the rails at most stations, and shadows north of every object bias the correlation northwards."
+  },
+  "naip2019_vs_lidar": {
+   "tiles": 31,
+   "east": {
+    "n": 31,
+    "median": 0.097,
+    "madSigma": 0.46,
+    "p16": -0.273,
+    "p84": 0.725,
+    "standardErrorOfMedian": 0.103
+   },
+   "north": {
+    "n": 31,
+    "median": 0.332,
+    "madSigma": 0.265,
+    "p16": 0.108,
+    "p84": 0.661,
+    "standardErrorOfMedian": 0.06
+   },
+   "medianVector": [0.1,0.33],
+   "medianLength": 0.35
+  },
+  "naip2023_vs_naip2025": {
+   "tiles": 35,
+   "east": {
+    "n": 35,
+    "median": 0.066,
+    "madSigma": 0.371,
+    "p16": -0.23,
+    "p84": 0.571,
+    "standardErrorOfMedian": 0.079
+   },
+   "north": {
+    "n": 35,
+    "median": -0.178,
+    "madSigma": 0.212,
+    "p16": -0.383,
+    "p84": 0.161,
+    "standardErrorOfMedian": 0.045
+   },
+   "medianVector": [0.07,-0.18],
+   "medianLength": 0.19
+  },
+  "naip2021_vs_naip2025": {
+   "tiles": 33,
+   "east": {
+    "n": 33,
+    "median": 0.737,
+    "madSigma": 0.38,
+    "p16": 0.458,
+    "p84": 1.492,
+    "standardErrorOfMedian": 0.083
+   },
+   "north": {
+    "n": 33,
+    "median": 0.358,
+    "madSigma": 0.256,
+    "p16": 0.173,
+    "p84": 0.857,
+    "standardErrorOfMedian": 0.056
+   },
+   "medianVector": [0.74,0.36],
+   "medianLength": 0.82
+  },
+  "naip2019_vs_naip2025": {
+   "tiles": 34,
+   "east": {
+    "n": 34,
+    "median": 0.617,
+    "madSigma": 0.176,
+    "p16": 0.438,
+    "p84": 0.853,
+    "standardErrorOfMedian": 0.038
+   },
+   "north": {
+    "n": 34,
+    "median": 0.485,
+    "madSigma": 0.268,
+    "p16": 0.3,
+    "p84": 0.836,
+    "standardErrorOfMedian": 0.058
+   },
+   "medianVector": [0.62,0.49],
+   "medianLength": 0.79
+  },
+  "lidarSecondary_vs_lidar": {
+   "tiles": 10,
+   "east": {
+    "n": 10,
+    "median": 0.007,
+    "madSigma": 0.042,
+    "p16": -0.078,
+    "p84": 0.046,
+    "standardErrorOfMedian": 0.016
+   },
+   "north": {
+    "n": 10,
+    "median": 0.087,
+    "madSigma": 0.096,
+    "p16": 0.021,
+    "p84": 0.169,
+    "standardErrorOfMedian": 0.038
+   },
+   "medianVector": [0.01,0.09],
+   "medianLength": 0.09
+  }
+ },
+ "correlationMethod": "100 m tiles every 80 m over |x|,|y| <= 240 m; search +-4.5 m; lidar = log intensity of ground returns on the 0.3 m image grid, cells within 3 m of a building return or 1.5 m of a high-vegetation return excluded (the same cells are excluded in the NAIP-to-NAIP runs); NAIP = NDVI (the near-infrared band alone separates dry October grass from asphalt too weakly); tiles with a peak correlation under 0.25 or a peak on the edge of the search dropped; sub-pixel peak by parabola",
+ "leastSquaresFromTrack": {
+  "naip2025": {
+   "east": -0.65,
+   "north": 0.13,
+   "length": 0.66,
+   "formalSigma": [0.026,0.013],
+   "trackStations": 123,
+   "trackNormalBearingRangeDegrees": [-55.0,-3.0],
+   "residualRms": 0.092,
+   "us78CentreShiftPredicted": 0.36,
+   "us78CentreShiftMeasured": -0.05,
+   "sweetwaterCentreShiftPredicted": -0.56,
+   "sweetwaterCentreShiftMeasured": -0.75
+  },
+  "naip2023": {
+   "east": -0.4,
+   "north": 0.02,
+   "length": 0.4,
+   "formalSigma": [0.035,0.017],
+   "trackStations": 123,
+   "trackNormalBearingRangeDegrees": [-52.0,-3.0],
+   "residualRms": 0.117,
+   "us78CentreShiftPredicted": 0.17,
+   "us78CentreShiftMeasured": -0.21,
+   "sweetwaterCentreShiftPredicted": -0.36,
+   "sweetwaterCentreShiftMeasured": -0.33
+  },
+  "naip2021": {
+   "east": -0.68,
+   "north": 2.07,
+   "length": 2.18,
+   "formalSigma": [0.044,0.021],
+   "trackStations": 104,
+   "trackNormalBearingRangeDegrees": [-55.0,-3.0],
+   "residualRms": 0.138,
+   "us78CentreShiftPredicted": 2.17,
+   "us78CentreShiftMeasured": 0.15,
+   "sweetwaterCentreShiftPredicted": 0.11,
+   "sweetwaterCentreShiftMeasured": 0.29,
+   "unreliable": "15 November image: low contrast and long shadows (sun about 35 degrees high). The track detector locks on to a dark band about 2 m north of the rails at most stations, and shadows north of every object bias the correlation northwards."
+  },
+  "naip2019": {
+   "east": -0.05,
+   "north": 0.43,
+   "length": 0.43,
+   "formalSigma": [0.04,0.018],
+   "trackStations": 117,
+   "trackNormalBearingRangeDegrees": [-52.0,-3.0],
+   "residualRms": 0.116,
+   "us78CentreShiftPredicted": 0.41,
+   "us78CentreShiftMeasured": -0.08,
+   "sweetwaterCentreShiftPredicted": 0.11,
+   "sweetwaterCentreShiftMeasured": 0.01
+  }
+ },
+ "leastSquaresMethod": "one constant vector d per NAIP year from n . d = offset over the track stations (n = the track's left normal there), 2.5-sigma trimmed. The track's normal swings through only about 40 degrees, so the east component is the weaker one; the formal sigmas ignore that the stations overlap. The road centre shifts are not in the fit: 'Predicted' is n_road . d, 'Measured' is what the edges gave.",
+ "edgePolylines": {
+  "us78": {
+   "lidar": {
+    "leftEdgePoints": [
+     [-230.15,-52.51],[-225.16,-52.22],[-220.17,-51.89],[-215.19,-51.42],[-210.27,-51.08],[-205.3,-50.72],[-200.3,-50.46],[-195.29,-50.41],[-190.28,-50.48],[-185.27,-50.46],[-180.24,-50.75],[-175.24,-50.58],[-170.24,-50.45],[-165.24,-50.27],[-160.25,-49.91],[-155.28,-49.27],[-150.31,-48.73],[-145.44,-46.48],[-140.54,-44.87],[-135.34,-47.72],[-130.33,-47.7],[-125.38,-46.87],[-120.4,-46.35],[-115.46,-45.32],[-110.7,-41.39],[-105.67,-41.72],[-100.96,-41.4],[-96.08,-40.75],[-91.15,-39.83],[-86.19,-39.15],[-81.22,-38.64],[-76.26,-38.01],[-71.32,-37.17],[-65.69,-42.86],[-61.05,-41.85],[-57.9,-34.41],[-53.07,-33.11],[-48.25,-31.78],[-43.51,-30.14],[-38.79,-28.44],[-34.08,-26.71],[-29.44,-24.74],[-25.71,-22.81],[-21.35,-20.79],[-16.9,-18.44],[-12.32,-16.41],[-7.85,-14.11],[9.94,-6.03],[15.44,-6.16],[34.32,0.52],[38.73,2.95],[43.33,4.93],[47.61,7.16],[51.85,8.97],[56.92,10.0],[61.22,12.59],[65.67,14.87],[70.26,16.86],[74.77,19.02],[79.33,21.08],[83.81,23.2],[87.55,25.13],[91.7,27.72],[96.26,29.86],[100.86,31.94],[105.12,34.57],[109.46,37.06],[113.71,39.69],[117.59,41.87],[121.82,44.07],[126.0,46.87],[130.19,49.65],[134.22,52.62],[138.23,55.61],[142.25,58.6],[146.08,61.81],[149.93,65.0],[153.67,68.32],[157.41,71.47],[161.01,74.77],[164.78,78.06],[168.39,81.52],[172.0,84.98],[175.74,88.33],[179.3,92.0],[187.49,97.82],[191.16,101.22],[195.09,104.33],[198.8,107.67],[203.4,110.0],[207.14,113.32],[210.86,116.67],[214.59,119.99],[218.28,123.37],[221.99,126.72],[225.76,130.01]
+    ],
+    "rightEdgePoints": [
+     [-214.71,-61.03],[-104.88,-53.69],[48.06,-18.83],[67.36,-11.16],[75.99,-6.05],[80.23,-3.34],[84.48,-0.65],[97.4,9.09],[107.68,11.77],[112.52,13.46],[120.73,28.56],[125.18,31.7],[129.52,34.73],[133.6,37.64],[153.37,52.97],[157.15,56.24],[161.03,59.39],[164.98,62.74],[169.17,65.84],[173.06,68.99],[189.62,80.11],[192.0,85.0],[195.65,88.42],[199.29,91.85],[203.07,95.12],[206.76,98.5],[210.48,101.84],[214.2,105.18],[217.93,108.51],[221.54,111.98],[225.19,115.41],[228.87,118.79],[232.47,122.28]
+    ]
+   },
+   "naip2025": {
+    "leftEdgePoints": [
+     [-230.16,-52.3],[-225.16,-52.3],[-220.16,-52.06],[-215.19,-51.43],[-210.26,-51.16],[-205.29,-50.82],[-200.29,-50.62],[-195.28,-50.65],[-190.26,-50.75],[-185.21,-51.41],[-180.22,-51.01],[-175.22,-50.92],[-170.21,-50.8],[-165.22,-50.48],[-160.23,-50.21],[-155.24,-49.86],[-150.25,-49.64],[-145.25,-49.37],[-140.36,-47.55],[-135.28,-48.63],[-130.3,-48.2],[-125.32,-47.73],[-120.33,-47.35],[-115.36,-46.83],[-110.46,-45.13],[-105.49,-44.5],[-100.74,-43.48],[-95.86,-42.62],[-90.74,-43.37],[-85.88,-41.9],[-80.97,-40.85],[-76.17,-38.78],[-71.28,-37.54],[-66.46,-37.36],[-62.57,-36.28],[-57.73,-35.01],[-52.87,-33.82],[-48.33,-31.46],[-43.42,-30.47],[-38.67,-28.89],[-33.97,-27.13],[-29.21,-25.58],[-25.23,-24.12],[-20.92,-21.91],[-16.53,-19.4],[-12.07,-17.07],[-7.97,-13.81],[10.53,-7.41],[15.55,-6.42],[20.38,-5.0],[24.93,-2.92],[29.63,-1.22],[34.28,0.62],[38.96,2.41],[43.53,4.46],[48.06,6.15],[52.48,7.7],[57.15,9.54],[61.53,11.94],[66.0,14.19],[70.54,16.29],[75.13,18.28],[81.1,17.5],[85.41,20.0],[88.04,24.33],[92.1,27.09],[96.84,28.95],[101.3,31.25],[105.62,33.78],[109.7,36.68],[113.76,39.61],[117.68,41.76],[121.89,43.99],[126.35,46.44],[130.54,49.22],[134.61,52.14],[138.6,55.16],[142.47,58.32],[146.43,61.39],[150.32,64.52],[154.22,67.66],[157.98,70.81],[161.71,74.0],[165.6,77.16],[168.66,81.22],[172.07,84.9],[175.91,88.15],[179.92,91.29],[184.44,93.7],[188.17,97.04],[191.9,100.37],[195.6,103.73],[199.27,107.14],[203.05,110.41],[206.89,113.61],[210.48,117.1],[214.16,120.49],[217.84,123.88],[221.51,127.28],[225.27,130.57]
+    ],
+    "rightEdgePoints": [
+     [-219.83,-58.82],[-188.95,-70.5],[-184.74,-58.5],[-164.26,-65.12],[-119.63,-58.01],[-114.67,-57.18],[-109.6,-58.04],[-89.57,-53.66],[-63.3,-59.75],[-56.55,-58.32],[-51.69,-57.14],[-46.93,-55.6],[-42.13,-54.18],[-37.29,-52.93],[-32.45,-51.66],[-27.7,-50.07],[-25.41,-39.49],[-20.32,-37.64],[-11.72,-45.78],[-6.95,-44.25],[25.72,-17.47],[58.46,-17.05],[62.84,-13.3],[66.33,-9.06],[70.85,-6.93],[75.34,-4.73],[79.78,-2.42],[84.6,-0.89],[88.29,2.93],[93.51,3.78],[120.75,28.53],[125.27,31.59],[129.49,34.77],[133.48,37.8],[140.4,45.12],[153.12,53.27],[156.97,56.46],[160.79,59.69],[164.83,62.91],[168.77,66.28],[172.4,69.72],[188.69,81.18],[191.53,85.54],[195.26,88.87],[198.97,92.21],[202.7,95.55],[206.39,98.93],[210.1,102.28],[213.66,105.8],[217.53,108.97],[221.23,112.34],[224.98,115.65],[228.62,119.09],[232.33,122.43]
+    ]
+   }
+  },
+  "sweetwater": {
+   "lidar": {
+    "leftEdgePoints": [
+     [-84.62,230.71],[-83.01,225.97],[-80.93,221.42],[-79.98,216.39],[-78.36,211.65],[-76.42,207.01],[-74.7,202.27],[-72.13,197.89],[-62.52,180.11],[-63.29,174.5],[-60.21,170.31],[-60.47,164.89],[-58.77,160.18],[-57.08,155.48],[-55.34,150.79],[-53.54,146.12],[-51.62,141.5],[-49.03,137.13],[-46.76,132.64],[-43.94,122.99],[-43.51,117.83],[-42.11,113.02],[-40.36,108.34],[-38.57,103.67],[-36.93,98.94],[-35.25,94.23],[-33.59,89.52],[-31.85,84.83],[-30.04,80.17],[-28.38,75.45],[-26.62,70.77],[-24.82,66.1],[-22.9,61.48],[-21.13,56.8],[-19.42,52.11],[-17.7,47.41],[-15.88,42.75],[-13.93,38.14],[-12.12,33.47],[-9.71,29.03],[-5.39,25.26],[3.97,13.04],[6.02,8.47],[15.77,-2.53],[51.27,-97.19],[46.19,-104.58],[48.29,-109.13],[49.95,-113.85],[51.08,-118.78],[52.85,-123.46],[55.02,-127.97],[56.58,-132.73],[57.2,-137.87],[58.68,-142.66],[60.19,-147.44],[62.03,-152.09],[63.78,-156.77],[65.66,-161.4],[67.49,-166.06],[69.23,-170.75],[71.08,-175.39],[72.93,-180.04],[74.66,-184.73],[76.39,-189.43],[78.17,-194.1],[79.97,-198.76],[81.85,-203.4],[84.21,-207.84],[88.76,-211.41],[87.83,-217.16],[88.94,-222.1],[90.7,-226.78]
+    ],
+    "rightEdgePoints": [
+     [-91.87,227.67],[-89.92,223.07],[-96.61,214.84],[-95.12,210.04],[-93.41,205.33],[-90.25,201.51],[-78.46,190.23],[-79.62,184.48],[-74.6,181.0],[-77.17,174.72],[-78.12,169.04],[-77.94,163.78],[-67.72,162.22],[-65.72,157.62],[-70.67,150.47],[-69.0,145.76],[-61.36,143.25],[-59.26,138.69],[-56.95,134.21],[-55.27,129.5],[-59.36,112.15],[-54.72,108.5],[-50.97,104.54],[-49.11,99.89],[-47.45,95.18],[-45.66,90.51],[-43.91,85.82],[-42.22,81.12],[-40.43,76.45],[-38.66,71.77],[-36.99,67.06],[-35.45,62.3],[-33.45,52.39],[-30.91,47.99],[-18.75,25.79],[-16.67,21.22],[-15.38,16.34],[-12.81,11.82],[-11.04,7.14],[-6.86,-7.9],[-6.82,-13.43],[21.67,-71.25],[32.82,-99.13],[34.68,-103.77],[36.65,-108.37],[31.89,-115.63],[50.48,-145.91],[53.15,-150.23],[55.48,-154.69],[57.19,-159.39],[59.04,-164.03],[60.03,-185.16],[65.1,-188.52],[70.3,-191.84],[72.17,-196.48],[73.95,-201.15],[75.62,-205.87],[77.29,-210.58],[78.92,-215.32],[79.24,-220.57],[79.54,-225.83],[84.14,-229.38]
+    ]
+   },
+   "naip2025": {
+    "leftEdgePoints": [
+     [-86.32,230.0],[-84.92,225.17],[-83.45,220.36],[-81.73,215.66],[-70.85,198.36],[-68.81,193.78],[-69.68,188.13],[-68.44,183.26],[-65.93,178.86],[-52.71,178.39],[-60.35,170.26],[-60.81,164.76],[-59.35,159.97],[-57.68,155.26],[-55.49,150.73],[-53.38,146.18],[-52.68,141.11],[-51.68,136.15],[-47.04,127.2],[-42.62,123.47],[-43.6,117.8],[-36.77,114.93],[-35.48,110.08],[-33.62,105.44],[-27.98,102.15],[-29.91,96.15],[-26.11,92.19],[-20.14,89.02],[-21.97,83.06],[-21.32,77.98],[-20.05,73.12],[-18.66,68.31],[-21.54,61.97],[-20.0,57.21],[-18.65,52.38],[-17.38,47.52],[-14.89,43.11],[-13.02,38.46],[-11.19,33.81],[-9.21,29.21],[44.49,-94.5],[44.65,-99.81],[48.27,-103.76],[49.87,-108.5],[54.38,-112.09],[52.15,-118.36],[54.23,-122.91],[56.52,-127.38],[57.99,-132.18],[58.82,-137.22],[59.39,-142.38],[60.44,-147.34],[64.44,-151.13],[66.01,-155.89],[67.73,-160.59],[67.57,-166.03],[69.19,-170.76],[70.97,-175.44],[72.85,-180.07],[74.68,-184.72],[76.45,-189.4],[78.37,-194.02],[80.17,-198.68],[84.04,-202.53],[88.02,-206.32],[90.41,-210.76],[91.12,-215.85],[94.63,-219.84],[97.51,-224.08]
+    ],
+    "rightEdgePoints": [
+     [-93.86,226.84],[-90.85,222.68],[-90.36,217.46],[-86.62,213.61],[-78.46,195.56],[-85.9,187.49],[-76.82,180.18],[-70.37,177.22],[-66.55,173.3],[-64.84,168.6],[-64.74,163.31],[-68.05,156.76],[-64.7,152.67],[-62.56,148.13],[-61.66,143.13],[-60.48,138.24],[-60.1,133.05],[-57.6,123.32],[-56.3,118.55],[-58.99,112.29],[-56.11,102.7],[-54.28,98.04],[-29.29,43.26],[-24.69,39.59],[-21.12,35.56],[-19.4,30.87],[-18.69,25.81],[-19.9,20.07],[-17.44,15.59],[-15.12,10.92],[-8.53,-8.7],[19.25,-66.82],[20.56,-71.68],[30.33,-100.11],[32.21,-104.75],[35.52,-108.81],[37.1,-113.57],[52.18,-161.38],[57.64,-164.59],[60.85,-168.69],[61.82,-173.69],[64.7,-177.93],[66.73,-182.5],[67.22,-187.68],[68.62,-192.51],[70.14,-197.28],[71.4,-202.16],[71.08,-207.67]
+    ]
+   }
+  }
+ },
+ "tiles": {
+  "naip2025_vs_lidar": [
+   {
+    "x": 80.0,
+    "y": -240.0,
+    "dx": -0.796,
+    "dy": 0.338,
+    "peak": 0.33,
+    "validShare": 0.42
+   },
+   {
+    "x": 240.0,
+    "y": -240.0,
+    "dx": -0.627,
+    "dy": 0.058,
+    "peak": 0.355,
+    "validShare": 0.33
+   },
+   {
+    "x": 0.0,
+    "y": -160.0,
+    "dx": 2.889,
+    "dy": -0.36,
+    "peak": 0.259,
+    "validShare": 0.38
+   },
+   {
+    "x": 80.0,
+    "y": -160.0,
+    "dx": 0.883,
+    "dy": -4.242,
+    "peak": 0.419,
+    "validShare": 0.56
+   },
+   {
+    "x": -240.0,
+    "y": -80.0,
+    "dx": -1.425,
+    "dy": -0.008,
+    "peak": 0.544,
+    "validShare": 0.71
+   },
+   {
+    "x": -160.0,
+    "y": -80.0,
+    "dx": -0.933,
+    "dy": 0.137,
+    "peak": 0.429,
+    "validShare": 0.65
+   },
+   {
+    "x": -80.0,
+    "y": -80.0,
+    "dx": -1.354,
+    "dy": 0.037,
+    "peak": 0.478,
+    "validShare": 0.51
+   },
+   {
+    "x": 0.0,
+    "y": -80.0,
+    "dx": -1.024,
+    "dy": 0.559,
+    "peak": 0.426,
+    "validShare": 0.43
+   },
+   {
+    "x": 80.0,
+    "y": -80.0,
+    "dx": -0.624,
+    "dy": -0.23,
+    "peak": 0.374,
+    "validShare": 0.46
+   },
+   {
+    "x": 240.0,
+    "y": -80.0,
+    "dx": -0.887,
+    "dy": 1.014,
+    "peak": 0.609,
+    "validShare": 0.37
+   },
+   {
+    "x": -160.0,
+    "y": 0.0,
+    "dx": 0.675,
+    "dy": -0.682,
+    "peak": 0.499,
+    "validShare": 0.48
+   },
+   {
+    "x": -80.0,
+    "y": 0.0,
+    "dx": 2.487,
+    "dy": 0.473,
+    "peak": 0.452,
+    "validShare": 0.58
+   },
+   {
+    "x": 0.0,
+    "y": 0.0,
+    "dx": -0.771,
+    "dy": 0.202,
+    "peak": 0.612,
+    "validShare": 0.78
+   },
+   {
+    "x": 80.0,
+    "y": 0.0,
+    "dx": -0.494,
+    "dy": 0.246,
+    "peak": 0.489,
+    "validShare": 0.69
+   },
+   {
+    "x": 160.0,
+    "y": 0.0,
+    "dx": -1.127,
+    "dy": 0.442,
+    "peak": 0.404,
+    "validShare": 0.59
+   },
+   {
+    "x": 240.0,
+    "y": 0.0,
+    "dx": -0.745,
+    "dy": 0.386,
+    "peak": 0.779,
+    "validShare": 0.66
+   },
+   {
+    "x": -160.0,
+    "y": 80.0,
+    "dx": 0.2,
+    "dy": -0.972,
+    "peak": 0.388,
+    "validShare": 0.28
+   },
+   {
+    "x": -80.0,
+    "y": 80.0,
+    "dx": -0.75,
+    "dy": 0.341,
+    "peak": 0.356,
+    "validShare": 0.48
+   },
+   {
+    "x": 0.0,
+    "y": 80.0,
+    "dx": -0.797,
+    "dy": 0.537,
+    "peak": 0.558,
+    "validShare": 0.66
+   },
+   {
+    "x": 80.0,
+    "y": 80.0,
+    "dx": -0.604,
+    "dy": 0.382,
+    "peak": 0.519,
+    "validShare": 0.72
+   },
+   {
+    "x": 160.0,
+    "y": 80.0,
+    "dx": -0.606,
+    "dy": 0.579,
+    "peak": 0.578,
+    "validShare": 0.82
+   },
+   {
+    "x": 240.0,
+    "y": 80.0,
+    "dx": -0.413,
+    "dy": 0.374,
+    "peak": 0.601,
+    "validShare": 0.57
+   },
+   {
+    "x": 80.0,
+    "y": 160.0,
+    "dx": -0.579,
+    "dy": 0.735,
+    "peak": 0.379,
+    "validShare": 0.44
+   },
+   {
+    "x": 160.0,
+    "y": 160.0,
+    "dx": -0.922,
+    "dy": 0.346,
+    "peak": 0.491,
+    "validShare": 0.79
+   },
+   {
+    "x": 240.0,
+    "y": 160.0,
+    "dx": -0.913,
+    "dy": 0.046,
+    "peak": 0.581,
+    "validShare": 0.62
+   },
+   {
+    "x": 80.0,
+    "y": 240.0,
+    "dx": -0.358,
+    "dy": 0.543,
+    "peak": 0.464,
+    "validShare": 0.44
+   },
+   {
+    "x": 160.0,
+    "y": 240.0,
+    "dx": -0.832,
+    "dy": 0.067,
+    "peak": 0.28,
+    "validShare": 0.37
+   }
+  ],
+  "naip2023_vs_lidar": [
+   {
+    "x": 0.0,
+    "y": -240.0,
+    "dx": 0.33,
+    "dy": -3.078,
+    "peak": 0.279,
+    "validShare": 0.29
+   },
+   {
+    "x": 80.0,
+    "y": -240.0,
+    "dx": -0.593,
+    "dy": -0.204,
+    "peak": 0.444,
+    "validShare": 0.42
+   },
+   {
+    "x": 240.0,
+    "y": -240.0,
+    "dx": -0.212,
+    "dy": -0.89,
+    "peak": 0.368,
+    "validShare": 0.33
+   },
+   {
+    "x": -240.0,
+    "y": -160.0,
+    "dx": -0.204,
+    "dy": 0.363,
+    "peak": 0.532,
+    "validShare": 0.58
+   },
+   {
+    "x": 0.0,
+    "y": -160.0,
+    "dx": -0.755,
+    "dy": -0.262,
+    "peak": 0.459,
+    "validShare": 0.38
+   },
+   {
+    "x": 80.0,
+    "y": -160.0,
+    "dx": 0.301,
+    "dy": -2.053,
+    "peak": 0.536,
+    "validShare": 0.56
+   },
+   {
+    "x": -240.0,
+    "y": -80.0,
+    "dx": -0.308,
+    "dy": -0.603,
+    "peak": 0.735,
+    "validShare": 0.71
+   },
+   {
+    "x": -160.0,
+    "y": -80.0,
+    "dx": -0.384,
+    "dy": -0.429,
+    "peak": 0.661,
+    "validShare": 0.65
+   },
+   {
+    "x": -80.0,
+    "y": -80.0,
+    "dx": 0.187,
+    "dy": -0.35,
+    "peak": 0.643,
+    "validShare": 0.51
+   },
+   {
+    "x": 0.0,
+    "y": -80.0,
+    "dx": -0.513,
+    "dy": 0.046,
+    "peak": 0.704,
+    "validShare": 0.43
+   },
+   {
+    "x": 80.0,
+    "y": -80.0,
+    "dx": 0.129,
+    "dy": -0.263,
+    "peak": 0.548,
+    "validShare": 0.46
+   },
+   {
+    "x": 160.0,
+    "y": -80.0,
+    "dx": -0.128,
+    "dy": -0.31,
+    "peak": 0.594,
+    "validShare": 0.34
+   },
+   {
+    "x": 240.0,
+    "y": -80.0,
+    "dx": -1.269,
+    "dy": 0.905,
+    "peak": 0.772,
+    "validShare": 0.37
+   },
+   {
+    "x": -240.0,
+    "y": 0.0,
+    "dx": 1.642,
+    "dy": -1.342,
+    "peak": 0.364,
+    "validShare": 0.36
+   },
+   {
+    "x": -160.0,
+    "y": 0.0,
+    "dx": 3.983,
+    "dy": -0.612,
+    "peak": 0.605,
+    "validShare": 0.48
+   },
+   {
+    "x": -80.0,
+    "y": 0.0,
+    "dx": -3.695,
+    "dy": -1.391,
+    "peak": 0.665,
+    "validShare": 0.58
+   },
+   {
+    "x": 0.0,
+    "y": 0.0,
+    "dx": -0.408,
+    "dy": -0.245,
+    "peak": 0.725,
+    "validShare": 0.78
+   },
+   {
+    "x": 80.0,
+    "y": 0.0,
+    "dx": -0.129,
+    "dy": 0.096,
+    "peak": 0.708,
+    "validShare": 0.69
+   },
+   {
+    "x": 160.0,
+    "y": 0.0,
+    "dx": -0.898,
+    "dy": -0.246,
+    "peak": 0.703,
+    "validShare": 0.59
+   },
+   {
+    "x": 240.0,
+    "y": 0.0,
+    "dx": -0.382,
+    "dy": -0.231,
+    "peak": 0.866,
+    "validShare": 0.66
+   },
+   {
+    "x": -160.0,
+    "y": 80.0,
+    "dx": 0.076,
+    "dy": 0.107,
+    "peak": 0.548,
+    "validShare": 0.28
+   },
+   {
+    "x": -80.0,
+    "y": 80.0,
+    "dx": -0.363,
+    "dy": -0.07,
+    "peak": 0.597,
+    "validShare": 0.48
+   },
+   {
+    "x": 0.0,
+    "y": 80.0,
+    "dx": -0.656,
+    "dy": 0.297,
+    "peak": 0.742,
+    "validShare": 0.66
+   },
+   {
+    "x": 80.0,
+    "y": 80.0,
+    "dx": -0.818,
+    "dy": -0.229,
+    "peak": 0.732,
+    "validShare": 0.72
+   },
+   {
+    "x": 160.0,
+    "y": 80.0,
+    "dx": -0.419,
+    "dy": 0.097,
+    "peak": 0.764,
+    "validShare": 0.82
+   },
+   {
+    "x": 240.0,
+    "y": 80.0,
+    "dx": 0.111,
+    "dy": -0.038,
+    "peak": 0.742,
+    "validShare": 0.57
+   },
+   {
+    "x": 80.0,
+    "y": 160.0,
+    "dx": -0.567,
+    "dy": 0.206,
+    "peak": 0.512,
+    "validShare": 0.44
+   },
+   {
+    "x": 160.0,
+    "y": 160.0,
+    "dx": -0.493,
+    "dy": -0.085,
+    "peak": 0.619,
+    "validShare": 0.79
+   },
+   {
+    "x": 240.0,
+    "y": 160.0,
+    "dx": -0.854,
+    "dy": -0.337,
+    "peak": 0.703,
+    "validShare": 0.62
+   },
+   {
+    "x": 80.0,
+    "y": 240.0,
+    "dx": -0.445,
+    "dy": 0.392,
+    "peak": 0.505,
+    "validShare": 0.44
+   }
+  ],
+  "naip2021_vs_lidar": [
+   {
+    "x": 0.0,
+    "y": -240.0,
+    "dx": 1.012,
+    "dy": -0.005,
+    "peak": 0.554,
+    "validShare": 0.29
+   },
+   {
+    "x": 80.0,
+    "y": -240.0,
+    "dx": 0.111,
+    "dy": 0.319,
+    "peak": 0.664,
+    "validShare": 0.42
+   },
+   {
+    "x": 240.0,
+    "y": -240.0,
+    "dx": 0.144,
+    "dy": -0.073,
+    "peak": 0.534,
+    "validShare": 0.33
+   },
+   {
+    "x": -240.0,
+    "y": -160.0,
+    "dx": 0.65,
+    "dy": 0.819,
+    "peak": 0.54,
+    "validShare": 0.58
+   },
+   {
+    "x": -160.0,
+    "y": -160.0,
+    "dx": 2.333,
+    "dy": 1.71,
+    "peak": 0.462,
+    "validShare": 0.31
+   },
+   {
+    "x": 0.0,
+    "y": -160.0,
+    "dx": 0.558,
+    "dy": 0.101,
+    "peak": 0.601,
+    "validShare": 0.38
+   },
+   {
+    "x": 80.0,
+    "y": -160.0,
+    "dx": 0.844,
+    "dy": -0.336,
+    "peak": 0.533,
+    "validShare": 0.56
+   },
+   {
+    "x": -240.0,
+    "y": -80.0,
+    "dx": -0.097,
+    "dy": 0.202,
+    "peak": 0.72,
+    "validShare": 0.71
+   },
+   {
+    "x": -160.0,
+    "y": -80.0,
+    "dx": -0.008,
+    "dy": 0.321,
+    "peak": 0.512,
+    "validShare": 0.65
+   },
+   {
+    "x": -80.0,
+    "y": -80.0,
+    "dx": 0.643,
+    "dy": 0.255,
+    "peak": 0.592,
+    "validShare": 0.51
+   },
+   {
+    "x": 0.0,
+    "y": -80.0,
+    "dx": -0.253,
+    "dy": 0.939,
+    "peak": 0.668,
+    "validShare": 0.43
+   },
+   {
+    "x": 80.0,
+    "y": -80.0,
+    "dx": 0.304,
+    "dy": 0.572,
+    "peak": 0.539,
+    "validShare": 0.46
+   },
+   {
+    "x": 160.0,
+    "y": -80.0,
+    "dx": -0.286,
+    "dy": 0.267,
+    "peak": 0.481,
+    "validShare": 0.34
+   },
+   {
+    "x": 240.0,
+    "y": -80.0,
+    "dx": -0.322,
+    "dy": 1.155,
+    "peak": 0.817,
+    "validShare": 0.37
+   },
+   {
+    "x": -240.0,
+    "y": 0.0,
+    "dx": -0.637,
+    "dy": -0.332,
+    "peak": 0.358,
+    "validShare": 0.36
+   },
+   {
+    "x": -160.0,
+    "y": 0.0,
+    "dx": 0.544,
+    "dy": -0.024,
+    "peak": 0.568,
+    "validShare": 0.48
+   },
+   {
+    "x": 0.0,
+    "y": 0.0,
+    "dx": 0.039,
+    "dy": 0.459,
+    "peak": 0.758,
+    "validShare": 0.78
+   },
+   {
+    "x": 80.0,
+    "y": 0.0,
+    "dx": 0.096,
+    "dy": 0.505,
+    "peak": 0.663,
+    "validShare": 0.69
+   },
+   {
+    "x": 160.0,
+    "y": 0.0,
+    "dx": -0.027,
+    "dy": 0.659,
+    "peak": 0.77,
+    "validShare": 0.59
+   },
+   {
+    "x": 240.0,
+    "y": 0.0,
+    "dx": 0.404,
+    "dy": 0.45,
+    "peak": 0.861,
+    "validShare": 0.66
+   },
+   {
+    "x": -160.0,
+    "y": 80.0,
+    "dx": 1.71,
+    "dy": 1.294,
+    "peak": 0.448,
+    "validShare": 0.28
+   },
+   {
+    "x": -80.0,
+    "y": 80.0,
+    "dx": 0.123,
+    "dy": 0.595,
+    "peak": 0.558,
+    "validShare": 0.48
+   },
+   {
+    "x": 0.0,
+    "y": 80.0,
+    "dx": 0.02,
+    "dy": 0.764,
+    "peak": 0.773,
+    "validShare": 0.66
+   },
+   {
+    "x": 80.0,
+    "y": 80.0,
+    "dx": 0.392,
+    "dy": 0.848,
+    "peak": 0.693,
+    "validShare": 0.72
+   },
+   {
+    "x": 160.0,
+    "y": 80.0,
+    "dx": -0.0,
+    "dy": 0.673,
+    "peak": 0.735,
+    "validShare": 0.82
+   },
+   {
+    "x": 240.0,
+    "y": 80.0,
+    "dx": 0.517,
+    "dy": 0.374,
+    "peak": 0.713,
+    "validShare": 0.57
+   },
+   {
+    "x": -240.0,
+    "y": 160.0,
+    "dx": 0.278,
+    "dy": 0.17,
+    "peak": 0.295,
+    "validShare": 0.45
+   },
+   {
+    "x": 80.0,
+    "y": 160.0,
+    "dx": 0.724,
+    "dy": 0.364,
+    "peak": 0.548,
+    "validShare": 0.44
+   },
+   {
+    "x": 160.0,
+    "y": 160.0,
+    "dx": 0.107,
+    "dy": 0.631,
+    "peak": 0.686,
+    "validShare": 0.79
+   },
+   {
+    "x": 240.0,
+    "y": 160.0,
+    "dx": 0.128,
+    "dy": 0.177,
+    "peak": 0.719,
+    "validShare": 0.62
+   },
+   {
+    "x": 80.0,
+    "y": 240.0,
+    "dx": 0.414,
+    "dy": 0.512,
+    "peak": 0.653,
+    "validShare": 0.44
+   },
+   {
+    "x": 160.0,
+    "y": 240.0,
+    "dx": 0.802,
+    "dy": 0.975,
+    "peak": 0.439,
+    "validShare": 0.37
+   }
+  ],
+  "naip2019_vs_lidar": [
+   {
+    "x": 0.0,
+    "y": -240.0,
+    "dx": 0.097,
+    "dy": -0.033,
+    "peak": 0.523,
+    "validShare": 0.29
+   },
+   {
+    "x": 80.0,
+    "y": -240.0,
+    "dx": 0.137,
+    "dy": 0.272,
+    "peak": 0.635,
+    "validShare": 0.42
+   },
+   {
+    "x": 240.0,
+    "y": -240.0,
+    "dx": 0.158,
+    "dy": 0.052,
+    "peak": 0.487,
+    "validShare": 0.33
+   },
+   {
+    "x": -240.0,
+    "y": -160.0,
+    "dx": 0.407,
+    "dy": 0.134,
+    "peak": 0.579,
+    "validShare": 0.58
+   },
+   {
+    "x": -160.0,
+    "y": -160.0,
+    "dx": -0.641,
+    "dy": 1.36,
+    "peak": 0.493,
+    "validShare": 0.31
+   },
+   {
+    "x": 0.0,
+    "y": -160.0,
+    "dx": -0.264,
+    "dy": 0.332,
+    "peak": 0.527,
+    "validShare": 0.38
+   },
+   {
+    "x": 80.0,
+    "y": -160.0,
+    "dx": 1.795,
+    "dy": -2.156,
+    "peak": 0.573,
+    "validShare": 0.56
+   },
+   {
+    "x": -240.0,
+    "y": -80.0,
+    "dx": -0.097,
+    "dy": 0.201,
+    "peak": 0.774,
+    "validShare": 0.71
+   },
+   {
+    "x": -160.0,
+    "y": -80.0,
+    "dx": 0.053,
+    "dy": 0.373,
+    "peak": 0.69,
+    "validShare": 0.65
+   },
+   {
+    "x": -80.0,
+    "y": -80.0,
+    "dx": 2.247,
+    "dy": 0.796,
+    "peak": 0.598,
+    "validShare": 0.51
+   },
+   {
+    "x": 0.0,
+    "y": -80.0,
+    "dx": -0.594,
+    "dy": 1.876,
+    "peak": 0.625,
+    "validShare": 0.43
+   },
+   {
+    "x": 80.0,
+    "y": -80.0,
+    "dx": 0.501,
+    "dy": 0.122,
+    "peak": 0.48,
+    "validShare": 0.46
+   },
+   {
+    "x": 160.0,
+    "y": -80.0,
+    "dx": 0.207,
+    "dy": 0.005,
+    "peak": 0.619,
+    "validShare": 0.34
+   },
+   {
+    "x": 240.0,
+    "y": -80.0,
+    "dx": -0.377,
+    "dy": 1.23,
+    "peak": 0.75,
+    "validShare": 0.37
+   },
+   {
+    "x": -240.0,
+    "y": 0.0,
+    "dx": 1.334,
+    "dy": -0.105,
+    "peak": 0.331,
+    "validShare": 0.36
+   },
+   {
+    "x": -160.0,
+    "y": 0.0,
+    "dx": 1.546,
+    "dy": 0.255,
+    "peak": 0.524,
+    "validShare": 0.48
+   },
+   {
+    "x": -80.0,
+    "y": 0.0,
+    "dx": 0.474,
+    "dy": 0.402,
+    "peak": 0.647,
+    "validShare": 0.58
+   },
+   {
+    "x": 0.0,
+    "y": 0.0,
+    "dx": 0.147,
+    "dy": 0.35,
+    "peak": 0.793,
+    "validShare": 0.78
+   },
+   {
+    "x": 80.0,
+    "y": 0.0,
+    "dx": 0.064,
+    "dy": 0.33,
+    "peak": 0.707,
+    "validShare": 0.69
+   },
+   {
+    "x": 160.0,
+    "y": 0.0,
+    "dx": -0.395,
+    "dy": 0.25,
+    "peak": 0.787,
+    "validShare": 0.59
+   },
+   {
+    "x": 240.0,
+    "y": 0.0,
+    "dx": 0.146,
+    "dy": 0.385,
+    "peak": 0.845,
+    "validShare": 0.66
+   },
+   {
+    "x": -160.0,
+    "y": 80.0,
+    "dx": 1.095,
+    "dy": 0.312,
+    "peak": 0.572,
+    "validShare": 0.28
+   },
+   {
+    "x": -80.0,
+    "y": 80.0,
+    "dx": 0.144,
+    "dy": 0.549,
+    "peak": 0.615,
+    "validShare": 0.48
+   },
+   {
+    "x": 0.0,
+    "y": 80.0,
+    "dx": -0.05,
+    "dy": 0.675,
+    "peak": 0.7,
+    "validShare": 0.66
+   },
+   {
+    "x": 80.0,
+    "y": 80.0,
+    "dx": -0.133,
+    "dy": 0.35,
+    "peak": 0.759,
+    "validShare": 0.72
+   },
+   {
+    "x": 160.0,
+    "y": 80.0,
+    "dx": 0.081,
+    "dy": 0.499,
+    "peak": 0.765,
+    "validShare": 0.82
+   },
+   {
+    "x": 240.0,
+    "y": 80.0,
+    "dx": 0.633,
+    "dy": 0.49,
+    "peak": 0.667,
+    "validShare": 0.57
+   },
+   {
+    "x": 80.0,
+    "y": 160.0,
+    "dx": -0.071,
+    "dy": 0.515,
+    "peak": 0.55,
+    "validShare": 0.44
+   },
+   {
+    "x": 160.0,
+    "y": 160.0,
+    "dx": -0.308,
+    "dy": 0.153,
+    "peak": 0.567,
+    "validShare": 0.79
+   },
+   {
+    "x": 240.0,
+    "y": 160.0,
+    "dx": -0.214,
+    "dy": 0.27,
+    "peak": 0.679,
+    "validShare": 0.62
+   },
+   {
+    "x": 80.0,
+    "y": 240.0,
+    "dx": -0.127,
+    "dy": 0.657,
+    "peak": 0.593,
+    "validShare": 0.44
+   }
+  ],
+  "lidarSecondary_vs_lidar": [
+   {
+    "x": -240.0,
+    "y": -80.0,
+    "dx": 0.104,
+    "dy": 0.166,
+    "peak": 0.901,
+    "validShare": 0.39
+   },
+   {
+    "x": -160.0,
+    "y": -80.0,
+    "dx": 0.029,
+    "dy": 0.046,
+    "peak": 0.823,
+    "validShare": 0.41
+   },
+   {
+    "x": -80.0,
+    "y": -80.0,
+    "dx": 0.05,
+    "dy": 0.14,
+    "peak": 0.833,
+    "validShare": 0.37
+   },
+   {
+    "x": -240.0,
+    "y": 0.0,
+    "dx": 0.04,
+    "dy": 0.239,
+    "peak": 0.824,
+    "validShare": 0.29
+   },
+   {
+    "x": -160.0,
+    "y": 0.0,
+    "dx": 0.014,
+    "dy": 0.011,
+    "peak": 0.629,
+    "validShare": 0.42
+   },
+   {
+    "x": -80.0,
+    "y": 0.0,
+    "dx": -0.004,
+    "dy": 0.034,
+    "peak": 0.851,
+    "validShare": 0.54
+   },
+   {
+    "x": 0.0,
+    "y": 0.0,
+    "dx": -0.14,
+    "dy": 0.089,
+    "peak": 0.882,
+    "validShare": 0.4
+   },
+   {
+    "x": -80.0,
+    "y": 80.0,
+    "dx": -0.001,
+    "dy": 0.171,
+    "peak": 0.826,
+    "validShare": 0.4
+   },
+   {
+    "x": 0.0,
+    "y": 80.0,
+    "dx": -0.133,
+    "dy": 0.085,
+    "peak": 0.823,
+    "validShare": 0.4
+   },
+   {
+    "x": -240.0,
+    "y": 160.0,
+    "dx": -0.007,
+    "dy": -0.074,
+    "peak": 0.564,
+    "validShare": 0.36
+   }
+  ]
+ },
+ "judgement": {
+  "mostAccurateHorizontally": "the primary lidar (USGS 3DEP GA_Central_6_2018)",
+  "why": [
+   "It is a direct range measurement with a calibrated GNSS/inertial trajectory; its position does not depend on a terrain model or on image matching. The sensor specification is 1/10,000 of flying height (0.20 m at 2000 m) and the project report states swath-to-swath calibration residuals of 2 cm or less.",
+   "An independent second lidar survey flown nine months earlier by a different mission agrees with it to [0.01, 0.09] m (2-D correlation median) and -0.003 m across the track.",
+   "NAIP is specified only to +-6 m of true ground. The three NAIP years that could be measured reliably lie 0.3 to 0.8 m from the lidar, each in a different direction, and up to about 0.9 m from one another (see correlation2d and leastSquaresFromTrack).",
+   "OpenStreetMap geometry is hand-traced over imagery of unstated registration and carries no accuracy statement."
+  ],
+  "caveats": [
+   "The lidar's horizontal accuracy was not tested against ground control in the project metadata (the field is blank); only vertical accuracy was (RMSEz 0.0785 m non-vegetated).",
+   "The primary lidar covers the site with a single flight line, so there is no swath overlap inside the extent to check it against itself.",
+   "Agreement between two lidar surveys by the same contractor and geodetic framework shows repeatability, not absolute truth."
+  ],
+  "noShiftApplied": true,
+  "naip2025VersusLidar": [-0.74,0.34]
+ }
+}

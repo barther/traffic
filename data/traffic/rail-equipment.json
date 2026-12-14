@@ -1,0 +1,93 @@
+{
+  "id": "rail-equipment",
+  "version": "1.0.0",
+  "description": "Typical lengths over the coupler faces of North American freight equipment, used only to make up a consist whose car count and total length equal an observed train's. They are round typical figures for each type, not the dimensions of any particular car and not a record of what runs on this line.",
+  "sources": ["rail-equipment-typical"],
+  "lengthsUnit": "m",
+  "types": {
+    "locomotive": {
+      "value": 22.3,
+      "unit": "m",
+      "basis": "estimated",
+      "sources": ["rail-equipment-typical"],
+      "description": "Six-axle diesel-electric road locomotive, about 73 ft"
+    },
+    "hopper-short": {
+      "value": 13.7,
+      "unit": "m",
+      "basis": "estimated",
+      "sources": ["rail-equipment-typical"],
+      "description": "Short open or two-bay covered hopper (aggregates, cement), about 45 ft"
+    },
+    "coal-gondola": {
+      "value": 16.2,
+      "unit": "m",
+      "basis": "estimated",
+      "sources": ["rail-equipment-typical"],
+      "description": "Coal gondola or open hopper, about 53 ft"
+    },
+    "boxcar-50": {
+      "value": 16.9,
+      "unit": "m",
+      "basis": "estimated",
+      "sources": ["rail-equipment-typical"],
+      "description": "50 ft boxcar, about 55 ft 5 in over couplers"
+    },
+    "gondola": {
+      "value": 17.4,
+      "unit": "m",
+      "basis": "estimated",
+      "sources": ["rail-equipment-typical"],
+      "description": "Mill gondola, about 57 ft"
+    },
+    "covered-hopper": {
+      "value": 18.0,
+      "unit": "m",
+      "basis": "estimated",
+      "sources": ["rail-equipment-typical"],
+      "description": "Three-bay covered hopper (grain), about 59 ft"
+    },
+    "tank-car": {
+      "value": 18.2,
+      "unit": "m",
+      "basis": "estimated",
+      "sources": ["rail-equipment-typical"],
+      "description": "General-purpose tank car, about 60 ft"
+    },
+    "boxcar-60": {
+      "value": 20.7,
+      "unit": "m",
+      "basis": "estimated",
+      "sources": ["rail-equipment-typical"],
+      "description": "60 ft high-cube boxcar, about 68 ft"
+    },
+    "centerbeam": {
+      "value": 24.4,
+      "unit": "m",
+      "basis": "estimated",
+      "sources": ["rail-equipment-typical"],
+      "description": "Centerbeam flat car (lumber), about 80 ft"
+    },
+    "autorack": {
+      "value": 28.5,
+      "unit": "m",
+      "basis": "estimated",
+      "sources": ["rail-equipment-typical"],
+      "description": "Enclosed autorack, about 93 ft 6 in: the longest single car in general service"
+    },
+    "well-3": {
+      "value": 61.9,
+      "unit": "m",
+      "basis": "estimated",
+      "sources": ["rail-equipment-typical"],
+      "description": "Three-unit articulated intermodal well car, about 203 ft, counted as one car"
+    },
+    "well-5": {
+      "value": 80.8,
+      "unit": "m",
+      "basis": "estimated",
+      "sources": ["rail-equipment-typical"],
+      "description": "Five-unit articulated intermodal well car, about 265 ft, counted as one car"
+    }
+  }
+}

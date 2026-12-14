@@ -12,7 +12,9 @@ literals of its arrival rules (the motorcycle, bus, turn and cautious-driver sha
 documented demand) are in `data/traffic/demand-mix.json`.
 
 Nothing in this repository has been measured in the field. "Measured" means read from a document or drawing at a
-stated scale; "reported" means stated by a person (the train consist and speeds); most geometry is "estimated"
+stated scale, or from an agency survey product (public orthoimagery, public lidar) at its stated resolution, which is
+how the site reconstruction of simulation 3.0.0 uses it; "unresolved" marks a placeholder for something the sources
+do not show; "reported" means stated by a person (the train consist and speeds); most geometry is "estimated"
 (traced from imagery or a concept drawing, or placed by judgment) and most controller and driver values are
 "assumed" (model values with no source value). The vocabularies are in `data/reference/sources.json`.
 
@@ -61,6 +63,9 @@ are "reported", that values taken from model output are "model-output", and that
 | `data/traffic/driver-behavior.json`                | Gap acceptance, braking, creep and other driver parameters                                                                                                                                                                                                                    |
 | `data/traffic/demand-mix.json`                     | Vehicle, turn and driver mix of arrivals, and the headway rule of the documented demand                                                                                                                                                                                       |
 | `data/scenarios/rail-scenarios.json`               | Railroad and failure scenarios (trains, stalls, blockages, detector failure)                                                                                                                                                                                                  |
+| `data/site/*.json`                                 | The reconstructed site of simulation 3.0.0: frame and registrations, terrain, track, buildings, vegetation, the lane-level roadway, and the record of every public download ([site reconstruction](../engineering/site-reconstruction.md))                                    |
+| `data/scenarios/train-observations.json`           | Eight observed trains, each kept whole (direction, speed, cars, length)                                                                                                                                                                                                       |
+| `data/traffic/rail-equipment.json`                 | Typical lengths of freight equipment, for making up a consist of an observed length                                                                                                                                                                                           |
 | `data/reference/gdot-no-build-delay.json`          | GDOT no-build delays per approach and the findings report's model column, used only for comparison                                                                                                                                                                            |
 | `data/reference/sources.json`                      | The source registry and the basis and condition vocabularies                                                                                                                                                                                                                  |
 | `data/reference/synthetic-reference-geometry.json` | A synthetic reference dataset: the model's own geometry written in the reference-geometry format, to exercise and test the overlay and the review. Not an engine input and not geometry of the real intersection ([reference geometry](../engineering/reference-geometry.md)) |

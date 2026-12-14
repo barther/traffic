@@ -1,0 +1,28 @@
+{
+  "id": "sweetwater-site-frame",
+  "version": "1.0.0",
+  "description": "The one coordinate frame of the site reconstruction, and the registration of each source to it. The frame is tied to the ground by the lidar, the source judged most accurate horizontally (data/site/registration.json). A source that was measured to sit displaced from the lidar is brought onto it by the measured displacement, recorded here; nothing is moved by eye.",
+  "sources": ["usgs-lidar-ga-central-2018", "usda-naip"],
+  "frame": "sweetwater-site/1",
+  "origin": { "lon": -84.6609, "lat": 33.7942 },
+  "projection": "+proj=aeqd +lat_0=33.7942 +lon_0=-84.6609 +datum=WGS84 +units=m",
+  "axes": "x = metres east, y = metres north of the origin, z = metres NAVD88; no rotation; one unit is one physical metre",
+  "scene": "Three.js: X = x, Y = z less a base height, Z = -y",
+  "registrations": {
+    "usgs-lidar-ga-central-2018": {
+      "dx": 0,
+      "dy": 0,
+      "basis": "derived",
+      "sources": ["usgs-lidar-ga-central-2018"],
+      "note": "The reference. Points converted from the delivered EPSG:3857 through longitude and latitude; no shift. Agrees with an independent second lidar survey to under 0.1 m; its absolute horizontal accuracy was not tested against ground control in the project metadata."
+    },
+    "usda-naip-2025": {
+      "dx": 0.59,
+      "dy": -0.27,
+      "uncertainty": 0.3,
+      "basis": "derived",
+      "sources": ["usgs-lidar-ga-central-2018", "usda-naip"],
+      "note": "Added to every coordinate read off the 2025 orthoimage, and to the image's own placement. The image sits 0.59 m west and 0.27 m north of the lidar: the judgement of data/site/registration.json from the track centreline (140 stations), pavement edges and 27 image tiles correlated with lidar intensity; the estimates differ among themselves by about 0.15 m and scatter by about 0.3 m. NAIP is specified only to 6 m, so a displacement of this size is expected."
+    }
+  }
+}
