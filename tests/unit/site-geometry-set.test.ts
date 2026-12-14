@@ -322,11 +322,14 @@ describe('simulation 3.0.0 runs on the site geometry', () => {
       for (let i = 0; i < 20 * 900 && !sim.S.halt; i++) {
         if (i === 20 * 300) sim.addTrain(1);
         if (i === 20 * 600) sim.addTrain(-1);
-        // The movements this hour has none or few of (see below), sent by hand ahead of the queues.
+        // The movements this hour has none or few of (see below), sent by hand ahead of the queues. The left into
+        // Temple Street goes first: at stage 1 the southbound approach is served so seldom that, behind the other
+        // two, it does not reach its turn before the trains, which are observed trains and hold the crossing for
+        // minutes (KI-35).
+        if (i === 20 * 20) sim.add('SB', 'car', { turn: 'TW' });
         if (i === 20 * 30) sim.add('SB', 'car', { turn: 'SL' });
         if (i === 20 * 40) sim.add('SB', 'car', { turn: 'SR' });
         if (i === 20 * 50) sim.add('NB', 'car', { turn: 'NR' });
-        if (i === 20 * 60) sim.add('SB', 'car', { turn: 'TW' });
         sim.step();
         for (const v of sim.S.veh) paths.add(v.path);
         if (i % 100 === 0)

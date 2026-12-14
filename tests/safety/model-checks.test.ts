@@ -4,7 +4,7 @@
 // does (tests/support/versions.ts). A criterion is never relaxed to make it pass.
 import { describe, expect } from 'vitest';
 import { createSim } from '../../src/simulation/engine.ts';
-import type { SimulationVersion } from '../../src/simulation/version.ts';
+import { behaviorOf, type SimulationVersion } from '../../src/simulation/version.ts';
 import { expandConfig } from '../../study/runner/config.ts';
 import { shortHash } from '../../study/runner/output.ts';
 import { SEEDS } from '../../study/runner/plans.ts';
@@ -161,10 +161,16 @@ describe('recovery after a train (study measurement)', () => {
     (r.recovery ?? []).map((x) => (x < 0 ? { recovery: null, censored: 'end' } : { recovery: x, censored: null }));
 
   // Existing signal, first seed: the first (eastbound) train is identical in both runs until the second is called.
-  const pair = (version: SimulationVersion): { one: RunResult; two: RunResult } => ({
-    one: runOne({ ...railRun('eastbound train', 1, 0, version), dur: 1500 }),
-    two: runOne({ ...railRun('two trains, 5 min apart', 1, 0, version), dur: 1500 }),
-  });
+  // The study runs an hour; 1500 s of it is enough for the model versions, whose one train holds the crossing for
+  // under a minute. A version that draws observed trains (KI-35) gets 3000 s: its train holds the crossing for 200 s
+  // and the queue behind it takes 710 s to recover.
+  const pair = (version: SimulationVersion): { one: RunResult; two: RunResult } => {
+    const dur = behaviorOf(version).has('KI-35') ? 3000 : 1500;
+    return {
+      one: runOne({ ...railRun('eastbound train', 1, 0, version), dur }),
+      two: runOne({ ...railRun('two trains, 5 min apart', 1, 0, version), dur }),
+    };
+  };
 
   criterion(
     'KI-31',

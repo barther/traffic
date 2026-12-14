@@ -2,8 +2,11 @@
 // disturbs another and the same demand arrives whatever the signal does with it. (Legacy rgen, SID, STREAMS.)
 import type { Sim } from './types.ts';
 
-/** Stream ids. A stream's generator starts from seed + id * 7919. 'D' is the driver-behaviour stream. */
-export const STREAM_IDS = { EB0: 1, WB0: 2, SB: 3, NB: 4, ER: 5, NL: 6, TP: 7, D: 8 } as const;
+/**
+ * Stream ids. A stream's generator starts from seed + id * 7919. 'D' is the driver-behaviour stream; 'T' draws which
+ * observed train comes (versions with KI-35 only: no other version ever draws from it).
+ */
+export const STREAM_IDS = { EB0: 1, WB0: 2, SB: 3, NB: 4, ER: 5, NL: 6, TP: 7, D: 8, T: 9 } as const;
 export type StreamKey = keyof typeof STREAM_IDS;
 
 /** Arrival streams in the order they are generated each step. TP is Temple Street. */

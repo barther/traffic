@@ -256,6 +256,8 @@ export interface Train {
   checked: boolean;
   /** A vehicle was on the tracks in the 0.4 s before arrival (versions that correct KI-27). */
   margin?: boolean;
+  /** The observed train this one is (versions with KI-35): an id of data/scenarios/train-observations.json. */
+  obs?: string;
 }
 
 export interface Preempt {

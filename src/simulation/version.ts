@@ -7,8 +7,9 @@
 //          (docs/engineering/known-issues.md).
 //   3.0.0  In development: the geographic reconstruction (docs/engineering/site-reconstruction.md). 2.0.0's rules on
 //          the site geometry set (the positions along the paths derived from the reconstructed site), plus the
-//          corrections that geometry calls for, each as its own switch (so far KI-34, the taper of a turn lane). Its
-//          set of corrections can still change, it has no baselines, and nothing run on it is published.
+//          corrections that geometry calls for, each as its own switch (so far KI-34, the taper of a turn lane, and
+//          KI-35, trains drawn from the observed ones). Its set of corrections can still change, it has no baselines,
+//          and nothing run on it is published.
 //
 // Every correction is a separate switch, so its effect can be measured on its own; a version is a fixed set of them.
 // A version also names the geometry set it runs on (VERSION_GEOMETRY): the positions along the paths are an input of
@@ -35,6 +36,8 @@ export const CORRECTIONS = {
     'A scorecard test judges the vehicle it sent, not the most recently tracked one, and the page disables the controls that change a test scenario while a test runs on the map.',
   'KI-34':
     'A vehicle that has moved into a turn lane keeps holding the through lane until its rear has passed the point where the turn lane is full width, not the point where it opens; a full bay therefore queues back through its taper, blocking the through lane, and then in the through lane. Where the geometry does not separate the two points (the model set), nothing changes.',
+  'KI-35':
+    'Every train is one of the observed trains (data/scenarios/train-observations.json), drawn whole from a seeded stream of its own: its direction, speed and length stay together. A train asked for in a direction is drawn from the observations of that direction. The legacy engine ran one made-up consist at one speed per direction.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -43,7 +46,7 @@ export type CorrectionId = keyof typeof CORRECTIONS;
 export const SIMULATION_VERSIONS = {
   '1.0.0': [] as CorrectionId[],
   '2.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33'] as CorrectionId[],
-  '3.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33', 'KI-34'] as CorrectionId[],
+  '3.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33', 'KI-34', 'KI-35'] as CorrectionId[],
 } as const;
 
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;

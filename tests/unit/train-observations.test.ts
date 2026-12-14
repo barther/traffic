@@ -1,7 +1,9 @@
 // The observed trains (data/scenarios/train-observations.json): each is kept whole and unaltered, a draw selects a
-// complete observation, the consist made up for one has the observed car count and length, combinations single cars
-// cannot make up are flagged and not corrected, and occupancy is length and speed, nothing else.
+// complete observation, the consist made up for one has the observed car count and length, the reported car count
+// is kept apart from the platforms it may stand for, and occupancy is length and speed, nothing else. The engine
+// draws its trains from them in the versions that say so (KI-35).
 import { describe, expect, it } from 'vitest';
+import { createSim } from '../../src/simulation/engine.ts';
 import {
   EQUIPMENT,
   FT,
@@ -112,5 +114,57 @@ describe('train observations', () => {
     // Slowest and longest against fastest and shortest: minutes against about a minute.
     expect(occupancySeconds(TRAIN_OBSERVATIONS[6], 0)).toBeGreaterThan(300);
     expect(occupancySeconds(TRAIN_OBSERVATIONS[4], 0)).toBeLessThan(70);
+  });
+});
+
+describe('trains in the engine (KI-35)', () => {
+  /** Sends n trains, each once the one before has cleared, and returns them as the engine recorded them. */
+  function trains(version: '2.0.0' | '3.0.0', dirs: (number | null)[], seed?: number) {
+    const sim = createSim({ version });
+    if (seed !== undefined) {
+      sim.S.seed = seed;
+      sim.reset();
+    }
+    const out: { dir: number; len: number; speed: number; obs?: string }[] = [];
+    for (const dir of dirs) {
+      while (sim.S.pre) sim.step();
+      expect(sim.addTrain(dir)).toBe(true);
+      const tr = sim.S.trains[sim.S.trains.length - 1];
+      out.push({ dir: tr.dir, len: tr.len, speed: tr.speed, obs: tr.obs });
+    }
+    return out;
+  }
+
+  it('3.0.0 runs observed trains, whole: direction, speed and length of one observation together', () => {
+    const got = trains('3.0.0', [null, null, null, null, null, null]);
+    for (const tr of got) {
+      const o = TRAIN_OBSERVATIONS.find((x) => x.id === tr.obs)!;
+      expect(o, String(tr.obs)).toBeDefined();
+      expect(tr.dir).toBe(o.direction === 'east' ? 1 : -1);
+      expect(tr.len).toBeCloseTo(o.lengthFt * FT, 9);
+      expect(tr.speed).toBeCloseTo(o.speedMph * MPH, 9);
+    }
+    // More than one observation comes up, and the same seed gives the same trains.
+    expect(new Set(got.map((t) => t.obs)).size).toBeGreaterThan(1);
+    expect(trains('3.0.0', [null, null, null, null, null, null])).toEqual(got);
+    expect(trains('3.0.0', [null, null, null, null, null, null], 99).map((t) => t.obs)).not.toEqual(
+      got.map((t) => t.obs),
+    );
+  });
+
+  it('a train asked for in a direction is one of the trains observed in that direction', () => {
+    const got = trains('3.0.0', [1, -1, 1, -1, 1, -1, 1, -1]);
+    got.forEach((tr, i) => {
+      const o = TRAIN_OBSERVATIONS.find((x) => x.id === tr.obs)!;
+      expect(o.direction).toBe(i % 2 === 0 ? 'east' : 'west');
+      expect(tr.dir).toBe(i % 2 === 0 ? 1 : -1);
+    });
+  });
+
+  it('2.0.0 keeps its one consist and its alternating directions', () => {
+    const got = trains('2.0.0', [null, null, null]);
+    expect(got.map((t) => t.dir)).toEqual([1, -1, 1]);
+    expect(new Set(got.map((t) => t.len)).size).toBe(1);
+    for (const tr of got) expect(tr.obs).toBeUndefined();
   });
 });

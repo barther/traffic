@@ -15,7 +15,7 @@ runner's `--simulation`, the page's `?simulation=`):
   [change log](#change-log) (KI-19, KI-27 to KI-33). Each correction is a separate switch (`CORRECTIONS` in
   `src/simulation/version.ts`), so its effect can be measured on its own, and the issue's entry says what changed.
 - **3.0.0** is in development and is not released: 2.0.0's rules on the geometry of the reconstructed site
-  ([site reconstruction](site-reconstruction.md)) instead of the schematic model geometry, plus KI-34. A version names
+  ([site reconstruction](site-reconstruction.md)) instead of the schematic model geometry, plus KI-34 and KI-35. A version names
   the geometry set it runs on (`VERSION_GEOMETRY`); 1.0.0 and 2.0.0 keep the model set. It has no baselines, no study
   has been run on it, and nothing run on it can be published.
 
@@ -77,6 +77,7 @@ How the issues are tested:
 | KI-32 | Moving the recall slider while the scorecard is still running leaves the other stages' cells pending                                                                          | Preserved quirk     | `tests/browser/scorecard-queue.spec.ts`                                     |
 | KI-33 | The page's controls stay live during a watched test; a vehicle sent meanwhile becomes the one the test judges                                                                 | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/browser/watch-controls.spec.ts`  |
 | KI-34 | The engine cannot tell where a turn lane opens from where it is full width: a vehicle in the taper does not hold the through lane                                             | Model limitation    | `tests/safety/model-checks.test.ts`, `tests/unit/taper-rule.test.ts`        |
+| KI-35 | The engine runs one made-up train at one speed per direction; the observed trains differ widely in length and speed                                                           | Model limitation    | `tests/unit/train-observations.test.ts`                                     |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -598,6 +599,30 @@ At stage 1 the southbound and Temple Street delays also changed (60.3 to 76.6 s 
 holds those approaches: the change comes through the signal's timing, and two seeds do not separate it from the
 variation between runs. A comparison at the 2053 PM hour was started and not completed.
 
+## KI-35: every train is the same train
+
+The legacy engine has one consist (`K.train`: locomotives and cars of fixed lengths) and one speed for each direction,
+so every train holds the crossing for the same time. The eight trains observed at the crossing
+(`data/scenarios/train-observations.json`) run from 16 to 41 mph and from 3,809 to 8,304 ft: the time one occupies the
+crossing ranges from about a minute to more than five.
+
+**Corrected in 3.0.0** (in development), as a switch of its own (`addTrain`, `src/signals/preemption.ts`): every train
+is one of the observed trains, drawn with equal weight from a seeded stream of its own (`T`), so that which train
+comes does not disturb the arrivals of vehicles and is the same for the same seed. An observation is used whole: its
+direction, speed and length stay together, and its id is kept on the train (`Train.obs`). A train asked for in a
+direction (the page's two buttons, a scripted study event) is drawn from the observations of that direction; one asked
+for without a direction takes the direction of the observation drawn, in place of the legacy alternation. When a train
+comes is not changed by this: the observations carry no times, and scheduling stays a separate input. The warning time
+before arrival (`K.warn`, `RAIL.unifiedWarn`) is unchanged and does not depend on the train's speed.
+
+The reported car count is not used by the engine: only length and speed decide how long the crossing is held. What the
+cars were is unknown; the scene draws a consist made up to the observed count and length
+(`buildConsist`, `src/simulation/train-observations.ts`), which keeps reported cars apart from physical platforms.
+
+Not covered: eight observations are a small sample with no dates or times, so the draw says nothing about how often
+long or slow trains come; trains that stop, switch or change speed at the crossing; and a second train on the
+adjacent track (the site has one track).
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -617,3 +642,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 2.0.0                  | Re-running one stage of the page's scorecard (the recall slider) keeps the other stages' queued tests and the test in progress.                                                                                                                                                       | KI-32               |
 | 3.0.0 (in development) | The engine's geometry is a property of each simulation, built for the geometry set of its version. No result of 1.0.0 or 2.0.0 changes (`tests/regression`). 3.0.0 runs on the site geometry set (`data/geometry/site-geometry.json`), so every result of 3.0.0 differs from 2.0.0's. | KI-06, KI-07, KI-16 |
 | 3.0.0 (in development) | A vehicle in the taper of a turn lane holds the through lane until its rear has passed the point where the lane is full width.                                                                                                                                                        | KI-34               |
+| 3.0.0 (in development) | Every train is one of the observed trains, drawn whole (direction, speed and length together) from a seeded stream of its own.                                                                                                                                                        | KI-35               |
