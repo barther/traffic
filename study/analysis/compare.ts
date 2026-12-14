@@ -120,7 +120,22 @@ const HEADLINE = [
   'protBad',
 ];
 
+/** Refuses a result set in which two rows share an identity: a comparison would silently keep only one of them. */
+function checkUnique(rows: Row[], label: string): void {
+  const seen = new Set<string>();
+  for (const r of rows) {
+    const k = rowKey(r);
+    if (seen.has(k))
+      throw new Error(
+        `${label} has more than one row identified as ${k}; rows are matched on their identity, so the comparison would keep only one of them`,
+      );
+    seen.add(k);
+  }
+}
+
 export function compareRows(a: Row[], b: Row[], labels: [string, string] = ['A', 'B'], maxFields = 20): Comparison {
+  checkUnique(a, labels[0]);
+  checkUnique(b, labels[1]);
   const mb = new Map(b.map((r) => [rowKey(r), r]));
   const ka = new Set(a.map(rowKey));
   const c: Comparison = {

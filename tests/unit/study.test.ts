@@ -462,6 +462,29 @@ describe('outputs and analysis', () => {
     const c = compareRows(a, b);
     expect(c).toMatchObject({ matched: 1, identical: 1, onlyB: [rowKey(b[0])] });
   });
+  it('compareRows refuses a result set with two rows of the same identity, on either side', () => {
+    const r = { stage: 1, profile: 'x', load: 1, plan: 'p', reps: 1, dur: 1, delayAll: { mean: 1 } };
+    const twice = [r, { ...r, delayAll: { mean: 2 } }];
+    expect(() => compareRows(twice, [r], ['new', 'archive'])).toThrow(/new has more than one row identified as set\|/);
+    expect(() => compareRows([r], twice, ['new', 'archive'])).toThrow(/archive has more than one row/);
+  });
+  it('a rail row at stages 1 to 3 is labelled existing only when it runs the existing timing', () => {
+    const rail = (plans: Record<string, string>) =>
+      expandConfig(
+        {
+          name: 'rail-labels',
+          type: 'rail',
+          defaults: { dur: 60, warm: 0 },
+          groups: [{ profile: '2023PM', stages: [1, 4], plans, scenarios: ['eastbound train'], reps: 1 }],
+        } as unknown as StudyConfig,
+        shortHash,
+      ).map((j) => j.key);
+    expect(rail({ '1': 'existing', '4': 'nolefts' })).toEqual([
+      'rail|eastbound train|1|2023PM|existing',
+      'rail|eastbound train|4|2023PM|nolefts',
+    ]);
+    expect(rail({ '1': 'split', '4': 'nolefts' })[0]).toBe('rail|eastbound train|1|2023PM|split');
+  });
 });
 
 describe('compareRows: added and missing fields', () => {

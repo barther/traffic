@@ -390,8 +390,10 @@ function expandJobs(cfg: StudyConfig, hash: Hasher, o: Overrides): Job[] {
       for (const stage of r.stages) {
         const ref = r.plans[String(stage)];
         const [{ plan, planName }] = resolvePlanRef(ref, r.profile, best);
-        // The legacy rail row labels the existing signal 'existing' and the unified signal by its plan's name.
-        const label = stage === 4 ? planName || (typeof plan === 'string' ? plan : 'custom') : 'existing';
+        // The legacy rail row labels the existing signal 'existing' and the unified signal by its plan's name. Another
+        // plan at stages 1 to 3 is labelled by its own name, so that its rows are not taken for the existing timing.
+        const named = planName || (typeof plan === 'string' ? plan : 'custom');
+        const label = stage === 4 ? named : ref === 'existing' ? 'existing' : named;
         for (const scenario of names) {
           const units: Unit[] = [];
           for (let i = 0; i < reps; i++) {
