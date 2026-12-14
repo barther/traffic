@@ -93,6 +93,20 @@ describe('source provenance of data/', () => {
     expect(bad).toEqual([]);
   });
 
+  it('every demand-mix value records its unit where it has one: none for a draw threshold, seconds otherwise', () => {
+    // A key ending in Below or Above is a threshold for a uniform draw in [0, 1), so it is a pure number strictly
+    // between 0 and 1; every other number in the file (the headway rule) is a time in seconds.
+    const bad = entries
+      .filter((e) => e.file === 'data/traffic/demand-mix.json' && e.path !== '(whole file)')
+      .filter((e) =>
+        /(Below|Above)$/.test(e.path)
+          ? e.unit !== undefined || !(typeof e.value === 'number' && e.value > 0 && e.value < 1)
+          : typeof e.value === 'number' && e.unit !== 's',
+      )
+      .map((e) => `${e.path}: ${JSON.stringify(e.value)} ${e.unit ?? '(no unit)'}`);
+    expect(bad).toEqual([]);
+  });
+
   it('only the listed engine input files rely on file-level provenance alone', () => {
     const holders = new Set(valueHolders(files).map((v) => v.file));
     const fileLevelOnly = files

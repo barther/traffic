@@ -1,8 +1,12 @@
 // Arrivals (legacy gapOf, enter, spawnProfile, spawnAuto). A vehicle that cannot enter because its approach is backed
 // up to the edge of the model waits its turn there and is counted; it is not thrown away.
+// The vehicle, turn and driver mix and the headway rule are data (data/traffic/demand-mix.json, through DEMAND_MIX).
+// Each draw is compared with them exactly as the legacy engine compared its literals, and the draws are taken in the
+// legacy order, so the same seed gives the same arrivals.
 import volumes from '../../data/traffic/gdot-design-hour-volumes.json' with { type: 'json' };
 import trucks from '../../data/traffic/gdot-truck-percentages.json' with { type: 'json' };
 import synthetic from '../../data/traffic/synthetic-streams.json' with { type: 'json' };
+import { DEMAND_MIX } from './parameters.ts';
 import { add } from './vehicles.ts';
 import { ARRIVAL_STREAMS, rgen, type ArrivalStream } from './random.ts';
 import { LEG } from './routing.ts';
@@ -18,6 +22,10 @@ export const TRUCK: Readonly<Record<string, Readonly<Record<string, readonly num
 
 type Headway = { base: number; span: number };
 const HEADWAY = synthetic.headway as Record<ArrivalStream, { light: Headway; heavy: Headway }>;
+
+/** Mix and headway rule of the documented demand, and the mix of the synthetic streams. */
+const MIX = DEMAND_MIX.profile;
+const SYN = DEMAND_MIX.synthetic;
 
 /** Seconds between synthetic arrivals on stream k for a uniform draw r (Light or Heavy). */
 export function gapOf(k: ArrivalStream, r: number, hv: boolean): number {
@@ -52,8 +60,9 @@ export function enter(sim: Sim, e: PendingArrival): boolean {
 
 /**
  * Documented demand: one arrival stream per entry, each vehicle carrying its whole route through both intersections,
- * so nothing is counted twice. Arrivals are random (shifted exponential headways, minimum 1.6 s) at the profile's
- * hourly rates times the load multiplier.
+ * so nothing is counted twice. Arrivals come at the profile's hourly rates times the load multiplier, with shifted
+ * exponential headways (minimum MIX.minHeadway) while the mean headway exceeds MIX.evenSpacingMax, and evenly spaced
+ * otherwise.
  */
 export function spawnProfile(sim: Sim): void {
   const S = sim.S;
@@ -102,9 +111,9 @@ export function spawnProfile(sim: Sim): void {
           ? 'semi'
           : r1 < (tk[0] + tk[1]) / 100
             ? 'su'
-            : r2 < 0.005
+            : r2 < MIX.motoBelow
               ? 'moto'
-              : (LEG[k] === 'N' || LEG[k] === 'S') && r2 < 0.015
+              : MIX.busLegs.includes(LEG[k]) && r2 < MIX.busBelow
                 ? 'bus'
                 : 'car';
       if (k === 'EB0') {
@@ -122,7 +131,7 @@ export function spawnProfile(sim: Sim): void {
         if (r3 < p[8] / q.NB) e.turn = 'NR';
         else if (r4 < pT) e.turn = 'TE';
       } else if (k === 'SB') {
-        e.cautious = r2 > 0.6;
+        e.cautious = r2 > MIX.cautiousAbove;
         if (r3 < p[13] / p[12]) e.turn = 'TW';
         else e.us = us(r4);
       } else if (k === 'TP') {
@@ -134,8 +143,10 @@ export function spawnProfile(sim: Sim): void {
       // K.noSBL prohibits both; K.noTW the left into Temple alone; K.noSL the left onto US 78 alone.
       if (!(S.stage === 4 && (((K.noSBL || K.noTW) && e.turn === 'TW') || ((K.noSBL || K.noSL) && e.us === 'SL'))))
         S.pend.push(e);
+      // The draw is taken only for a random headway, as in the legacy engine.
       const mean = 3600 / rate;
-      S.next[k] += mean > 1.7 ? 1.6 - Math.log(1 - rgen(sim, k)) * (mean - 1.6) : mean;
+      S.next[k] +=
+        mean > MIX.evenSpacingMax ? MIX.minHeadway - Math.log(1 - rgen(sim, k)) * (mean - MIX.minHeadway) : mean;
     }
   }
 }
@@ -165,16 +176,16 @@ export function spawnAuto(sim: Sim): void {
         r2 = rgen(sim, k);
         e = { path: k, type: 'car', t: S.next[k] };
         if (k === 'EB0') {
-          if (r1 < 0.05) e.type = 'bus';
-          else if (tr && r2 < 0.2) e.turn = 'EL';
+          if (r1 < SYN.EB0.busBelow) e.type = 'bus';
+          else if (tr && r2 < SYN.EB0.leftBelow) e.turn = 'EL';
         } else if (k === 'WB0') {
-          if (r1 < 0.05) e.type = 'bus';
-          else if (tr && r2 < 0.16) e.turn = 'WL';
-          else if (tr && r2 < 0.32) e.turn = 'WR';
+          if (r1 < SYN.WB0.busBelow) e.type = 'bus';
+          else if (tr && r2 < SYN.WB0.leftBelow) e.turn = 'WL';
+          else if (tr && r2 < SYN.WB0.rightBelow) e.turn = 'WR';
         } else if (k === 'SB') {
-          e.type = r1 < 0.06 ? 'bus' : r1 < 0.12 ? 'moto' : 'car';
-          e.cautious = r2 < 0.4;
-        } else if (k === 'TP') e.lr = r1 < 0.5 ? 'L' : 'R';
+          e.type = r1 < SYN.SB.busBelow ? 'bus' : r1 < SYN.SB.motoBelow ? 'moto' : 'car';
+          e.cautious = r2 < SYN.SB.cautiousBelow;
+        } else if (k === 'TP') e.lr = r1 < SYN.TP.leftBelow ? 'L' : 'R';
         S.pend.push(e);
         S.next[k] += gapOf(k, rgen(sim, k), hv) / (S.load || 1);
       }

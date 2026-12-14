@@ -71,4 +71,6 @@ Built from `data/` by `src/simulation/parameters.ts`; see the data files for uni
   `nbClear`, `tStop`, `tlEnd`, `tlMerge`, `trEnd`, `trMerge`, `xEB`, `xWB`, `boxW`, `W`, `L`)
 
 `TURN` holds the turning movements at US 78 (stop line, arc, controlling head, receiving path, railroad flag) and
-`SWITCH` the lane-change points; `FIXED` names positions the legacy engine wrote as literals.
+`SWITCH` the lane-change points; `FIXED` names positions the legacy engine wrote as literals, and `DEMAND_MIX` the
+vehicle, turn and driver mix and the headway rule it wrote as literals in its arrival rules
+(`data/traffic/demand-mix.json`).

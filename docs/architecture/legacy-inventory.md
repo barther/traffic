@@ -101,6 +101,7 @@ page draws: the screenshot comparison with the hosted legacy page found no pixel
 | Ten GDOT design-hour profiles (17 movements each)   | `PROFILES` in the core                                      | `data/traffic/gdot-design-hour-volumes.json`                                             |
 | Truck percentages by leg, AM and PM                 | `TRUCK` in the core                                         | `data/traffic/gdot-truck-percentages.json`                                               |
 | Synthetic Light and Heavy streams                   | `gapOf` in the core                                         | `data/traffic/synthetic-streams.json`                                                    |
+| Vehicle, turn and driver mix; documented headways   | Literals in `spawnProfile` and `spawnAuto` in the core      | `data/traffic/demand-mix.json`                                                           |
 | Vehicle classes (size, performance, reaction times) | `TYPES` in the core                                         | `data/traffic/vehicle-types.json`                                                        |
 | Timing constants and defaults, driver parameters    | `K` in the core                                             | `data/timing/controller-defaults.json`, `data/traffic/driver-behavior.json`              |
 | Train consist and speeds                            | `K.train` in the core                                       | `data/timing/railroad.json`                                                              |

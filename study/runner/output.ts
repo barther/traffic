@@ -6,6 +6,7 @@ import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import geometry from '../../data/geometry/model-geometry.json' with { type: 'json' };
 import volumes from '../../data/traffic/gdot-design-hour-volumes.json' with { type: 'json' };
+import demandMix from '../../data/traffic/demand-mix.json' with { type: 'json' };
 import streams from '../../data/traffic/synthetic-streams.json' with { type: 'json' };
 import trucks from '../../data/traffic/gdot-truck-percentages.json' with { type: 'json' };
 import studyPlans from '../../data/timing/study-plans.json' with { type: 'json' };
@@ -37,6 +38,7 @@ export function dataVersions(): Record<string, string> {
     ...DATA_VERSIONS,
     geometry: `${geometry.id}@${geometry.version}#${fileHash('data/geometry/model-geometry.json')}`,
     demand: `${volumes.id}@${volumes.version}#${fileHash('data/traffic/gdot-design-hour-volumes.json')}`,
+    demandMix: `${demandMix.id}@${demandMix.version}#${fileHash('data/traffic/demand-mix.json')}`,
     syntheticStreams: `${streams.id}@${streams.version}`,
     truckPercentages: `${trucks.id}@${trucks.version}`,
     studyPlans: `${studyPlans.id}@${studyPlans.version}`,

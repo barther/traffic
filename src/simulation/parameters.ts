@@ -4,6 +4,7 @@
 import geometry from '../../data/geometry/model-geometry.json' with { type: 'json' };
 import controller from '../../data/timing/controller-defaults.json' with { type: 'json' };
 import railroad from '../../data/timing/railroad.json' with { type: 'json' };
+import demandMix from '../../data/traffic/demand-mix.json' with { type: 'json' };
 import driver from '../../data/traffic/driver-behavior.json' with { type: 'json' };
 import vehicleTypes from '../../data/traffic/vehicle-types.json' with { type: 'json' };
 import type {
@@ -237,6 +238,56 @@ export const RAIL = Object.freeze({
   unifiedGateDelay: railroad.parameters.unifiedGateDelay.value,
 });
 
+/**
+ * The arrival mix and the headway rule of the documented demand, which the legacy engine wrote as literals in
+ * spawnProfile and spawnAuto (data/traffic/demand-mix.json). A key ending in Below or Above is the threshold a uniform
+ * draw is compared with (draw < value, or draw > value); src/simulation/demand.ts compares each draw with it exactly as
+ * the legacy engine compared the literal, so the same draws give the same arrivals.
+ */
+export interface DemandMix {
+  readonly profile: {
+    readonly motoBelow: number;
+    readonly busBelow: number;
+    readonly busLegs: readonly string[];
+    readonly cautiousAbove: number;
+    readonly minHeadway: number;
+    readonly evenSpacingMax: number;
+  };
+  readonly synthetic: {
+    readonly EB0: { readonly busBelow: number; readonly leftBelow: number };
+    readonly WB0: { readonly busBelow: number; readonly leftBelow: number; readonly rightBelow: number };
+    readonly SB: { readonly busBelow: number; readonly motoBelow: number; readonly cautiousBelow: number };
+    readonly TP: { readonly leftBelow: number };
+  };
+}
+
+const dp = demandMix.profile;
+const ds = demandMix.synthetic;
+export const DEMAND_MIX: DemandMix = Object.freeze({
+  profile: Object.freeze({
+    motoBelow: dp.motoBelow.value,
+    busBelow: dp.busBelow.value,
+    busLegs: Object.freeze([...dp.busLegs.value]),
+    cautiousAbove: dp.cautiousAbove.value,
+    minHeadway: dp.minHeadway.value,
+    evenSpacingMax: dp.evenSpacingMax.value,
+  }),
+  synthetic: Object.freeze({
+    EB0: Object.freeze({ busBelow: ds.EB0.busBelow.value, leftBelow: ds.EB0.leftBelow.value }),
+    WB0: Object.freeze({
+      busBelow: ds.WB0.busBelow.value,
+      leftBelow: ds.WB0.leftBelow.value,
+      rightBelow: ds.WB0.rightBelow.value,
+    }),
+    SB: Object.freeze({
+      busBelow: ds.SB.busBelow.value,
+      motoBelow: ds.SB.motoBelow.value,
+      cautiousBelow: ds.SB.cautiousBelow.value,
+    }),
+    TP: Object.freeze({ leftBelow: ds.TP.leftBelow.value }),
+  }),
+});
+
 /** Versions of the data sets the engine was built from, for study reproducibility metadata. */
 export const DATA_VERSIONS = Object.freeze({
   geometry: `${geometry.id}@${geometry.version}`,
@@ -244,4 +295,5 @@ export const DATA_VERSIONS = Object.freeze({
   railroad: `${railroad.id}@${railroad.version}`,
   driver: `${driver.id}@${driver.version}`,
   vehicleTypes: `${vehicleTypes.id}@${vehicleTypes.version}`,
+  demandMix: `${demandMix.id}@${demandMix.version}`,
 });

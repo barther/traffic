@@ -35,7 +35,7 @@ number of threads, at any playback speed and after any interruption.
 
 Only a change to the engine, to `data/`, or to a study configuration. Engine changes require a new
 `SIMULATION_VERSION`; data files carry their own versions and the study manifests record content hashes of the
-geometry, demand and rail scenario data. The study runner reads the turn-bay positions and the stall point from
-`data/geometry/model-geometry.json` through the engine's parameters (the position from which a stalled vehicle counts
-as stopped in the zone is derived from the stall point, 0.3 m short of it), so a reviewed change to them reaches the
-studies as it reaches the page.
+geometry, demand (design-hour volumes and demand mix) and rail scenario data. The study runner reads the turn-bay
+positions and the stall point from `data/geometry/model-geometry.json` through the engine's parameters (the position
+from which a stalled vehicle counts as stopped in the zone is derived from the stall point, 0.3 m short of it), so a
+reviewed change to them reaches the studies as it reaches the page.

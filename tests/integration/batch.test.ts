@@ -66,6 +66,7 @@ describe('runBatch', () => {
     expect(m.configHash).toMatch(/^[0-9a-f]{64}$/);
     expect(m.dataVersions).toHaveProperty('geometry');
     expect(m.dataVersions).toHaveProperty('demand');
+    expect((m.dataVersions as Record<string, string>).demandMix).toMatch(/^demand-mix@\d+\.\d+\.\d+#[0-9a-f]{16}$/);
     // Each row is exactly what runSet gives in one thread.
     const rows = read(out.dir, 'results.json') as unknown[];
     expect(rows[1]).toEqual(

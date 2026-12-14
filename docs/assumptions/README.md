@@ -7,7 +7,9 @@ of every data file.
 
 Some numbers the legacy engine wrote as literals inside its rules are still in code, for example the 4 s minimum
 green of the US 78 and northbound left-turn arrows and the 2 s gap of the northbound left arrow
-(`src/signals/controller.ts`). The positions among them are named in `fixedPoints` of the geometry data (KI-16).
+(`src/signals/controller.ts`). The positions among them are named in `fixedPoints` of the geometry data (KI-16). The
+literals of its arrival rules (the motorcycle, bus, turn and cautious-driver shares and the headway rule of the
+documented demand) are in `data/traffic/demand-mix.json`.
 
 Nothing in this repository has been measured in the field. "Measured" means read from a document or drawing at a
 stated scale; "reported" means stated by a person (the train consist and speeds); most geometry is "estimated"
@@ -24,6 +26,7 @@ Not every file records the same provenance. This is what each records:
 | `data/timing/controller-defaults.json`                                                                                                                                                             | Every parameter and the time step: basis, confidence and sources; unit where the value has one; condition only for the time step (`model`) and for parameters of the detection pilot or the unified signal (`proposed`) | sources                       |
 | `data/timing/railroad.json`                                                                                                                                                                        | Every parameter and train figure: basis and sources; unit where the value has one                                                                                                                                       | sources                       |
 | `data/traffic/driver-behavior.json`                                                                                                                                                                | Every parameter: unit, basis and sources                                                                                                                                                                                | sources                       |
+| `data/traffic/demand-mix.json`                                                                                                                                                                     | Every value: basis and sources; unit where the value has one (the headway rule, in seconds; the shares are thresholds for a uniform draw and have none)                                                                 | sources                       |
 | `data/reference/gdot-no-build-delay.json`                                                                                                                                                          | The GDOT column (condition, basis `measured`, confidence, sources) and the model column (basis `model-output`, sources), each as a whole                                                                                | sources                       |
 | `data/timing/best-plans.json`, `data/timing/page-plans.json`                                                                                                                                       | Nothing                                                                                                                                                                                                                 | basis `model-output`, sources |
 | `data/scenarios/rail-scenarios.json`                                                                                                                                                               | Nothing                                                                                                                                                                                                                 | basis `assumed`, sources      |
@@ -32,10 +35,11 @@ Not every file records the same provenance. This is what each records:
 `tests/unit/provenance.test.ts` requires file-level sources in every data file, and a basis and sources on every object
 in `data/geometry`, `data/timing` and `data/traffic` that holds a `value` or a position (`stop`, `at`); it fails if a
 file in those directories other than the ones marked "Nothing" above comes to rely on file-level provenance alone. It
-requires all five fields on every geometry entry and a confidence on every controller default. It also checks that every
-basis and condition is a term of the vocabulary, that every cited source is in the registry, that "measured" is used
-only for values read from an agency document or drawing, that values only a person reported are "reported", that values
-taken from model output are "model-output", and that the register is current.
+requires all five fields on every geometry entry, a confidence on every controller default, and in the demand mix no
+unit on a draw threshold (a number between 0 and 1) and a unit of seconds on every other number. It also checks that
+every basis and condition is a term of the vocabulary, that every cited source is in the registry, that "measured" is
+used only for values read from an agency document or drawing, that values only a person reported are "reported", that
+values taken from model output are "model-output", and that the register is current.
 
 ## Where the inputs are
 
@@ -52,12 +56,16 @@ taken from model output are "model-output", and that the register is current.
 | `data/traffic/synthetic-streams.json`        | The Light and Synthetic Heavy stress-test streams                                                                      |
 | `data/traffic/vehicle-types.json`            | Vehicle classes and their performance                                                                                  |
 | `data/traffic/driver-behavior.json`          | Gap acceptance, braking, creep and other driver parameters                                                             |
+| `data/traffic/demand-mix.json`               | Vehicle, turn and driver mix of arrivals, and the headway rule of the documented demand                                |
 | `data/scenarios/rail-scenarios.json`         | Railroad and failure scenarios (trains, stalls, blockages, detector failure)                                           |
 | `data/reference/gdot-no-build-delay.json`    | GDOT no-build delays per approach and the findings report's model column, used only for comparison                     |
 | `data/reference/sources.json`                | The source registry and the basis and condition vocabularies                                                           |
 
-The engine reads these through `src/simulation/parameters.ts`; `tests/unit/parameters.test.ts` proves the values
-equal the literals of the legacy engine exactly.
+The engine reads most of these through `src/simulation/parameters.ts`, and the volumes, truck percentages and synthetic
+streams directly (`src/simulation/demand.ts`, `src/simulation/state.ts`). `tests/unit/parameters.test.ts` proves the
+parameters equal the literals of the legacy engine exactly, the demand mix against the legacy engine's source text,
+where those literals stood inside its arrival rules; the regression suite proves that the whole engine, demand
+included, reproduces the legacy engine.
 
 ## The inputs that matter most and are least certain
 

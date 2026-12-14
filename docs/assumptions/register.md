@@ -28,7 +28,7 @@ Every value in `data/` that records its own provenance, with the file-level prov
 | measured | 1 |
 | derived | 2 |
 | estimated | 45 |
-| assumed | 58 |
+| assumed | 73 |
 | reported | 5 |
 | model-output | 3 |
 
@@ -44,6 +44,7 @@ Every value in `data/` that records its own provenance, with the file-level prov
 | `data/timing/page-plans.json` | page-plans@1.0.0 | legacy-model, legacy-timing-search | Timing plans offered by the interactive page's plan menu (legacy PLAN_LIST, between /*PLANS*/ and /*END-PLANS*/ in the page script), copied exactly, in menu order. max holds maximum greens in seconds for US 78, southbound, northbound left (the whole northbound phase when split), Temple and the US 78 lefts. These are maximum greens found by search on the model, not field settings. | 0 |
 | `data/timing/railroad.json` | railroad@1.0.1 | requester-report, legacy-model | Railroad preemption and train assumptions. The train consist and speeds were reported by the requester (basis 'reported'); the number of locomotives, the gap between units and the preemption warning and gate times are modelling assumptions. Not verified against railroad or crossing-equipment records. | 11 |
 | `data/timing/study-plans.json` | study-plans@1.0.0 | legacy-model, legacy-timing-search | Timing plans of the headless study (legacy sweetwater-study.js PLANS, SEEDS, gridPlans and the existing signal's Webster maxima). A plan is {max: [US 78 through, Sweetwater (southbound when split), northbound-left arrow (northbound when split), Temple, US 78 lefts], split, noSBL, ...}: maximum greens in seconds. These are model plans, not field settings. | 0 |
+| `data/traffic/demand-mix.json` | demand-mix@1.0.0 | legacy-model | The vehicle, turn and driver mix of arrivals and the headway rule of the documented demand, which the legacy engine wrote as literals in spawnProfile and spawnAuto; copied exactly. The profile values apply to the GDOT design-hour demand (traffic setting 3), the synthetic values to the synthetic streams (settings 0 to 2; in setting 0 only the US 78 streams run, without turns). Each draw is uniform in [0, 1) from the arrival stream's own generator. A key ending in Below or Above is the threshold its draw is compared with (draw < value, or draw > value); thresholds tested one after another on the same draw are cumulative. Model assumptions, not derived from counts and not calibrated to this site. | 15 |
 | `data/traffic/driver-behavior.json` | driver-behavior@1.0.1 | legacy-model, hcm-default | Driver behaviour parameters of the legacy model. Not calibrated to this site. | 5 |
 | `data/traffic/gdot-design-hour-volumes.json` | gdot-design-hour-volumes@1.0.0 | gdot-concept-report | Design-hour turning-movement volumes, vehicles per hour, digitized from GDOT PI 0013563 Concept Report, Attachment 5 (drawings 10-0004, -0008, -0012, -0016, -0020). Values copied exactly from the legacy engine. | 0 |
 | `data/traffic/gdot-truck-percentages.json` | gdot-truck-percentages@1.0.0 | gdot-concept-report | Truck percentages of the design hour by the leg a vehicle enters on: [combination (semi), single unit]. The first figure on the diagram is taken as AM, the one in parentheses as PM. | 0 |
@@ -195,6 +196,26 @@ Every value in `data/` that records its own provenance, with the file-level prov
 | train.gap | 1.5 | m |  | assumed |  | legacy-model | Draft gear between units (5 ft) |
 | train.east | 18.8 | m/s |  | reported |  | requester-report | Eastbound speed (42 mph) |
 | train.west | 11.2 | m/s |  | reported |  | requester-report | Westbound speed on the grade (25 mph) |
+
+### `data/traffic/demand-mix.json`
+
+| Path | Value | Unit | Condition | Basis | Confidence | Sources | Description |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| profile.motoBelow | 0.005 |  |  | assumed |  | legacy-model | Every stream: a vehicle that is not a truck is a motorcycle when its second draw is below this, so 0.5% of non-truck vehicles are motorcycles |
+| profile.busBelow | 0.015 |  |  | assumed |  | legacy-model | Streams entering on a leg in busLegs: a vehicle that is neither a truck nor a motorcycle is a bus when the same second draw is below this (cumulative after motoBelow), so 1% of non-truck vehicles on those legs are buses |
+| profile.busLegs | ["N","S"] |  |  | assumed |  | legacy-model | The entry legs on which buses arrive (legs as in gdot-truck-percentages.json: N is southbound Sweetwater and Temple Street, S is northbound Sweetwater). No bus enters on US 78. |
+| profile.cautiousAbove | 0.6 |  |  | assumed |  | legacy-model | Southbound Sweetwater only: a driver is cautious when the second draw is above this, so 40% are. A cautious driver is stricter about starting across the tracks when there is no room beyond them, and never creeps across to reach the loops (src/simulation/behavior.ts). The same draw selects motorcycles and buses, so no southbound motorcycle or bus driver is cautious. |
+| profile.minHeadway | 1.6 | s |  | assumed |  | legacy-model | Shift of the shifted exponential headways: a stream whose mean headway (3600 s divided by the product of its hourly volume and the load multiplier) exceeds evenSpacingMax gets headways of this plus an exponential draw with mean (mean headway - this), which keeps the mean |
+| profile.evenSpacingMax | 1.7 | s |  | assumed |  | legacy-model | Threshold of the headway rule: headways are random (shifted exponential) only while the stream's mean headway exceeds this. At or below it every headway equals the mean, with no draw taken: arrivals are evenly spaced and can be closer together than minHeadway. |
+| synthetic.EB0.busBelow | 0.05 |  |  | assumed |  | legacy-model | Eastbound US 78: a vehicle is a bus when its first draw is below this (5%); every other vehicle is a car |
+| synthetic.EB0.leftBelow | 0.2 |  |  | assumed |  | legacy-model | Eastbound US 78, settings 1 and 2: a vehicle that is not a bus turns left at US 78 when its second draw is below this (19% of all vehicles) |
+| synthetic.WB0.busBelow | 0.05 |  |  | assumed |  | legacy-model | Westbound US 78: a vehicle is a bus when its first draw is below this (5%); every other vehicle is a car |
+| synthetic.WB0.leftBelow | 0.16 |  |  | assumed |  | legacy-model | Westbound US 78, settings 1 and 2: a vehicle that is not a bus turns left at US 78 when its second draw is below this (15.2% of all vehicles) |
+| synthetic.WB0.rightBelow | 0.32 |  |  | assumed |  | legacy-model | Westbound US 78, settings 1 and 2: a vehicle that is not a bus and does not turn left turns right at US 78 when the same second draw is below this (cumulative after leftBelow; 15.2% of all vehicles) |
+| synthetic.SB.busBelow | 0.06 |  |  | assumed |  | legacy-model | Southbound Sweetwater, settings 1 and 2: a vehicle is a bus when its first draw is below this (6%) |
+| synthetic.SB.motoBelow | 0.12 |  |  | assumed |  | legacy-model | Southbound Sweetwater, settings 1 and 2: a vehicle that is not a bus is a motorcycle when the same first draw is below this (cumulative after busBelow; 6%); every other vehicle is a car |
+| synthetic.SB.cautiousBelow | 0.4 |  |  | assumed |  | legacy-model | Southbound Sweetwater, settings 1 and 2: a driver is cautious when the second draw is below this (40%; see profile.cautiousAbove for what cautious means) |
+| synthetic.TP.leftBelow | 0.5 |  |  | assumed |  | legacy-model | Temple Street, settings 1 and 2: a vehicle turns left when its first draw is below this, otherwise right (50%); every vehicle is a car |
 
 ### `data/traffic/driver-behavior.json`
 
