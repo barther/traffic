@@ -25,18 +25,24 @@ Last updated: 2026-12-14, branch `claude/inspiring-turing-2z6k4x`.
 
 ## Verified
 
-Every item below was executed in this environment (Node 22, Linux, 4 cores) on commit `00e8a6c` with a clean
-working tree, unless another commit is named.
+Every item below was executed in this environment (Node 22, Linux, 4 cores) with a clean working tree, on commit
+`3094f64` unless another commit is named.
 
 - `npm run typecheck`, `npm run lint` and `npm run format:check` pass.
-- `npm test`: 18 files, 241 tests pass and 13 are expected failures, each an engineering criterion the model does not
+- `npm test`: 20 files, 404 tests pass and 13 are expected failures, each an engineering criterion the model does not
   meet, tied to its known issue and failing on that criterion.
-- `npm run test:regression`: 12 files, 219 tests, every one identical to the legacy engine (traces, scorecard, study
-  runs, replicated sets including scripted events, Webster, grid, archived ranking, known defects, live
-  differential).
+- `npm run test:regression` (on `3670660`; the later commit changes documentation only): 12 files, 222 tests pass:
+  the migrated engine is identical to the legacy engine (traces, scorecard, study runs, replicated sets including
+  scripted events, Webster, grid, archived ranking, live differential), and the preserved defects are demonstrated on
+  both engines.
+- `npm run test:browser` (on `0c51f75`): 10 pass and 1 is skipped (the API test, which needs `wrangler dev`; on
+  `00e8a6c` it passed there too).
 - The six published datasets were re-run with the CLI from a clean checkout of `c3deb74` and published from those
-  batches; each records that commit, a clean tree and no provenance issues. Compared row by row with the archived
-  December 2026 study:
+  batches; each records that commit, a clean tree and no provenance issues. Later commits changed the runner's
+  bookkeeping and added provenance to the demand data (per-profile provenance of the design-hour volumes, and the
+  arrival-rule literals moved into `data/traffic/demand-mix.json`) without changing any value; the regression suite
+  shows the engine's results are unchanged, so the datasets were not re-run, and the data versions they record are
+  those of `c3deb74`. Compared row by row with the archived December 2026 study:
 
 | Study    | Compared with                       | Result                                                   |
 | -------- | ----------------------------------- | -------------------------------------------------------- |
@@ -61,6 +67,25 @@ working tree, unless another commit is named.
   cover the page under the Content-Security-Policy with no errors and no outside requests, the controls, the
   scorecard Web Worker against the legacy scorecard, the flat-map fallback without WebGL, the study content without
   JavaScript, KI-23, and the API.
+
+## Final review
+
+An independent review of the whole repository raised 42 findings; a second reviewer confirmed most of them. The
+confirmed ones were fixed in reviewed commits, each checked by a separate skeptic:
+
+- **Study runner**: every invocation is recorded before it runs and the batch directory is locked; publish recomputes
+  the results hash and accounts for every run; stages and plans are validated before anything runs; a study command
+  resumes only its own batch; the id `index` is reserved; `compare` accepts published datasets; the legacy `plans`
+  command is restored as the `plans` study.
+- **Worker and CI**: the Webster dataset is labelled a calculation; `stopsInZone` is null where the engine does not
+  count it (KI-26); `/api` itself answers with the JSON error contract; deployment runs only from `main`; the core
+  purity checks reject `Date`, `Intl`, `Math.random` aliases, timers and `cloudflare:` imports.
+- **Data**: the demand-mix literals moved into `data/traffic/demand-mix.json`, and every design-hour profile records
+  its unit, condition (2023 existing, later years forecast), basis, confidence and sources.
+- **Known issues and docs**: KI-09, KI-10, KI-16, KI-20 and KI-21 corrected against the published data; KI-24 (left
+  faces flash for lefts a prohibited-lefts plan holds), KI-25 (renderers draw at literal coordinates) and KI-26
+  (zone stops counted only under the unified signal) recorded; a change log added; new tests for KI-17, KI-20 and the
+  rail failure scenarios; the page-parity results made reproducible (`tests/browser/legacy-parity.spec.ts`).
 
 ## Page
 
@@ -101,8 +126,24 @@ Two legacy display defects found during the port are preserved and documented: K
   stays inert until the owner sets `DEPLOY_ENABLED` and the two secrets.
 - **GitHub Actions** have not run on GitHub yet; the same commands were run locally.
 - **Known issues are not fixed.** By design: each needs its own reviewed change (see `docs/engineering/known-issues.md`).
-- **The timing search (`grid`) and `validate` were not republished.** They are not among the published datasets; the
-  regression suite reproduces the legacy grid and the archived ranking exactly.
+- **The timing search (`grid`), `validate` and `plans` were not published.** They are not among the published
+  datasets; the regression suite reproduces the legacy grid and the archived ranking exactly, and `plans` (the legacy
+  study script's `plans` command, restored after the final review) reproduced the legacy command's 30 rows exactly
+  when it was added.
+- **Minor follow-ups from the last review round are open.** None can change a simulated result:
+  - study runner: a stale `batch.lock` naming the runner's own process id (a container where node is PID 1) is
+    treated as held and must be deleted by hand; a batch from the old manifest format that had failed loses its
+    recorded errors when the new runner completes it, and keeps `schema: 1`; the study workflow's command list lacks
+    `plans`;
+  - API: `/api/study/profiles` does not return the new per-profile provenance its description mentions; the zone-stop
+    sentence is added to `followup`, whose rows are all stage 4;
+  - data: `gdot-no-build-delay.json` marks its 2053 hours `existing` while the volumes call those years forecasts;
+    there is no confidence vocabulary, and the per-profile provenance test checks less than its name says; one
+    demand-mix description says no bus enters on US 78 (true of the documented demand only);
+  - checks: `worker/tsconfig.json` excludes `wrangler types` output only at the top of `worker/`; the core purity
+    checks do not reject locale-dependent methods, a call of `Function` without `new`, the Function constructor
+    reached through `.constructor`, or imports from `study/`, `scripts/` or `tests/`; the README's deployment
+    paragraph does not say that deployment runs only from `main`.
 
 ## Continuing
 

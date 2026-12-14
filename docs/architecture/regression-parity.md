@@ -40,7 +40,10 @@ on both engines.
 
 Recorded for the migration (commit history of this branch):
 
-- Regression suite: 207 tests, all identical to the legacy engine.
+- Regression suite: 222 tests in 12 files, all passing. Most compare the migrated engine with the legacy engine and
+  require identical output; `legacy-integrity.test.ts` checks the frozen legacy core itself, and
+  `known-defects.test.ts` demonstrates the preserved defects on both engines (some of its checks, such as
+  `movementPermission`, exist only on the migrated side).
 - Archive reproduction through the new command line (`node study/cli.ts <command>`), compared row by row with the
   archived December 2026 results (`study/results/archive/2026-12-december-study`). This was run once and is not part
   of the test suite, which reads only `best.json` from the archive (the ranking); each published dataset records its
