@@ -118,6 +118,30 @@ describe('compare --expect-identical', () => {
     expect(r.stderr).toMatch(/missing\.json/);
     expect(r.status).toBe(1);
   });
+
+  it('accepts a published dataset (rows under "rows") on either side', () => {
+    const published = join(tmp, 'published.json');
+    writeFileSync(published, JSON.stringify({ id: 'x', title: 'x', provenance: {}, rows: [ref] }));
+    expect(cli('compare', published, b, '--expect-identical').status).toBe(0);
+    expect(cli('compare', b, published, '--expect-identical').status).toBe(0);
+    // A real published dataset against the archived file it was compared with when it was published.
+    const r = cli(
+      'compare',
+      'study/results/published/rail.json',
+      'study/results/archive/2026-12-december-study/rail.json',
+      '--expect-identical',
+    );
+    expect(r.stderr).toMatch(/18 matched rows, 18 identical/);
+    expect(r.status).toBe(0);
+  });
+
+  it('refuses, with a clear error, anything that is not a result set', () => {
+    const r = cli('compare', 'study/results/published/index.json', b);
+    expect(r.stderr).toMatch(/index\.json is not a result set .*published dataset/);
+    expect(r.stderr).not.toMatch(/is not a function/);
+    expect(r.status).toBe(1);
+    expect(cli('compare', file('numbers.json', [1, 2]), b).stderr).toMatch(/row 1 is not an object/);
+  });
 });
 
 describe('a batch started with run --config', () => {

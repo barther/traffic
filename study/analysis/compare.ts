@@ -30,17 +30,42 @@ export function rowKey(r: Row): string {
   ].join('|');
 }
 
-/** Reads rows from a result directory (results.json), a JSON array file or a JSON-lines file. */
+const RESULT_SETS =
+  'a result directory (with results.json), a JSON array of rows, a JSON-lines file of rows or a published dataset ({"rows": [...]})';
+
+/**
+ * Reads rows from a result directory (results.json), a JSON array file, a JSON-lines file or a published dataset
+ * (study/results/published/<id>.json, whose rows are under `rows`). Anything else is refused with an error naming the
+ * accepted forms, rather than failing later on a value that is not a list of rows.
+ */
 export function readRows(path: string): Row[] {
   let p = resolve(path);
-  if (existsSync(p) && statSync(p).isDirectory()) p = resolve(p, 'results.json');
+  if (existsSync(p) && statSync(p).isDirectory()) {
+    p = resolve(p, 'results.json');
+    if (!existsSync(p)) throw new Error(`${path} is a directory without results.json (an incomplete batch?)`);
+  }
   const text = readFileSync(p, 'utf8');
-  if (p.endsWith('.jsonl'))
-    return text
-      .split('\n')
-      .filter((l) => l.trim())
-      .map((l) => JSON.parse(l) as Row);
-  return JSON.parse(text) as Row[];
+  const notResultSet = (why: string): Error =>
+    new Error(`${path} is not a result set (${why}); expected ${RESULT_SETS}`);
+  let parsed: unknown;
+  try {
+    parsed = p.endsWith('.jsonl')
+      ? text
+          .split('\n')
+          .filter((l) => l.trim())
+          .map((l) => JSON.parse(l) as unknown)
+      : JSON.parse(text);
+  } catch (e) {
+    throw notResultSet(`not valid JSON: ${e instanceof Error ? e.message : String(e)}`);
+  }
+  const rows =
+    parsed && typeof parsed === 'object' && !Array.isArray(parsed) && Array.isArray((parsed as { rows?: unknown }).rows)
+      ? (parsed as { rows: unknown[] }).rows
+      : parsed;
+  if (!Array.isArray(rows)) throw notResultSet('neither a list of rows nor an object with a rows list');
+  const bad = rows.findIndex((r) => !r || typeof r !== 'object' || Array.isArray(r));
+  if (bad >= 0) throw notResultSet(`row ${bad + 1} is not an object`);
+  return rows as Row[];
 }
 
 export interface FieldDiff {

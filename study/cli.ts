@@ -67,9 +67,10 @@ Other commands:
   run --config <file>        run any study configuration file
   run --resume <dir>         continue an incomplete batch from the configuration saved in it
   run --options '<json>'     one run (with "seed") or one replicated set, printed as JSON (legacy run command)
-  rank <grid results>        rank timing-search rows (directory, .json or .jsonl) into best plans
+  rank <grid results>        rank timing-search rows (a result set, see compare) into best plans
   compare [A] [B]            compare result sets row by row; defaults: the latest complete baseline run
-                             against the archived December 2026 final.jsonl
+                             against the archived December 2026 final.jsonl. A result set is a result
+                             directory, a JSON array or JSON-lines file of rows, or a published dataset
   list                       configurations with their row and run counts
   publish <dir> [--as <id>] [--title <t>] [--compare <file,...>] [--replace] [--allow-dirty]
                              promote a complete batch to study/results/published/ (served by the site)
@@ -306,7 +307,10 @@ async function main(): Promise<number> {
     return 0;
   }
   if (cmd === 'rank') {
-    if (!pos[0]) throw new UsageError('rank needs a grid result (directory, .json or .jsonl)');
+    if (!pos[0])
+      throw new UsageError(
+        'rank needs a grid result set (a result directory, a .json or .jsonl file of rows, or a published dataset)',
+      );
     const ranking = rankGrid(readRows(pos[0]) as unknown as SetResult[]);
     const text = JSON.stringify(ranking, null, 1);
     if (typeof flags.out === 'string') {

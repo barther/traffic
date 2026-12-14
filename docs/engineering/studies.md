@@ -106,9 +106,12 @@ checkpoint, so only that run runs again.
 ## Comparing
 
 `npm run study -- compare A B` matches rows of A (the new results) and B (the reference) by their identifying fields.
-A field present in A and absent in B is an added field (the study output has gained it since); a field present in B
-and missing from A is a difference. `--expect-identical` requires every matched row to be exactly identical and no row
-to be only in A; with `--allow-added-fields` it also accepts rows identical except added fields.
+A and B can each be a result directory (its `results.json`), a JSON array of rows, a JSON-lines file of rows (the
+archive's `.jsonl` files) or a published dataset (`study/results/published/<id>.json`, whose rows are under `rows`);
+anything else, such as `index.json`, is refused with an error that names these forms. `publish --compare` and `rank`
+read the same forms. A field present in A and absent in B is an added field (the study output has gained it since); a
+field present in B and missing from A is a difference. `--expect-identical` requires every matched row to be exactly
+identical and no row to be only in A; with `--allow-added-fields` it also accepts rows identical except added fields.
 
 ## Publishing
 
