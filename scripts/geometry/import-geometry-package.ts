@@ -1,46 +1,53 @@
 /**
- * Builds data/reference/traced-geometry.json from the requester's geometry handoff package.
+ * Builds a private reference dataset from the requester's geometry handoff package of 14 December 2026.
  *
- *   node scripts/geometry/import-traced-geometry.ts <path to the unpacked Sweetwater-Geometry directory>
+ *   node scripts/geometry/import-geometry-package.ts <unpacked Sweetwater-Geometry directory> [output file]
  *
- * The package itself is not in the repository: it holds imagery, agency material and other files whose reuse rights
- * have not been cleared. This script copies out of it only the traced vector geometry and what is needed to check
- * it, and records the SHA-256 of every package file it read, so the dataset can be traced back to the package.
+ * The output defaults to private/reference/traced-geometry.json. The private/ directory is ignored by git, and that
+ * is the point: the package's paths, curbs, rails, markings and stop bars were digitized over Google Earth imagery,
+ * and whether coordinates derived that way may be redistributed is not settled. Neither the package nor anything
+ * derived from its tracing (the dataset this script writes, a review of it, a screenshot of it) belongs in the
+ * public repository until it is. The dataset is still usable: open the page with ?overlay=local and choose the file,
+ * which is read in the browser and sent nowhere, and review it with scripts/geometry/reference-geometry-review.ts.
  *
- * It refuses to write the dataset unless
+ * What the script does is the method, and that is kept here: it copies out of the package only the vector geometry
+ * and what is needed to check it, gives every layer its own provenance, records the SHA-256 of every package file
+ * it read, and refuses to write the dataset unless
  *   - every file it reads matches the package's own SHA256SUMS,
  *   - every vertex of the package's WGS84 GeoJSON lands on the same vertex of its local-frame JSON through
- *     src/geometry/traced.ts (so the frame the repository implements is the frame the package used),
+ *     src/geometry/reference-geometry.ts (so the frame this repository implements is the frame the package used),
  *   - the package's joins table and path lengths agree with the geometry,
  *   - the heights it samples from the terrain mesh reproduce the package's own path samples, and
- *   - the network passes topologyProblems().
+ *   - the paths form a complete network of the sixteen simulation paths (networkProblems()).
  *
  * Nothing here runs the simulation, and the simulation does not read the dataset.
  */
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  REFERENCE_SCHEMA,
   distance,
   geodeticToLocal,
   insideTerrain,
+  networkProblems,
   pointAt,
   polylineLength,
-  topologyProblems,
-  tracedCrossing,
-  type TracedControlPoint,
-  type TracedFrame,
-  type TracedGeometry,
-  type TracedJoin,
+  referenceCrossing,
+  type ControlPoint,
+  type GeodeticFrame,
+  type LayerProvenance,
+  type ReferenceGeometry,
+  type ReferenceJoin,
   type XY,
-} from '../../src/geometry/traced.ts';
+} from '../../src/geometry/reference-geometry.ts';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
-export const DATASET = join(ROOT, 'data/reference/traced-geometry.json');
+export const DEFAULT_OUTPUT = join(ROOT, 'private/reference/traced-geometry.json');
 
 /** Version of the dataset file. Increase it whenever a new package, or a change to this import, changes the file. */
-const DATASET_VERSION = '1.0.0';
+const DATASET_VERSION = '2.0.0';
 
 /** Package files this import reads, relative to the package directory. */
 const INPUTS = [
@@ -51,6 +58,65 @@ const INPUTS = [
   'derived/path-samples.csv',
   'terrain/ground.obj',
 ] as const;
+
+/** The simulation path each of the package's travel paths corresponds to (src/geometry/paths.ts). */
+const MODEL_OF: Record<string, string> = {
+  'North Travel': 'NB',
+  'South Travel': 'SB',
+  'East Travel': 'EB0',
+  'West Travel': 'WB0',
+  'East to North Travel': 'EL',
+  'East to South Travel': 'ER',
+  'West to South Travel': 'WL',
+  'West to North Travel': 'WR',
+  'South to West Travel': 'SR',
+  'South to East Travel': 'SL',
+  'North to West Travel': 'NL',
+  'North to East Travel': 'NR',
+  'North to Temple Travel': 'TE',
+  'Temple to South Travel': 'TL',
+  'Temple to North Travel': 'TR',
+  'South to Temple Travel': 'TW',
+};
+
+/**
+ * The role (ROLES of reference-geometry.ts) of each package feature the review measures. The names are the
+ * tracer's labels; they reflect the tracing, not verified lane functions.
+ */
+const ROLE_OF: Record<string, string> = {
+  'north rail': 'rail.north',
+  'south rail': 'rail.south',
+  'centerline sweetwater 2': 'centreline.sweetwater.north',
+  'centerline sweetwater 3': 'centreline.sweetwater.south',
+  'centerline temple': 'centreline.temple',
+  '78 east to north': 'laneLine.EL',
+  '78 east to south': 'laneLine.ER',
+  '78 west to south': 'laneLine.WL',
+  '78 west to north': 'laneLine.WR',
+  'sweetwater north to west': 'laneLine.NL',
+  'northwest curb': 'curb.us78.northwest',
+  'northeast curb 1': 'curb.us78.northeast',
+  'stop bar south RR': 'stop.SB.rr',
+  'stop bar south 78': 'stop.SB.us78',
+  'stop bar north RR': 'stop.NB.rr',
+  'stop bar north 78': 'stop.NB.us78',
+  'stop bar north to west': 'stop.NL',
+  'stop bar 78E': 'stop.EB',
+  'stop bar 78W': 'stop.WB',
+  'stop bar temple': 'stop.temple',
+};
+
+/** Provenance of every layer digitized over imagery in the package. */
+const TRACED = (what: string): LayerProvenance => ({
+  sources: ['traced-geometry-package'],
+  basis: 'estimated',
+  condition: 'existing',
+  confidence: 'low',
+  unit: 'm',
+  method: `${what} digitized by the requester over Google Earth aerial imagery (package layer in geometry/Sweetwater-v2.gpkg, coordinates from derived/local-geometry.json). A tracing, not a survey: nothing was measured or checked in the field.`,
+  reuse:
+    'NOT CLEARED. Derived from Google Earth imagery; whether these coordinates may be redistributed has not been established. Keep private.',
+});
 
 /** How the import locates the track bed in the terrain mesh (see step 7). Metres. */
 const TRACK_BED = { every: 4, clearOfRoad: 22, halfWidth: 7, step: 0.25, within: 0.25 } as const;
@@ -86,7 +152,7 @@ interface GeoJsonFeature {
 }
 
 function fail(message: string): never {
-  throw new Error(`import-traced-geometry: ${message}`);
+  throw new Error(`import-geometry-package: ${message}`);
 }
 
 function csv(text: string): Record<string, string>[] {
@@ -98,7 +164,7 @@ function csv(text: string): Record<string, string>[] {
 const ring = (f: { type: string }, coords: unknown): XY[] =>
   f.type === 'Polygon' ? (coords as XY[][])[0] : (coords as XY[]);
 
-function main(dir: string): void {
+function main(dir: string, output: string): void {
   const read = (rel: string): Buffer => readFileSync(join(dir, rel));
   const sha = (b: Buffer): string => createHash('sha256').update(b).digest('hex');
 
@@ -129,43 +195,65 @@ function main(dir: string): void {
   const origin = /\+lat_0=(-?[\d.]+) \+lon_0=(-?[\d.]+)/.exec(local.frame.projection);
   if (!origin || !/^\+proj=aeqd .*\+datum=WGS84 \+units=m/.test(local.frame.projection))
     fail(`unexpected projection: ${local.frame.projection}`);
-  const frame: TracedFrame = {
+  if (local.frame.units !== 'm') fail(`unexpected units: ${local.frame.units}`);
+  const geodetic: GeodeticFrame = {
     projection: local.frame.projection,
     originLonLat: [Number(origin[2]), Number(origin[1])],
     rotationDegrees: local.frame.rotation_degrees,
+    originNavd88Ft: local.frame.origin_navd88_ft,
+  };
+  const frame = {
+    units: 'm',
     xBearing: local.frame.x_bearing,
     yBearing: local.frame.y_bearing,
-    originNavd88Ft: local.frame.origin_navd88_ft,
-    units: local.frame.units,
-    threejsXyz: local.frame.threejs_xyz,
+    geodetic,
+    note: `Three.js axis order given by the package: (${local.frame.threejs_xyz.join(', ')}).`,
   };
-  if (frame.units !== 'm') fail(`unexpected units: ${frame.units}`);
 
-  const lines = (layer: string): { name: string; xy: XY[] }[] =>
+  const withRole = <T extends { name: string }>(f: T): T & { role?: string } =>
+    ROLE_OF[f.name] ? { ...f, role: ROLE_OF[f.name] } : f;
+  const lines = (layer: string): { name: string; role?: string; xy: XY[] }[] =>
     local.layers[layer].map((f) => {
       if (f.type !== 'LineString') fail(`${layer}/${f.name} is a ${f.type}`);
-      return { name: f.name, xy: f.xy_m as XY[] };
+      return withRole({ name: f.name, xy: f.xy_m as XY[] });
     });
   const lengths = new Map(csv(content['derived/path-lengths.csv'].toString('utf8')).map((r) => [r.path, r]));
   const paths = local.layers.travel_connected.map((f) => {
     const row = lengths.get(f.name) ?? fail(`no path-lengths row for ${f.name}`);
     return {
       name: f.name,
+      model: MODEL_OF[f.name] ?? fail(`no simulation path is known for ${f.name}`),
       reversed: f.reversed === 1,
       gridLengthUSft: Number(row.grid_USft),
       xy: f.xy_m as XY[],
     };
   });
-  const layers: TracedGeometry['layers'] = {
-    curbs: lines('curbs'),
-    rails: lines('rails'),
-    markings: lines('markings'),
-    stopBars: local.layers.stop_bars.map((f) => {
-      if (f.type !== 'Polygon' || (f.xy_m as XY[][]).length !== 1) fail(`stop bar ${f.name} is not a simple polygon`);
-      return { name: f.name, ring: (f.xy_m as XY[][])[0] };
-    }),
-    paths,
+  const layers: ReferenceGeometry['layers'] = {
+    curbs: { provenance: TRACED('Curb lines'), features: lines('curbs') },
+    rails: { provenance: TRACED('The two rails'), features: lines('rails') },
+    markings: { provenance: TRACED('Pavement markings'), features: lines('markings') },
+    stopBars: {
+      provenance: TRACED('Stop-bar polygons'),
+      features: local.layers.stop_bars.map((f) => {
+        if (f.type !== 'Polygon' || (f.xy_m as XY[][]).length !== 1) fail(`stop bar ${f.name} is not a simple polygon`);
+        return withRole({ name: f.name, ring: (f.xy_m as XY[][])[0] });
+      }),
+    },
+    paths: {
+      provenance: TRACED('Sixteen directed travel paths (lane centres as the tracer drew them)'),
+      features: paths,
+    },
   };
+  const missing = Object.keys(ROLE_OF).filter(
+    (n) =>
+      ![
+        ...layers.curbs.features,
+        ...layers.rails.features,
+        ...layers.markings.features,
+        ...layers.stopBars.features,
+      ].some((f) => f.name === n),
+  );
+  if (missing.length) fail(`the package has no feature named: ${missing.join(', ')}`);
 
   // The audit copy (travel_original) is not imported. Check that leaving it out loses nothing but the vertex order:
   // every original vertex is a vertex of the connected path, in the same or the reversed order.
@@ -186,7 +274,7 @@ function main(dir: string): void {
   const geo = JSON.parse(content['derived/sweetwater.geojson'].toString('utf8')) as { features: GeoJsonFeature[] };
   let worst = 0;
   let checked = 0;
-  const controlPoints: TracedControlPoint[] = [];
+  const controlPoints: ControlPoint[] = [];
   for (const f of geo.features) {
     const mine = local.layers[f.properties.layer]?.find((x) => x.name === f.properties.name);
     if (!mine) fail(`GeoJSON feature ${f.properties.layer}/${f.properties.name} is not in the local geometry`);
@@ -194,7 +282,7 @@ function main(dir: string): void {
     const xy = ring(mine, mine.xy_m);
     if (lonLat.length !== xy.length) fail(`${f.properties.name}: vertex counts differ`);
     lonLat.forEach((ll, i) => {
-      const d = distance(geodeticToLocal(ll[0], ll[1], frame), xy[i]);
+      const d = distance(geodeticToLocal(ll[0], ll[1], geodetic), xy[i]);
       worst = Math.max(worst, d);
       checked++;
     });
@@ -214,7 +302,7 @@ function main(dir: string): void {
     fail(`a GeoJSON vertex projects ${worst.toFixed(4)} m from its local vertex (limit ${TRANSFORM_TOLERANCE} m)`);
 
   // 4. Joins.
-  const joins: TracedJoin[] = csv(content['derived/joins.csv'].toString('utf8')).map((r) => ({
+  const joins: ReferenceJoin[] = csv(content['derived/joins.csv'].toString('utf8')).map((r) => ({
     turn: r.turn,
     endpoint: r.endpoint,
     sharedPath: r.shared_path,
@@ -276,18 +364,18 @@ function main(dir: string): void {
     pathHeights[p.name] = Array.from({ length: n + 1 }, (_, k) => height(pointAt(p.xy, k).xy));
   }
 
-  // 7. The track bed in the terrain against the traced rails. Away from the road the lidar ground surface shows the
+  // 7. The track bed in the terrain against the rails of the tracing. Away from the road the lidar ground surface shows the
   // top of the ballast as a flat ridge; its centre, across the track, is compared with the centreline of the two
-  // traced rails. This is the only feature both sources show sharply enough to tell how well they register.
+  // rails. This is the only feature both sources show sharply enough to tell how well they register.
   const railY = (name: string, x: number): number => {
-    const xy = layers.rails.find((r) => r.name === name)!.xy;
+    const xy = layers.rails.features.find((r) => r.name === name)!.xy;
     for (let i = 1; i < xy.length; i++) {
       const [a, b] = xy[i - 1][0] <= xy[i][0] ? [xy[i - 1], xy[i]] : [xy[i], xy[i - 1]];
       if (x >= a[0] && x <= b[0]) return a[1] + ((x - a[0]) / (b[0] - a[0])) * (b[1] - a[1]);
     }
     return fail(`${name} does not span x = ${x}`);
   };
-  const crossingX = tracedCrossing({ layers } as TracedGeometry)[0];
+  const crossingX = referenceCrossing({ layers, alignment: { type: 'crossing' } } as ReferenceGeometry)[0];
   const trackBed: number[][] = [];
   for (let x = lo + 3; x <= hi - 3; x += TRACK_BED.every) {
     if (Math.abs(x - crossingX) < TRACK_BED.clearOfRoad) continue;
@@ -309,19 +397,16 @@ function main(dir: string): void {
   }
 
   const dataset = {
+    schema: REFERENCE_SCHEMA,
     id: 'sweetwater-traced-geometry',
     version: DATASET_VERSION,
+    title: 'Private tracing of 14 December 2026 (not cleared for redistribution)',
     description:
-      'Optional reference geometry of the Sweetwater Road / Temple Street / railroad crossing 726570V / US 78 intersection: sixteen directed travel paths, curbs, the two rails, pavement markings and stop bars, digitized by the requester over aerial imagery and handed over as the Sweetwater geometry package of 14 December 2026. It is a tracing, not a survey: nothing in it has been measured or checked in the field, positions carry the unknown error of the imagery and of the tracing, and feature names reflect the tracing, not verified lane functions. The simulation engine does not read this file; it is drawn as an overlay on request and compared with the model geometry (docs/engineering/traced-geometry.md). Generated by scripts/geometry/import-traced-geometry.ts; do not edit by hand.',
-    sources: ['traced-geometry-package', 'usgs-lidar-ga-central-2018'],
-    unit: 'm',
-    condition: 'existing',
-    basis: 'estimated',
-    confidence: 'low',
+      'Reference geometry of the Sweetwater Road / Temple Street / railroad crossing 726570V / US 78 intersection: sixteen directed travel paths, curbs, the two rails, pavement markings and stop bars, digitized by the requester over Google Earth aerial imagery and handed over as the Sweetwater geometry package of 14 December 2026, with ground heights along the paths from the USGS lidar the package gridded. It is a tracing, not a survey: nothing in it has been measured or checked in the field, positions carry the unknown error of the imagery and of the tracing, and feature names reflect the tracing, not verified lane functions. PRIVATE: the traced layers are derived from Google Earth imagery and their redistribution is not cleared; do not commit, publish or deploy this file, a review of it, or images of it. The simulation engine does not read it. Generated by scripts/geometry/import-geometry-package.ts; do not edit by hand.',
     package: {
       name: 'Sweetwater-Geometry',
       date: '2026-12-14',
-      note: 'SHA-256 of each package file this import read. The package is kept outside the repository.',
+      note: 'SHA-256 of each package file this import read.',
       files,
     },
     checks: {
@@ -333,30 +418,35 @@ function main(dir: string): void {
         'The travel_original layer (the audit copy in traced vertex order); every interior vertex of it is a vertex of the imported path.',
     },
     frame,
+    alignment: { type: 'crossing' as const },
     layers,
     joins,
     controlPoints,
     terrain: {
-      description:
-        'Ground heights from the package terrain mesh: a 1 m grid interpolated from class 2 (ground) returns of USGS airborne lidar flown in January 2020 according to its GPS times. Heights along each path are bilinear in that grid, in metres above the frame origin elevation; null where the path leaves the mesh. They approximate the 2020 ground surface; they are not rail heights, current pavement elevations or surveyed grades.',
-      sources: ['usgs-lidar-ga-central-2018'],
-      unit: 'm',
-      condition: 'existing',
-      basis: 'derived',
-      confidence: 'low',
+      provenance: {
+        sources: ['usgs-lidar-ga-central-2018', 'traced-geometry-package'],
+        basis: 'derived',
+        condition: 'existing',
+        confidence: 'low',
+        unit: 'm',
+        method:
+          'Ground heights from the package terrain mesh: a 1 m grid interpolated from class 2 (ground) returns of USGS airborne lidar flown in January 2020 according to its GPS times. Heights along each path are bilinear in that grid, in metres above the frame origin elevation; null where the path leaves the mesh. They approximate the 2020 ground surface; they are not rail heights, current pavement elevations or surveyed grades.',
+        reuse:
+          "The lidar is a public USGS product. The heights here are sampled along the traced paths and the track bed is located against the traced rails, so this block carries the tracing's restriction: keep private.",
+      } satisfies LayerProvenance,
       coverage,
       pathHeightStep: 1,
       pathHeights,
       trackBed: {
-        rule: `Across the track at every ${TRACK_BED.every} m of traced X, leaving out ${TRACK_BED.clearOfRoad} m either side of the Sweetwater crossing: the stretch of the terrain mesh, within ${TRACK_BED.halfWidth} m of the centreline of the two traced rails, that holds the highest point and stays within ${TRACK_BED.within} m of it. Each sample is [traced X, centre of that stretch minus the centreline of the traced rails in traced Y, width of the stretch], metres.`,
+        rule: `Across the track at every ${TRACK_BED.every} m of dataset X, leaving out ${TRACK_BED.clearOfRoad} m either side of the Sweetwater crossing: the stretch of the terrain mesh, within ${TRACK_BED.halfWidth} m of the centreline of the two rails, that holds the highest point and stays within ${TRACK_BED.within} m of it. Each sample is [dataset X, centre of that stretch minus the centreline of the rails in dataset Y, width of the stretch], metres.`,
         samples: trackBed,
       },
     },
   };
 
-  // The dataset carries provenance beside the fields TracedGeometry declares; the cast checks the declared ones.
-  const typed: TracedGeometry = dataset;
-  const problems = topologyProblems(typed);
+  // The dataset carries a few fields beside those ReferenceGeometry declares; the assignment checks the declared ones.
+  const typed: ReferenceGeometry = dataset;
+  const problems = networkProblems(typed);
   if (problems.length) fail(`topology:\n  ${problems.join('\n  ')}`);
 
   // One point or one list of heights per line; everything else indented.
@@ -364,12 +454,13 @@ function main(dir: string): void {
     /\[\n\s+(-?[\d.e+-]+|null)(,\n\s+(-?[\d.e+-]+|null))*\n\s+\]/g,
     (m) => m.replace(/\s+/g, '').replace(/,/g, ', '),
   );
-  writeFileSync(DATASET, text + '\n');
+  mkdirSync(dirname(output), { recursive: true });
+  writeFileSync(output, text + '\n');
   console.log(
-    `Wrote ${DATASET}: ${paths.length} paths, ${joins.length} joins, ${checked} vertices projected within ${worst.toExponential(1)} m.`,
+    `Wrote ${output}: ${paths.length} paths, ${joins.length} joins, ${checked} vertices projected within ${worst.toExponential(1)} m.`,
   );
 }
 
 const dir = process.argv[2];
-if (!dir) fail('give the path of the unpacked Sweetwater-Geometry directory');
-main(resolve(dir));
+if (!dir) fail('give the path of the unpacked Sweetwater-Geometry directory, and optionally the output file');
+main(resolve(dir), resolve(process.argv[3] ?? DEFAULT_OUTPUT));

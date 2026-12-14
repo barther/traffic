@@ -57,11 +57,15 @@ What these mean in practice here:
   to a known issue. Never relax a criterion to turn a failing engineering scenario into a passing one.
 - **Say what is simulated.** Pages, API responses and documents must not present model output as measured or field
   conditions.
-- **The traced geometry is a reference, not an input.** `data/reference/traced-geometry.json` is a tracing over
-  imagery supplied by the requester. The engine, the studies and the Worker do not read it (a test checks this); it is
-  drawn only with `?overlay=traced` and compared with the model in `docs/engineering/traced-geometry-review.md`. Using
-  any of it to change the model is a change to an engineering assumption, with everything that requires. The package
-  it came from stays outside the repository. See `docs/engineering/traced-geometry.md`.
+- **Reference geometry is not an input, and not all of it is public.** A reference dataset
+  (`src/geometry/reference-geometry.ts`) is drawn with `?overlay=` and measured against the model by
+  `scripts/geometry/reference-geometry-review.ts`; the engine, the studies and the Worker read none (a test checks
+  this). Every layer of a dataset states its own provenance and reuse terms. Only datasets cleared for publication go
+  in `data/reference/`; today that is the synthetic one, generated from the model. Geometry traced over Google Earth
+  imagery, and anything derived from it (a dataset, a review, a screenshot, a figure quoted from it), stays in
+  `private/`, which git ignores: do not commit it, paste it into a document or test, or deploy it. Using any reference
+  geometry to change the model is a change to an engineering assumption, with everything that requires. See
+  `docs/engineering/reference-geometry.md`.
 
 ## Known defects are preserved on purpose
 

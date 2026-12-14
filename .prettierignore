@@ -16,8 +16,6 @@ index.html
 src/styles/app.css
 data/reference/
 docs/assumptions/register.md
-# Generated review of the traced geometry (scripts/geometry/traced-geometry-review.ts).
-docs/engineering/traced-geometry-review.md
 # Generated discrepancy tables (scripts/findings/discrepancies.ts).
 docs/findings/*-discrepancies.md
 # Reports carried over verbatim from legacy/.

@@ -1,0 +1,70 @@
+/* Controls of the reference-geometry overlay (src/ui/reference-overlay-panel.ts). Loaded only with ?overlay=. */
+.refgeo {
+  border: 1px dashed var(--line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.refgeo legend {
+  font-size: 14px;
+  font-weight: 700;
+  padding: 0 6px;
+}
+.refgeo .title {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+}
+.refgeo .layers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 16px;
+}
+.refgeo .check {
+  align-items: center;
+  font-size: 14px;
+}
+.refgeo .check input {
+  margin-top: 0;
+}
+.refgeo .sw {
+  display: inline-block;
+  width: 14px;
+  height: 6px;
+  border-radius: 2px;
+  border: 1px solid #0f172a;
+  flex: none;
+}
+.refgeo .sw.group {
+  width: 6px;
+}
+.refgeo .hint {
+  margin: 0;
+}
+.refgeo .pick {
+  font-size: 14px;
+  font-weight: 600;
+}
+.refgeo .prov {
+  font-size: 13px;
+  color: var(--muted);
+  line-height: 1.4;
+}
+.refgeo .prov summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.refgeo .prov dl {
+  margin: 6px 0 0;
+}
+.refgeo .prov dt {
+  font-weight: 700;
+  margin-top: 4px;
+}
+.refgeo .prov dd {
+  margin: 0;
+}

@@ -191,8 +191,8 @@ regression baseline and the engineering limits of the study, including:
   [Cloudflare](docs/architecture/cloudflare.md), [future platform](docs/architecture/future-platform.md),
   [regression parity](docs/architecture/regression-parity.md), [legacy inventory](docs/architecture/legacy-inventory.md)
 - [Known issues](docs/engineering/known-issues.md), [running studies](docs/engineering/studies.md)
-- [Traced geometry](docs/engineering/traced-geometry.md): an optional reference dataset and overlay (`?overlay=traced`),
-  and its [review against the model geometry](docs/engineering/traced-geometry-review.md)
+- [Reference geometry](docs/engineering/reference-geometry.md): interchangeable reference datasets and their overlay
+  (`?overlay=synthetic`, `?overlay=local`), kept apart from the simulation engine
 - [Assumptions](docs/assumptions/README.md) and the [assumption register](docs/assumptions/register.md)
 - [Sources](docs/sources/README.md)
 - [Findings](docs/findings/README.md)

@@ -9,8 +9,10 @@ declare global {
           renderer: 'webgl' | 'canvas';
           scorecard: { idle: boolean; watch: unknown };
           setPaused(paused: boolean): void;
-          tracedOverlay():
-            { layers: string[]; paints: number; drawn: Record<string, number>; stage: number } | null | undefined;
+          referenceOverlay():
+            | { dataset: string; layers: string[]; paints: number; drawn: Record<string, number>; stage: number }
+            | null
+            | undefined;
         };
       }
     | undefined;

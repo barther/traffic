@@ -1,14 +1,15 @@
-// The traced-geometry overlay: the requester's digitized curbs, rails, markings, stop bars, travel paths and joins
-// (data/reference/traced-geometry.json) painted over the 3D view's ground, so they can be looked at against the model.
+// The reference-geometry overlay: a reference dataset (geometry/reference-geometry.ts: curbs, rails, markings, stop
+// bars, travel paths, joins, terrain coverage) painted over the 3D view's ground, so it can be looked at against the
+// model. Which dataset is drawn is not this module's business: the page gives it one, and can give it another.
 //
-// It is a read-only reference layer. It is drawn only when the page is opened with ?overlay=traced; it never touches
-// the simulation, which does not read the traced dataset; and nothing drawn here is a verified field condition. The
-// only thing it takes from the running page is the stage number, through a getter, to draw the model's own paths for
-// the current stage beside the traced ones.
+// It is a read-only layer. It is drawn only when the page is opened with ?overlay=...; it never touches the
+// simulation, which reads no reference dataset; and what it draws is the dataset, whatever its provenance, not a
+// verified field condition. The only thing it takes from the running page is the stage number, through a getter, to
+// draw the model's own paths for the current stage beside the dataset's.
 //
-// The traces are drawn in the model's true-layout coordinates (geometry/traced.ts: a translation and a mirror of Y,
-// anchored on the railroad crossing). The 3D view shows the true layout; the flat map straightens the legs, so the
-// overlay is not drawn on it: straightened, the traces would show differences that are not there.
+// A dataset is drawn in the model's true-layout coordinates (a translation and a mirror of Y, see
+// reference-geometry.ts). The 3D view shows the true layout; the flat map straightens the legs, so the overlay is not
+// drawn on it: straightened, a dataset would show differences that are not there.
 import * as THREE from 'three';
 import { warp } from '../geometry/coordinates.ts';
 import { geom } from '../geometry/paths.ts';
@@ -20,9 +21,9 @@ import {
   polylineLength,
   type Alignment,
   type PathGroup,
-  type TracedGeometry,
+  type ReferenceGeometry,
   type XY,
-} from '../geometry/traced.ts';
+} from '../geometry/reference-geometry.ts';
 
 export type OverlayLayer = 'curbs' | 'rails' | 'markings' | 'stopBars' | 'paths' | 'joins' | 'terrain' | 'model';
 
@@ -39,6 +40,7 @@ export const PATH_COLORS: Readonly<Record<PathGroup, string>> = Object.freeze({
   through: '#2dd4bf',
   'us78-turn': '#fb923c',
   'local-turn': '#c4b5fd',
+  other: '#e2e8f0',
 });
 
 /** The layers, in drawing order (first is lowest). */
@@ -142,9 +144,9 @@ export interface PaintOptions {
  * Paints the overlay. The context must already map model true-layout metres to the canvas (1 unit = 1 m, x east,
  * y south). Returns how many features of each layer it drew.
  */
-export function paintTracedOverlay(
+export function paintReferenceOverlay(
   ctx: OverlayContext,
-  g: TracedGeometry,
+  g: ReferenceGeometry,
   o: PaintOptions,
 ): Record<OverlayLayer, number> {
   const a: Alignment = modelAlignment(g);
@@ -187,7 +189,8 @@ export function paintTracedOverlay(
     if (!o.layers.has(layer.id)) continue;
     switch (layer.id) {
       case 'terrain': {
-        // Shade everything outside the mesh, and outline the mesh.
+        // Shade everything outside the terrain, and outline it. A dataset without terrain has nothing to draw here.
+        if (!g.terrain) break;
         const c = g.terrain.coverage;
         const p0 = M([c.xMin, c.yMax]);
         const p1 = M([c.xMax, c.yMin]);
@@ -216,25 +219,25 @@ export function paintTracedOverlay(
         }
         break;
       case 'curbs':
-        for (const f of g.layers.curbs) {
+        for (const f of g.layers.curbs.features) {
           cased(f.xy.map(M), layer.color, 0.3);
           drawn.curbs++;
         }
         break;
       case 'markings':
-        for (const f of g.layers.markings) {
+        for (const f of g.layers.markings.features) {
           cased(f.xy.map(M), layer.color, 0.16);
           drawn.markings++;
         }
         break;
       case 'rails':
-        for (const f of g.layers.rails) {
+        for (const f of g.layers.rails.features) {
           cased(f.xy.map(M), layer.color, 0.2);
           drawn.rails++;
         }
         break;
       case 'stopBars':
-        for (const f of g.layers.stopBars) {
+        for (const f of g.layers.stopBars.features) {
           trace(f.ring.map(M), true);
           ctx.fillStyle = layer.color;
           ctx.fill();
@@ -245,8 +248,8 @@ export function paintTracedOverlay(
         }
         break;
       case 'paths':
-        for (const f of g.layers.paths) {
-          const col = PATH_COLORS[pathGroup(f.name)];
+        for (const f of g.layers.paths.features) {
+          const col = PATH_COLORS[pathGroup(f)];
           cased(f.xy.map(M), col, 0.34);
           // Arrowheads in the direction of travel: every 14 m, and one just before the end.
           const len = polylineLength(f.xy);
@@ -294,7 +297,9 @@ const PX_PER_M = 10;
 /** Height of the overlay above the ground sheet, m: over the road, the markings and the detection zones. */
 const LIFT = 0.07;
 
-export interface TracedOverlayState {
+export interface ReferenceOverlayState {
+  /** Id and version of the dataset drawn. */
+  dataset: string;
   /** Layers currently shown. */
   layers: OverlayLayer[];
   /** How many times the overlay texture has been painted. */
@@ -306,9 +311,9 @@ export interface TracedOverlayState {
 }
 
 /** The overlay in the 3D scene: one transparent sheet just above the ground, repainted when a layer or the stage changes. */
-export class TracedOverlay {
+export class ReferenceOverlay {
   readonly mesh: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
-  private readonly g: TracedGeometry;
+  private g: ReferenceGeometry;
   private readonly ctx: CanvasRenderingContext2D;
   private readonly tex: THREE.CanvasTexture;
   private readonly stage: () => number;
@@ -322,7 +327,7 @@ export class TracedOverlay {
    * @param scene the 3D scene the sheet is added to
    * @param stage reads the page's current stage; the overlay has no other access to the simulation
    */
-  constructor(scene: THREE.Scene, g: TracedGeometry, stage: () => number, extents: ModelPathExtents) {
+  constructor(scene: THREE.Scene, g: ReferenceGeometry, stage: () => number, extents: ModelPathExtents) {
     this.g = g;
     this.stage = stage;
     this.extents = extents;
@@ -342,8 +347,14 @@ export class TracedOverlay {
     this.mesh.rotation.x = -Math.PI / 2;
     this.mesh.position.set(SHEET.centreX, LIFT, SHEET.centreZ);
     this.mesh.renderOrder = 2;
-    this.mesh.name = 'traced-overlay';
+    this.mesh.name = 'reference-overlay';
     scene.add(this.mesh);
+    this.paint();
+  }
+
+  /** Draws another dataset in place of the current one. */
+  setDataset(g: ReferenceGeometry): void {
+    this.g = g;
     this.paint();
   }
 
@@ -360,8 +371,9 @@ export class TracedOverlay {
     if (this.layers.has('model') && this.stage() !== this.paintedStage) this.paint();
   }
 
-  state(): TracedOverlayState {
+  state(): ReferenceOverlayState {
     return {
+      dataset: `${this.g.id}@${this.g.version}`,
       layers: OVERLAY_LAYERS.map((l) => l.id).filter((id) => this.layers.has(id)),
       paints: this.paints,
       drawn: { ...(this.drawn as Record<OverlayLayer, number>) },
@@ -375,7 +387,7 @@ export class TracedOverlay {
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
     ctx.setTransform(PX_PER_M, 0, 0, PX_PER_M, -SHEET.x0 * PX_PER_M, -SHEET.y0 * PX_PER_M);
-    this.drawn = paintTracedOverlay(ctx, this.g, {
+    this.drawn = paintReferenceOverlay(ctx, this.g, {
       layers: this.layers,
       modelPaths: this.layers.has('model') ? modelPathLines(stage, this.extents) : [],
       extent: { x0: SHEET.x0, y0: SHEET.y0, x1: SHEET.x0 + SHEET.width, y1: SHEET.y0 + SHEET.depth },

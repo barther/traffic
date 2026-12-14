@@ -1,27 +1,38 @@
-// The traced-geometry overlay (src/rendering/traced-overlay.ts): what its painter draws, and that drawing it cannot
-// change a simulated result. The browser test (tests/browser/traced-overlay.spec.ts) checks the same on the page.
+// The reference-geometry overlay (src/rendering/reference-overlay.ts): what its painter draws, and that drawing it
+// cannot change a simulated result. The dataset drawn is the synthetic one (the model drawn as a dataset), with
+// synthetic terrain added. The browser test (tests/browser/reference-overlay.spec.ts) checks the same on the page.
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
-import traced from '../../data/reference/traced-geometry.json' with { type: 'json' };
 import { warp } from '../../src/geometry/coordinates.ts';
 import { geom } from '../../src/geometry/paths.ts';
-import { localToModel, modelAlignment, type TracedGeometry } from '../../src/geometry/traced.ts';
+import { localToModel, modelAlignment } from '../../src/geometry/reference-geometry.ts';
 import {
   OVERLAY_LAYERS,
   modelPathLines,
-  paintTracedOverlay,
+  paintReferenceOverlay,
   type OverlayContext,
   type OverlayLayer,
-} from '../../src/rendering/traced-overlay.ts';
+} from '../../src/rendering/reference-overlay.ts';
 import { createSim } from '../../src/simulation/engine.ts';
 import { FIXED } from '../../src/simulation/parameters.ts';
 import { canonicalState } from '../regression/support/state-digest.mjs';
 import { ROOT } from '../support/legacy.ts';
+import { synthetic, withTerrain } from '../support/reference.ts';
 
-const G = traced as unknown as TracedGeometry;
+const G = withTerrain(synthetic());
 const EXTENT = { x0: -60, y0: -20, x1: 222.5, y1: 220 };
+const COUNTS = {
+  curbs: G.layers.curbs.features.length,
+  rails: G.layers.rails.features.length,
+  markings: G.layers.markings.features.length,
+  stopBars: G.layers.stopBars.features.length,
+  paths: G.layers.paths.features.length,
+  joins: G.joins.length,
+  terrain: 1,
+  model: 16,
+};
 
 /** A stand-in for a 2D context that records what is drawn on it. */
 function recorder(): { ctx: OverlayContext; calls: string[]; points: number[][]; fills: number; strokes: number } {
@@ -51,7 +62,7 @@ function recorder(): { ctx: OverlayContext; calls: string[]; points: number[][];
 const ALL = new Set<OverlayLayer>(OVERLAY_LAYERS.map((l) => l.id));
 const extents = (sim: { K: { W: number; L: number } }) => ({ W: sim.K.W, L: sim.K.L, templeExit: FIXED.templeExit });
 
-describe('traced overlay: the painter', () => {
+describe('reference overlay: the painter', () => {
   it('offers curbs, rails, stop bars, movement paths and join points as separate layers', () => {
     const ids = OVERLAY_LAYERS.map((l) => l.id);
     for (const id of ['curbs', 'rails', 'stopBars', 'paths', 'joins']) expect(ids).toContain(id);
@@ -61,32 +72,25 @@ describe('traced overlay: the painter', () => {
   it('draws every feature of every layer that is on', () => {
     const r = recorder();
     const sim = createSim();
-    const drawn = paintTracedOverlay(r.ctx, G, {
+    const drawn = paintReferenceOverlay(r.ctx, G, {
       layers: ALL,
       modelPaths: modelPathLines(1, extents(sim)),
       extent: EXTENT,
     });
-    expect(drawn).toEqual({
-      curbs: 7,
-      rails: 2,
-      markings: 14,
-      stopBars: 8,
-      paths: 16,
-      joins: 22,
-      terrain: 1,
-      model: 16,
-    });
+    expect(drawn).toEqual(COUNTS);
+    expect(Object.values(COUNTS).every((n) => n > 0)).toBe(true);
+
     expect(r.calls.filter((c) => c === 'save').length).toBe(r.calls.filter((c) => c === 'restore').length);
   });
 
   it('draws nothing when no layer is on, and only the layer asked for when one is', () => {
     const none = recorder();
-    paintTracedOverlay(none.ctx, G, { layers: new Set(), modelPaths: [], extent: EXTENT });
+    paintReferenceOverlay(none.ctx, G, { layers: new Set(), modelPaths: [], extent: EXTENT });
     expect([none.points.length, none.fills, none.strokes]).toEqual([0, 0, 0]);
     for (const l of OVERLAY_LAYERS) {
       const r = recorder();
       const sim = createSim();
-      const drawn = paintTracedOverlay(r.ctx, G, {
+      const drawn = paintReferenceOverlay(r.ctx, G, {
         layers: new Set([l.id]),
         modelPaths: modelPathLines(1, extents(sim)),
         extent: EXTENT,
@@ -99,14 +103,14 @@ describe('traced overlay: the painter', () => {
 
   it('draws the join points where the alignment puts them', () => {
     const r = recorder();
-    paintTracedOverlay(r.ctx, G, { layers: new Set<OverlayLayer>(['joins']), modelPaths: [], extent: EXTENT });
+    paintReferenceOverlay(r.ctx, G, { layers: new Set<OverlayLayer>(['joins']), modelPaths: [], extent: EXTENT });
     const a = modelAlignment(G);
     expect(r.points).toEqual(G.joins.map((j) => localToModel(j.xy, a)));
   });
 
   it('stays inside the area the overlay sheet covers', () => {
     const r = recorder();
-    paintTracedOverlay(r.ctx, G, { layers: ALL, modelPaths: [], extent: EXTENT });
+    paintReferenceOverlay(r.ctx, G, { layers: ALL, modelPaths: [], extent: EXTENT });
     for (const p of r.points) {
       expect(p[0]).toBeGreaterThanOrEqual(EXTENT.x0);
       expect(p[0]).toBeLessThanOrEqual(EXTENT.x1);
@@ -138,7 +142,7 @@ describe('traced overlay: the painter', () => {
   });
 });
 
-describe('traced overlay: read-only', () => {
+describe('reference overlay: read-only', () => {
   it('painting the overlay between steps leaves the engine state bit-identical', () => {
     const run = (withOverlay: boolean): string[] => {
       const sim = createSim();
@@ -152,7 +156,7 @@ describe('traced overlay: read-only', () => {
           sim.advance(10);
           if (withOverlay) {
             const r = recorder();
-            paintTracedOverlay(r.ctx, G, {
+            paintReferenceOverlay(r.ctx, G, {
               layers: ALL,
               modelPaths: modelPathLines(sim.S.stage, extents(sim)),
               extent: EXTENT,
@@ -174,9 +178,9 @@ describe('traced overlay: read-only', () => {
     // The page hands the overlay a stage getter and three lengths (app.ts). Types aside, the overlay's own modules
     // import nothing from src/simulation or src/signals, so they hold nothing they could call to change a result.
     for (const file of [
-      'src/rendering/traced-overlay.ts',
-      'src/ui/traced-overlay-panel.ts',
-      'src/geometry/traced.ts',
+      'src/rendering/reference-overlay.ts',
+      'src/ui/reference-overlay-panel.ts',
+      'src/geometry/reference-geometry.ts',
     ]) {
       const src = ts.createSourceFile(file, readFileSync(resolve(ROOT, file), 'utf8'), ts.ScriptTarget.ES2022, true);
       const bad: string[] = [];
@@ -187,15 +191,28 @@ describe('traced overlay: read-only', () => {
         if (!n.importClause?.isTypeOnly) bad.push(from);
       });
       expect(bad, file).toEqual([]);
-      expect(src.text.includes('import('), `${file}: no dynamic import`).toBe(false);
+      // The one dynamic import allowed is the panel fetching a dataset shipped with the page.
+      const dynamic = [...src.text.matchAll(/import\((['"])(.+?)\1\)/g)].map((m) => m[2]);
+      expect(
+        dynamic.filter((d) => !/^\.\.\/\.\.\/data\/reference\/[\w-]+\.json$/.test(d)),
+        file,
+      ).toEqual([]);
     }
   });
 
-  it('the engine does not read the traced dataset', () => {
+  it('the engine, the studies and the Worker read no reference dataset', () => {
     for (const dir of ['src/simulation', 'src/signals', 'study', 'src/workers', 'worker']) {
       const out = ts.sys.readDirectory(resolve(ROOT, dir), ['.ts'], undefined, undefined);
       expect(out.length, dir).toBeGreaterThan(0);
-      for (const f of out) expect(readFileSync(f, 'utf8').includes('traced-geometry'), f).toBe(false);
+      for (const f of out) expect(/reference-geometry|reference-overlay/.test(readFileSync(f, 'utf8')), f).toBe(false);
     }
+  });
+
+  it('a dataset without terrain or without some layers is drawn without them', () => {
+    const g = synthetic();
+    g.layers.curbs.features = [];
+    const r = recorder();
+    const drawn = paintReferenceOverlay(r.ctx, g, { layers: ALL, modelPaths: [], extent: EXTENT });
+    expect(drawn).toMatchObject({ curbs: 0, terrain: 0, rails: COUNTS.rails, paths: COUNTS.paths });
   });
 });
