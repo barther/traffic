@@ -5,25 +5,31 @@ Road, Temple Street and Norfolk Southern crossing 726570V in Lithia Springs, reb
 coordinate frame at true scale. This note records what has been built, what it rests on, what has been measured from
 it, and what is still to do. It is a status, kept current as the work proceeds.
 
-**3.0.0 is in development.** So far it changes what the page shows, not what the engine computes: open the page with
-`?simulation=3.0.0` and it shows the reconstructed place and starts no simulation, so nothing drawn there can be taken
-for a result. Simulations 1.0.0 and 2.0.0, their baselines and every published result are untouched, and 2.0.0 remains
-the default. Nothing run on 3.0.0 can be published (`IN_DEVELOPMENT`, `src/simulation/version.ts`).
+**3.0.0 is in development.** The engine runs it on the reconstructed geometry (`createSim({ version: '3.0.0' })`:
+2.0.0's rules on the site geometry set, plus the switches described below), and the page opened with
+`?simulation=3.0.0` runs that engine and draws it in the reconstructed scene. What moves there is simulated: model
+output on a geometry that has not been calibrated or validated, and the page says so. No study has been run on 3.0.0
+and it has no baselines. Simulations 1.0.0 and 2.0.0 keep the schematic model geometry; their baselines and every
+published result are untouched (the regression suite proves it), and 2.0.0 remains the default. Nothing run on 3.0.0
+can be published (`IN_DEVELOPMENT`, `src/simulation/version.ts`).
 
-![The reconstructed intersection, looking north-west](img/site-zoomed.jpg)
+![Simulated traffic on the reconstructed intersection, looking north-west](img/site-live-oblique.jpg)
+
+Simulated: the 2023 PM design hour at stage 1 (the existing signal), five minutes into a run. The vehicles, the
+signal indications and the queues are the engine's; none of it is an observation of the real intersection.
 
 ## Status
 
-| Priority | Deliverable                            | State                                                                                            |
-| -------- | -------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| 1        | Roadway and terrain reconstruction     | **First version built** and shown below, for review of its geography                             |
-| 2        | Surrounding environment                | Buildings and trees from lidar as plain masses; no poles, signals, gates, signs or driveways yet |
-| 3        | Vehicle and railroad models            | Conversion pipeline done ([model assets](model-assets.md)); not yet in this scene                |
-| 4        | Travel paths and vehicle movement      | Lanes exist; the sixteen movement paths through the junctions are not yet derived from them      |
-| 5        | Existing signal and railroad operation | Not started on this geometry. Train observations and their sampling are in place (below)         |
-| 6        | Proposed unified configuration         | Not started on this geometry                                                                     |
-| 7        | Validation and regression studies      | First measurements below; no 3.0.0 run, baseline or study exists                                 |
-| 8        | Performance and deployment readiness   | Not started. The scene is heavy for software rendering; no level of detail yet                   |
+| Priority | Deliverable                            | State                                                                                           |
+| -------- | -------------------------------------- | ----------------------------------------------------------------------------------------------- |
+| 1        | Roadway and terrain reconstruction     | Built; geography reviewed and approved with corrections, which are in (roadway data 1.2.0)      |
+| 2        | Surrounding environment                | Buildings, trees, poles, cabinets, signal heads, gates; several positions estimated (below)     |
+| 3        | Vehicle and railroad models            | In the scene, with progressive loading and level of detail; some equipment has only stand-ins   |
+| 4        | Travel paths and vehicle movement      | The sixteen paths are derived from the lanes; the page draws the engine's vehicles on them      |
+| 5        | Existing signal and railroad operation | Stages 1 to 3 run on this geometry, with observed trains; nothing is calibrated                 |
+| 6        | Proposed unified configuration         | Stage 4 runs on it; the proposal's positions are placed by assumption and await review          |
+| 7        | Validation and regression studies      | 1.0.0 and 2.0.0 regress exactly; 3.0.0 has criteria but no baseline, no study and no validation |
+| 8        | Performance and deployment readiness   | Level of detail and instancing are in; measured on software rendering only; nothing is deployed |
 
 ## One frame
 
@@ -70,9 +76,9 @@ shadow, vehicles or wear and interpolated), or **unresolved**.
 are offsets from the alignment that change with distance. A turn lane's taper is the stretch over which its width
 grows from nothing, where it **opens**, to full width, where usable storage begins; the two are separate quantities
 by construction. Stop lines are stations on lanes. From that one description are derived the surfaces to pave, the
-lines and stop bars to paint, the lane centrelines, and the figures below. The renderer takes its roadway from it
-today; the movement paths, detector and clearance zones and the engine's positions are to be derived from the same
-description, so that moving a stop bar in the data moves it everywhere.
+lines and stop bars to paint, the lane centrelines, and the figures below. The renderer takes its roadway from it,
+and so do the movement paths and, through them, every position the engine reads on this geometry (below), so that
+moving a stop bar in the data moves it everywhere.
 
 ## What the public data shows
 
@@ -139,28 +145,185 @@ KI-07 call unverified. No model value has been changed because of them; they ent
 A roadside sign reads "33 FEET BETWEEN TRACKS & HIGHWAY". Its endpoints are not documented in anything available, so
 they are not assumed. What the reconstruction gives for the readings that suggest themselves:
 
-| Reading                                                                         | Distance      |
-| ------------------------------------------------------------------------------- | ------------- |
-| Nearest rail to the edge of the US 78 pavement (about 1 m beyond the edge line) | about 33 ft   |
-| Nearest rail to the US 78 edge line                                             | 36.5 ft       |
-| The same on the GDOT drawing (east side, centre, west side)                     | 36, 37, 39 ft |
-| Six feet clear of the nearest rail to the US 78 edge line                       | 30.5 ft       |
-| Nearest rail to the southbound stop bar                                         | 26.5 ft       |
-| Six feet clear of the nearest rail to the southbound stop bar                   | 20.5 ft       |
+| Reading (along the southbound lane, from the nearest rail)                                | Distance      |
+| ----------------------------------------------------------------------------------------- | ------------- |
+| To the southbound stop bar                                                                | 27 ft         |
+| To the line joining the pavement edges at the ends of the two corner returns              | 36 ft         |
+| The same on the GDOT drawing (east side, centre, west side)                               | 36, 37, 39 ft |
+| To the US 78 north edge of pavement west of Sweetwater, carried straight across the mouth | 50 ft         |
+| Six feet clear of the rail to the line joining the corner returns                         | 30 ft         |
+| Six feet clear of the rail to the stop bar                                                | 21 ft         |
 
-The likely reading is the first: from the nearest rail to the edge of the highway's pavement. The pavement runs about
-a metre beyond the painted edge line, which puts its edge about 33 ft from the rail; that metre is an estimate, not
-yet digitized, so this is a likely reading and not an established one. Whatever the sign measures, the distance that
-decides whether a stopped vehicle is clear of the track is the one to the stop bar. That is 26.5 ft from the rail, and
-20.5 ft from a point six feet clear of it: room for one passenger car and nothing longer.
+None of these is 33 ft within the half metre or so the reconstruction is good to. The readings from the rail to the
+edge of the highway fall between 30 and 36 ft depending on whether a clearance from the rail is deducted and where
+across the flared mouth the edge is taken; the posted figure lies inside that range, which is as far as the public
+data goes. An earlier version of this note called one reading "about 33 ft" by adding an estimated metre of pavement
+beyond the edge line; measuring that pavement edge did not bear it out, and the statement is withdrawn. Whatever the
+sign measures, the distance that decides whether a stopped vehicle is clear of the track is the one to the stop bar:
+27 ft from the rail, and 21 ft from a point six feet clear of it. That is room for one passenger car and nothing
+longer. It needs field verification, and the clearance that applies is for the engineer of record to state.
+
+## Movement paths
+
+`src/site/paths.ts` derives the engine's sixteen movement paths from the lane model: for each, a line on the ground in
+the direction of travel with the distance travelled at every point, and `pose(path, distance)` for a renderer. Which
+lanes each movement uses, the evidence, and what the data leaves open are in `data/site/movements.json`. A through
+path chains the single-file centre of its lanes (smoothed over 3 m, so that the piecewise-straight edges of the lane
+model leave no corner) and crosses a junction on a curve tangent to both lanes. A turn follows its through path to
+where its turn lane **opens**, moves over in proportion as the lane's width grows, and is in the lane where the lane is
+**full width**; it then turns on one circular arc between straights, the largest that fits between its stop line and
+the start of the lane it enters. `node scripts/geometry/site-geometry.ts --report` prints every path with its stop
+lines, rail crossings, junction entries and exits, where it leaves and joins other paths, and where it crosses them.
+
+| Movement | Lanes (approach, then exit)                                                | Radius of the turn | Tightest part of its taper |
+| -------- | -------------------------------------------------------------------------- | ------------------ | -------------------------- |
+| SB       | `sww-n-sb-north`, `sww-n-sb`, `sww-x-sb-box`, `sww-x-sb-us78`; `sww-s-sb`  |                    |                            |
+| NB       | `sww-s-nb`; `sww-x-nb-bar`, `sww-x-nb`; `sww-n-nb`                         |                    |                            |
+| EB0      | `us78w-eb-through`; `us78e-eb`                                             |                    |                            |
+| WB0      | `us78e-wb`; `us78w-wb`                                                     |                    |                            |
+| EL       | EB0 to station 284, `us78w-eb-left`; joins NB at `sww-x-nb-bar`            | 11.4 m             | 9.9 m                      |
+| ER       | EB0 to station 237, `us78w-eb-right`; joins SB at `sww-s-sb`               | 9.1 m              | 11.8 m                     |
+| WL       | WB0 to station 385.5, `us78e-wb-left`; joins SB at `sww-s-sb`              | 12.7 m             | 4.9 m                      |
+| WR       | WB0 to station 383, `us78e-wb-right`; joins NB at `sww-x-nb-bar`           | 4.5 m              | 12.5 m                     |
+| NL       | NB to station 237, `sww-s-nb-left`; joins WB0 at `us78w-wb`                | 16.5 m             | 61 m                       |
+| NR       | NB (`sww-s-nb`, shared) to its stop line; joins EB0 at `us78e-eb`          | 4.8 m              |                            |
+| SR       | SB (the one approach lane) to its stop line; joins WB0 at `us78w-wb`       | 9.1 m              |                            |
+| SL       | SB (the one approach lane) to its stop line; joins EB0 at `us78e-eb`       | 12.6 m             |                            |
+| TL       | `temple-wb`; joins SB in the boxed lane, 8.0 m before the bar at the track | 6.0 m              |                            |
+| TR       | `temple-wb`; joins NB at `sww-n-nb`                                        | 8.2 m              |                            |
+| TE       | leaves NB 5.3 m past the track zone; `temple-eb`                           | 9.4 m              |                            |
+| TW       | leaves SB 2.7 m past the bar north of Temple Street; `temple-eb`           | 10.8 m             |                            |
+
+What the data leaves open, and how it was decided (each is stated in `data/site/movements.json`):
+
+- **The one southbound approach lane** carries through, left and right; the paths follow its marked single file, not
+  the middle of the flare. Two vehicles abreast in the flare is behaviour and is not modelled.
+- **The outer southbound lane north of Temple Street** leads to a private driveway. No movement uses it.
+- **Two unmarked flares** (the northbound lane over the crossing where its kerb swings into the Temple Street return,
+  and the mouth of Temple Street): a single file is taken to keep the width the lane has before it flares. These two
+  edges are estimates, kept in `data/site/movements.json` (`singleFile`) until the lane model carries them.
+- **The Temple Street turns have no marked line.** The right turn out and both turns in are the largest arcs that
+  fit. The left turn out cannot be: the largest arc from the stop bar (about 14 m) would end at the bar at the track.
+  The path runs straight from the stop bar to the edge of the northbound lane and then turns (6.0 m), which leaves a
+  vehicle straight in the lane 8 m before that bar.
+- **The two US 78 right-turn lanes have no stop bar** (eastbound unresolved, westbound not painted): their stop
+  lines are taken level with the through lane's.
+
+Radii are of the path of the middle of the vehicle. Three turns (westbound right 4.5 m, northbound right 4.8 m,
+Temple left 6.0 m) and the short taper into the westbound left bay (4.9 m; the bay opens over 9.5 m) are tighter than
+the centre-line turning radii commonly quoted for design vehicles (about 6.4 m for a passenger car, 11.5 m for a bus,
+11.6 m for a single-unit truck, 12.5 m for a WB-67 combination; these figures are not a registered source of this
+repository and were not checked against the publication). Only the northbound left (16.5 m), the southbound left
+(12.6 m) and, but for its taper, the westbound left (12.7 m) reach the figures for a bus or a truck; the eastbound
+left (11.4 m) is just under them. The engine is one-dimensional and does not use curvature: a truck is moved along
+the same line as a car.
+
+## The engine on the site
+
+`data/geometry/site-geometry.json` is the engine's geometry on this site: every position it reads, as a distance
+along its paths, generated by `scripts/geometry/site-geometry.ts` from the paths and the track and checked for
+currency by `tests/unit/site-geometry-set.test.ts`. Geometry is a property of each simulation (`sim.G`, `sim.K`,
+`sim.TURN`, `sim.SWITCH`, built for the geometry set of its version), so 1.0.0 and 2.0.0 keep the model set and 3.0.0
+runs on this one. Each value records what it rests on:
+
+- **measured**: a stop bar read from the orthoimage (about 0.3 m);
+- **derived**: computed from such features by the geometry of the paths (the track clearance zone from the rails, the
+  intersection edges from the junction outline, the turn-lane openings and full-width points, the conflict points);
+- **estimated**: resting on a construction where nothing on the ground fixes the path (the Temple Street turns);
+- **assumed**: a mechanism of the model with no counterpart on the ground (every detector, the margins of the gap
+  rules, the 7.5 ft track clearance, test positions), carried over as the model's own distance from the feature it
+  belongs to; or a position of the proposed signal;
+- **unresolved**: the eastbound right-turn stop line.
+
+No position is a number copied from the schematic model.
+
+**Positions of the proposed unified signal, placed by assumption** (condition `proposed`, basis `assumed`): the
+southbound stop line north of Temple Street, put at the existing transverse bar there; the north end of the clear zone
+on the northbound path, put where that path leaves the Temple Street junction, abreast of that bar; the join of the
+proposed Temple Street right-turn lane, put one lane width (3.3 m) beyond the existing right turn's; detector zones
+`a` (14.5 m before that stop line to 0.5 m past it) and `b` (6.5 m before the bar at the track to 0.5 m past it), with
+the model's lengths. The southbound stop-bar detection at US 78, whose model length (8.5 m) would reach back onto the
+track, is cut off at the edge of the track clearance zone, since the model's premise is a loop wholly past the tracks.
+
+What the site geometry gives that the model did not have:
+
+| Quantity along the path                                                 | Site           | Model  |
+| ----------------------------------------------------------------------- | -------------- | ------ |
+| Track clearance zone to the southbound stop bar at US 78                | 5.9 m          | 9.9 m  |
+| Southbound bar at the track to the track clearance zone                 | 3.2 m          | 2.3 m  |
+| US 78 intersection to the northbound bar before the track               | 1.5 m          | 7.8 m  |
+| Northbound bar before the track to the track clearance zone             | 5.1 m          | 2.3 m  |
+| Length of the intersection along US 78 (stop line to far edge)          | 24.5 to 24.7 m | 14.5 m |
+| Length of the intersection along Sweetwater Road (southbound)           | 27.4 m         | 17.4 m |
+| Westbound left bay: opening to stop line, and its full-width part       | 44 m, 34 m     | 31.5 m |
+| Eastbound left bay: opening to stop line, and its full-width part       | 33 m, 12 m     | 30 m   |
+| Westbound right lane: opening to stop line, and its full-width part     | 41 m, 16 m     | 35.5 m |
+| Temple Street left turn joins the southbound lane, before the track bar | 8.0 m          | 7.8 m  |
+| Edge of the model to the first southbound stop line (north of Temple)   | 312 m          | 61.5 m |
+
+A single-unit truck (9.1 m) no longer fits between the track and the southbound stop bar, and a northbound car stopped
+at the bar before the track stands with its rear 3 m inside the junction outline.
+
+**Structural limits of the engine on this geometry** (not changed; each is a decision for a later step):
+
+- The engine has one path for each of the eastbound right and the northbound left from the edge of the model: their
+  vehicles do not interact with through traffic. In the model those paths were separate lanes of 54 m and 80 m; on
+  the site they are 237 m of shared lane before the turn lane opens.
+- A Temple Street left turn does not see the bar at the track, the gates or a queue past the track until it has
+  joined the southbound path, 8 m before that bar.
+- Under the unified signal the engine gives Temple Street right turns a path of their own for the whole length of the
+  street (the proposed right-turn lane has no stated length).
+- The scorecard's tests and several criteria place vehicles at the start of a path with timings written for
+  approaches of 55 to 100 m; on approaches of 300 to 435 m the same scripts test other situations (below).
+- Offsets the rules measure from a feature are still literals in the code and are the same on both geometries: the
+  US 78 detectors (20 m before each stop line), the Temple Street detectors (14 m), the look-ahead distances of the
+  gap and right-turn-on-red rules, and the slow-to-turn distance (3.2 m).
+- The study runner's manifest still names the model geometry as the geometry data of every run. It has to name the
+  set a run used before any 3.0.0 study is run.
+
+### KI-34: the taper of a turn lane
+
+The site separates where a turn lane opens from where it is full width; the model had one number for both. Simulation
+3.0.0 applies one more rule, as a switch of its own ([known issues](known-issues.md), KI-34): a vehicle that has moved
+into a turn lane keeps holding the through lane until its rear has passed the full-width point. A full bay therefore
+queues back through its taper, blocking the through lane, and then in the through lane. Where the geometry does not
+state the full-width point the rule changes nothing (`tests/unit/taper-rule.test.ts`).
+
+### First runs
+
+`createSim({ version: '3.0.0' })` runs all four stages with the documented demand, trains and every scorecard test to
+a verdict (`tests/unit/site-geometry-set.test.ts`, which leaves out the two sustained heavy-traffic tests; those were
+run by hand). These runs are checks that the engine works on the geometry. They are not a study: one seed, no
+calibration, nothing published.
+
+The criteria that run on every version (`tests/safety/model-checks.test.ts`) all hold on 3.0.0. Two of them needed
+their scenario's timing restated for this geometry; what they require was not changed, and the model versions run
+them as before.
+
+- **KI-29, a northbound vehicle standing on the tracks raises the zone alarm.** The test stalls a vehicle for 90 s
+  counted from the moment it picks it. On the model the vehicle is at most 91 m from the track; on the site the one
+  picked was 229 m away, reached the track 83 s later and stood 8 s of the 30 s the criterion asks for. On the site
+  set the 90 s now run from the vehicle's arrival at the track. The alarm is raised 4 s after it stops there.
+- **KI-31, recovery after a train.** The test ran 1500 s of the study's hour, enough when the model's one train held
+  the crossing for under a minute. With an observed train (below) it is 200 s from the first train's call to its gates rising, and
+  the queue then takes 710 s to recover, by which time the run had ended. On a version with observed trains the test
+  runs 3000 s. A second train 5 minutes after the first is then called while the first is still recovering, and the
+  first train's recovery is reported as interrupted, as the criterion requires.
+
+The scorecard's verdicts on 3.0.0 differ from 2.0.0's in several cells (for example the left-turn queue discharge
+test fails at every stage because only one of its four vehicles has reached the bay, 285 m from where the test puts
+them, when the arrow comes up). They are not comparable with 2.0.0's until the tests' timings are restated for the
+site's distances.
+
+The criteria that are read from published datasets (the baseline, the rail scenarios, the GDOT comparison) have no
+3.0.0 data and were not evaluated on it.
 
 ## Terrain
 
 The ground is a 1 m grid over the whole site (640 m square) and a 0.5 m grid over the core, interpolated from the
 lidar's ground returns (about 0.7 m apart), with a mask of the nodes that had no return nearby. The density does not
 support a finer grid, and kerb faces are not resolved. Roadway surfaces are laid on this ground, so the crossing's
-crest and the approach grades are those of the lidar. Vehicles do not yet exist in this scene; when they do they stand
-on the same surface.
+crest and the approach grades are those of the lidar. Vehicles stand on the same surface and pitch with it.
 
 ## Train observations
 
@@ -172,9 +335,16 @@ the reported count is kept apart from the physical platforms: two trains (41 car
 average 170 ft and 138 ft per reported car, which is what articulated intermodal equipment gives when each
 articulated car is reported as one (a five-unit well car is about 265 ft). They are made up with such cars. The actual
 composition of every observed train, the locomotive count included, is unknown and is not presented as known.
-Occupancy of the crossing is length
-plus crossing width over speed: about 1 minute for the fastest, over 5 minutes for the slowest. The engine does not
-draw from the observations yet.
+Occupancy of the crossing is length plus crossing width over speed: about 1 minute for the fastest, over 5 minutes
+for the slowest.
+
+**The engine draws its trains from them** in 3.0.0 (known issue KI-35, a switch of its own): every train is one
+complete observation, drawn with equal weight from a seeded stream of its own, so the draw is reproducible and does
+not disturb vehicle arrivals. A train asked for in a direction is drawn from the observations of that direction. The
+engine uses the observation's length and speed; the reported car count plays no part in how long the crossing is
+held. Eight observations with no dates or times say nothing about how often long or slow trains come, and the draw
+does not pretend to: when a train comes is still chosen by the scenario or by the person at the page. The scene draws
+the made-up consist described above, and where no model of a car type exists it draws a stand-in.
 
 ## The flashing yellow arrow
 
@@ -197,15 +367,49 @@ as an observation awaiting controller records. It is not implemented yet.
 ## What is not done, and known faults
 
 - The roadway is drawn in detail only within about 160 m of the intersection.
-- Unresolved in the image: the eastbound right-turn stop line, the south-east corner return, where the outer
-  southbound right-turn lane north of Temple Street leads, and several edges under tree canopy.
+- Unresolved in the image: the eastbound right-turn stop line, the south-east corner return, and several edges under
+  tree canopy.
+- The outer southbound lane north of Temple Street is a right-turn lane into a private parking-lot driveway on the
+  west side, about 45 to 65 m north of the track (its arrows are right-turn arrows; the lidar and OpenStreetMap show
+  the driveway). It starts at Ben Hill Road, does not continue south, and carries no movement of the simulation.
 - The lidar is from January 2020 and the image from October 2025; the west leg was restriped in between.
 - Buildings are flat-roofed masses and trees are generic crowns sized from the lidar. The orthoimage shows through
   outside the roadway, with its own shadows and parked vehicles.
-- No signals, gates, flashers, poles, signs, vehicles or trains in the scene. No driver-level or follow camera.
-- No part of the engine reads this geometry yet.
+- Signal heads, their supports and the Temple Street stop sign stand at estimated positions; the imagery does not
+  show a stop sign there at all, and whether the signal hangs from span wire or mast arms is unresolved. The gate
+  masts, the railroad cabinet and the poles stand where the lidar and the image show them.
+- The models are generic: the tractor-trailer and the two single-unit stand-ins are drawn 0.6 to 1.1 m wider than
+  the simulated vehicles, the boxcar and tank car are European in outline, and hoppers, gondolas, well cars and
+  autoracks are drawn as one covered wagon. What each simulated type is drawn as, at what scale, is in
+  `src/site/actors/fleet.ts`.
+- The page of 3.0.0 runs no acceptance tests (their scripts are timed for the model's approach lengths) and shows no
+  study findings (none exist for it).
+- No study has been run on 3.0.0, and the structural limits listed under "The engine on the site" apply.
+
+## The page
+
+`?simulation=3.0.0` runs the 3.0.0 engine with the controls, dashboard, event log and performance table of the
+earlier page, and draws it in the reconstructed scene (`src/site/app.ts`). The scene reads the engine through one
+module (`src/site/live.ts`) and writes nothing: a vehicle is drawn where the engine has it along its path, by the
+middle of its length; signal faces are `displayedIndications`, the gates `gateArmTarget` and `flasherPhase`. The
+start-up is the earlier page's (the 2023 PM hour) with a 120 s warm-up, because the approaches are 300 to 435 m long.
+Six cameras: overhead, oblique, crossing, free, driver (from a selected vehicle, or riding a lane when none is
+selected) and follow. `?simulation=3.0.0&site=only` shows the place alone and starts no simulation.
+
+Vehicle and rail models load progressively: the low-detail set first, the detailed model of a vehicle close to the
+camera on demand, a plain box far away. Frame times were measured on software rendering only (about 0.4 to 0.7 s a
+frame there); no hardware GPU, other browser or phone has been tried.
 
 ## Views
+
+![A train on the crossing, looking south from Sweetwater Road north of Temple Street](img/site-live-train.jpg)
+
+Simulated: an observed train (93 reported cars, 7,103 ft, 28 mph) holding the crossing, gates down, queues on
+Sweetwater Road and Temple Street. The cars drawn are a made-up consist of the observed count and length.
+
+![The same train from the south-east](img/site-live-train-oblique.jpg)
+
+The place alone, before any traffic:
 
 ![Overhead](img/site-overhead.jpg)
 
