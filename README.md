@@ -193,7 +193,8 @@ this repository. Since the merge of the migration (`881830c`), each push to `mai
 deployed with `npx wrangler deploy` as the Worker `traffic`, at https://traffic.bart-a2f.workers.dev. That uses the
 default (development) configuration in `wrangler.jsonc`, so `/api/version` reports `"environment": "development"`. The
 repository's own `.github/workflows/deploy.yml` stays inert: it does nothing unless the repository variable
-`DEPLOY_ENABLED` is `true` and the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set. `wrangler.jsonc`
+`DEPLOY_ENABLED` is `true` and the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set, as environment
+secrets of the protected `preview` and `production` environments, not repository secrets. `wrangler.jsonc`
 defines no routes or custom domains. See [Cloudflare](docs/architecture/cloudflare.md).
 
 ## Contributing
