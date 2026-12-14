@@ -48,6 +48,18 @@
       "kind": "model-report",
       "used_for": "The model column of its table 'Existing signal: model against the GDOT capacity table' (simulated output of the legacy model), and its transcription of GDOT's no-build delays in the same table",
       "verified": "Its model figures are simulated output, reproduced by the published baseline (tests/validation/gdot-comparison.test.ts). Its transcription of the GDOT figures was not re-checked against the concept report PDF"
+    },
+    "traced-geometry-package": {
+      "title": "Sweetwater geometry handoff package of 14 December 2026, supplied by the requester (kept outside the repository)",
+      "kind": "imagery",
+      "used_for": "The optional traced reference geometry (data/reference/traced-geometry.json): sixteen travel paths, curbs, the two rails, pavement markings and stop bars digitized by the requester over aerial imagery (package files geometry/Sweetwater-v2.gpkg and derived/local-geometry.json). Not an input of the simulation",
+      "verified": "A tracing over imagery, not a survey. The import checks the package's checksums, its coordinate transform, its joins and its lengths (scripts/geometry/import-traced-geometry.ts); nothing in it has been checked in the field, and the reuse terms of the imagery it was traced over have not been reviewed"
+    },
+    "usgs-lidar-ga-central-2018": {
+      "title": "USGS 3DEP airborne lidar, project GA_Central_6_2018 (public point cloud), as gridded in the requester's geometry package of 14 December 2026",
+      "kind": "agency-data",
+      "used_for": "Ground heights along the traced paths, the extent of the terrain mesh and the position of the track bed (the terrain block of data/reference/traced-geometry.json). Not an input of the simulation",
+      "verified": "The package's 1 m grid of class 2 (ground) returns, whose GPS times date the flight to 26 January 2020; the package notes the archive label differs from earlier download links and that file equivalence is unverified. Heights approximate the 2020 ground surface: not rail heights, not current pavement, not surveyed grades"
     }
   },
   "basis": {
