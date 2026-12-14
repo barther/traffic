@@ -26,5 +26,12 @@ if (!root) throw new Error('Page markup missing (.wrap)');
 const asked = new URLSearchParams(location.search).get('simulation');
 if (asked !== null && !isSimulationVersion(asked))
   console.warn(`Unknown simulation version '${asked}': running the default, ${SIMULATION_VERSION}.`);
-const app = createApp(root, { version: isSimulationVersion(asked) ? asked : undefined });
+// ?overlay=traced draws the traced reference geometry over the 3D view (docs/engineering/traced-geometry.md). It is a
+// review aid: a tracing over imagery, not a survey, and the simulation does not use it.
+const overlay = new URLSearchParams(location.search).get('overlay');
+if (overlay !== null && overlay !== 'traced') console.warn(`Unknown overlay '${overlay}': none is drawn.`);
+const app = createApp(root, {
+  version: isSimulationVersion(asked) ? asked : undefined,
+  overlay: overlay === 'traced' ? 'traced' : undefined,
+});
 globalThis.sweetwater = { sim: app.sim, app };

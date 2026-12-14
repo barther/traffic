@@ -17,3 +17,13 @@ test('falls back to the flat overhead map', async ({ page }) => {
   expect(await simTime(page)).toBeGreaterThan(t0);
   expect(errors).toEqual([]);
 });
+
+// The flat map straightens every leg, so the traced-geometry overlay (true layout) is not drawn on it.
+test('the traced-geometry overlay is not drawn on the flat map, and says why', async ({ page }) => {
+  await page.goto('/?overlay=traced');
+  await page.waitForFunction(() => globalThis.sweetwater?.app.tracedOverlay() !== undefined);
+  expect(await page.evaluate(() => globalThis.sweetwater?.app.renderer)).toBe('canvas');
+  expect(await page.evaluate(() => globalThis.sweetwater?.app.tracedOverlay())).toBeNull();
+  await expect(page.locator('#traced-overlay')).toContainText('drawn on the 3D view only');
+  await expect(page.locator('#traced-overlay input')).toHaveCount(0);
+});

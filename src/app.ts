@@ -10,12 +10,15 @@ import { OverheadMap } from './rendering/overhead.ts';
 import { createPalette, readTokens } from './rendering/palette.ts';
 import { FixedStepDriver } from './simulation/clock.ts';
 import { createSim, type Simulation } from './simulation/engine.ts';
+import { FIXED } from './simulation/parameters.ts';
 import type { SimulationVersion } from './simulation/version.ts';
 import { createControls, scenarioLocked, type ViewOptions } from './ui/controls.ts';
 import { Dashboard } from './ui/dashboard.ts';
 import { lookup } from './ui/dom.ts';
 import { Scorecard } from './ui/scorecard.ts';
 import { wireCsvCopy } from './ui/study/study.ts';
+import type { TracedOverlayHandle } from './ui/traced-overlay-panel.ts';
+import type { TracedOverlayState } from './rendering/traced-overlay.ts';
 
 export interface App {
   /** The engine the page renders and controls. */
@@ -27,11 +30,21 @@ export interface App {
   readonly scorecard: Scorecard;
   /** Pauses or resumes, as the Pause/Play button does. */
   setPaused(paused: boolean): void;
+  /**
+   * What the traced-geometry overlay shows: undefined when the page was not asked for it or it has not loaded yet,
+   * null when it was asked for on the flat map (where it is not drawn).
+   */
+  tracedOverlay(): TracedOverlayState | null | undefined;
 }
 
 export interface AppOptions {
   /** Behaviour version of the page's engine and of its scorecard runs (default SIMULATION_VERSION). */
   version?: SimulationVersion;
+  /**
+   * 'traced': draw the traced reference geometry over the 3D view, with its layer controls under the map
+   * (ui/traced-overlay-panel.ts). A read-only view; the engine neither reads the traced data nor knows about it.
+   */
+  overlay?: 'traced';
 }
 
 /** Wires the page inside root (the element holding the page markup) and starts it. */
@@ -51,6 +64,8 @@ export function createApp(root: HTMLElement, opts: AppOptions = {}): App {
   const reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   const overhead = new OverheadMap(mapCanvas, C, reduce);
   let three: ThreeView | null = null;
+  /** The traced-geometry overlay, once its module has loaded (only with opts.overlay). */
+  let traced: TracedOverlayHandle | null = null;
   /** Interpolation fraction for the 3D view; 1 until the first unpaused frame (legacy alphaI). */
   let alphaI = 1;
   let domT = 0;
@@ -81,6 +96,7 @@ export function createApp(root: HTMLElement, opts: AppOptions = {}): App {
     scorecard.checkWatch();
   }
   function draw(): void {
+    if (traced) traced.sync();
     if (three) three.render(alphaI, view.showOverlays);
     else overhead.draw(sim, view.showOverlays);
   }
@@ -139,6 +155,19 @@ export function createApp(root: HTMLElement, opts: AppOptions = {}): App {
     $('cap').hidden = true;
     box.classList.add('flat');
   }
+  if (opts.overlay === 'traced') {
+    // Loaded on demand: the default page neither downloads the traced dataset nor gains any markup. The overlay is
+    // given the stage through a getter and the lengths of the model's paths; it cannot reach the engine.
+    const gl = three;
+    void import('./ui/traced-overlay-panel.ts').then((m) => {
+      traced = m.mountTracedOverlay({
+        root,
+        three: gl,
+        stage: () => S.stage,
+        extents: { W: sim.K.W, L: sim.K.L, templeExit: FIXED.templeExit },
+      });
+    });
+  }
   overhead.resize();
   window.addEventListener('resize', () => {
     overhead.resize();
@@ -164,5 +193,6 @@ export function createApp(root: HTMLElement, opts: AppOptions = {}): App {
     renderer: glOk ? 'webgl' : 'canvas',
     scorecard,
     setPaused: controls.setPaused,
+    tracedOverlay: () => (traced ? traced.state() : undefined),
   };
 }
