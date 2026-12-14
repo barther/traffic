@@ -27,6 +27,7 @@
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "study": "node study/cli.ts",
     "study:validate": "node study/cli.ts validate",
+    "study:plans": "node study/cli.ts plans",
     "study:baseline": "node study/cli.ts baseline",
     "study:grid": "node study/cli.ts grid",
     "study:capacity": "node study/cli.ts capacity",

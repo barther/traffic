@@ -1,5 +1,5 @@
-// Study runner building blocks: statistics, plan references, config expansion and its validation, set rows, CSV,
-// row comparison, ranking cost.
+// Study runner building blocks: statistics, plan references, config expansion and its validation, the plans study
+// against the legacy plans command, set rows, CSV, row comparison, ranking cost.
 import { describe, expect, it } from 'vitest';
 import { LOS_SIG, LOS_STOP, stat } from '../../study/analysis/stats.ts';
 import {
@@ -7,6 +7,7 @@ import {
   expandConfig,
   resolvePlanRef,
   validateRunOptions,
+  type Job,
   type StudyConfig,
 } from '../../study/runner/config.ts';
 import { shortHash, toCsv } from '../../study/runner/output.ts';
@@ -24,7 +25,8 @@ import type { Plan, RunOptions, RunResult } from '../../study/runner/types.ts';
 import geometry from '../../data/geometry/model-geometry.json' with { type: 'json' };
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { ROOT } from '../support/legacy.ts';
+import { legacyStudy, ROOT } from '../support/legacy.ts';
+import { PLANS, PROFILES as PROFILES_ALL, SEEDS } from '../../study/runner/plans.ts';
 
 const config = (name: string): StudyConfig =>
   JSON.parse(readFileSync(resolve(ROOT, 'study/configs', `${name}.json`), 'utf8')) as StudyConfig;
@@ -72,6 +74,7 @@ describe('config expansion', () => {
     ['followup', 20, 100],
     ['webster', 20, 0],
     ['grid', 336, 672],
+    ['plans', 30, 150],
   ])('%s: %i rows, %i runs', (name, rows, runs) => {
     const jobs = expandConfig(config(name), shortHash);
     expect(jobs).toHaveLength(rows);
@@ -233,6 +236,70 @@ describe('config validation', () => {
     expect(
       expandConfig(sets({ plans: [...forms, { name: 'mine', max: [30, 24, 14, 14, 12] }] }), shortHash),
     ).toHaveLength(forms.length - 1 + 84 + 1);
+  });
+});
+
+describe('the plans study', () => {
+  // The legacy script's plans command and its defaults, read from the script itself (legacy/sweetwater-study.js,
+  // preserved byte for byte): the profile list, the default replications and the command's line.
+  const legacy = readFileSync(resolve(ROOT, 'legacy/sweetwater-study.js'), 'utf8');
+  const profs = JSON.parse(legacy.match(/const profs=(\[[^\]]*\]);/)![1].replace(/'/g, '"')) as string[];
+  const seeds = Number(legacy.match(/const seeds=\+\(process\.env\.SEEDS\|\|(\d+)\);/)![1]);
+
+  /** The options of a set row (every job of the plans study is one). */
+  const optionsOf = (j: Job): RunOptions => {
+    if (j.kind !== 'set') throw new Error(`${j.key} is not a set`);
+    return j.options;
+  };
+
+  /** What runOne and runSet read from a set's options, with their defaults applied (legacy runOne / runSet). */
+  const effective = (o: RunOptions, plans: Record<string, Plan>): Record<string, unknown> => ({
+    stage: o.stage,
+    profile: o.profile,
+    load: o.load || 1,
+    plan: typeof o.plan === 'string' ? plans[o.plan] : o.plan || plans.placeholder,
+    label: o.planName || o.plan || 'placeholder',
+    variant: o.stage === 4 && o.planName && 'CSP'.includes(o.planName[0]) ? o.planName[0] : null,
+    seeds: SEEDS.slice(0, o.seeds || 5),
+    warm: o.warm == null ? 300 : o.warm,
+    dur: o.dur || 3600,
+    other: [o.tag, o.wlBay, o.elBay, o.trackShift, o.ntor, o.trainEvery, o.events, o.seed],
+  });
+
+  it('the legacy command is the one reproduced: every PLANS entry at stage 4 for every profile, SEEDS=5', () => {
+    expect(legacy).toContain(
+      "else if(cmd==='plans'){ const P=JSON.parse(process.env.PLANLIST||'null')||PLANS; for(const profile of (process.env.PROFILES?process.env.PROFILES.split(','):profs)) for(const name in P) emit(runSet(mod,{stage:4,profile,plan:P[name],planName:name,seeds})); }",
+    );
+    expect(profs).toEqual([...PROFILES_ALL]);
+    expect(seeds).toBe(5);
+    // The plan table and the seeds are the legacy ones.
+    expect(PLANS).toEqual(legacyStudy.PLANS);
+    expect(Object.keys(PLANS)).toEqual(Object.keys(legacyStudy.PLANS));
+    expect(SEEDS).toEqual(legacyStudy.SEEDS);
+  });
+
+  it('expands to the runs the legacy plans command makes with its defaults, in its order', () => {
+    const legacyJobs: RunOptions[] = [];
+    for (const profile of profs)
+      for (const name in legacyStudy.PLANS)
+        legacyJobs.push({ stage: 4, profile, plan: legacyStudy.PLANS[name] as Plan, planName: name, seeds });
+    const jobs = expandConfig(config('plans'), shortHash);
+    expect(jobs.map((j) => effective(optionsOf(j), PLANS))).toEqual(
+      legacyJobs.map((o) => effective(o, legacyStudy.PLANS as Record<string, Plan>)),
+    );
+    // Each row's runs use the seeds the legacy runSet uses, one run per seed.
+    for (const j of jobs) expect(j.units.map((u) => u.options.seed)).toEqual(legacyStudy.SEEDS.slice(0, seeds));
+    // The configuration names every plan of the table, so it runs every PLANS entry as the legacy command did.
+    expect(config('plans').groups![0]).toMatchObject({ profiles: 'all', stages: [4], plans: Object.keys(PLANS) });
+  });
+
+  it('--profiles and --seeds narrow it as PROFILES and SEEDS did', () => {
+    const jobs = expandConfig(config('plans'), shortHash, { profiles: ['2023PM'], seeds: 1 });
+    expect(jobs.map((j) => [optionsOf(j).profile, optionsOf(j).plan, j.units.length])).toEqual([
+      ['2023PM', 'placeholder', 1],
+      ['2023PM', 'split', 1],
+      ['2023PM', 'nolefts', 1],
+    ]);
   });
 });
 

@@ -37,6 +37,7 @@ import type { RunOptions, SetResult } from './runner/types.ts';
 
 const CONFIG_COMMANDS = [
   'validate',
+  'plans',
   'baseline',
   'capacity',
   'rail',
@@ -45,7 +46,7 @@ const CONFIG_COMMANDS = [
   'webster',
   'grid',
 ] as const;
-const ALL_ORDER = ['validate', 'baseline', 'capacity', 'rail', 'geometry', 'followup', 'webster', 'grid'];
+const ALL_ORDER = ['validate', 'plans', 'baseline', 'capacity', 'rail', 'geometry', 'followup', 'webster', 'grid'];
 const ARCHIVE = resolve(REPO_ROOT, 'study/results/archive/2026-12-december-study');
 
 const HELP = `Sweetwater Road headless study runner
@@ -54,6 +55,7 @@ Usage: node study/cli.ts <command> [options]      (npm run study -- <command> [o
 
 Study commands (configurations in study/configs/):
   validate    existing signal and detection pilot, placeholder timing, 2023/2053 hours
+  plans       the unified signal on the placeholder, split and nolefts plans, every hour (legacy plans command)
   baseline    the December 2026 study's main comparison (existing, pilot, unified C/S/P)
   capacity    demand scaled 0.5-1.5
   rail        railroad and failure scenarios, 2023 PM

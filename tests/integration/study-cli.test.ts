@@ -86,13 +86,14 @@ describe('all', () => {
     expect(r.status).toBe(0);
     expect(r.stderr).toMatch(/all: skipping rail: Configuration 'rail' expands to no rows/);
     expect(r.stdout).toMatch(/^validate: 2 rows/m);
+    expect(r.stdout).toMatch(/^plans: 3 rows, 15 simulation runs/m);
     expect(r.stdout).not.toMatch(/^rail:/m);
     expect(r.stdout).toMatch(/^grid: 84 rows/m);
   });
 
   it('gives every batch one --max-runs budget for the whole invocation', () => {
-    // With these options validate has 2 runs and baseline 5: --max-runs 3 completes validate and then runs 1 run of
-    // baseline (a budget per batch would run 3). `all` writes to the default result directories; removed afterwards.
+    // With these options validate has 2 runs and plans 3: --max-runs 3 completes validate and then runs 1 run of
+    // plans (a budget per batch would run 3). `all` writes to the default result directories; removed afterwards.
     const r = cli(
       ...['all', '--profiles', '2023PM', '--seeds', '1', '--dur', '1', '--warm', '0'],
       ...['--max-runs', '3', '--threads', '1', '--quiet'],
@@ -104,14 +105,14 @@ describe('all', () => {
     try {
       expect(r.status).toBe(0);
       expect(dirs).toHaveLength(2);
-      const [validate, baseline] = dirs.map(
+      const [validate, plans] = dirs.map(
         (d) => JSON.parse(readFileSync(join(d, 'manifest.json'), 'utf8')) as Record<string, unknown>,
       );
       expect(validate).toMatchObject({ command: 'validate', status: 'complete', unitsDone: 2 });
-      expect(baseline).toMatchObject({ command: 'baseline', status: 'incomplete', unitsDone: 1 });
-      expect((baseline.invocations as unknown[])[0]).toMatchObject({ unitsRun: 1, maxRuns: 3, sharedLimits: true });
-      expect(r.stderr).toMatch(/all: stopped at baseline \(incomplete\)/);
-      expect(r.stderr).not.toMatch(/^capacity:/m);
+      expect(plans).toMatchObject({ command: 'plans', status: 'incomplete', unitsDone: 1 });
+      expect((plans.invocations as unknown[])[0]).toMatchObject({ unitsRun: 1, maxRuns: 3, sharedLimits: true });
+      expect(r.stderr).toMatch(/all: stopped at plans \(incomplete\)/);
+      expect(r.stderr).not.toMatch(/^baseline:/m);
     } finally {
       for (const d of dirs) rmSync(d, { recursive: true, force: true });
     }

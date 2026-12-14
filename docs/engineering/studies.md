@@ -12,6 +12,7 @@ Requires Node 22.19 or later (TypeScript runs natively). `npm ci` once.
 npm run study -- help           # all commands and options
 npm run study -- list           # configurations with their row and run counts
 npm run study:validate          # existing signal and detection pilot, placeholder timing (8 rows, 40 runs)
+npm run study:plans             # unified signal, placeholder/split/nolefts plans, every hour (30 rows, 150 runs)
 npm run study:baseline          # the December 2026 main comparison (38 rows, 190 runs)
 npm run study:capacity          # demand x0.5 to x1.5 (60 rows, 180 runs)
 npm run study:rail              # railroad and failure scenarios (18 rows, 54 runs)
@@ -23,6 +24,15 @@ npm run study:all               # all of the above in order
 npm run study:compare           # latest baseline batch against the archived final.jsonl
 npm run study -- run --resume <dir>   # continue any incomplete batch
 ```
+
+`plans` is the legacy study script's `plans` command (`legacy/sweetwater-study.js`) with its defaults: every plan of
+`data/timing/study-plans.json` (`placeholder`, `split` and `nolefts`, the legacy `PLANS`) at stage 4 for the ten
+documented hours, five one-hour runs after a five-minute warm-up. Its rows are field for field the legacy command's
+(`tests/unit/study.test.ts` checks that it expands to the runs the legacy command makes; when it was added, a full run
+of it and of the legacy command, compared with `compare --expect-identical`, gave 30 identical rows). The legacy
+command's environment overrides map to options: `PROFILES=2023PM,2053PM` is `--profiles 2023PM,2053PM`, `SEEDS=n` is
+`--seeds n`, and `PLANLIST='{...}'` (other plans) is a configuration of your own with those plans as plan objects, run
+with `run --config`. Its results are not part of the December 2026 archive.
 
 A one-hour run takes roughly 10 to 15 s of one CPU core; batches use worker threads (CPU count minus one by default).
 

@@ -82,6 +82,7 @@ or advance the simulation. Scorecard acceptance tests run in a browser Web Worke
 ```bash
 npm run study -- list           # the configurations
 npm run study:baseline          # existing vs. proposed, every design hour (190 runs)
+npm run study:plans             # the legacy plans command: three placeholder plans, unified signal, every hour
 npm run study:rail              # trains, stalls, blockages, detector failure
 npm run study:all               # everything
 ```
