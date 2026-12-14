@@ -12,6 +12,8 @@
 export const CORRECTIONS = {
   'KI-27':
     'The tracks are checked at every step from 0.4 s before a train arrives until it has cleared the crossing. A vehicle on them once the train has arrived stops the run; one there only in the 0.4 s before arrival is counted (trackMargin) and the run goes on.',
+  'KI-28':
+    'With the upstream detection failed, the unified signal releases Sweetwater after US 78 only through the timed clearance (K.faultClear), counted as unverified, never straight from US 78.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -19,7 +21,7 @@ export type CorrectionId = keyof typeof CORRECTIONS;
 /** The behaviour versions the engine can run, each with the corrections it applies. */
 export const SIMULATION_VERSIONS = {
   '1.0.0': [] as CorrectionId[],
-  '2.0.0': ['KI-27'] as CorrectionId[],
+  '2.0.0': ['KI-27', 'KI-28'] as CorrectionId[],
 } as const;
 
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;

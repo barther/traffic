@@ -376,6 +376,26 @@ counts, and the findings' "181 timed clearances", leave these releases out.
 `tests/safety/model-checks.test.ts` demonstrates it. Routing every release under detector failure through the timed
 clearance would change simulated results and belongs in its own versioned change.
 
+**Corrected in 2.0.0** (`ctl4` in `src/signals/controller.ts`). With the upstream detection failed, a release of
+Sweetwater after US 78 always goes through the clearance state: it waits the fixed `K.faultClear` (16 s), is counted
+as unverified, and is checked against the true positions (`falseClear`), whatever the remaining detection reports.
+Nothing else changes: with the detection working, the controller still goes straight to Sweetwater when the path is
+clear. The criterion in `tests/safety/model-checks.test.ts` passes on 2.0.0 (no direct release) and still fails on
+1.0.0.
+
+Measured effect, 2.0.0 with KI-27 and this correction against 2.0.0 with KI-27 alone (which matches the published
+results), three seeds each:
+
+| Rail scenario, unified signal (stage 4) | `unverified` | `falseClear` | Mean delay, s (95 % half-width) | Mean unserved at the end | `hard` | `lead`, s |
+| --------------------------------------- | ------------ | ------------ | ------------------------------- | ------------------------ | ------ | --------- |
+| Detector failure, whole hour            | 181 → 209    | 0 → 0        | 193.1 (85.2) → 225.3 (63.5)     | 201 → 251                | 8 → 9  | 193 → 195 |
+| Detector failure with a train           | 178 → 193    | 0 → 0        | 214.4 (96.1) → 212.2 (85.3)     | 229.7 → 214              | 8 → 12 | 217 → 194 |
+
+In the second scenario the first seed's recovery after the train changes from "not recovered within the run" (-1) to
+380 s. The other 16 rail rows are identical. In the scorecard, the stage 4 detector-failure test still passes; its
+vehicle is served after 32 s stopped instead of 21 s. The other 271 cells are identical. No study configuration other
+than the rail study sets the detector-failure flag.
+
 ## KI-29: the zone alarm misses a northbound vehicle on the tracks
 
 The unified signal's standing-vehicle alarm (`S.zoneAlarm`, which locks out Sweetwater and Temple) is evaluated only
@@ -447,3 +467,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | 1.0.0                  | Behaviour-preserving TypeScript migration of the legacy engine (legacy core SHA-256 `bf0256c6...`). No simulated result changed; `tests/regression` proves it. No issue was resolved. | —      |
 | 2.0.0 (in development) | The tracks are checked at every step while a train is at the crossing; a vehicle there only in the 0.4 s before arrival is counted (`trackMargin`), not a strike.                     | KI-27  |
+| 2.0.0 (in development) | Under detector failure the unified signal releases Sweetwater after US 78 only through the timed, counted clearance.                                                                  | KI-28  |

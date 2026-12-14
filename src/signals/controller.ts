@@ -171,7 +171,10 @@ export function ctl4(sim: Sim, c: Calls): Wants {
         } else if (sw) {
           leaveMain(sim);
           const f1 = K.split && !sb ? 'SWN' : 'SW';
-          go(sim, clearFor(sim, f1, false) ? f1 : 'CLR', f1);
+          // KI-28 (versions that correct it): with the upstream detection failed, the path cannot be verified, so every
+          // release of Sweetwater goes through the timed, counted clearance (CLR).
+          const verifiable = !(sim.B.has('KI-28') && S.flags.fault);
+          go(sim, verifiable && clearFor(sim, f1, false) ? f1 : 'CLR', f1);
         } else if (left) {
           leaveMain(sim, true);
           S.lastL = t;
