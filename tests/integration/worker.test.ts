@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import worker from '../../worker/index.ts';
+import worker, { isApiPath } from '../../worker/index.ts';
 import { SECURITY_HEADERS, etagOf, ifNoneMatch, json } from '../../worker/middleware/headers.ts';
 import { DATASETS, INDEX } from '../../worker/data/published.ts';
 import {
@@ -220,6 +220,32 @@ describe('API', () => {
     expect(await h.text()).toBe('');
   });
 
+  it('/api itself is an API path: JSON 404 for GET and HEAD, JSON 405 with Allow for other methods', async () => {
+    const before = assetRequests.length;
+    for (const path of ['/api', '/api/']) {
+      const r = await get(path);
+      expect(r.status, path).toBe(404);
+      expect(r.headers.get('Content-Type'), path).toMatch(/^application\/json/);
+      expect(r.headers.get('Cache-Control'), path).toBe('no-store');
+      expect(r.headers.get('ETag'), path).toBeNull();
+      for (const [k, v] of Object.entries(SECURITY_HEADERS)) expect(r.headers.get(k), `${path} ${k}`).toBe(v);
+      expect((await body(r)).error, path).toMatchObject({ status: 404, code: 'not_found' });
+      const h = await get(path, { method: 'HEAD' });
+      expect(h.status, path).toBe(404);
+      expect(await h.text(), path).toBe('');
+      for (const method of ['POST', 'PUT', 'DELETE', 'PATCH']) {
+        const m = await get(path, { method });
+        expect(m.status, `${method} ${path}`).toBe(405);
+        expect(m.headers.get('Allow'), `${method} ${path}`).toBe('GET, HEAD');
+        expect((await body(m)).error, `${method} ${path}`).toMatchObject({ status: 405, code: 'method_not_allowed' });
+      }
+    }
+    expect(assetRequests.length).toBe(before);
+    expect(isApiPath('/api')).toBe(true);
+    expect(isApiPath('/api/study/summary')).toBe(true);
+    for (const p of ['/', '/apix', '/api.html', '/assets/api/x.js']) expect(isApiPath(p), p).toBe(false);
+  });
+
   it('structured errors: unknown endpoint, unknown dataset, method not allowed', async () => {
     const a = await get('/api/nope');
     expect(a.status).toBe(404);
@@ -407,5 +433,15 @@ describe('configuration consistency', () => {
     expect(steps.length).toBeGreaterThan(1);
     for (const step of steps.slice(1)) expect(step).toMatch(/^if: steps\.creds\.outputs\.ok == 'true'\n/);
     expect(steps.at(-1)).toMatch(/wrangler deploy/);
+  });
+
+  it('wrangler.jsonc runs the Worker first for exactly the paths the Worker treats as the API', () => {
+    const text = readFileSync(resolve(ROOT, 'wrangler.jsonc'), 'utf8');
+    const m = /"run_worker_first":\s*(\[[^\]]*\])/.exec(text);
+    expect(m).not.toBeNull();
+    const patterns = JSON.parse(m![1]) as string[];
+    expect(patterns).toEqual(['/api', '/api/*']);
+    expect(isApiPath('/api')).toBe(true);
+    expect(isApiPath('/api/anything')).toBe(true);
   });
 });

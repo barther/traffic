@@ -15,8 +15,9 @@
     "directory": "./dist/client",
     "binding": "ASSETS",
     // Static files are served directly by the asset layer (headers from public/_headers). Only the API runs the
-    // Worker first, so a page view costs no Worker invocation.
-    "run_worker_first": ["/api/*"],
+    // Worker first, so a page view costs no Worker invocation. "/api/*" does not match /api itself, which is listed
+    // so that it gets the API's JSON errors rather than the HTML 404 page (worker/index.ts, isApiPath).
+    "run_worker_first": ["/api", "/api/*"],
     "html_handling": "auto-trailing-slash",
     "not_found_handling": "404-page",
   },

@@ -114,8 +114,8 @@ inputs and timing plans found by the model. The engine counts stops in the clear
 the notice says, and the summary's `stopsInZone` is `null` there. Every successful response except `/api/health`
 carries a weak ETag computed from its body and is answered with 304 when `If-None-Match` matches; `/api/health` and
 error responses are `no-store` with no ETag. Errors are JSON, `{error: {status, code, message, requestId}}`, with no
-notice. Data versions are not in `/api/version`; each published dataset records its own in its provenance. See
-[Cloudflare](docs/architecture/cloudflare.md).
+notice, for every path under `/api`, including `/api` itself. Data versions are not in `/api/version`; each published
+dataset records its own in its provenance. See [Cloudflare](docs/architecture/cloudflare.md).
 
 ## Tests
 

@@ -1,6 +1,6 @@
 // The Cloudflare Worker: serves the compiled page through Workers Static Assets and a small read-only JSON API.
-// Static files never reach this code (wrangler.jsonc: run_worker_first is only /api/*). The simulation always runs in
-// the visitor's browser; nothing here executes it.
+// Static files never reach this code (wrangler.jsonc: run_worker_first is only /api and /api/*). The simulation always
+// runs in the visitor's browser; nothing here executes it.
 import { ApiError, errorResponse } from './middleware/errors.ts';
 import { health } from './routes/health.ts';
 import { version } from './routes/version.ts';
@@ -27,10 +27,16 @@ export const ROUTES: Route[] = [
   route('/api/study/results/:id', results),
 ];
 
+/**
+ * Whether a path belongs to the API. /api itself is included, so that it gets the JSON error contract (404, or 405 for
+ * other methods) rather than the asset layer's HTML 404 page; wrangler.jsonc routes the same paths to the Worker.
+ */
+export const isApiPath = (pathname: string): boolean => pathname === '/api' || pathname.startsWith('/api/');
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const url = new URL(request.url);
-    if (!url.pathname.startsWith('/api/')) return env.ASSETS.fetch(request);
+    if (!isApiPath(url.pathname)) return env.ASSETS.fetch(request);
     try {
       if (request.method !== 'GET' && request.method !== 'HEAD')
         throw new ApiError(405, 'method_not_allowed', `${request.method} is not supported; the API is read-only`, {

@@ -7,10 +7,11 @@ Object, queue or paid feature is used, and no route or custom domain is configur
 
 - **Static assets** (`dist/client`, from `npm run build`): the page, fingerprinted JavaScript, CSS and fonts under
   `/assets/`, `build-info.json` and `404.html`. The asset layer serves them directly; the Worker is not invoked for
-  them (`run_worker_first` is only `/api/*`). The page's source maps are built but not uploaded as assets
+  them (`run_worker_first` is only `/api` and `/api/*`). The page's source maps are built but not uploaded as assets
   (`public/.assetsignore`); the Worker's own source maps go to Cloudflare for stack traces (`upload_source_maps`) and
   are not served.
-- **`/api/*`** (`worker/index.ts`): read-only JSON.
+- **`/api` and `/api/*`** (`worker/index.ts`): read-only JSON. `/api/*` does not match `/api` itself, so both are
+  listed in `run_worker_first`, and `isApiPath()` in `worker/index.ts` treats the same paths as the API.
 
 | Endpoint                     | Returns                                                                                                                    |
 | ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -79,7 +80,8 @@ ignored, `false` when it was clean, and `null` only when git could not be run (`
 
 Every API error is `{"error": {"status", "code", "message", "requestId"}}` with the right status: 404 for unknown
 endpoints or datasets, 405 (with `Allow: GET, HEAD`) for anything but GET and HEAD, 500 without internal detail for
-unexpected failures (logged with the request id). Unknown page paths get `404.html`.
+unexpected failures (logged with the request id). This includes `/api` with no trailing slash, which has no endpoint:
+GET and HEAD get the JSON 404 and other methods the JSON 405. Unknown page paths get `404.html`.
 
 ## Local development
 
