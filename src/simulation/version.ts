@@ -10,6 +10,8 @@
 
 /** The corrections of the correctness release, by known issue. */
 export const CORRECTIONS = {
+  'KI-19':
+    'Every seed of a replicated study set gets its own copy of the scripted events; the legacy set applied them to the first seed only.',
   'KI-27':
     'The tracks are checked at every step from 0.4 s before a train arrives until it has cleared the crossing. A vehicle on them once the train has arrived stops the run; one there only in the 0.4 s before arrival is counted (trackMargin) and the run goes on.',
   'KI-28':
@@ -27,7 +29,7 @@ export type CorrectionId = keyof typeof CORRECTIONS;
 /** The behaviour versions the engine can run, each with the corrections it applies. */
 export const SIMULATION_VERSIONS = {
   '1.0.0': [] as CorrectionId[],
-  '2.0.0': ['KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-33'] as CorrectionId[],
+  '2.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-33'] as CorrectionId[],
 } as const;
 
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;

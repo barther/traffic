@@ -4,6 +4,7 @@
 import { createSim as defaultCreateSim, type CreateSimOptions, type Simulation } from '../../src/simulation/engine.ts';
 import { buildSwitches, buildTurns, FIXED } from '../../src/simulation/parameters.ts';
 import type { Vehicle } from '../../src/simulation/types.ts';
+import { behaviorOf } from '../../src/simulation/version.ts';
 import { stat } from '../analysis/stats.ts';
 import { canonical } from './config.ts';
 import { PLANS, SEEDS } from './plans.ts';
@@ -48,8 +49,9 @@ const PEND_APP: Record<string, string> = { EB0: 'EB', ER: 'EB', WB0: 'WB', NB: '
 
 /**
  * Applies a plan and the run options to a fresh engine and runs it: warm-up, then the measured duration. Note: events
- * are marked done on the option objects themselves, exactly as the legacy script did (so runSet with events applies
- * them to the first seed only; see docs/engineering/known-issues.md).
+ * are marked done on the option objects themselves, exactly as the legacy script did (so on 1.0.0 runSet with events
+ * applies them to the first seed only; versions that correct KI-19 give each seed its own copy; see
+ * docs/engineering/known-issues.md).
  */
 export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunResult {
   const sim = o.simulation ? mod.createSim({ version: o.simulation }) : mod.createSim();
@@ -288,8 +290,14 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
 /** One configuration over several seeds: the same seed gives every alternative the same arrivals. */
 export function runSet(o: RunOptions, mod: EngineFactory = migratedEngine): SetResult {
   const n = o.seeds || 5;
+  // KI-19 (versions that correct it): every seed gets its own copy of the scripted events. The legacy runSet passed
+  // the same event objects to every seed, and runOne marks them done, so only the first seed saw them.
+  const ownEvents = behaviorOf(o.simulation).has('KI-19') && !!o.events;
   const rs: RunResult[] = [];
-  for (let i = 0; i < n; i++) rs.push(runOne(Object.assign({}, o, { seed: SEEDS[i] }), mod));
+  for (let i = 0; i < n; i++) {
+    const seed = { seed: SEEDS[i], ...(ownEvents ? { events: o.events!.map((e) => ({ ...e })) } : {}) };
+    rs.push(runOne(Object.assign({}, o, seed), mod));
+  }
   return aggregateSet(o, rs);
 }
 

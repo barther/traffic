@@ -245,6 +245,13 @@ events on the migrated runner and the legacy study script, requires identical re
 The criterion, every seed of a set gets the scripted events (a set equals its seeds run one by one, each with its own
 copy of the events), is in `tests/safety/model-checks.test.ts`.
 
+**Corrected in 2.0.0** (`runSet` in `study/runner/run.ts`). Each seed of a set runs with its own copy of the scripted
+events, so every seed sees them. A set with events still runs as a single batch unit. The criterion passes on 2.0.0
+and still fails on 1.0.0; `tests/regression/sets-events.test.ts` still reproduces the legacy behaviour on 1.0.0.
+
+Measured effect: none on any published result. No configuration in `study/configs/` uses events in a set, and the
+rail scenarios already gave each run its own copy.
+
 ## KI-20: scorecard and watched test can disagree
 
 The scorecard runs each acceptance test in a fresh engine with default timing and demand. Selecting a cell runs the
@@ -512,3 +519,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 2.0.0 (in development) | The unified signal raises the zone alarm for a northbound vehicle standing in the zone at any time, not only when Temple Street is next.                                              | KI-29  |
 | 2.0.0 (in development) | The scorecard's stalled-vehicle test passes only once both vehicles waiting behind the stall have been served.                                                                        | KI-30  |
 | 2.0.0 (in development) | A scorecard test judges the vehicle it sent; the page disables the controls that change a test's scenario while it runs on the map.                                                   | KI-33  |
+| 2.0.0 (in development) | Every seed of a replicated study set gets its own copy of the scripted events.                                                                                                        | KI-19  |

@@ -82,8 +82,9 @@ export interface Overrides {
 
 export type Unit =
   | { id: string; type: 'run'; options: RunOptions }
-  /** A whole replicated set run in one thread: used when the set has scripted events, because the legacy runSet
-   * marks events done on objects shared by its seeds (known issue KI-19) and that has to be reproduced exactly. */
+  /** A whole replicated set run in one thread: used when the set has scripted events, because on 1.0.0 the legacy
+   * runSet marks events done on objects shared by its seeds (known issue KI-19) and that has to be reproduced
+   * exactly. Versions that correct KI-19 run the same unit with a copy of the events for each seed. */
   | { id: string; type: 'set'; options: RunOptions };
 
 export type Job =
