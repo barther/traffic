@@ -109,9 +109,29 @@ workers.dev only). They differ in the Worker name, the `ENVIRONMENT` variable an
 apply). The rest of the configuration (entry point, compatibility date, static assets, `run_worker_first`,
 observability) is the same for all three.
 
-## Deployment (not enabled)
+## Deployment
 
-Nothing in this repository has been deployed. `.github/workflows/deploy.yml` deploys only when the repository
+### Cloudflare Workers Builds (set up by the owner)
+
+The owner has connected the GitHub repository to Cloudflare Workers Builds. That connection lives in the Cloudflare
+dashboard, not in this repository. On a push to `main` it runs `npm ci` and `npm run build`, then `npx wrangler deploy`,
+and serves the result as the Worker `traffic` at https://traffic.bart-a2f.workers.dev. The first such deployment was
+the merge of the migration, `881830c`.
+
+Its build log shows how this differs from the environments above:
+
+- The deploy command names no environment, so it deploys the default (development) configuration, and `/api/health`
+  and `/api/version` report `"environment": "development"`.
+- Workers Builds replaces the configured name `sweetwater-signal-study-dev` with the connected Worker's name,
+  `traffic`, and says it will open a pull request to change the name in `wrangler.jsonc`.
+- The default configuration sets neither `workers_dev` nor `preview_urls`, so Wrangler enables both.
+
+No route or custom domain is configured. Settings for this connection, such as the deploy command, which branches
+build, and whether other branches upload preview versions, are changed in the Cloudflare dashboard.
+
+### The repository's deploy workflow (not enabled)
+
+`.github/workflows/deploy.yml` deploys only when the repository
 variable `DEPLOY_ENABLED` is `true` and the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set, and
 only from `main`. Pushes to `main` then deploy to `DEPLOY_TARGET` (`preview` unless set to `production`); a manual run
 chooses the target. GitHub lets a manual run (`workflow_dispatch`) be started on any branch and offers no branch filter
