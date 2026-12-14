@@ -20,9 +20,9 @@ import {
   STALL_STOPPED_X,
   STALL_X,
 } from '../../study/runner/run.ts';
-import { cost, violations } from '../../study/optimizer/rank.ts';
+import { cost, rankGrid, violations } from '../../study/optimizer/rank.ts';
 import { compareRows, isIdentical, rowKey } from '../../study/analysis/compare.ts';
-import type { Plan, RunOptions, RunResult } from '../../study/runner/types.ts';
+import type { Plan, RunOptions, RunResult, SetResult } from '../../study/runner/types.ts';
 import geometry from '../../data/geometry/model-geometry.json' with { type: 'json' };
 import bestPlansData from '../../data/timing/best-plans.json' with { type: 'json' };
 import { readFileSync } from 'node:fs';
@@ -525,5 +525,47 @@ describe('best plans from a timing-search ranking (--best)', () => {
     ) as { byProfile: Record<string, Record<string, { name: string }>> };
     const best = bestPlansFromRanking(archived.byProfile);
     expect(best).toEqual({ searched: bestPlansData.searched, profileMap: bestPlansData.profileMap });
+  });
+});
+
+describe('ranking a timing search', () => {
+  const row = (plan: string, delay: number, extra: Record<string, unknown> = {}) =>
+    ({
+      stage: 4,
+      profile: '2023AM',
+      load: 1,
+      plan,
+      reps: 2,
+      dur: 1800,
+      variant: 'P',
+      delayAll: { mean: delay },
+      servedAll: { mean: 1000 },
+      left: { mean: 0 },
+      lead: 60,
+      zoneStops: 0,
+      trackStops: 0,
+      boxStops: 0,
+      protBad: 0,
+      ...extra,
+    }) as unknown as SetResult;
+
+  it('ranks plans run under the same conditions', () => {
+    const r = rankGrid([row('P45/24/8/8/12', 40), row('P30/20/8/8/10', 30)]);
+    expect(r.byProfile['2023AM'].P.name).toBe('P30/20/8/8/10');
+  });
+
+  it('refuses a group whose rows were run at different demand levels or bay lengths', () => {
+    expect(() => rankGrid([row('P45/24/8/8/12', 40), row('P30/20/8/8/10', 10, { load: 0.5 })])).toThrow(
+      /Cannot rank 2023AM arrangement P: its rows were run under different conditions/,
+    );
+    expect(() => rankGrid([row('P45/24/8/8/12', 40), row('P30/20/8/8/10', 10, { wlBay: 60 })])).toThrow(
+      /different conditions/,
+    );
+  });
+
+  it('refuses a plan that appears twice in a group', () => {
+    expect(() => rankGrid([row('P45/24/8/8/12', 40), row('P45/24/8/8/12', 30)])).toThrow(
+      /plan P45\/24\/8\/8\/12 appears more than once/,
+    );
   });
 });

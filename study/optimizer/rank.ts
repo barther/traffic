@@ -63,7 +63,32 @@ export function cost(r: Row): number {
   return +((d * n + (left * r.dur) / 2) / (n + left)).toFixed(1);
 }
 
-/** Ranks grid rows per profile and arrangement (P, S, C). Ties keep the order of the rows given. */
+/**
+ * The conditions a row records besides its plan. Plans are only comparable under the same ones, so every row of a
+ * ranking group (one profile and arrangement) must share them.
+ */
+export const RANK_CONDITIONS = [
+  'stage',
+  'load',
+  'dur',
+  'reps',
+  'tag',
+  'wlBay',
+  'elBay',
+  'trackShift',
+  'ntor',
+  'trainEvery',
+  'events',
+] as const;
+
+const conditionsOf = (r: Row): string =>
+  JSON.stringify(RANK_CONDITIONS.map((k) => (r as unknown as Record<string, unknown>)[k] ?? null));
+
+/**
+ * Ranks grid rows per profile and arrangement (P, S, C). Ties keep the order of the rows given. Refuses rows that
+ * mix conditions within a group (for example two demand levels, which would let a plan run at 50 % beat one run at
+ * 150 %), and a plan that appears twice in a group, because the result would depend on which run of it came last.
+ */
 export function rankGrid(rows: Row[], topN = 5): Ranking {
   const out: Ranking = { byProfile: {}, grid: {} };
   const groups = new Map<string, Row[]>();
@@ -73,6 +98,21 @@ export function rankGrid(rows: Row[], topN = 5): Ranking {
     const k = `${r.profile}|${v}`;
     if (!groups.has(k)) groups.set(k, []);
     groups.get(k)!.push(r);
+  }
+  for (const [k, rs] of groups) {
+    const [profile, v] = k.split('|');
+    const conds = [...new Set(rs.map(conditionsOf))];
+    if (conds.length > 1)
+      throw new Error(
+        `Cannot rank ${profile} arrangement ${v}: its rows were run under different conditions (${RANK_CONDITIONS.join(', ')}): ${conds.join(' vs ')}. Rank each condition separately.`,
+      );
+    const seen = new Set<string>();
+    for (const r of rs) {
+      const name = String(r.plan);
+      if (seen.has(name))
+        throw new Error(`Cannot rank ${profile} arrangement ${v}: plan ${name} appears more than once.`);
+      seen.add(name);
+    }
   }
   // Arrangements are listed C, S, P as in the archived best.json; profiles in the order their rows appear.
   const order = (k: string): number => 'CSP'.indexOf(k.split('|')[1]);
