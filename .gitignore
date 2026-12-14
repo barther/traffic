@@ -20,6 +20,5 @@ study/results/runs/
 study/results/checkpoints/
 # Reference datasets, reviews and images that are not cleared for publication (see docs/engineering/reference-geometry.md).
 private/
-public/models/
 __pycache__/
 *.pyc

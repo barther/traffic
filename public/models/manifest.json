@@ -1,0 +1,4741 @@
+{
+  "id": "model-assets",
+  "description": "Converted visualization models written by scripts/assets/convert-models.ts from the files listed in scripts/assets/model-sources.json. Plain glTF 2.0 binaries: no required extension, float vertex attributes, PNG textures. Generic visual proxies: the simulation dimensions stay authoritative and the simulation does not read this file.",
+  "licenceStatement": "CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/ (the package README: \"All models declare CC0 in their own metadata\").",
+  "tools": {
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "meshoptimizer": "1.3.0",
+    "ktx-parse": "1.1.0",
+    "basis transcoder": "three 0.128.0 (examples/js/libs/basis)",
+    "zlib": "1.3.1-e00f703"
+  },
+  "totals": {
+    "files": 33,
+    "sourceBytes": 12709036,
+    "outputBytes": 21713296
+  },
+  "models": [
+    {
+      "file": "infrastructure/level-crossing-gate-lod1.glb",
+      "category": "infrastructure",
+      "model": "level-crossing-gate",
+      "lod": "lod1",
+      "source": {
+        "bytes": 476220,
+        "sha256": "39204767a75475b510ed1d9338840b739b76be07d8bfc808d5a76e3f6f7f3d66",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/level-crossing-gate",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_emissive_strength",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 726248,
+        "sha256": "4b47c8b0bbe26e0ac65d218d4053a7a6a4e83d5acf65840604329c806b1157dc",
+        "extensionsUsed": [
+          "KHR_materials_emissive_strength"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 3646,
+      "vertices": 4771,
+      "meshes": 5,
+      "nodes": 10,
+      "materials": 4,
+      "dequantizedAccessors": 11,
+      "textures": [
+        {
+          "image": 0,
+          "name": "nrm1",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 80805,
+          "channels": "rgb",
+          "mean": [
+            127.943,
+            127.948,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 75664,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 1,
+          "name": "col1",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 316852,
+          "channels": "rgb",
+          "mean": [
+            53.772,
+            49.949,
+            40.064,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 179588,
+            "encoding": "ETC1S",
+            "supercompression": "BasisLZ",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 2,
+          "name": "rough1",
+          "slots": [
+            "metallicRoughness"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 155760,
+          "channels": "rgb",
+          "mean": [
+            255,
+            114.718,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 161001,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -0.59,
+          -0.1,
+          -0.3699
+        ],
+        "max": [
+          6.0802,
+          4.08,
+          0.38
+        ]
+      },
+      "size": {
+        "length": 6.6702,
+        "width": 0.7499,
+        "height": 4.18
+      },
+      "longAxis": "x",
+      "front": {
+        "direction": null,
+        "basis": "not determined: no front or rear node names"
+      },
+      "lowestY": -0.1,
+      "originFromBoxCentre": {
+        "x": -2.7451,
+        "z": -0.005
+      }
+    },
+    {
+      "file": "infrastructure/level-crossing-gate-lod2.glb",
+      "category": "infrastructure",
+      "model": "level-crossing-gate",
+      "lod": "lod2",
+      "source": {
+        "bytes": 99144,
+        "sha256": "98607aeb0a9315380cb7e896242db7388422917a0a20142badef3018fb4c1b8c",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/level-crossing-gate",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_emissive_strength",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 166428,
+        "sha256": "4a36db1c50e0b5962d259e6b4a83e73ea7e4d977383c267e366fc287fb31dffd",
+        "extensionsUsed": [
+          "KHR_materials_emissive_strength"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 908,
+      "vertices": 1608,
+      "meshes": 5,
+      "nodes": 10,
+      "materials": 4,
+      "dequantizedAccessors": 10,
+      "textures": [
+        {
+          "image": 0,
+          "name": "low_color",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 77712,
+          "channels": "rgb",
+          "mean": [
+            58.966,
+            55.452,
+            46.266,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 43374,
+            "encoding": "ETC1S",
+            "supercompression": "BasisLZ",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 1,
+          "name": "low_rough",
+          "slots": [
+            "metallicRoughness"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 29409,
+          "channels": "rgb",
+          "mean": [
+            255,
+            86.464,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 33223,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -0.5566,
+          -0.1,
+          -0.36
+        ],
+        "max": [
+          6.08,
+          4.08,
+          0.38
+        ]
+      },
+      "size": {
+        "length": 6.6366,
+        "width": 0.74,
+        "height": 4.18
+      },
+      "longAxis": "x",
+      "front": {
+        "direction": null,
+        "basis": "not determined: no front or rear node names"
+      },
+      "lowestY": -0.1,
+      "originFromBoxCentre": {
+        "x": -2.7617,
+        "z": -0.01
+      }
+    },
+    {
+      "file": "infrastructure/railway-crossing-lod1.glb",
+      "category": "infrastructure",
+      "model": "railway-crossing",
+      "lod": "lod1",
+      "source": {
+        "bytes": 257244,
+        "sha256": "c7e35f31c220dbb8b4703f67e58c9bb13d986f7e813bc38fc68b58ff90579b82",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/railway-crossing",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_emissive_strength",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 305964,
+        "sha256": "b9765630b7cf87014fb211786c6004a080a0e82026e52b4a0991a36105fc3ed7",
+        "extensionsUsed": [
+          "KHR_materials_emissive_strength"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 2096,
+      "vertices": 2173,
+      "meshes": 4,
+      "nodes": 5,
+      "materials": 3,
+      "dequantizedAccessors": 9,
+      "textures": [
+        {
+          "image": 0,
+          "name": "railway_crossing_normal_lod1",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 512,
+          "bytes": 64417,
+          "channels": "rgb",
+          "mean": [
+            127.856,
+            127.874,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 77441,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 1,
+          "name": "railway_crossing_color_lod1",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 512,
+          "bytes": 125009,
+          "channels": "rgb",
+          "mean": [
+            160.578,
+            145.31,
+            143.157,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 122084,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 2,
+          "name": "railway_crossing_orm_lod1",
+          "slots": [
+            "metallicRoughness"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 256,
+          "bytes": 31562,
+          "channels": "rgb",
+          "mean": [
+            255,
+            147.152,
+            8.184,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 30335,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.43,
+          -0.04,
+          -0.2999
+        ],
+        "max": [
+          6,
+          3.26,
+          0.3649
+        ]
+      },
+      "size": {
+        "length": 7.43,
+        "width": 0.6647,
+        "height": 3.3
+      },
+      "longAxis": "x",
+      "front": {
+        "direction": null,
+        "basis": "not determined: no front or rear node names"
+      },
+      "lowestY": -0.04,
+      "originFromBoxCentre": {
+        "x": -2.285,
+        "z": -0.0325
+      }
+    },
+    {
+      "file": "infrastructure/railway-crossing-lod2.glb",
+      "category": "infrastructure",
+      "model": "railway-crossing",
+      "lod": "lod2",
+      "source": {
+        "bytes": 91884,
+        "sha256": "97f62a6e8bdf99d3f74547af95fbcdb99ae42dc237490ec098621bc4f096230e",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/railway-crossing",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_emissive_strength",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 112888,
+        "sha256": "f8c5917539c69f3c09bb7af0ff4cf026575c6613e1d006c28ea5ea68edd982ca",
+        "extensionsUsed": [
+          "KHR_materials_emissive_strength"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 818,
+      "vertices": 1078,
+      "meshes": 4,
+      "nodes": 5,
+      "materials": 3,
+      "dequantizedAccessors": 8,
+      "textures": [
+        {
+          "image": 0,
+          "name": "railway_crossing_normal_lod2",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 256,
+          "bytes": 20045,
+          "channels": "rgb",
+          "mean": [
+            127.853,
+            127.869,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 24583,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 1,
+          "name": "railway_crossing_color_lod2",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 256,
+          "bytes": 40607,
+          "channels": "rgb",
+          "mean": [
+            160.573,
+            145.301,
+            143.145,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 40163,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 2,
+          "name": "railway_crossing_orm_lod2",
+          "slots": [
+            "metallicRoughness"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 128,
+          "bytes": 9775,
+          "channels": "rgb",
+          "mean": [
+            255,
+            147.261,
+            8.18,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 10868,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.43,
+          -0.04,
+          -0.2999
+        ],
+        "max": [
+          6,
+          3.26,
+          0.3649
+        ]
+      },
+      "size": {
+        "length": 7.43,
+        "width": 0.6648,
+        "height": 3.3
+      },
+      "longAxis": "x",
+      "front": {
+        "direction": null,
+        "basis": "not determined: no front or rear node names"
+      },
+      "lowestY": -0.04,
+      "originFromBoxCentre": {
+        "x": -2.285,
+        "z": -0.0325
+      }
+    },
+    {
+      "file": "infrastructure/traffic-light-lod1.glb",
+      "category": "infrastructure",
+      "model": "traffic-light",
+      "lod": "lod1",
+      "source": {
+        "bytes": 226464,
+        "sha256": "9e28c0d70645b72df5cb5c69965c89dda24a36b07abf69dcbc613a8801ccd5fb",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/traffic-light",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_emissive_strength",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 278132,
+        "sha256": "5e62ac37c09c42e4387d88e8b793545d9c3000ce265c8baad3f532df4f20ae04",
+        "extensionsUsed": [
+          "KHR_materials_emissive_strength"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 2102,
+      "vertices": 2191,
+      "meshes": 4,
+      "nodes": 4,
+      "materials": 4,
+      "dequantizedAccessors": 6,
+      "textures": [
+        {
+          "image": 0,
+          "name": "traffic_light_normal_lod1",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 512,
+          "bytes": 76624,
+          "channels": "rgb",
+          "mean": [
+            127.88,
+            127.881,
+            254.997,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 78386,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 1,
+          "name": "traffic_light_color_lod1",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 512,
+          "bytes": 90340,
+          "channels": "rgb",
+          "mean": [
+            126.625,
+            120.212,
+            98.628,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 93549,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 2,
+          "name": "traffic_light_orm_lod1",
+          "slots": [
+            "metallicRoughness"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 256,
+          "bytes": 28417,
+          "channels": "rgb",
+          "mean": [
+            255,
+            151.192,
+            8.471,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 28274,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -0.29,
+          0,
+          -0.1399
+        ],
+        "max": [
+          0.29,
+          3.512,
+          0.5859
+        ]
+      },
+      "size": {
+        "length": 0.7258,
+        "width": 0.5801,
+        "height": 3.512
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": null,
+        "basis": "not determined: no front or rear node names"
+      },
+      "lowestY": 0,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": -0.223
+      }
+    },
+    {
+      "file": "infrastructure/traffic-light-lod2.glb",
+      "category": "infrastructure",
+      "model": "traffic-light",
+      "lod": "lod2",
+      "source": {
+        "bytes": 76208,
+        "sha256": "423cdca5ff589af67ddbfe2f65a0325e26f22f4e17cd7057e96cd7d9f7d31181",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/traffic-light",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_emissive_strength",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 89304,
+        "sha256": "51e1330bf889a107c96f0e6dc123b0445c53e14552607cd8987a41f5c4631ddd",
+        "extensionsUsed": [
+          "KHR_materials_emissive_strength"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 560,
+      "vertices": 705,
+      "meshes": 4,
+      "nodes": 4,
+      "materials": 4,
+      "dequantizedAccessors": 6,
+      "textures": [
+        {
+          "image": 0,
+          "name": "traffic_light_normal_lod2",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 256,
+          "bytes": 20596,
+          "channels": "rgb",
+          "mean": [
+            127.877,
+            127.878,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 21386,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 1,
+          "name": "traffic_light_color_lod2",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 256,
+          "bytes": 31741,
+          "channels": "rgb",
+          "mean": [
+            126.627,
+            120.21,
+            98.619,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 32769,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 2,
+          "name": "traffic_light_orm_lod2",
+          "slots": [
+            "metallicRoughness"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 128,
+          "bytes": 9272,
+          "channels": "rgb",
+          "mean": [
+            255,
+            151.222,
+            8.459,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 10189,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -0.29,
+          0,
+          -0.14
+        ],
+        "max": [
+          0.29,
+          3.512,
+          0.362
+        ]
+      },
+      "size": {
+        "length": 0.5801,
+        "width": 0.502,
+        "height": 3.512
+      },
+      "longAxis": "x",
+      "front": {
+        "direction": null,
+        "basis": "not determined: no front or rear node names"
+      },
+      "lowestY": 0,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": -0.111
+      }
+    },
+    {
+      "file": "infrastructure/traffic-signal-mast-lod1.glb",
+      "category": "infrastructure",
+      "model": "traffic-signal-mast",
+      "lod": "lod1",
+      "source": {
+        "bytes": 485228,
+        "sha256": "e16f3fa96a5b1340fe929ca5c30d9c6a25d85b145fd60998b1e736c325d92427",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/traffic-signal-mast",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_emissive_strength",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 614784,
+        "sha256": "a1f6533143b3804b8311bc5a0e8435925b8791f8114f4275284657a66e3bfa0b",
+        "extensionsUsed": [
+          "KHR_materials_emissive_strength"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 3225,
+      "vertices": 3392,
+      "meshes": 7,
+      "nodes": 7,
+      "materials": 4,
+      "dequantizedAccessors": 8,
+      "textures": [
+        {
+          "image": 0,
+          "name": "lamp_amber_emit",
+          "slots": [
+            "emissive"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 19691,
+          "channels": "rgb",
+          "mean": [
+            133.257,
+            87.492,
+            0,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 18746,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 1,
+          "name": "lamp_amber_base",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 21562,
+          "channels": "rgb",
+          "mean": [
+            75.117,
+            57.86,
+            42.721,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 17530,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 2,
+          "name": "lamp_green_emit",
+          "slots": [
+            "emissive"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 22805,
+          "channels": "rgb",
+          "mean": [
+            26.988,
+            133.215,
+            101.359,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 20146,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 3,
+          "name": "lamp_green_base",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 21359,
+          "channels": "rgb",
+          "mean": [
+            43.351,
+            75.102,
+            64.095,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 16746,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 4,
+          "name": "lamp_red_emit",
+          "slots": [
+            "emissive"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 20269,
+          "channels": "rgb",
+          "mean": [
+            133.249,
+            12.207,
+            2.18,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 16891,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 5,
+          "name": "lamp_red_base",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 20042,
+          "channels": "rgb",
+          "mean": [
+            75.127,
+            41.992,
+            42.711,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 17102,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 6,
+          "name": "traffic_signal_mast_normal_lod1",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 512,
+          "bytes": 121609,
+          "channels": "rgb",
+          "mean": [
+            127.761,
+            127.775,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 134478,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 7,
+          "name": "traffic_signal_mast_color_lod1",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 512,
+          "bytes": 199961,
+          "channels": "rgb",
+          "mean": [
+            73.688,
+            74.343,
+            68.209,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 166477,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 8,
+          "name": "traffic_signal_mast_orm_lod1",
+          "slots": [
+            "metallicRoughness"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 256,
+          "bytes": 43697,
+          "channels": "rgb",
+          "mean": [
+            255,
+            145.621,
+            3.107,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 38446,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -0.42,
+          -0.12,
+          -0.4201
+        ],
+        "max": [
+          6.0022,
+          7.08,
+          0.4201
+        ]
+      },
+      "size": {
+        "length": 6.4221,
+        "width": 0.8403,
+        "height": 7.2
+      },
+      "longAxis": "x",
+      "front": {
+        "direction": null,
+        "basis": "not determined: no front or rear node names"
+      },
+      "lowestY": -0.12,
+      "originFromBoxCentre": {
+        "x": -2.7911,
+        "z": 0
+      }
+    },
+    {
+      "file": "infrastructure/traffic-signal-mast-lod2.glb",
+      "category": "infrastructure",
+      "model": "traffic-signal-mast",
+      "lod": "lod2",
+      "source": {
+        "bytes": 227188,
+        "sha256": "18dd751d007f29e577ace71a77146e739d1c220a3f3341cdfdfb375b5f2460b9",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/traffic-signal-mast",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_emissive_strength",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 274888,
+        "sha256": "bacdfb71685ff300303193a11888e91339c70b5a63b9d457379a24785f860a14",
+        "extensionsUsed": [
+          "KHR_materials_emissive_strength"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 826,
+      "vertices": 1025,
+      "meshes": 7,
+      "nodes": 7,
+      "materials": 4,
+      "dequantizedAccessors": 6,
+      "textures": [
+        {
+          "image": 0,
+          "name": "lamp_amber_emit",
+          "slots": [
+            "emissive"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 19691,
+          "channels": "rgb",
+          "mean": [
+            133.257,
+            87.492,
+            0,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 18746,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 1,
+          "name": "lamp_amber_base",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 21562,
+          "channels": "rgb",
+          "mean": [
+            75.117,
+            57.86,
+            42.721,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 17530,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 2,
+          "name": "lamp_green_emit",
+          "slots": [
+            "emissive"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 22805,
+          "channels": "rgb",
+          "mean": [
+            26.988,
+            133.215,
+            101.359,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 20146,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 3,
+          "name": "lamp_green_base",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 21359,
+          "channels": "rgb",
+          "mean": [
+            43.351,
+            75.102,
+            64.095,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 16746,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 4,
+          "name": "lamp_red_emit",
+          "slots": [
+            "emissive"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 20269,
+          "channels": "rgb",
+          "mean": [
+            133.249,
+            12.207,
+            2.18,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 16891,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 5,
+          "name": "lamp_red_base",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 20042,
+          "channels": "rgb",
+          "mean": [
+            75.127,
+            41.992,
+            42.711,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 17102,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 6,
+          "name": "traffic_signal_mast_normal_lod2",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 256,
+          "bytes": 34935,
+          "channels": "rgb",
+          "mean": [
+            127.754,
+            127.769,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 37235,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 7,
+          "name": "traffic_signal_mast_color_lod2",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 256,
+          "bytes": 64603,
+          "channels": "rgb",
+          "mean": [
+            73.668,
+            74.329,
+            68.198,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 53524,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 8,
+          "name": "traffic_signal_mast_orm_lod2",
+          "slots": [
+            "metallicRoughness"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 128,
+          "bytes": 13416,
+          "channels": "rgb",
+          "mean": [
+            255,
+            145.65,
+            3.1,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 13953,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -0.3996,
+          -0.12,
+          -0.4201
+        ],
+        "max": [
+          6.0023,
+          7.08,
+          0.4201
+        ]
+      },
+      "size": {
+        "length": 6.4019,
+        "width": 0.8403,
+        "height": 7.2
+      },
+      "longAxis": "x",
+      "front": {
+        "direction": null,
+        "basis": "not determined: no front or rear node names"
+      },
+      "lowestY": -0.12,
+      "originFromBoxCentre": {
+        "x": -2.8013,
+        "z": 0
+      }
+    },
+    {
+      "file": "rail/covered-freight-wagon-lod1.glb",
+      "category": "rail",
+      "model": "covered-freight-wagon",
+      "lod": "lod1",
+      "source": {
+        "bytes": 970532,
+        "sha256": "5806312c403942759b6647eb5925c3102b68a9b87993307221fd5cc14c92b61b",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/covered-freight-wagon",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 1815428,
+        "sha256": "a6de1acbbb80b5d8970b9c58752924455b9a353b583d71abc9e1c9933a0ff5d3",
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "triangles": 14032,
+      "vertices": 23292,
+      "meshes": 11,
+      "nodes": 22,
+      "materials": 1,
+      "dequantizedAccessors": 33,
+      "textures": [
+        {
+          "image": 0,
+          "name": "nrm1",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 237106,
+          "channels": "rgb",
+          "mean": [
+            127.984,
+            127.958,
+            254.995,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 297843,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 1,
+          "name": "col1",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 535192,
+          "channels": "rgb",
+          "mean": [
+            28.845,
+            24.217,
+            20.685,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 208639,
+            "encoding": "ETC1S",
+            "supercompression": "BasisLZ",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 2,
+          "name": "rough1",
+          "slots": [
+            "metallicRoughness"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 202242,
+          "channels": "rgb",
+          "mean": [
+            255,
+            99.72,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 189452,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.6548,
+          0.6058,
+          -8.2501
+        ],
+        "max": [
+          1.6548,
+          4.7877,
+          8.2501
+        ]
+      },
+      "size": {
+        "length": 16.5002,
+        "width": 3.3095,
+        "height": 4.1819
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": null,
+        "basis": "not determined: no front or rear node names"
+      },
+      "lowestY": 0.6058,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": 0
+      }
+    },
+    {
+      "file": "rail/covered-freight-wagon-lod2.glb",
+      "category": "rail",
+      "model": "covered-freight-wagon",
+      "lod": "lod2",
+      "source": {
+        "bytes": 175804,
+        "sha256": "8ae72f33fef3e7c8e681764ceac4e5a6ab8d69f25f69b72aa950caaf02a84782",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/covered-freight-wagon",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 312324,
+        "sha256": "de5fd5bfd0c58e9f1fbb30daa166499f628228b5289d0c583c3b552d0ef6f7cf",
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "triangles": 2434,
+      "vertices": 3843,
+      "meshes": 11,
+      "nodes": 22,
+      "materials": 1,
+      "dequantizedAccessors": 33,
+      "textures": [
+        {
+          "image": 0,
+          "name": "low_color",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 122799,
+          "channels": "rgb",
+          "mean": [
+            59.254,
+            52.524,
+            47.401,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 63473,
+            "encoding": "ETC1S",
+            "supercompression": "BasisLZ",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 1,
+          "name": "low_rough",
+          "slots": [
+            "metallicRoughness"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 41215,
+          "channels": "rgb",
+          "mean": [
+            255,
+            129.624,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 48714,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.6548,
+          0.6046,
+          -8.2513
+        ],
+        "max": [
+          1.6548,
+          4.7612,
+          8.2515
+        ]
+      },
+      "size": {
+        "length": 16.5028,
+        "width": 3.3096,
+        "height": 4.1566
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": null,
+        "basis": "not determined: no front or rear node names"
+      },
+      "lowestY": 0.6046,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": -0.0001
+      }
+    },
+    {
+      "file": "rail/diesel-locomotive-lod1.glb",
+      "category": "rail",
+      "model": "diesel-locomotive",
+      "lod": "lod1",
+      "source": {
+        "bytes": 1076932,
+        "sha256": "a9012bb956c067a753fd912e80d5d155cbf4af4701ca5d429c48a47f03cd683b",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/diesel-locomotive",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 2081560,
+        "sha256": "d0f99c2741eb122cac61921fe8991e54eb6087494ad7386329f67381dfe35aa2",
+        "extensionsUsed": [
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 21272,
+      "vertices": 32710,
+      "meshes": 19,
+      "nodes": 25,
+      "materials": 7,
+      "dequantizedAccessors": 49,
+      "textures": [
+        {
+          "image": 0,
+          "name": "nrm1",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 250194,
+          "channels": "rgb",
+          "mean": [
+            128.029,
+            127.984,
+            254.995,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 318044,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 1,
+          "name": "col1",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 461377,
+          "channels": "rgb",
+          "mean": [
+            21.524,
+            21.284,
+            15.56,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 200585,
+            "encoding": "ETC1S",
+            "supercompression": "BasisLZ",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 2,
+          "name": "rough1",
+          "slots": [
+            "metallicRoughness"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 185871,
+          "channels": "rgb",
+          "mean": [
+            255,
+            80.251,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 180072,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.6871,
+          0.6054,
+          -9.9501
+        ],
+        "max": [
+          1.6871,
+          5.2662,
+          9.9501
+        ]
+      },
+      "size": {
+        "length": 19.9001,
+        "width": 3.3743,
+        "height": 4.6609
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": 0.6054,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": 0
+      }
+    },
+    {
+      "file": "rail/diesel-locomotive-lod2.glb",
+      "category": "rail",
+      "model": "diesel-locomotive",
+      "lod": "lod2",
+      "source": {
+        "bytes": 220552,
+        "sha256": "bb78888dfb3506b51eaafadd2b08cc58acd8694bd46af8349e39e92ccdde79c0",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/diesel-locomotive",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 445124,
+        "sha256": "d4fb4e28d658c443fcfa81261ef09bf6e42e1b4bb55548c67ad799db442a23fb",
+        "extensionsUsed": [
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 4682,
+      "vertices": 7313,
+      "meshes": 16,
+      "nodes": 25,
+      "materials": 4,
+      "dequantizedAccessors": 41,
+      "textures": [
+        {
+          "image": 0,
+          "name": "low_color",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 129228,
+          "channels": "rgb",
+          "mean": [
+            50.059,
+            52.703,
+            45.531,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 65661,
+            "encoding": "ETC1S",
+            "supercompression": "BasisLZ",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 1,
+          "name": "low_rough",
+          "slots": [
+            "metallicRoughness"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 43671,
+          "channels": "rgb",
+          "mean": [
+            255,
+            124.769,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 50069,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.5804,
+          0.6182,
+          -9.9509
+        ],
+        "max": [
+          1.5804,
+          4.8155,
+          9.9509
+        ]
+      },
+      "size": {
+        "length": 19.9019,
+        "width": 3.1608,
+        "height": 4.1972
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": 0.6182,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": 0
+      }
+    },
+    {
+      "file": "rail/rail-tank-wagon-lod1.glb",
+      "category": "rail",
+      "model": "rail-tank-wagon",
+      "lod": "lod1",
+      "source": {
+        "bytes": 897148,
+        "sha256": "e4e324aea69a205d90488132a36e81f5acdcf1b8f7ed7d99c62d089a0a243d8b",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/rail-tank-wagon",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 1589664,
+        "sha256": "3ec0e3bf082536f946a5926d67144dd20bb251f20b7b28903b2383e231632738",
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "triangles": 11464,
+      "vertices": 16835,
+      "meshes": 7,
+      "nodes": 14,
+      "materials": 1,
+      "dequantizedAccessors": 21,
+      "textures": [
+        {
+          "image": 0,
+          "name": "nrm1",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 237106,
+          "channels": "rgb",
+          "mean": [
+            127.984,
+            127.958,
+            254.995,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 297843,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 1,
+          "name": "col1",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 535192,
+          "channels": "rgb",
+          "mean": [
+            28.845,
+            24.217,
+            20.685,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 208639,
+            "encoding": "ETC1S",
+            "supercompression": "BasisLZ",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 2,
+          "name": "rough1",
+          "slots": [
+            "metallicRoughness"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 202242,
+          "channels": "rgb",
+          "mean": [
+            255,
+            99.72,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 189452,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.5341,
+          0.6058,
+          -6.3501
+        ],
+        "max": [
+          1.5341,
+          5.5883,
+          6.3501
+        ]
+      },
+      "size": {
+        "length": 12.7002,
+        "width": 3.0682,
+        "height": 4.9825
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": null,
+        "basis": "not determined: no front or rear node names"
+      },
+      "lowestY": 0.6058,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": 0
+      }
+    },
+    {
+      "file": "rail/rail-tank-wagon-lod2.glb",
+      "category": "rail",
+      "model": "rail-tank-wagon",
+      "lod": "lod2",
+      "source": {
+        "bytes": 169380,
+        "sha256": "b200d5397b4f785ac85ffebd768ad144909fa352ccdc60eee4963ff23f654a47",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/rail-tank-wagon",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 307072,
+        "sha256": "50b41135c8712f663a8045986624072b56554aaa615d77aa18a3e4502e0da9a7",
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "triangles": 2442,
+      "vertices": 3781,
+      "meshes": 7,
+      "nodes": 14,
+      "materials": 1,
+      "dequantizedAccessors": 21,
+      "textures": [
+        {
+          "image": 0,
+          "name": "low_color",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 122799,
+          "channels": "rgb",
+          "mean": [
+            59.254,
+            52.524,
+            47.401,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 63473,
+            "encoding": "ETC1S",
+            "supercompression": "BasisLZ",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 1,
+          "name": "low_rough",
+          "slots": [
+            "metallicRoughness"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 41215,
+          "channels": "rgb",
+          "mean": [
+            255,
+            129.624,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 48714,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.4388,
+          0.6044,
+          -6.3519
+        ],
+        "max": [
+          1.43,
+          5.5827,
+          6.3509
+        ]
+      },
+      "size": {
+        "length": 12.7028,
+        "width": 2.8688,
+        "height": 4.9782
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": null,
+        "basis": "not determined: no front or rear node names"
+      },
+      "lowestY": 0.6044,
+      "originFromBoxCentre": {
+        "x": 0.0044,
+        "z": 0.0005
+      }
+    },
+    {
+      "file": "road/city-bus-lod1.glb",
+      "category": "road",
+      "model": "city-bus",
+      "lod": "lod1",
+      "source": {
+        "bytes": 251012,
+        "sha256": "b77c1ef7774139f916c35126565b2e91e8d99553b0090bdf01079bf9ed844bae",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/city-bus",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 454968,
+        "sha256": "5ce0e947222d83b9c0d4f8a68c7889a10affec645f8f7dbbc41728bdd2d1a70b",
+        "extensionsUsed": [
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 11435,
+      "vertices": 11162,
+      "meshes": 44,
+      "nodes": 21,
+      "materials": 24,
+      "dequantizedAccessors": 92,
+      "textures": [
+        {
+          "image": 0,
+          "name": "body_ao",
+          "slots": [
+            "occlusion"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 47838,
+          "channels": "grey",
+          "mean": [
+            160.371,
+            160.371,
+            160.371,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 85176,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 1,
+          "name": "tire_normal",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 1024,
+          "bytes": 11244,
+          "channels": "rgb",
+          "mean": [
+            128.259,
+            127.734,
+            249.349,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 12200,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.4,
+          0.0011,
+          -6
+        ],
+        "max": [
+          1.4,
+          3.1001,
+          6.4
+        ]
+      },
+      "size": {
+        "length": 12.4,
+        "width": 2.8,
+        "height": 3.099
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": 0.0011,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": -0.2
+      }
+    },
+    {
+      "file": "road/city-bus-lod2.glb",
+      "category": "road",
+      "model": "city-bus",
+      "lod": "lod2",
+      "source": {
+        "bytes": 95636,
+        "sha256": "39a41f717064f7f98f7d06572ccde86bd83e349373057e88b8c80968690a827a",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/city-bus",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 174280,
+        "sha256": "8e40fa35c27054f9d0b14475bdd05b740238c83ac2902d0cb1d10e375b1e7b36",
+        "extensionsUsed": [
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 4036,
+      "vertices": 4679,
+      "meshes": 41,
+      "nodes": 21,
+      "materials": 19,
+      "dequantizedAccessors": 77,
+      "textures": [
+        {
+          "image": 0,
+          "name": "tire_normal",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 1024,
+          "bytes": 11244,
+          "channels": "rgb",
+          "mean": [
+            128.259,
+            127.734,
+            249.349,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 12188,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.4,
+          0.0011,
+          -6
+        ],
+        "max": [
+          1.4,
+          3.1001,
+          6.4
+        ]
+      },
+      "size": {
+        "length": 12.4,
+        "width": 2.8,
+        "height": 3.099
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": 0.0011,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": -0.2
+      }
+    },
+    {
+      "file": "road/cruiser-motorcycle-lod1.glb",
+      "category": "road",
+      "model": "cruiser-motorcycle",
+      "lod": "lod1",
+      "source": {
+        "bytes": 1200452,
+        "sha256": "019fa9cc87bd77b76b578cd0f588742e40ff06f0ae77a07b4cfc1350eb02dd8a",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/cruiser-motorcycle",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_emissive_strength",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 2145932,
+        "sha256": "7ee381e91fa1ae6ee10117672d933d924c5f857fd2506ca0723295cfdaa49cdf",
+        "extensionsUsed": [
+          "KHR_materials_emissive_strength"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 23156,
+      "vertices": 30590,
+      "meshes": 19,
+      "nodes": 14,
+      "materials": 9,
+      "dequantizedAccessors": 43,
+      "textures": [
+        {
+          "image": 0,
+          "name": "nrm1",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 432881,
+          "channels": "rgb",
+          "mean": [
+            127.922,
+            127.93,
+            254.974,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 472732,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 1,
+          "name": "col1",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 446763,
+          "channels": "rgb",
+          "mean": [
+            14.148,
+            14.731,
+            13.828,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 190470,
+            "encoding": "ETC1S",
+            "supercompression": "BasisLZ",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 2,
+          "name": "rough1",
+          "slots": [
+            "metallicRoughness"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 208138,
+          "channels": "rgb",
+          "mean": [
+            255,
+            75.634,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 187519,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -0.4542,
+          -0.001,
+          -1.2135
+        ],
+        "max": [
+          0.4542,
+          1.3041,
+          1.2003
+        ]
+      },
+      "size": {
+        "length": 2.4139,
+        "width": 0.9085,
+        "height": 1.3051
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": -0.001,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": 0.0066
+      }
+    },
+    {
+      "file": "road/cruiser-motorcycle-lod2.glb",
+      "category": "road",
+      "model": "cruiser-motorcycle",
+      "lod": "lod2",
+      "source": {
+        "bytes": 241908,
+        "sha256": "e9920dd16fc061077b3d5644603f4c48e4b2f590031488a44ab2f61a45b15ba5",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/cruiser-motorcycle",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_emissive_strength",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 510452,
+        "sha256": "70c728cca2b3260161b8fc4f4aec25f62ba7b5cb271acf313feac5389385c4c0",
+        "extensionsUsed": [
+          "KHR_materials_emissive_strength"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 6924,
+      "vertices": 9098,
+      "meshes": 19,
+      "nodes": 14,
+      "materials": 9,
+      "dequantizedAccessors": 43,
+      "textures": [
+        {
+          "image": 0,
+          "name": "low_color",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 138030,
+          "channels": "rgb",
+          "mean": [
+            54.942,
+            58.028,
+            53.997,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 68258,
+            "encoding": "ETC1S",
+            "supercompression": "BasisLZ",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 1,
+          "name": "low_rough",
+          "slots": [
+            "metallicRoughness"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 46847,
+          "channels": "rgb",
+          "mean": [
+            255,
+            120.888,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 53945,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -0.45,
+          0.001,
+          -1.2135
+        ],
+        "max": [
+          0.45,
+          1.2978,
+          1.196
+        ]
+      },
+      "size": {
+        "length": 2.4095,
+        "width": 0.9,
+        "height": 1.2968
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": 0.001,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": 0.0088
+      }
+    },
+    {
+      "file": "road/delivery-van-lod1.glb",
+      "category": "road",
+      "model": "delivery-van",
+      "lod": "lod1",
+      "source": {
+        "bytes": 196028,
+        "sha256": "5629d3762a3c91f007bcc592ee362e1ec77788714777a59449748aa0e73327b0",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/delivery-van",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 393056,
+        "sha256": "f5ef8d159d771964736891a3da96cf71260c98820c4d471de4e78f2b96a657cc",
+        "extensionsUsed": [
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 12034,
+      "vertices": 10268,
+      "meshes": 39,
+      "nodes": 22,
+      "materials": 19,
+      "dequantizedAccessors": 69,
+      "textures": [
+        {
+          "image": 0,
+          "name": "body_ao",
+          "slots": [
+            "occlusion"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 48889,
+          "channels": "rgb",
+          "mean": [
+            190.025,
+            190.025,
+            190.025,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 55838,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 1,
+          "name": "tire_normal",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 1024,
+          "bytes": 11401,
+          "channels": "rgb",
+          "mean": [
+            128.259,
+            127.748,
+            248.79,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 12363,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.2275,
+          0.0008,
+          -2.975
+        ],
+        "max": [
+          1.2275,
+          2.5498,
+          2.975
+        ]
+      },
+      "size": {
+        "length": 5.95,
+        "width": 2.455,
+        "height": 2.549
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": 0.0008,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": 0
+      }
+    },
+    {
+      "file": "road/delivery-van-lod2.glb",
+      "category": "road",
+      "model": "delivery-van",
+      "lod": "lod2",
+      "source": {
+        "bytes": 66908,
+        "sha256": "4c6d165e7ed863c8aabba89af2b8e38ac4ec9f0529e4ee0c362161e6bc6c7d79",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/delivery-van",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 113920,
+        "sha256": "33e45e4ac2c89d39ec740d70f6cd473f45317b973187605d7c68476b0ccc6fc8",
+        "extensionsUsed": [
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 3253,
+      "vertices": 3353,
+      "meshes": 32,
+      "nodes": 18,
+      "materials": 14,
+      "dequantizedAccessors": 51,
+      "textures": [
+        {
+          "image": 0,
+          "name": "tire_normal",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 1024,
+          "bytes": 11401,
+          "channels": "rgb",
+          "mean": [
+            128.259,
+            127.748,
+            248.79,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 12351,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.2275,
+          0.0008,
+          -2.975
+        ],
+        "max": [
+          1.2275,
+          2.5477,
+          2.975
+        ]
+      },
+      "size": {
+        "length": 5.95,
+        "width": 2.455,
+        "height": 2.5468
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": 0.0008,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": 0
+      }
+    },
+    {
+      "file": "road/dump-truck-lod1.glb",
+      "category": "road",
+      "model": "dump-truck",
+      "lod": "lod1",
+      "source": {
+        "bytes": 967812,
+        "sha256": "2b418336ae79595bc01171869788c94d56776bd9f50743bdb025c1f7ef6b2b07",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/dump-truck",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 1571976,
+        "sha256": "deda12b8b4ec6677069ece553ff69234650da2c3898f272eb5391192922b9092",
+        "extensionsUsed": [
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 29460,
+      "vertices": 33007,
+      "meshes": 42,
+      "nodes": 43,
+      "materials": 11,
+      "dequantizedAccessors": 68,
+      "textures": [
+        {
+          "image": 0,
+          "name": "nrm1",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 306782,
+          "channels": "rgb",
+          "mean": [
+            127.953,
+            127.968,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 348762,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 1,
+          "name": "col1",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 395379,
+          "channels": "rgb",
+          "mean": [
+            61.679,
+            48.241,
+            18.742,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 202784,
+            "encoding": "ETC1S",
+            "supercompression": "BasisLZ",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 2,
+          "name": "rough1",
+          "slots": [
+            "metallicRoughness"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 186393,
+          "channels": "rgb",
+          "mean": [
+            255,
+            105.262,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 181521,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 3,
+          "name": "tyre_color",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 128,
+          "bytes": 39265,
+          "channels": "rgb",
+          "mean": [
+            11.672,
+            9.138,
+            5.324,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 20099,
+            "encoding": "ETC1S",
+            "supercompression": "BasisLZ",
+            "transfer": "sRGB"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.53,
+          -0.03,
+          -4.5097
+        ],
+        "max": [
+          1.7099,
+          3.6,
+          4.84
+        ]
+      },
+      "size": {
+        "length": 9.3497,
+        "width": 3.2399,
+        "height": 3.63
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": -0.03,
+      "originFromBoxCentre": {
+        "x": -0.09,
+        "z": -0.1651
+      }
+    },
+    {
+      "file": "road/dump-truck-lod2.glb",
+      "category": "road",
+      "model": "dump-truck",
+      "lod": "lod2",
+      "source": {
+        "bytes": 223648,
+        "sha256": "6594e45ce13c0a3240171ed05be2274014ebe4900615087aed1457920633bc35",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/dump-truck",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 435484,
+        "sha256": "30cce219d32a44e5e8979e7724652c79489a64bcdb22567ce4d9395f9250487b",
+        "extensionsUsed": [
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 6286,
+      "vertices": 7974,
+      "meshes": 34,
+      "nodes": 43,
+      "materials": 9,
+      "dequantizedAccessors": 59,
+      "textures": [
+        {
+          "image": 0,
+          "name": "low_color",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 124206,
+          "channels": "rgb",
+          "mean": [
+            114.29,
+            90.732,
+            38.235,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 63765,
+            "encoding": "ETC1S",
+            "supercompression": "BasisLZ",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 1,
+          "name": "low_rough",
+          "slots": [
+            "metallicRoughness"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 42407,
+          "channels": "rgb",
+          "mean": [
+            255,
+            116.042,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 48644,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 2,
+          "name": "tyre_color",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 128,
+          "bytes": 39265,
+          "channels": "rgb",
+          "mean": [
+            11.672,
+            9.138,
+            5.324,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 20099,
+            "encoding": "ETC1S",
+            "supercompression": "BasisLZ",
+            "transfer": "sRGB"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.53,
+          0.01,
+          -4.5097
+        ],
+        "max": [
+          1.71,
+          3.6,
+          4.84
+        ]
+      },
+      "size": {
+        "length": 9.3497,
+        "width": 3.24,
+        "height": 3.59
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": 0.01,
+      "originFromBoxCentre": {
+        "x": -0.09,
+        "z": -0.1651
+      }
+    },
+    {
+      "file": "road/family-sedan-lod1.glb",
+      "category": "road",
+      "model": "family-sedan",
+      "lod": "lod1",
+      "source": {
+        "bytes": 1006584,
+        "sha256": "888340c9d14c2076639f40a339c4fe10913bd6afa5897538cdb6f6d58c314681",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/family-sedan",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_ior",
+          "KHR_materials_transmission",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 2001680,
+        "sha256": "9d7aeab46f585f3c863a7ae6651af83fcd884cc514350dc5cd5a915386006acb",
+        "extensionsUsed": [
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_ior",
+          "KHR_materials_transmission"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 60300,
+      "vertices": 49832,
+      "meshes": 129,
+      "nodes": 73,
+      "materials": 33,
+      "dequantizedAccessors": 247,
+      "textures": [
+        {
+          "image": 0,
+          "name": "body_ao",
+          "slots": [
+            "occlusion"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 317306,
+          "channels": "rgb",
+          "mean": [
+            152.875,
+            152.875,
+            152.875,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 319718,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 1,
+          "name": "body_paint",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 136483,
+          "channels": "rgb",
+          "mean": [
+            20.57,
+            25.341,
+            33.262,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 159797,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 2,
+          "name": "tire_normal",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 1024,
+          "bytes": 11442,
+          "channels": "rgb",
+          "mean": [
+            128.27,
+            127.75,
+            248.69,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 12259,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.05,
+          0,
+          -2.4869
+        ],
+        "max": [
+          1.05,
+          1.445,
+          2.4191
+        ]
+      },
+      "size": {
+        "length": 4.906,
+        "width": 2.1,
+        "height": 1.445
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": 0,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": 0.0339
+      }
+    },
+    {
+      "file": "road/family-sedan-lod2.glb",
+      "category": "road",
+      "model": "family-sedan",
+      "lod": "lod2",
+      "source": {
+        "bytes": 122748,
+        "sha256": "5bc150a22f9363ab1551c773282bd5da286cad2534304e2b24f12fbbca1e9d38",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/family-sedan",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 215940,
+        "sha256": "c3a76dde19cb1a61f408f7ee5e463723d1de43688effef439406e64e132764aa",
+        "extensionsUsed": [
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 5632,
+      "vertices": 6703,
+      "meshes": 62,
+      "nodes": 37,
+      "materials": 16,
+      "dequantizedAccessors": 112,
+      "textures": [
+        {
+          "image": 0,
+          "name": "tire_normal",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 1024,
+          "bytes": 11442,
+          "channels": "rgb",
+          "mean": [
+            128.27,
+            127.75,
+            248.69,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 12247,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.05,
+          0.0006,
+          -2.4869
+        ],
+        "max": [
+          1.05,
+          1.4449,
+          2.425
+        ]
+      },
+      "size": {
+        "length": 4.9119,
+        "width": 2.1,
+        "height": 1.4443
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": 0.0006,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": 0.0309
+      }
+    },
+    {
+      "file": "road/hatchback-lod1.glb",
+      "category": "road",
+      "model": "hatchback",
+      "lod": "lod1",
+      "source": {
+        "bytes": 217424,
+        "sha256": "51816627382232b5d7f0582e2aaff6c5f63c482bd6c859e05022fa129ebdfce0",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/hatchback",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 385240,
+        "sha256": "920a801bd7a014561d14724bb647bc7a2b348783477a92e950d730cc86b4bf37",
+        "extensionsUsed": [
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 10512,
+      "vertices": 9291,
+      "meshes": 40,
+      "nodes": 22,
+      "materials": 18,
+      "dequantizedAccessors": 71,
+      "textures": [
+        {
+          "image": 0,
+          "name": "body_ao",
+          "slots": [
+            "occlusion"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 74455,
+          "channels": "rgb",
+          "mean": [
+            154.032,
+            154.032,
+            154.032,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 83685,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 1,
+          "name": "tire_normal",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 1024,
+          "bytes": 11357,
+          "channels": "rgb",
+          "mean": [
+            128.274,
+            127.762,
+            248.57,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 12266,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.015,
+          0.0006,
+          -2.05
+        ],
+        "max": [
+          1.015,
+          1.465,
+          2.05
+        ]
+      },
+      "size": {
+        "length": 4.1,
+        "width": 2.03,
+        "height": 1.4643
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": 0.0006,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": 0
+      }
+    },
+    {
+      "file": "road/hatchback-lod2.glb",
+      "category": "road",
+      "model": "hatchback",
+      "lod": "lod2",
+      "source": {
+        "bytes": 77432,
+        "sha256": "a313acc6600f7b0085875695ee477c39bbf8fa78c9c2d5127759a5ffc3252600",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/hatchback",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 137824,
+        "sha256": "1401ff07529d6f52367ea6fee24d06ccaaed66981c887fc7803df97bfc8c19fe",
+        "extensionsUsed": [
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 4086,
+      "vertices": 4517,
+      "meshes": 35,
+      "nodes": 18,
+      "materials": 14,
+      "dequantizedAccessors": 58,
+      "textures": [
+        {
+          "image": 0,
+          "name": "tire_normal",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 1024,
+          "bytes": 11357,
+          "channels": "rgb",
+          "mean": [
+            128.274,
+            127.762,
+            248.57,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 12254,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.015,
+          0.0006,
+          -2.05
+        ],
+        "max": [
+          1.015,
+          1.465,
+          2.05
+        ]
+      },
+      "size": {
+        "length": 4.1,
+        "width": 2.03,
+        "height": 1.4643
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": 0.0006,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": 0
+      }
+    },
+    {
+      "file": "road/pickup-truck-lod1.glb",
+      "category": "road",
+      "model": "pickup-truck",
+      "lod": "lod1",
+      "source": {
+        "bytes": 335284,
+        "sha256": "d3d4a6692263e82a3a05beb10bde995849a488d8e14502a033567c493d912fb5",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/pickup-truck",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 504152,
+        "sha256": "af49ad27728c949757092a6eb621a2b3907cf885c385fd909b597cfcf5e884be",
+        "extensionsUsed": [
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 11702,
+      "vertices": 10260,
+      "meshes": 46,
+      "nodes": 26,
+      "materials": 25,
+      "dequantizedAccessors": 84,
+      "textures": [
+        {
+          "image": 0,
+          "name": "bed_ao",
+          "slots": [
+            "occlusion"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 30007,
+          "channels": "grey",
+          "mean": [
+            116.581,
+            116.581,
+            116.581,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 51451,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 1,
+          "name": "body_ao",
+          "slots": [
+            "occlusion"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 98723,
+          "channels": "rgb",
+          "mean": [
+            141.555,
+            141.555,
+            141.555,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 102836,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 2,
+          "name": "tire_normal",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 1024,
+          "bytes": 33108,
+          "channels": "rgb",
+          "mean": [
+            128.341,
+            127.859,
+            235.016,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 42413,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.105,
+          0.001,
+          -2.65
+        ],
+        "max": [
+          1.105,
+          1.8199,
+          2.65
+        ]
+      },
+      "size": {
+        "length": 5.3,
+        "width": 2.21,
+        "height": 1.8189
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": 0.001,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": 0
+      }
+    },
+    {
+      "file": "road/pickup-truck-lod2.glb",
+      "category": "road",
+      "model": "pickup-truck",
+      "lod": "lod2",
+      "source": {
+        "bytes": 110628,
+        "sha256": "e7d540525cd730d5f92bd01298277823ae4e67a54cdaf2dffe7597649dc05fe0",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/pickup-truck",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 163676,
+        "sha256": "0cfe4d85f46b93ca0fa04443290de8075b85e2574e4416ea066c8b2f9d50fa63",
+        "extensionsUsed": [
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 3903,
+      "vertices": 4448,
+      "meshes": 40,
+      "nodes": 22,
+      "materials": 18,
+      "dequantizedAccessors": 65,
+      "textures": [
+        {
+          "image": 0,
+          "name": "tire_normal",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 1024,
+          "bytes": 33108,
+          "channels": "rgb",
+          "mean": [
+            128.341,
+            127.859,
+            235.016,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 42401,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.105,
+          0.001,
+          -2.65
+        ],
+        "max": [
+          1.105,
+          1.8159,
+          2.65
+        ]
+      },
+      "size": {
+        "length": 5.3,
+        "width": 2.21,
+        "height": 1.8149
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": 0.001,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": 0
+      }
+    },
+    {
+      "file": "road/school-bus.glb",
+      "category": "road",
+      "model": "school-bus",
+      "lod": null,
+      "source": {
+        "bytes": 593508,
+        "sha256": "b7506e19b0e9f3308153447ea4fcdb45e84338683cd66361ed9c1cf8f8eeb3bc",
+        "creator": "Innerscene",
+        "licence": "CC0 1.0",
+        "page": "https://www.innerscene.com/tools/library/3d-parts/school-bus-conventional-generic-plain-yellow-37312b25",
+        "copyright": "Authored by Innerscene Corp (innerscene.com). Public domain: dedicated under CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/. Free to use, modify and redistribute for any purpose, with no credit required.",
+        "generator": "Khronos glTF Blender I/O v5.2.41",
+        "extensionsUsed": [
+          "KHR_materials_specular"
+        ],
+        "extensionsRequired": []
+      },
+      "output": {
+        "bytes": 592848,
+        "sha256": "3d6c75842510d3da14ec0fdcd2082dac4839de41d31d9955fcd29c3c2b98924a",
+        "extensionsUsed": [
+          "KHR_materials_specular"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 7540,
+      "vertices": 7528,
+      "meshes": 11,
+      "nodes": 12,
+      "materials": 8,
+      "dequantizedAccessors": 0,
+      "textures": [
+        {
+          "image": 0,
+          "name": "5a145fbedb0efea2",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 2048,
+          "height": 2048,
+          "bytes": 36834,
+          "channels": "rgb",
+          "mean": [
+            25.571,
+            25.571,
+            27.571,
+            255
+          ],
+          "source": {
+            "mimeType": "image/png",
+            "bytes": 36834
+          }
+        },
+        {
+          "image": 1,
+          "name": "003ca08975a156e4",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 2048,
+          "height": 2048,
+          "bytes": 36837,
+          "channels": "rgb",
+          "mean": [
+            239.571,
+            179.571,
+            19.571,
+            255
+          ],
+          "source": {
+            "mimeType": "image/png",
+            "bytes": 36837
+          }
+        },
+        {
+          "image": 2,
+          "name": "d67d2b7de1ddc000",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 2048,
+          "height": 2048,
+          "bytes": 36837,
+          "channels": "rgb",
+          "mean": [
+            59.571,
+            79.571,
+            89.571,
+            255
+          ],
+          "source": {
+            "mimeType": "image/png",
+            "bytes": 36837
+          }
+        },
+        {
+          "image": 3,
+          "name": "482275e151dae4e4",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 2048,
+          "height": 2048,
+          "bytes": 36834,
+          "channels": "rgb",
+          "mean": [
+            239.571,
+            239.571,
+            235.571,
+            255
+          ],
+          "source": {
+            "mimeType": "image/png",
+            "bytes": 36834
+          }
+        },
+        {
+          "image": 4,
+          "name": "37258611325ff426",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 2048,
+          "height": 2048,
+          "bytes": 36835,
+          "channels": "rgb",
+          "mean": [
+            179.571,
+            29.571,
+            29.571,
+            255
+          ],
+          "source": {
+            "mimeType": "image/png",
+            "bytes": 36835
+          }
+        },
+        {
+          "image": 5,
+          "name": "e9001f6ddfa6bf13",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 2048,
+          "height": 2048,
+          "bytes": 36837,
+          "channels": "rgb",
+          "mean": [
+            39.571,
+            49.571,
+            89.571,
+            255
+          ],
+          "source": {
+            "mimeType": "image/png",
+            "bytes": 36837
+          }
+        },
+        {
+          "image": 6,
+          "name": "65b209b821773e17",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 2048,
+          "height": 2048,
+          "bytes": 36834,
+          "channels": "rgb",
+          "mean": [
+            23.571,
+            23.571,
+            25.571,
+            255
+          ],
+          "source": {
+            "mimeType": "image/png",
+            "bytes": 36834
+          }
+        },
+        {
+          "image": 7,
+          "name": "1808585b5f631cdd",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 2048,
+          "height": 2048,
+          "bytes": 36835,
+          "channels": "rgb",
+          "mean": [
+            189.571,
+            191.571,
+            195.571,
+            255
+          ],
+          "source": {
+            "mimeType": "image/png",
+            "bytes": 36835
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -5.6,
+          0,
+          -1.25
+        ],
+        "max": [
+          5.6,
+          3.1,
+          1.25
+        ]
+      },
+      "size": {
+        "length": 11.2,
+        "width": 2.5,
+        "height": 3.1
+      },
+      "longAxis": "x",
+      "front": {
+        "direction": "+x",
+        "basis": "model-sources.json: seen in a rendering of the file; it has no front or rear node names"
+      },
+      "lowestY": 0,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": 0
+      }
+    },
+    {
+      "file": "road/semi-truck-lod1.glb",
+      "category": "road",
+      "model": "semi-truck",
+      "lod": "lod1",
+      "source": {
+        "bytes": 987364,
+        "sha256": "67975fe95f5b1c3960b94bf9a5b534d407f3b6f0b4315af026132cec4838865c",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/semi-truck",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 1705148,
+        "sha256": "ce92bc13262b795fccc21b0e605918ea0a3937e8e76816b2eca0e34257f7d6a7",
+        "extensionsUsed": [
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 38496,
+      "vertices": 37541,
+      "meshes": 56,
+      "nodes": 44,
+      "materials": 11,
+      "dequantizedAccessors": 78,
+      "textures": [
+        {
+          "image": 0,
+          "name": "nrm1",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 252856,
+          "channels": "rgb",
+          "mean": [
+            127.983,
+            127.991,
+            254.999,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 313661,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 1,
+          "name": "col1",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 1024,
+          "height": 1024,
+          "bytes": 381323,
+          "channels": "rgb",
+          "mean": [
+            40.76,
+            41.39,
+            42.652,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 197151,
+            "encoding": "ETC1S",
+            "supercompression": "BasisLZ",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 2,
+          "name": "rough1",
+          "slots": [
+            "metallicRoughness"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 171437,
+          "channels": "rgb",
+          "mean": [
+            255,
+            83.644,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 174194,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 3,
+          "name": "tyre_color",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 128,
+          "bytes": 39265,
+          "channels": "rgb",
+          "mean": [
+            11.672,
+            9.138,
+            5.324,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 20099,
+            "encoding": "ETC1S",
+            "supercompression": "BasisLZ",
+            "transfer": "sRGB"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.6314,
+          -0.01,
+          -9.891
+        ],
+        "max": [
+          1.6314,
+          4.1852,
+          10.131
+        ]
+      },
+      "size": {
+        "length": 20.022,
+        "width": 3.2627,
+        "height": 4.1952
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": -0.01,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": -0.12
+      }
+    },
+    {
+      "file": "road/semi-truck-lod2.glb",
+      "category": "road",
+      "model": "semi-truck",
+      "lod": "lod2",
+      "source": {
+        "bytes": 268288,
+        "sha256": "7886effedc2fda3c1477523c54a39d3e19ed9ab32f22ffeb4f82d918648046aa",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/semi-truck",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 563412,
+        "sha256": "e651e3bc6f3626495c716eb4f0b14b2497e1a63d7d5e35532cf8752adf98637a",
+        "extensionsUsed": [
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 11042,
+      "vertices": 12843,
+      "meshes": 42,
+      "nodes": 44,
+      "materials": 9,
+      "dequantizedAccessors": 65,
+      "textures": [
+        {
+          "image": 0,
+          "name": "low_color",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 121258,
+          "channels": "rgb",
+          "mean": [
+            72.398,
+            75.461,
+            81.473,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 65961,
+            "encoding": "ETC1S",
+            "supercompression": "BasisLZ",
+            "transfer": "sRGB"
+          }
+        },
+        {
+          "image": 1,
+          "name": "low_rough",
+          "slots": [
+            "metallicRoughness"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 42938,
+          "channels": "rgb",
+          "mean": [
+            255,
+            107.75,
+            255,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 50472,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 2,
+          "name": "tyre_color",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 128,
+          "bytes": 39265,
+          "channels": "rgb",
+          "mean": [
+            11.672,
+            9.138,
+            5.324,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 20099,
+            "encoding": "ETC1S",
+            "supercompression": "BasisLZ",
+            "transfer": "sRGB"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.6349,
+          -0.01,
+          -9.891
+        ],
+        "max": [
+          1.6349,
+          4.1852,
+          10.131
+        ]
+      },
+      "size": {
+        "length": 20.022,
+        "width": 3.2699,
+        "height": 4.1952
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": -0.01,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": -0.12
+      }
+    },
+    {
+      "file": "road/suv-lod1.glb",
+      "category": "road",
+      "model": "suv",
+      "lod": "lod1",
+      "source": {
+        "bytes": 223020,
+        "sha256": "25b58b42925eb7b97cfdd6189b364573c6b951d35caed5ed925c7c02979ccbbc",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/suv",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 398312,
+        "sha256": "743f67460113275cdc15d4a3de3d35b155e226d40cbdb7d738eaf9a7a0ae6292",
+        "extensionsUsed": [
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 10902,
+      "vertices": 9122,
+      "meshes": 40,
+      "nodes": 23,
+      "materials": 19,
+      "dequantizedAccessors": 71,
+      "textures": [
+        {
+          "image": 0,
+          "name": "body_ao",
+          "slots": [
+            "occlusion"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 82075,
+          "channels": "rgb",
+          "mean": [
+            157.204,
+            157.204,
+            157.204,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 89693,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        },
+        {
+          "image": 1,
+          "name": "tire_normal",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 1024,
+          "bytes": 11364,
+          "channels": "rgb",
+          "mean": [
+            128.257,
+            127.745,
+            248.804,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 12338,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.07,
+          0.0007,
+          -2.325
+        ],
+        "max": [
+          1.07,
+          1.6996,
+          2.325
+        ]
+      },
+      "size": {
+        "length": 4.65,
+        "width": 2.14,
+        "height": 1.6988
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": 0.0007,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": 0
+      }
+    },
+    {
+      "file": "road/suv-lod2.glb",
+      "category": "road",
+      "model": "suv",
+      "lod": "lod2",
+      "source": {
+        "bytes": 73424,
+        "sha256": "58e1dd78021bd9d10c21980ae447b686d8a79cf9b01a0735bac79a8354b395e4",
+        "creator": "tevy",
+        "licence": "CC0 1.0",
+        "page": "https://tevy.dev/models/suv",
+        "copyright": "CC0 1.0, https://tevy.dev",
+        "generator": "tevy.dev",
+        "extensionsUsed": [
+          "EXT_meshopt_compression",
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ],
+        "extensionsRequired": [
+          "EXT_meshopt_compression",
+          "KHR_mesh_quantization",
+          "KHR_texture_basisu"
+        ]
+      },
+      "output": {
+        "bytes": 125188,
+        "sha256": "69673beee0e64c6763ece6d5dd5b0f5f42c52dfee7bae9db04268b6ce947e959",
+        "extensionsUsed": [
+          "KHR_materials_clearcoat",
+          "KHR_materials_emissive_strength",
+          "KHR_materials_transmission"
+        ],
+        "extensionsRequired": []
+      },
+      "triangles": 3581,
+      "vertices": 3843,
+      "meshes": 35,
+      "nodes": 19,
+      "materials": 14,
+      "dequantizedAccessors": 58,
+      "textures": [
+        {
+          "image": 0,
+          "name": "tire_normal",
+          "slots": [
+            "normal"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 1024,
+          "bytes": 11364,
+          "channels": "rgb",
+          "mean": [
+            128.257,
+            127.745,
+            248.804,
+            255
+          ],
+          "source": {
+            "mimeType": "image/ktx2",
+            "bytes": 12326,
+            "encoding": "UASTC",
+            "supercompression": "Zstandard",
+            "transfer": "linear"
+          }
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.07,
+          0.0007,
+          -2.325
+        ],
+        "max": [
+          1.07,
+          1.6973,
+          2.325
+        ]
+      },
+      "size": {
+        "length": 4.65,
+        "width": 2.14,
+        "height": 1.6966
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": 0.0007,
+      "originFromBoxCentre": {
+        "x": 0,
+        "z": 0
+      }
+    }
+  ]
+}
