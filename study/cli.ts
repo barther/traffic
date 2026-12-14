@@ -77,9 +77,11 @@ Other commands:
                              against the archived December 2026 final.jsonl. A result set is a result
                              directory, a JSON array or JSON-lines file of rows, or a published dataset
   list                       configurations with their row and run counts
-  publish <dir> [--as <id>] [--title <t>] [--compare <file,...>] [--replace] [--allow-dirty]
+  publish <dir> [--as <id>] [--title <t>] [--compare <file,...>] [--replace] [--allow-dirty] [--corrected]
                              promote a complete batch to study/results/published/ (served by the site); its
-                             results.json must still hash to the manifest's resultsSha256. The id 'index' is reserved
+                             results.json must still hash to the manifest's resultsSha256. The id 'index' is reserved.
+                             --corrected: into study/results/corrected/<version>/ instead, the batch's version's
+                             corrected result set (not served; refused for 1.0.0)
 
 Options of the study commands and run --config (all takes them too, except --out, --resume and
 --allow-commit-change):
@@ -376,6 +378,7 @@ async function main(): Promise<number> {
       compareWith: typeof flags.compare === 'string' ? flags.compare.split(',') : [],
       replace: !!flags.replace,
       allowDirty: !!flags['allow-dirty'],
+      corrected: !!flags.corrected,
     });
     console.error(`published -> ${file.replace(REPO_ROOT + '/', '')}`);
     return 0;

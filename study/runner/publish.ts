@@ -9,9 +9,15 @@ import { resolve } from 'node:path';
 import { compareRows, readRows } from '../analysis/compare.ts';
 import { canonical } from './config.ts';
 import { readCheckpointLines, REPO_ROOT, resultsHash, sha256, type CheckpointLine } from './output.ts';
-import { IN_DEVELOPMENT } from '../../src/simulation/version.ts';
+import { IN_DEVELOPMENT, LEGACY_SIMULATION_VERSION } from '../../src/simulation/version.ts';
 
 export const PUBLISHED_DIR = resolve(REPO_ROOT, 'study/results/published');
+
+/**
+ * Corrected result sets: the studies re-run on a later behaviour version, kept apart from the published results (which
+ * stay as published, run on 1.0.0) under study/results/corrected/<version>/. Not served by the site.
+ */
+export const CORRECTED_DIR = resolve(REPO_ROOT, 'study/results/corrected');
 
 /**
  * Dataset ids that would collide with a file publishing writes itself: index.json is the regenerated index, so a
@@ -40,6 +46,12 @@ export interface PublishOptions {
   allowDirty?: boolean;
   /** Directory to publish into (default study/results/published; tests use a temporary one). */
   publishedDir?: string;
+  /**
+   * Publish into the corrected result set of the batch's simulation version, study/results/corrected/<version>/
+   * (under `publishedDir` instead of study/results/corrected when that is given), not study/results/published.
+   * Refused for a batch on the legacy version, whose results are the published ones.
+   */
+  corrected?: boolean;
 }
 
 export interface PublishedDataset {
@@ -144,8 +156,15 @@ function engineOf(type: unknown): { engine: string; note: string } {
 
 export function publish(runDir: string, o: PublishOptions = {}): string {
   const dir = resolve(runDir);
-  const target = resolve(o.publishedDir || PUBLISHED_DIR);
   const manifest = JSON.parse(readFileSync(resolve(dir, 'manifest.json'), 'utf8')) as Record<string, unknown>;
+  const version = manifest.simulationVersion;
+  if (o.corrected && (typeof version !== 'string' || version === LEGACY_SIMULATION_VERSION))
+    throw new Error(
+      `${dir} ran on simulation version ${String(version)}: a corrected result set is for a later version; results of ${LEGACY_SIMULATION_VERSION} are published in study/results/published`,
+    );
+  const target = o.corrected
+    ? resolve(o.publishedDir || CORRECTED_DIR, String(version))
+    : resolve(o.publishedDir || PUBLISHED_DIR);
   if (manifest.status !== 'complete')
     throw new Error(
       `${dir} is not a complete batch (status ${String(manifest.status)}); only executed, complete results can be published`,
@@ -240,12 +259,12 @@ export function publish(runDir: string, o: PublishOptions = {}): string {
     rows,
   };
   writeFileSync(file, JSON.stringify(ds, null, 1) + '\n');
-  writeIndex(target);
+  writeIndex(target, !!o.corrected);
   return file;
 }
 
-/** Rewrites index.json from the published dataset files. */
-export function writeIndex(dir: string = PUBLISHED_DIR): void {
+/** Rewrites index.json from the published dataset files (or a corrected result set's, with its own description). */
+export function writeIndex(dir: string = PUBLISHED_DIR, corrected = false): void {
   const files = readdirSync(dir)
     .filter((f) => f.endsWith('.json') && f !== 'index.json')
     .sort();
@@ -273,8 +292,9 @@ export function writeIndex(dir: string = PUBLISHED_DIR): void {
     resolve(dir, 'index.json'),
     JSON.stringify(
       {
-        description:
-          'Curated study results served by the site (/api/study/*). Each dataset records how it was produced.',
+        description: corrected
+          ? 'Corrected result set: the studies re-run on a later simulation version, kept apart from the published results (study/results/published, simulation version 1.0.0). Not served by the site. Each dataset records how it was produced and its comparison with the published dataset.'
+          : 'Curated study results served by the site (/api/study/*). Each dataset records how it was produced.',
         datasets,
       },
       null,

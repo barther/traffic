@@ -334,6 +334,33 @@ describe('publish provenance', () => {
       ['webster', 'Webster formula (study/analysis/stats.ts)', false, false],
     ]);
   });
+
+  it('--corrected publishes into the corrected result set of the batch version, and refuses a 1.0.0 batch', () => {
+    const dir = join(tmp, 'corrected');
+    cpSync(join(tmp, 'a'), dir, { recursive: true });
+    clean(dir);
+    const pub = join(tmp, 'pub-corrected');
+    expect(manifestOf(dir).simulationVersion).toBe(SIMULATION_VERSION);
+    const file = publish(dir, { publishedDir: pub, corrected: true });
+    expect(file).toBe(join(pub, SIMULATION_VERSION, 'tiny.json'));
+    const ds = JSON.parse(readFileSync(file, 'utf8')) as { provenance: Record<string, unknown> };
+    expect(ds.provenance).toMatchObject({ simulationVersion: SIMULATION_VERSION, allowDirty: false });
+    const index = JSON.parse(readFileSync(join(pub, SIMULATION_VERSION, 'index.json'), 'utf8')) as {
+      description: string;
+      datasets: Record<string, unknown>[];
+    };
+    expect(index.description).toMatch(/^Corrected result set.*Not served by the site/);
+    expect(index.datasets.map((d) => d.id)).toEqual(['tiny']);
+    // Nothing is written beside the version's directory: the published results are not touched.
+    expect(existsSync(join(pub, 'tiny.json'))).toBe(false);
+    // Results of the legacy version are the published ones: a corrected result set of 1.0.0 is refused.
+    editManifest(dir, (m) => (m.simulationVersion = '1.0.0'));
+    for (const allowDirty of [false, true])
+      expect(() =>
+        publish(dir, { publishedDir: join(tmp, 'pub-corrected-legacy'), corrected: true, allowDirty }),
+      ).toThrow(/ran on simulation version 1\.0\.0: a corrected result set is for a later version/);
+    expect(existsSync(join(tmp, 'pub-corrected-legacy'))).toBe(false);
+  });
 });
 
 describe('publish refuses rows that are not the batch output, and reserved ids', () => {

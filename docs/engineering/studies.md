@@ -56,6 +56,7 @@ A one-hour run takes roughly 10 to 15 s of one CPU core; batches use worker thre
 | `--expect-identical`             | `compare`: exit 1 unless every matched row is exactly identical and no row is only in A                                                                                      |
 | `--allow-added-fields`           | `compare --expect-identical`: also accept rows identical except fields A has and B lacks                                                                                     |
 | `--allow-dirty`                  | `publish`: publish a batch whose code is not one clean commit (recorded in its provenance)                                                                                   |
+| `--corrected`                    | `publish`: into the corrected result set of the batch's version, `study/results/corrected/<version>/`, not `study/results/published/` (refused for 1.0.0)                    |
 
 Every option is declared. An unknown option, an option the command does not use, a missing value, a value given to
 a flag that takes none, or an invalid value (seeds or reps outside 1 to 10, an unknown profile, a load, duration or
@@ -184,6 +185,15 @@ recorded it, and nobody can say which commit its runs came from. `--allow-dirty`
 `allowDirty` for every dataset (`null` for datasets published before the flag existed). The provenance names what
 produced the rows: the simulation engine, or for a Webster batch the Webster formula (`study/analysis/stats.ts`), with a
 note that it is a calculation from the documented GDOT volumes and not a simulation.
+
+### Corrected result sets
+
+The published datasets were run on simulation version 1.0.0 and stay as published. A later version's results, the
+same studies re-run with its corrections, are published with `--corrected` into its own corrected result set,
+`study/results/corrected/<version>/` (for example `study/results/corrected/2.0.0/rail.json`), with its own
+`index.json`. Every check above applies. A batch on 1.0.0 is refused: its results are the published ones. The site
+does not serve corrected sets; serving one is a separate decision. `tests/unit/study-published.test.ts` checks the
+corrected sets as it checks the published datasets.
 
 ## On GitHub
 
