@@ -3,13 +3,13 @@
 The legacy page mixed signal logic into its drawing code. The migrated code separates five things, and each has one
 owner. Renderers and UI never compute any of them.
 
-| Concern               | Where                                                                                                                       | What it is                                                                                                                                     |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Controller decisions  | `src/signals/controller.ts` (`ctl13` stages 1 to 3, `ctl4` stage 4), `preemption.ts` (`wantPreempt`), `clearance.ts`        | Which phase runs and which heads it wants green this step (`Wants`)                                                                            |
-| Signal indications    | `src/signals/indications.ts` (`updateHeads`, `updateArrows`)                                                                | The authoritative state of every head (`S.heads`: G, Y, R, F) with yellow and all-red timing                                                   |
-| Movement permissions  | `src/signals/permissions.ts`                                                                                                | What each turning movement may do now: protected, permitted, permissive, stop or prohibited (railroad lock-out: preemption or zone hold)       |
-| Vehicle responses     | `src/simulation/behavior.ts`, `kinematics.ts`, `vehicles.ts`                                                                | Drivers act on heads and permissions: stop, yield, accept gaps, creep, turn on red                                                             |
-| Visual representation | `src/signals/display.ts` (`displayedIndications`; `gateArmTarget`, `flasherPhase`) read by `src/rendering/*` and `src/ui/*` | What each face shows the driver, including derived faces such as the flashing yellow arrows; the drawn crossing gate arms and flashers (KI-22) |
+| Concern               | Where                                                                                                                       | What it is                                                                                                                                        |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Controller decisions  | `src/signals/controller.ts` (`ctl13` stages 1 to 3, `ctl4` stage 4), `preemption.ts` (`wantPreempt`), `clearance.ts`        | Which phase runs and which heads it wants green this step (`Wants`)                                                                               |
+| Signal indications    | `src/signals/indications.ts` (`updateHeads`, `updateArrows`)                                                                | The authoritative state of every head (`S.heads`: G, Y, R, F) with yellow and all-red timing                                                      |
+| Movement permissions  | `src/signals/permissions.ts`                                                                                                | What each turning movement may do now: protected, permitted, permissive, stop or prohibited (railroad lock-out, or a left the stage-4 plan holds) |
+| Vehicle responses     | `src/simulation/behavior.ts`, `kinematics.ts`, `vehicles.ts`                                                                | Drivers act on heads and permissions: stop, yield, accept gaps, creep, turn on red                                                                |
+| Visual representation | `src/signals/display.ts` (`displayedIndications`; `gateArmTarget`, `flasherPhase`) read by `src/rendering/*` and `src/ui/*` | What each face shows the driver, including derived faces such as the flashing yellow arrows; the drawn crossing gate arms and flashers (KI-22)    |
 
 ## Heads
 
@@ -42,6 +42,11 @@ Because display and permission are now separate, their disagreements are visible
 Both follow from one rule: `turnLocked` holds the turns toward the railroad while `S.pre` or `S.zoneHold` is set, and
 US 78 can keep its green in both cases. A correction keyed only on preemption would leave the zone-hold case; the
 inventory test covers both.
+
+- **KI-24**: under a unified-signal plan that prohibits lefts, the southbound left face flashes yellow for the left
+  onto US 78 that `K.noSBL` or `K.noSL` removes from demand, and the northbound left face flashes yellow while
+  `K.nlProt` lets that left turn only on its green arrow. `movementPermission` reports both as prohibited
+  (`heldByPlan`); the engine applies the same rules inline in `demand.ts` and `behavior.ts`.
 
 They are kept for the baseline and are to be fixed in separate, reviewed changes (see
 [known issues](../engineering/known-issues.md)).

@@ -6,7 +6,8 @@
 // flashing yellow arrow, and the westbound right a green ball, while turnLocked() prohibits the movement. This happens
 // during railroad preemption and during a stage-4 zone hold (turnLocked reads S.pre || S.zoneHold). That is a
 // preserved legacy defect; see docs/engineering/known-issues.md (KI-01, KI-02) and
-// tests/regression/known-defects.test.ts.
+// tests/regression/known-defects.test.ts. Under a lefts-prohibited plan at stage 4 the southbound and northbound left
+// faces likewise show flashing yellow arrows for lefts the engine removes or holds (KI-24).
 import type { Sim, TurnDef } from '../simulation/types.ts';
 
 /** A green arrow is protected only while it is displayed (US 78 lefts: ML; northbound left: NLA). */
@@ -30,8 +31,22 @@ export function permissiveOnThroughGreen(sim: Sim, tc: TurnDef): boolean {
 export type MovementPermission = 'protected' | 'permitted' | 'permissive' | 'stop' | 'prohibited';
 
 /**
+ * Lefts held by the plan's options under the unified signal (stage 4), whatever the faces show: the southbound left
+ * onto US 78 when the plan prohibits it (K.noSBL or K.noSL; its arrivals are removed from demand, KI-05), and the
+ * northbound left under K.nlProt except while its green arrow is displayed (behavior.ts holds it then). Not read by
+ * the engine, which applies the same rules inline.
+ */
+function heldByPlan(sim: Sim, key: string, tc: TurnDef): boolean {
+  const { S, K } = sim;
+  if (S.stage !== 4) return false;
+  if (key === 'SL' && (K.noSBL || K.noSL)) return true;
+  return !!tc.yieldSB && K.nlProt && !arrowProtected(sim, tc);
+}
+
+/**
  * Summary of one turning movement's permission for displays, tests and reports. Not read by the engine.
- *   prohibited: held whatever the signal shows (turnLocked);
+ *   prohibited: held whatever the signal shows (turnLocked during preemption or a zone hold; a left the plan's
+ *     options hold at stage 4, heldByPlan);
  *   protected: its green arrow is displayed;
  *   permissive: may turn after yielding (flashing yellow arrow, or a US 78 left on the through green);
  *   permitted: its controlling head is green (rights, shared-lane movements);
@@ -41,7 +56,7 @@ export function movementPermission(sim: Sim, key: string): MovementPermission {
   const tc = sim.TURN[key];
   if (!tc) throw new Error(`Unknown turning movement '${key}'`);
   const H = sim.S.heads;
-  if (turnLocked(sim, tc)) return 'prohibited';
+  if (turnLocked(sim, tc) || heldByPlan(sim, key, tc)) return 'prohibited';
   if (arrowProtected(sim, tc)) return 'protected';
   if (permissiveOnThroughGreen(sim, tc)) return 'permissive';
   if (tc.yieldSB && H.NLA.s === 'F') return 'permissive';

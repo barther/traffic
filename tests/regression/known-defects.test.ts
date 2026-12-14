@@ -14,6 +14,9 @@
 //
 //   KI-22  The drawn crossing gate arms trail the engine's gate state: the page lowers them 14 s (unified signal) or
 //          5 s after preemption starts, while the engine counts the gates as down at 12 s or 3 s (gateOn()).
+//   KI-24  Under a lefts-prohibited plan at stage 4 the northbound left face shows a flashing yellow arrow while the
+//          engine holds that left except on its green arrow (K.nlProt), and the southbound left face shows one for a
+//          left the plan removes from demand (K.noSBL or K.noSL).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { createSim } from '../../src/simulation/engine.ts';
@@ -119,6 +122,80 @@ describe('KI-01 and KI-02 during a stage-4 zone hold (a vehicle standing in the 
   });
 });
 
+/**
+ * One hour at stage 4 on 2023 AM design-hour traffic (seed 71), set up in the page's order (traffic, profile, stage),
+ * under the given plan options, on one engine. Counts the steps the southbound and northbound left faces show a
+ * flashing yellow arrow, the southbound-left vehicles, and the northbound lefts that crossed their stop line while
+ * their face showed a flashing yellow arrow or a green arrow.
+ */
+function leftsHour(sim: Loose, options: Record<string, boolean>, display: (sim: Loose) => Record<string, string>) {
+  sim.S.seed = 71;
+  sim.S.flags.traffic = 3;
+  sim.S.profile = '2023AM';
+  sim.setStage(4);
+  Object.assign(sim.K, options);
+  const stop = TURN.NL!.stop;
+  const prev = new Map<unknown, number>();
+  const southboundLefts = new Set<unknown>();
+  const out = { sblFlashing: 0, nlaFlashing: 0, southboundLefts: 0, nlOnFlashing: 0, nlOnGreenArrow: 0 };
+  for (let i = 0; i < 72000; i++) {
+    sim.step();
+    const d = display(sim);
+    if (d.SBL === 'F') out.sblFlashing++;
+    if (d.NLA === 'F') out.nlaFlashing++;
+    for (const v of sim.S.veh as Loose[]) {
+      if (v.path === 'SL') southboundLefts.add(v);
+      if (v.path !== 'NL') continue;
+      const before = prev.get(v);
+      if (before !== undefined && before <= stop && v.x > stop) {
+        if (d.NLA === 'F') out.nlOnFlashing++;
+        else if (d.NLA === 'G') out.nlOnGreenArrow++;
+      }
+      prev.set(v, v.x);
+    }
+  }
+  out.southboundLefts = southboundLefts.size;
+  return out;
+}
+
+describe('KI-24: under a lefts-prohibited plan the left faces show flashing yellow arrows for held or removed lefts', () => {
+  const MIGRATED = (sim: Loose) => displayedIndications(sim.S) as unknown as Record<string, string>;
+  const LEGACY = (sim: Loose) => legacyDisplay(sim.S) as Record<string, string>;
+
+  it('as the page sets a lefts-prohibited plan (noSBL with nlProt): both faces flash, no southbound left exists and no northbound left turns on the flashing arrow; same on the legacy engine', () => {
+    const got = leftsHour(createSim(), { noSBL: true, nlProt: true }, MIGRATED);
+    expect(got.sblFlashing).toBeGreaterThan(0);
+    expect(got.southboundLefts).toBe(0);
+    expect(got.nlaFlashing).toBeGreaterThan(0);
+    expect(got.nlOnFlashing).toBe(0);
+    expect(got.nlOnGreenArrow).toBeGreaterThan(0);
+    expect(leftsHour(legacyCore.createSim(), { noSBL: true, nlProt: true }, LEGACY)).toEqual(got);
+  });
+
+  it('without the options the faces mean what they show: southbound lefts exist and northbound lefts turn on the flashing yellow arrow (both engines)', () => {
+    const got = leftsHour(createSim(), {}, MIGRATED);
+    expect(got.southboundLefts).toBeGreaterThan(0);
+    expect(got.nlOnFlashing).toBeGreaterThan(0);
+    expect(leftsHour(legacyCore.createSim(), {}, LEGACY)).toEqual(got);
+  });
+
+  it('movementPermission reports the held lefts as prohibited at those instants', () => {
+    const sim = createSim();
+    sim.setStage(4);
+    Object.assign(sim.K, { noSBL: true, nlProt: true });
+    sim.S.flags.traffic = 2;
+    let both = 0;
+    for (let i = 0; i < 12000; i++) {
+      sim.step();
+      const d = displayedIndications(sim.S);
+      if (d.NLA === 'F') expect(movementPermission(sim.context, 'NL')).toBe('prohibited');
+      if (d.SBL === 'F') expect(movementPermission(sim.context, 'SL')).toBe('prohibited');
+      if (d.NLA === 'F' && d.SBL === 'F') both++;
+    }
+    expect(both).toBeGreaterThan(0);
+  });
+});
+
 /** The turn table. Its head, rr, perm and yieldSB flags are the legacy engine's TURN table (legacy-core.cjs). */
 const TURN = buildTurns();
 
@@ -137,11 +214,12 @@ const ENGINES: Record<'migrated' | 'legacy', EngineView> = {
   },
   // The legacy page's display code (legacyDisplay), and the permission rules of src/signals/permissions.ts applied to
   // the legacy state: they reproduce the legacy engine's inline expressions (for the turn lock,
-  // `locked=tc.rr&&(S.pre||S.zoneHold)`) and read only the head states, S.pre, S.zoneHold and the turn table.
+  // `locked=tc.rr&&(S.pre||S.zoneHold)`; for the plan's held lefts, the K.noSBL/noSL demand filter and the K.nlProt
+  // hold) and read only the head states, S.pre, S.zoneHold, S.stage, those K options and the turn table.
   legacy: {
     create: () => legacyCore.createSim(),
     display: (sim) => legacyDisplay(sim.S),
-    permissions: (sim) => movementPermissions({ S: sim.S, TURN } as unknown as Sim),
+    permissions: (sim) => movementPermissions({ S: sim.S, K: sim.K, TURN } as unknown as Sim),
   },
 };
 
@@ -172,6 +250,20 @@ const SCENARIOS: Scenario[] = [
     },
     steps: 12000,
   },
+  // Lefts-prohibited plans at stage 4 (the page's plan menu sets nlProt with noSBL; noSL alone is a study option),
+  // without and with a train.
+  ...[{ noSBL: true, nlProt: true }, { noSL: true }].flatMap((options) =>
+    [0, 1].map((dir): Scenario => ({
+      start(sim) {
+        sim.setStage(4);
+        Object.assign(sim.K, options);
+        sim.S.flags.traffic = 2;
+        sim.advance(120);
+        if (dir) sim.addTrain(dir);
+      },
+      steps: 4000,
+    })),
+  ),
 ];
 
 /** Every discrepancy between displayed indications and movement permissions seen in the scenarios, sorted. */
@@ -199,7 +291,10 @@ function inventory(engine: EngineView): string[] {
   return [...found].sort();
 }
 
-/** The documented discrepancies (KI-01, KI-02): during preemption at every stage, and during a stage-4 zone hold. */
+/**
+ * The documented discrepancies: KI-01 and KI-02 during preemption at every stage and during a stage-4 zone hold; KI-24
+ * under a lefts-prohibited plan at stage 4.
+ */
 const DOCUMENTED = [
   ...[1, 2, 3, 4].flatMap((s) => [
     `stage ${s}: EL shows ML=F while prohibited (preemption)`,
@@ -207,10 +302,12 @@ const DOCUMENTED = [
   ]),
   'stage 4: EL shows ML=F while prohibited (zone hold)',
   'stage 4: WR shows M=G while prohibited (zone hold)',
+  'stage 4: NL shows NLA=F while prohibited (normal)',
+  'stage 4: SL shows SBL=F while prohibited (normal)',
 ].sort();
 
-describe('inventory of display/permission discrepancies (trains at every stage, a stage-4 zone hold)', () => {
-  it('migrated engine: finds exactly the documented ones (KI-01, KI-02), and no others', () =>
+describe('inventory of display/permission discrepancies (trains at every stage, a stage-4 zone hold, lefts-prohibited plans)', () => {
+  it('migrated engine: finds exactly the documented ones (KI-01, KI-02, KI-24), and no others', () =>
     expect(inventory(ENGINES.migrated)).toEqual(DOCUMENTED));
 
   it('legacy engine: finds exactly the same ones', () => expect(inventory(ENGINES.legacy)).toEqual(DOCUMENTED));

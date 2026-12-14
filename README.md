@@ -139,6 +139,8 @@ regression baseline and the engineering limits of the study, including:
 - the eastbound US 78 left shows a flashing yellow arrow, and the westbound right a green ball, while the engine
   prohibits the movement, during railroad preemption and during a stage-4 zone hold (KI-01, KI-02),
 - the drawn crossing gate arms come down 2 s after the engine counts the gates as down (KI-22),
+- under a unified-signal plan that prohibits lefts, the southbound and northbound left faces still show flashing yellow
+  arrows for the lefts the engine removes or holds (KI-24),
 - incomplete recovery from stalled vehicles and blockages, and detector-failure fallback limits,
 - prohibited movements removed from demand instead of rerouted,
 - unverified geometry, westbound left-turn storage and railroad timing,

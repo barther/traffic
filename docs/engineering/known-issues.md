@@ -39,6 +39,7 @@ How the issues are tested:
 | KI-21 | The unified signal as proposed (southbound lefts allowed) does not keep its track clearance zone clear                                                                        | Engineering failure | `tests/safety/baseline.test.ts`                      |
 | KI-22 | The drawn crossing gate arms come down 2 s after the engine counts the gates as down                                                                                          | Preserved defect    | `tests/regression/known-defects.test.ts`             |
 | KI-23 | The label column of the "Performance in this run" list collapses, so its labels wrap one word per line                                                                        | Preserved quirk     | `tests/browser/smoke.spec.ts`                        |
+| KI-24 | Under a lefts-prohibited plan at stage 4 the southbound and northbound left faces show flashing yellow arrows for lefts the engine removes or holds                           | Preserved defect    | `tests/regression/known-defects.test.ts`             |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -240,3 +241,22 @@ labels overflow and wrap one word per line, the first one over that value. Both 
 every width tested (390, 1024, 1280, 1400 and 1920 px; at 768 px the panel is wide enough). The values are correct;
 only the layout is hard to read. The migration keeps it for visual parity; `tests/browser/smoke.spec.ts` demonstrates
 it. Fixing the layout is a separate change.
+
+## KI-24: left faces flash for lefts a prohibited-lefts plan holds
+
+The unified-signal plans that prohibit lefts (the page's "lefts prohibited" and "US 78 left prohibited, Temple left
+waits" plans, and the study plans and options with `noSBL`, `noSL` or `nlProt`) change what the engine lets drivers
+do, not what the faces show. With `K.noSBL` or `K.noSL` the southbound left onto US 78 is removed from demand (KI-05),
+yet the southbound left arrow face (`sbArrowFace` in `src/signals/display.ts`, the legacy `sbArrowState`) still shows a
+flashing yellow arrow whenever the southbound ball is green. With `K.nlProt` (which `noSBL` also sets) the northbound
+left may turn only on its green arrow (`src/simulation/behavior.ts`), yet its face (`updateArrows` in
+`src/signals/indications.ts`) still shows a flashing yellow arrow whenever the northbound ball is green outside the
+protected interval. A driver would be shown "turn left after yielding" for a turn the plan forbids; the simulated
+drivers do not take it. In the page's start-up hour (2023 AM, seed 71) the southbound face flashes and 25 southbound
+lefts and 49 northbound lefts on the flashing arrow are served without the options; with `noSBL` the faces still
+flash, and 0 southbound lefts and 0 northbound lefts on the flashing arrow are served (62 northbound lefts turn on the
+green arrow). The legacy and migrated engines give the same counts. `movementPermission()` reports these lefts as
+prohibited (`heldByPlan` in `src/signals/permissions.ts`) so that tests and reports can see the discrepancy; the
+engine and the page do not read it. `tests/regression/known-defects.test.ts` demonstrates the defect. Correcting the
+faces (for example a steady red arrow, or no left arrow, under such a plan) is a display change for its own reviewed
+commit, together with the signing a prohibited turn would need.

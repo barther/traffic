@@ -8,6 +8,11 @@
 // railroad preemption, and during a stage-4 zone hold, US 78 holds green, so the eastbound left face shows a flashing
 // yellow arrow while the engine prohibits the movement (permissions.ts, turnLocked). The westbound right is likewise
 // held under a green ball (KI-02). Correcting this belongs in a separate, reviewed change.
+//
+// KNOWN DEFECT (preserved, KI-24): sbArrowFace and the northbound arrow ignore the plan's options. Under a stage-4 plan
+// that prohibits lefts the southbound left face still flashes yellow for the left onto US 78 that K.noSBL or K.noSL
+// removes from demand, and the northbound left face flashes yellow while K.nlProt lets that left turn only on its green
+// arrow (permissions.ts, heldByPlan).
 import type { SignalState, SimState } from '../simulation/types.ts';
 
 export interface DisplayedIndications {
