@@ -702,10 +702,21 @@ a movement the engine holds during preemption and not during the rise.
 
 It changes simulated results on 3.0.1 only (1.0.0, 2.0.0 and 3.0.0 keep the legacy rule; `tests/regression` is
 unchanged): vehicles at the gates start up to 8 s later after every train. One hour at 2023 PM with a train every
-12 minutes, 3.0.0 to 3.0.1: at stage 1 mean delay of all traffic 238.3 to 254.1 s (seed 11) and 187.5 to 178.3 s
-(seed 23), vehicles served 1742 to 1726 and 1772 to 1764; at stage 3 263.6 to 227.0 s and 234.4 to 252.8 s; at
-stage 4 298.4 to 298.5 s with the same 1668 served. The differences at stages 1 to 3 go both ways and are of the
-size of the difference between seeds: two seeds do not separate an effect on delay from run-to-run variation.
+12 minutes, 3.0.0 to 3.0.1, same seeds:
+
+| Stage | Seeds                  | What moved                                                                                                                        |
+| ----- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | 11, 23, 101 to 106 (8) | Northbound mean delay 96.4 to 103.8 s, higher in 7 of the 8 seeds (mean difference 7.4 s, standard deviation 8.1 s)               |
+| 1     | the same               | Southbound mean delay higher in 7 of the 8 (by 1 to 42 s), lower by 126 s in the eighth: mean 220.6 to 224.8 s                    |
+| 1     | the same               | All traffic 192.3 to 189.9 s (higher in 4 of 8); served 1735 to 1740 a run; vehicles stopped on the tracks 5 in both sets of runs |
+| 3     | 11, 23                 | All traffic 263.6 to 227.0 s and 234.4 to 252.8 s; stopped on the tracks 0 and 1 to 0 and 2                                       |
+| 4     | 11, 23                 | All traffic 298.4 to 298.5 s and 330.8 to 330.8 s, the same 1668 and 1639 served                                                  |
+
+At the existing signal the approaches that cross the track wait a little longer after each train (the northbound
+figure is consistent across seeds; the southbound one is not separated from the variation between runs), and the
+whole-intersection figures move both ways by amounts of the size of the difference between seeds. Stage 3 has two
+seeds only: they show a change, not its direction. Under the unified signal nothing stands at the gates when they
+go up, and the hour is unchanged to a tenth of a second.
 
 Not covered, and stated: every time of the sequence is an assumption until the railroad's or the signal agency's
 records are available (KI-08). The quarter-of-travel criterion is not a clearance for a 4.1 m trailer, which an arm

@@ -148,9 +148,10 @@ the lane: above a car. It is not a clearance for a 4.1 m trailer, which an arm r
 travel. A long vehicle too close to stop when the crossing closes is under the arm as it comes down, in the model
 as on a road; none was in these runs.
 
-What it does to results is in KI-44: vehicles at the gates start up to 8 s later after each train, and over an hour
-with five trains the delay figures of stages 1 to 3 move by amounts two seeds do not separate from the variation
-between runs; stage 4 is unchanged to a tenth of a second.
+What it does to results is in KI-44: vehicles at the gates start up to 8 s later after each train. Over an hour
+with five trains at the existing signal, northbound mean delay rose in 7 of 8 seeds (96.4 to 103.8 s on average),
+the whole-intersection figures moved both ways by amounts of the size of the difference between seeds, and under the
+unified signal the hour is unchanged to a tenth of a second.
 
 ## Tests
 
