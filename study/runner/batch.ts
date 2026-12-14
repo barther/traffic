@@ -22,6 +22,7 @@ import {
   appendCheckpoint,
   createRunDir,
   dataVersions,
+  versionsUsed,
   defaultRunDir,
   engineInfo,
   gitInfo,
@@ -249,7 +250,9 @@ export async function runBatch(cfg: StudyConfig, opt: BatchOptions): Promise<Bat
   for (const j of jobs) for (const u of j.units) unitMap.set(u.id, u);
 
   const engine = engineInfo(opt.overrides?.simulation);
-  const data = dataVersions();
+  // What the batch's runs read depends on the version each runs on (a 3.0.0 run reads the site geometry set and the
+  // observed trains), so the data recorded, and checked on resume, is that of the versions its runs use.
+  const data = dataVersions(versionsUsed(jobs.flatMap((j) => j.units.map((u) => u.options))));
   let dir: string;
   let lock: BatchLock;
   if (opt.resume) {

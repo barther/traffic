@@ -109,6 +109,11 @@ Existing directories are never overwritten. Results are independent of thread co
 The dirty flag counts untracked files that git does not ignore (a new source file can change a result as much as an
 edited one); the batch's own result directory is left out of that check.
 
+The data versions are those of the files the batch's runs read, which depends on the simulation version each run
+uses: every version reads the model geometry, the demand, the timing and the rail scenarios; a run on 3.0.0 also
+reads the site geometry set and the train observations, and a batch with such a run records those two as well, each
+with the hash of its content. A batch whose runs are all on 1.0.0 or 2.0.0 records what it always did.
+
 ## Resuming
 
 An incomplete batch's manifest has `continueWith`, the command that continues it: the study command with

@@ -279,8 +279,11 @@ at the bar before the track stands with its rear 3 m inside the junction outline
 - Offsets the rules measure from a feature are still literals in the code and are the same on both geometries: the
   US 78 detectors (20 m before each stop line), the Temple Street detectors (14 m), the look-ahead distances of the
   gap and right-turn-on-red rules, and the slow-to-turn distance (3.2 m).
-- The study runner's manifest still names the model geometry as the geometry data of every run. It has to name the
-  set a run used before any 3.0.0 study is run.
+- A study batch records what its runs read (`dataVersions` in its manifest, `study/runner/output.ts`): for a batch
+  with a 3.0.0 run that includes the site geometry set and the train observations, each with the hash of its content,
+  beside the model geometry, whose constants and rules that are not positions are still read. A batch is refused on
+  resume if any of them has changed. No 3.0.0 study has been run, and none can be published while the version is in
+  development.
 
 ### KI-34: the taper of a turn lane
 
