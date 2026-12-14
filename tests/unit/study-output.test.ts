@@ -1,13 +1,21 @@
 // Study output and provenance helpers: the working-tree check, checkpoint repair, the continuation command, the
-// shared run budget and the provenance issues that make publishing refuse a batch.
+// shared run budget, and the provenance and run-accounting issues that make publishing refuse a batch.
 import { execFileSync } from 'node:child_process';
 import { appendFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { budgetLeft, continueCommand, makeBudget } from '../../study/runner/batch.ts';
-import { appendCheckpoint, gitInfo, readCheckpoint, repairCheckpoint, REPO_ROOT } from '../../study/runner/output.ts';
-import { provenanceIssues } from '../../study/runner/publish.ts';
+import {
+  appendCheckpoint,
+  gitInfo,
+  readCheckpoint,
+  readCheckpointLines,
+  repairCheckpoint,
+  REPO_ROOT,
+  type CheckpointLine,
+} from '../../study/runner/output.ts';
+import { checkpointIssues, provenanceIssues } from '../../study/runner/publish.ts';
 
 const tmp = mkdtempSync(join(tmpdir(), 'sweetwater-study-output-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
@@ -83,6 +91,19 @@ describe('checkpoint repair', () => {
     expect([...readCheckpoint(f).keys()]).toEqual(['a', 'c']);
     expect(readFileSync(f, 'utf8').endsWith('\n')).toBe(true);
     expect(repairCheckpoint(f)).toBe(false);
+  });
+
+  it('lines carry the id of the invocation that ran them; lines without one are read too', () => {
+    const f = join(tmp, 'tagged.jsonl');
+    appendCheckpoint(f, 'a', { x: 1 }, 1, 'inv-1');
+    appendCheckpoint(f, 'b', { x: 2 }, 2);
+    appendFileSync(f, '{"id":"c","ms":3,"inv":"inv-1","res');
+    expect(readCheckpointLines(f)).toEqual([{ id: 'a', inv: 'inv-1' }, { id: 'b' }]);
+    expect([...readCheckpoint(f).entries()]).toEqual([
+      ['a', { x: 1 }],
+      ['b', { x: 2 }],
+    ]);
+    expect(readCheckpointLines(join(tmp, 'none.jsonl'))).toEqual([]);
   });
 
   it('a checkpoint that is only a fragment becomes empty; a missing one is left alone', () => {
@@ -164,5 +185,60 @@ describe('provenanceIssues', () => {
       `invocation ${n} did not record the commit it ran on (made before provenance was checked)`;
     expect(provenanceIssues(manifest({ invocations: [{}] }))).toEqual([why(1)]);
     expect(provenanceIssues(manifest({ invocations: [{}, {}] }))).toEqual([why(1), why(2)]);
+  });
+});
+
+describe('checkpointIssues', () => {
+  const units = ['u1', 'u2', 'u3', 'u4'];
+  const tagged = (...invs: string[]): CheckpointLine[] => invs.map((inv, i) => ({ id: units[i], inv }));
+  const manifest = (...invocations: Record<string, unknown>[]): Record<string, unknown> => ({ invocations });
+
+  it('none when every run is in the checkpoint, from recorded invocations, in the numbers they recorded', () => {
+    const m = manifest({ id: 'A', unitsRun: 1 }, { id: 'B', unitsRun: 3, finishedAt: 't' });
+    expect(checkpointIssues(m, tagged('A', 'B', 'B', 'B'), units)).toEqual([]);
+    // An interrupted invocation, counted from the checkpoint by the next one.
+    const i = manifest({ id: 'A', unitsRun: 2, interrupted: true }, { id: 'B', unitsRun: 2 });
+    expect(checkpointIssues(i, tagged('A', 'A', 'B', 'B'), units)).toEqual([]);
+    // A Webster batch: no runs, no checkpoint.
+    expect(checkpointIssues(manifest({ id: 'A', unitsRun: 0 }), [], [])).toEqual([]);
+  });
+
+  it('runs from an invocation the manifest does not record', () => {
+    const m = manifest({ id: 'A', unitsRun: 1 }, { id: 'C', unitsRun: 1 });
+    expect(checkpointIssues(m, tagged('A', 'B', 'B', 'C'), units)).toEqual([
+      '2 run(s) in the checkpoint come from an invocation the manifest does not record (B)',
+    ]);
+  });
+
+  it('an invocation whose recorded count differs from its lines, or that recorded none', () => {
+    expect(checkpointIssues(manifest({ id: 'A', unitsRun: 3 }), tagged('A', 'A', 'A', 'A'), units)).toEqual([
+      'invocation 1 recorded 3 run(s) but the checkpoint holds 4 from it',
+    ]);
+    expect(checkpointIssues(manifest({ id: 'A' }), tagged('A', 'A', 'A', 'A'), units)).toEqual([
+      'invocation 1 does not record how many runs it added to the checkpoint',
+    ]);
+  });
+
+  it('runs missing from the checkpoint, and lines that are not runs of the batch', () => {
+    const m = manifest({ id: 'A', unitsRun: 4 });
+    expect(checkpointIssues(m, [...tagged('A', 'A', 'A'), { id: 'x', inv: 'A' }], units)).toEqual([
+      "the checkpoint lacks 1 of the batch's 4 runs",
+      '1 checkpoint line(s) are not runs of this batch',
+    ]);
+  });
+
+  it('lines without an invocation id (older batches) must add up to the runs of invocations without an id', () => {
+    const lines = units.map((id) => ({ id }));
+    // As the runner recorded invocations before schema 2: only once they had ended.
+    expect(checkpointIssues(manifest({ unitsRun: 1 }, { unitsRun: 3 }), lines, units)).toEqual([]);
+    // The review's case: an invocation stopped part way was never recorded, so its runs are unaccounted for.
+    expect(checkpointIssues(manifest({ unitsRun: 1 }, { unitsRun: 2 }), lines, units)).toEqual([
+      '4 checkpoint line(s) carry no invocation id but the invocations recorded without one account for 3: an invocation was interrupted before it was recorded',
+    ]);
+    // An older batch resumed by this runner: untagged lines from the old invocations, tagged ones from the new.
+    const mixed = manifest({ unitsRun: 2 }, { id: 'B', unitsRun: 2 });
+    expect(
+      checkpointIssues(mixed, [{ id: 'u1' }, { id: 'u2' }, ...tagged('B', 'B', 'B', 'B').slice(2)], units),
+    ).toEqual([]);
   });
 });

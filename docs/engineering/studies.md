@@ -81,15 +81,16 @@ many metres before the turn's stop line in the same file. One run or set can be 
 Each batch writes a new directory, by default `study/results/runs/<command>/<UTC time>-<config hash>/` (ignored by
 git):
 
-| File               | Content                                                                                                                                                                                                                                                              |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `results.json`     | One row per configuration (legacy field names and rounding)                                                                                                                                                                                                          |
-| `results.csv`      | The same rows flattened (`delay.EB.mean` ...)                                                                                                                                                                                                                        |
-| `summary.json`     | Totals of safety events over the batch                                                                                                                                                                                                                               |
-| `checkpoint.jsonl` | One line per finished run; used to resume                                                                                                                                                                                                                            |
-| `config.json`      | The configuration, overrides and the resolved run list                                                                                                                                                                                                               |
-| `manifest.json`    | Simulation version, legacy core hash, git commit and dirty flag, config hash, data versions and content hashes, seeds, timestamps, how the batch was started, every invocation (with the commit, dirty flag, simulation version and data versions it ran on), status |
-| `ranking.json`     | Grid batches only: the best plan per hour and arrangement                                                                                                                                                                                                            |
+| File               | Content                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `results.json`     | One row per configuration (legacy field names and rounding)                                                                                                                                                                                                                                                                                                                                                                                                         |
+| `results.csv`      | The same rows flattened (`delay.EB.mean` ...)                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| `summary.json`     | Totals of safety events over the batch                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `checkpoint.jsonl` | One line per finished run, with the id of the invocation that ran it; used to resume, and to account for every run when publishing                                                                                                                                                                                                                                                                                                                                  |
+| `config.json`      | The configuration, overrides and the resolved run list                                                                                                                                                                                                                                                                                                                                                                                                              |
+| `manifest.json`    | Simulation version, legacy core hash, git commit and dirty flag, config hash, data versions and content hashes, seeds, timestamps, how the batch was started, every invocation (recorded when it starts, with the commit, dirty flag, simulation version and data versions it ran on; see [Resuming](#resuming)), status (`running` while an invocation runs or after one was interrupted, `incomplete`, `complete` or `failed`), and `resultsSha256` once complete |
+| `batch.lock`       | Only while an invocation runs: the process that holds the batch (see [Resuming](#resuming))                                                                                                                                                                                                                                                                                                                                                                         |
+| `ranking.json`     | Grid batches only: the best plan per hour and arrangement                                                                                                                                                                                                                                                                                                                                                                                                           |
 
 Existing directories are never overwritten. Results are independent of thread count and of interruption.
 
@@ -100,18 +101,37 @@ edited one); the batch's own result directory is left out of that check.
 
 An incomplete batch's manifest has `continueWith`, the command that continues it: the study command with
 `--resume <dir>`, or `run --resume <dir>` for a batch started with `run --config` (and for a batch whose manifest does
-not record how it was started). It is removed when the batch completes. A study command continues only a batch that
-command started (the first word of the manifest's `startedWith`, or its `command` for an older batch);
-`rail --resume <a validate batch>` is a usage error that points to `run --resume <dir>`, which continues any batch. A
-resumed batch runs exactly what it was started with, from the `config.json` in its directory. It is refused when the simulation version, the legacy core hash or any
-data version differs from the manifest's: one batch never mixes two models. It is also refused at another git commit, or
-when the working tree is clean where the batch's was dirty or the reverse, unless `--allow-commit-change` is given; the
+not record how it was started). It is written when an invocation starts, so an interrupted batch has it too, and removed
+when the batch completes. A study command continues only a batch that command started (the first word of the
+manifest's `startedWith`, or its `command` for an older batch); `rail --resume <a validate batch>` is a usage error that
+points to `run --resume <dir>`, which continues any batch. A resumed batch runs exactly what it was started with, from
+the `config.json` in its directory. It is refused when the simulation version, the legacy core hash or any data version
+differs from the manifest's: one batch never mixes two models. It is also refused at another git commit, or when the
+working tree is clean where the batch's was dirty or the reverse, unless `--allow-commit-change` is given; the
 invocation then records `allowCommitChange` and the batch can only be published with `--allow-dirty`. Only the
 clean/dirty flag is compared, not the changes themselves: edits made to an already dirty working tree between
 invocations (to `study/` code, say, or to a data file identified by its version alone, without a version bump) are not
 detected. Resume on a clean commit to rely on the check; a batch started or resumed on a dirty tree can be published
 only with `--allow-dirty`. A checkpoint line cut short by an interruption is removed before the resume appends to the
 checkpoint, so only that run runs again.
+
+Every invocation is written to `manifest.json` (schema 2) before it dispatches its first run, and completed when it
+ends. The record has a unique `id`, the process id, the command line (`argv`), whether it resumed the batch, the thread
+count, the runs still pending, the limits, the git commit and dirty flag, the simulation and data versions, and
+`allowCommitChange`; at the end it gains `finishedAt`, `wallSeconds`, `unitsRun` and `outcome` (`complete`,
+`incomplete` or `failed`, with `errors`). Every checkpoint line carries the `inv` id of the invocation that ran it. An
+invocation that is interrupted (Ctrl-C, a crash, a full disk, a job stopped at its timeout) therefore stays on record
+with the commit and options it ran with; the next invocation marks it `interrupted` and sets its `unitsRun` from the
+checkpoint lines that carry its id. The manifest is written to a temporary file and renamed, so an interruption never
+leaves it cut short. Batches made before schema 2 (invocations recorded only when they ended, checkpoint lines without
+`inv`) are still read and resumed.
+
+While an invocation runs, the batch directory holds `batch.lock`, naming its process id, machine and start time; a
+second invocation of the same directory (two resumes started at once, say) is refused while that process runs. The lock
+is removed when the invocation ends. A lock left by a process that no longer runs on this machine, or written on another
+machine (a directory copied from elsewhere, such as a workflow artifact saved after its job was stopped, whose process
+cannot be checked from here), is taken over, and the invocation records it as `tookOverLock`; so is a lock file that
+names no process, once it is ten seconds old (a younger one may still be being written).
 
 ## Comparing
 
@@ -140,11 +160,16 @@ since is refused, with or without `--allow-dirty`. Every committed dataset is ch
 
 Publishing also refuses a batch that is not identified by one clean commit: one started or resumed on a working tree
 with uncommitted or untracked changes (or without git), resumed at another commit, or resumed with
-`--allow-commit-change`. `--allow-dirty` publishes it anyway and records `allowDirty: true` and the reasons
-(`provenanceIssues`) in its provenance; `index.json` lists `gitDirty` and `allowDirty` for every dataset (`null` for
-datasets published before the flag existed). The provenance names what produced the rows: the simulation engine, or
-for a Webster batch the Webster formula (`study/analysis/stats.ts`), with a note that it is a calculation from the
-documented GDOT volumes and not a simulation.
+`--allow-commit-change`, including an invocation that was interrupted. It refuses a batch whose runs are not all
+accounted for by the invocations its manifest records: every run of the batch must be in the checkpoint, every
+checkpoint line must carry the id of a recorded invocation, and each invocation's `unitsRun` must equal the number of
+lines that carry its id. Lines without an id (batches made before schema 2) must add up to the `unitsRun` of the
+invocations recorded without an id; when they do not, an invocation was interrupted before the runner of that time
+recorded it, and nobody can say which commit its runs came from. `--allow-dirty` publishes it anyway and records
+`allowDirty: true` and the reasons (`provenanceIssues`) in its provenance; `index.json` lists `gitDirty` and
+`allowDirty` for every dataset (`null` for datasets published before the flag existed). The provenance names what
+produced the rows: the simulation engine, or for a Webster batch the Webster formula (`study/analysis/stats.ts`), with a
+note that it is a calculation from the documented GDOT volumes and not a simulation.
 
 ## On GitHub
 

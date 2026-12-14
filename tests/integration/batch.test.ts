@@ -1,17 +1,29 @@
 // The batch runner end to end on a small configuration: worker threads, checkpoint, resume, outputs, metadata, and
-// that results never depend on thread count or interruption; resume refusals, the shared budget of `all`, and the
-// provenance publish records.
-import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+// that results never depend on thread count or interruption; resume refusals, the shared budget of `all`, the
+// provenance publish records, invocations recorded before they run (also when killed) and the directory lock.
+import { spawn, spawnSync } from 'node:child_process';
+import {
+  appendFileSync,
+  cpSync,
+  existsSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  utimesSync,
+  writeFileSync,
+} from 'node:fs';
+import { hostname, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
 import { runAll } from '../../study/runner/all.ts';
 import { budgetLeft, makeBudget, runBatch } from '../../study/runner/batch.ts';
-import { readCheckpoint } from '../../study/runner/output.ts';
+import { LOCK_FILE } from '../../study/runner/lock.ts';
+import { readCheckpoint, readCheckpointLines } from '../../study/runner/output.ts';
 import { publish } from '../../study/runner/publish.ts';
 import { runSet } from '../../study/runner/run.ts';
 import type { StudyConfig } from '../../study/runner/config.ts';
 import { SIMULATION_VERSION } from '../../src/simulation/version.ts';
+import { ROOT } from '../support/legacy.ts';
 
 const tmp = mkdtempSync(join(tmpdir(), 'sweetwater-batch-'));
 afterAll(() => rmSync(tmp, { recursive: true, force: true }));
@@ -366,5 +378,218 @@ describe('publish refuses rows that are not the batch output, and reserved ids',
     for (const replace of [false, true])
       expect(() => publish(dir, { publishedDir: pub, id: 'index', replace })).toThrow(/Dataset id 'index' is reserved/);
     expect(existsSync(pub)).toBe(false);
+  });
+});
+
+describe('invocations on record, interruption and the lock', () => {
+  const lockOf = (dir: string): string => join(dir, LOCK_FILE);
+  const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
+  /** Runs long enough (most of a second each) that a child process can be stopped between two of them. */
+  const SLOW: StudyConfig = { ...CFG, name: 'slow', defaults: { seeds: 2, dur: 600, warm: 0 } };
+  const slowFile = join(tmp, 'slow.json');
+  writeFileSync(slowFile, JSON.stringify(SLOW));
+  /** Marks a batch as run on one clean commit, except the invocations listed, which keep what they recorded. */
+  const cleanExcept = (dir: string, keep: number[] = []): void =>
+    editManifest(dir, (m) => {
+      m.gitCommit = 'c'.repeat(40);
+      m.gitDirty = false;
+      m.invocations.forEach((inv, i) => {
+        if (!keep.includes(i)) Object.assign(inv, { gitCommit: m.gitCommit, gitDirty: false });
+      });
+    });
+
+  /**
+   * Runs the study CLI in a child process and kills it (SIGKILL: no cleanup of any kind, like a crash or a job killed
+   * at its timeout) once the batch's checkpoint has `lines` lines. Returns the child's process id.
+   */
+  async function killMidRun(dir: string, args: string[], lines: number): Promise<number> {
+    const child = spawn(process.execPath, ['study/cli.ts', ...args, '--threads', '1', '--quiet'], {
+      cwd: ROOT,
+      stdio: 'ignore',
+    });
+    const exited = new Promise((r) => child.once('exit', r));
+    const ckpt = join(dir, 'checkpoint.jsonl');
+    const deadline = Date.now() + 60_000;
+    for (;;) {
+      if (existsSync(ckpt) && readCheckpointLines(ckpt).length >= lines) break;
+      if (child.exitCode !== null) throw new Error('the child finished before it could be interrupted');
+      if (Date.now() > deadline) throw new Error('the child wrote no checkpoint line in time');
+      await new Promise((r) => setTimeout(r, 10));
+    }
+    child.kill('SIGKILL');
+    await exited;
+    return child.pid!;
+  }
+
+  it('records an invocation before it runs anything and completes the record at the end', async () => {
+    const dir = join(tmp, 'rec');
+    const running = runBatch(CFG, {
+      command: 'tiny',
+      out: dir,
+      threads: 1,
+      argv: ['tiny', '--threads', '1'],
+      log: quiet,
+    });
+    // runBatch has locked the directory and written the record before it returns: before any run has finished.
+    const m0 = manifestOf(dir);
+    expect(m0).toMatchObject({ schema: 2, status: 'running', invocations: [expect.anything()] });
+    expect(m0.continueWith).toMatch(/tiny --resume .*\/rec$/);
+    const inv = m0.invocations[0];
+    expect(inv).toMatchObject({
+      pid: process.pid,
+      argv: ['tiny', '--threads', '1'],
+      resumed: false,
+      threads: 1,
+      unitsPending: 4,
+      gitCommit: m0.gitCommit,
+      gitDirty: m0.gitDirty,
+      simulationVersion: SIMULATION_VERSION,
+    });
+    expect(inv.id).toMatch(UUID);
+    expect(inv).not.toHaveProperty('finishedAt');
+    expect(inv).not.toHaveProperty('unitsRun');
+    expect(JSON.parse(readFileSync(lockOf(dir), 'utf8'))).toMatchObject({ pid: process.pid });
+    await running;
+    const m1 = manifestOf(dir);
+    expect(m1.invocations[0]).toMatchObject({ id: inv.id, unitsRun: 4, outcome: 'complete' });
+    expect(m1.invocations[0].finishedAt).toEqual(expect.any(String));
+    // Every checkpoint line names the invocation that ran it.
+    expect(readCheckpointLines(join(dir, 'checkpoint.jsonl')).map((l) => l.inv)).toEqual(Array(4).fill(inv.id));
+    expect(existsSync(lockOf(dir))).toBe(false);
+    expect(readFileSync(join(dir, 'results.json'), 'utf8')).toBe(readFileSync(join(tmp, 'a', 'results.json'), 'utf8'));
+  });
+
+  it('refuses a second invocation of a batch while one runs, without recording it', async () => {
+    await partial('busy');
+    const dir = join(tmp, 'busy');
+    const first = runBatch(CFG, { command: 'tiny', resume: dir, threads: 1, log: quiet });
+    await expect(runBatch(CFG, { command: 'tiny', resume: dir, log: quiet })).rejects.toThrow(
+      /is in use by another invocation \(process \d+ on .*\): two invocations must not run one batch at once/,
+    );
+    expect((await first).status).toBe('complete');
+    expect(manifestOf(dir).invocations).toHaveLength(2);
+    expect(existsSync(lockOf(dir))).toBe(false);
+  });
+
+  it('takes over a stale lock (its process has ended, or written on another machine) and records it', async () => {
+    await partial('stale');
+    const dir = join(tmp, 'stale');
+    const ended = spawnSync(process.execPath, ['-e', '']).pid;
+    const dead = { pid: ended, hostname: hostname(), startedAt: '2026-01-01T00:00:00.000Z' };
+    writeFileSync(lockOf(dir), JSON.stringify(dead));
+    await runBatch(CFG, { command: 'tiny', resume: dir, threads: 1, maxRuns: 1, log: quiet });
+    expect(manifestOf(dir).invocations[1].tookOverLock).toEqual(dead);
+    // A process id from another machine cannot be checked here, even one that happens to be running on this one.
+    const foreign = { pid: process.pid, hostname: 'elsewhere.invalid', startedAt: '2026-01-02T00:00:00.000Z' };
+    writeFileSync(lockOf(dir), JSON.stringify(foreign));
+    await runBatch(CFG, { command: 'tiny', resume: dir, threads: 1, maxRuns: 1, log: quiet });
+    expect(manifestOf(dir).invocations[2].tookOverLock).toEqual(foreign);
+    expect(existsSync(lockOf(dir))).toBe(false);
+    // A lock held by a running process of this machine is not stale.
+    const live = { pid: process.pid, hostname: hostname(), startedAt: '2026-01-03T00:00:00.000Z' };
+    writeFileSync(lockOf(dir), JSON.stringify(live));
+    await expect(runBatch(CFG, { command: 'tiny', resume: dir, log: quiet })).rejects.toThrow(/in use/);
+    expect(manifestOf(dir).invocations).toHaveLength(3);
+    // A lock file that names no process may still be being written for a few seconds; after that it holds nothing.
+    writeFileSync(lockOf(dir), 'not a lock');
+    await expect(runBatch(CFG, { command: 'tiny', resume: dir, log: quiet })).rejects.toThrow(
+      /its lock is being written/,
+    );
+    const past = new Date(Date.now() - 60_000);
+    utimesSync(lockOf(dir), past, past);
+    await runBatch(CFG, { command: 'tiny', resume: dir, threads: 1, maxRuns: 1, log: quiet });
+    expect(manifestOf(dir).invocations[3].tookOverLock).toEqual({ unreadable: true });
+    expect(existsSync(lockOf(dir))).toBe(false);
+  });
+
+  it('keeps a killed invocation on record; the next counts its runs, and the results are the same', async () => {
+    const dir = join(tmp, 'killed');
+    const pid = await killMidRun(dir, ['run', '--config', slowFile, '--out', dir], 1);
+    const m = manifestOf(dir);
+    expect(m.status).toBe('running');
+    expect(m.continueWith).toMatch(/run --resume .*\/killed$/);
+    expect(m.invocations).toHaveLength(1);
+    const killed = m.invocations[0];
+    expect(killed).toMatchObject({ pid, resumed: false, gitCommit: m.gitCommit, gitDirty: m.gitDirty });
+    expect(killed).not.toHaveProperty('finishedAt');
+    const runsBefore = readCheckpointLines(join(dir, 'checkpoint.jsonl'));
+    expect(runsBefore.length).toBeGreaterThanOrEqual(1);
+    expect(runsBefore.every((l) => l.inv === killed.id)).toBe(true);
+    // Its lock is left behind, naming a process that no longer runs.
+    expect(JSON.parse(readFileSync(lockOf(dir), 'utf8'))).toMatchObject({ pid, hostname: hostname() });
+
+    const done = await runBatch(SLOW, { command: 'slow', resume: dir, threads: 3, log: quiet });
+    expect(done.status).toBe('complete');
+    const after = manifestOf(dir);
+    expect(after.invocations[0]).toMatchObject({ id: killed.id, interrupted: true, unitsRun: runsBefore.length });
+    expect(after.invocations[1]).toMatchObject({
+      tookOverLock: { pid, hostname: hostname() },
+      unitsRun: 4 - runsBefore.length,
+    });
+    const ref = await runBatch(SLOW, { command: 'slow', out: join(tmp, 'killed-ref'), threads: 3, log: quiet });
+    expect(readFileSync(join(dir, 'results.json'), 'utf8')).toBe(readFileSync(join(ref.dir, 'results.json'), 'utf8'));
+    // Every run is accounted for by a recorded invocation on one commit: it publishes without --allow-dirty.
+    cleanExcept(dir);
+    const ds = JSON.parse(readFileSync(publish(dir, { publishedDir: join(tmp, 'pub-killed') }), 'utf8')) as {
+      provenance: Record<string, unknown>;
+    };
+    expect(ds.provenance).not.toHaveProperty('provenanceIssues');
+  });
+
+  it('publish refuses a batch whose killed invocation ran at another commit with --allow-commit-change', async () => {
+    // The review's scenario: a resume at another commit with --allow-commit-change is stopped part way, and a later
+    // invocation at the batch's own commit completes the batch. The killed invocation's record is what publish checks.
+    const run = await runBatch(SLOW, { command: 'slow', out: join(tmp, 'moved'), threads: 1, maxRuns: 1, log: quiet });
+    const dir = run.dir;
+    await killMidRun(dir, ['run', '--resume', dir], 2);
+    // This test cannot check out another commit: give the killed invocation's record the commit and flag it would have.
+    editManifest(dir, (m) =>
+      Object.assign(m.invocations[1], { gitCommit: 'b'.repeat(40), gitDirty: false, allowCommitChange: true }),
+    );
+    await runBatch(SLOW, { command: 'slow', resume: dir, threads: 3, log: quiet });
+    cleanExcept(dir, [1]);
+    const pub = join(tmp, 'pub-moved');
+    expect(() => publish(dir, { publishedDir: pub })).toThrow(
+      /invocation 2 resumed with --allow-commit-change; invocation 2 ran at commit b{40}, not c{40}.*--allow-dirty/,
+    );
+    expect(existsSync(pub)).toBe(false);
+    const ds = JSON.parse(readFileSync(publish(dir, { publishedDir: pub, allowDirty: true }), 'utf8')) as {
+      provenance: Record<string, unknown>;
+    };
+    expect(ds.provenance).toMatchObject({
+      allowDirty: true,
+      provenanceIssues: [
+        'invocation 2 resumed with --allow-commit-change',
+        `invocation 2 ran at commit ${'b'.repeat(40)}, not ${'c'.repeat(40)}`,
+      ],
+    });
+  });
+
+  it('accounts for runs of batches made before invocations had ids, and refuses unrecorded ones', () => {
+    // A complete batch as the runner wrote it before manifest schema 2: no invocation ids, no ids on checkpoint lines.
+    const dir = join(tmp, 'old-format');
+    cpSync(join(tmp, 'rec'), dir, { recursive: true });
+    const ckpt = join(dir, 'checkpoint.jsonl');
+    const old = readFileSync(ckpt, 'utf8')
+      .split('\n')
+      .filter(Boolean)
+      .map((l) => {
+        const { inv: _inv, ...line } = JSON.parse(l) as Record<string, unknown>;
+        return JSON.stringify(line) + '\n';
+      });
+    writeFileSync(ckpt, old.join(''));
+    editManifest(dir, (m) => {
+      m.schema = 1;
+      for (const inv of m.invocations)
+        for (const k of ['id', 'pid', 'argv', 'resumed', 'unitsPending', 'outcome']) delete inv[k];
+    });
+    cleanExcept(dir);
+    expect(existsSync(publish(dir, { publishedDir: join(tmp, 'pub-old') }))).toBe(true);
+    // As the old runner left a batch whose first invocation was stopped after 3 runs: never recorded, so the recorded
+    // invocation (which ran the last run) accounts for only 1 of the 4 lines.
+    editManifest(dir, (m) => (m.invocations[0].unitsRun = 1));
+    expect(() => publish(dir, { publishedDir: join(tmp, 'pub-old'), replace: true })).toThrow(
+      /4 checkpoint line\(s\) carry no invocation id but the invocations recorded without one account for 1: an invocation was interrupted before it was recorded/,
+    );
   });
 });

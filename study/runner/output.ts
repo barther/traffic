@@ -1,7 +1,7 @@
 // Study output: result directories that are never overwritten, checkpoints, CSV, and reproducibility metadata.
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { appendFileSync, existsSync, mkdirSync, readFileSync, truncateSync, writeFileSync } from 'node:fs';
+import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, truncateSync, writeFileSync } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import geometry from '../../data/geometry/model-geometry.json' with { type: 'json' };
@@ -98,6 +98,29 @@ export function defaultRunDir(command: string, configHash: string, now: Date): s
   return resolve(RUNS_DIR, command, `${ts}-${configHash.slice(0, 8)}`);
 }
 
+/** A checkpoint line: the run it holds and, from manifest schema 2 on, the id of the invocation that ran it. */
+export interface CheckpointLine {
+  id: string;
+  /** The invocation's id (manifest invocations[].id); absent in lines written before invocations had ids. */
+  inv?: string;
+}
+
+/** Every complete line of a checkpoint (a line cut short by an interruption is skipped), in file order. */
+export function readCheckpointLines(file: string): CheckpointLine[] {
+  const lines: CheckpointLine[] = [];
+  if (!existsSync(file)) return lines;
+  for (const line of readFileSync(file, 'utf8').split('\n')) {
+    if (!line.trim()) continue;
+    try {
+      const { id, inv } = JSON.parse(line) as { id: string; inv?: unknown };
+      lines.push(typeof inv === 'string' ? { id, inv } : { id });
+    } catch {
+      // A line cut short by an interrupted write holds no run.
+    }
+  }
+  return lines;
+}
+
 export function readCheckpoint(file: string): Map<string, unknown> {
   const m = new Map<string, unknown>();
   if (!existsSync(file)) return m;
@@ -125,12 +148,26 @@ export function repairCheckpoint(file: string): boolean {
   return true;
 }
 
-export function appendCheckpoint(file: string, id: string, result: unknown, ms?: number): void {
-  appendFileSync(file, JSON.stringify({ id, ms, result }) + '\n');
+/**
+ * Appends a finished run to a checkpoint. `inv` is the id of the invocation that ran it, so that publishing can account
+ * for every run by an invocation the manifest records, even one that was interrupted.
+ */
+export function appendCheckpoint(file: string, id: string, result: unknown, ms?: number, inv?: string): void {
+  appendFileSync(file, JSON.stringify({ id, ms, inv, result }) + '\n');
 }
 
 export function writeJson(file: string, v: unknown): void {
   writeFileSync(file, JSON.stringify(v, null, 1) + '\n');
+}
+
+/**
+ * Writes JSON to a temporary file and renames it over `file`, so that an interruption while writing leaves the
+ * earlier content whole rather than a truncated file (used for manifest.json, rewritten by every invocation).
+ */
+export function writeJsonAtomic(file: string, v: unknown): void {
+  const tmp = `${file}.${process.pid}.tmp`;
+  writeJson(tmp, v);
+  renameSync(tmp, file);
 }
 
 function flatten(v: unknown, prefix: string, out: Record<string, unknown>): void {

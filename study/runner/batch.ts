@@ -1,7 +1,9 @@
 // Batch execution of a study config: jobs expanded from the config, units spread over worker threads, every finished
 // unit checkpointed, rows assembled in config order, results written as JSON and CSV with a reproducibility manifest.
 // An interrupted or limited batch resumes from its checkpoint, on the same engine and data only; a result directory is
-// never overwritten.
+// never overwritten. Every invocation is recorded in the manifest before it runs anything, tags the checkpoint lines it
+// writes with its id, and holds the directory's lock while it runs.
+import { randomUUID } from 'node:crypto';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { PROFILES as VOLUMES } from '../../src/simulation/demand.ts';
@@ -24,14 +26,17 @@ import {
   engineInfo,
   gitInfo,
   readCheckpoint,
+  readCheckpointLines,
   repairCheckpoint,
   resultsHash,
   sha256,
   shortHash,
   toCsv,
   writeJson,
+  writeJsonAtomic,
   REPO_ROOT,
 } from './output.ts';
+import { acquireLock, type BatchLock } from './lock.ts';
 import { defaultThreads, runPool } from './pool.ts';
 import { aggregateSet } from './run.ts';
 import { railAggregate } from './scenarios.ts';
@@ -45,6 +50,8 @@ export interface BatchOptions {
    */
   startedWith?: string;
   configFile?: string;
+  /** The command line, recorded in the invocation (the CLI passes its arguments). */
+  argv?: string[];
   overrides?: Overrides;
   threads?: number;
   /** Result directory (default study/results/runs/<command>/<timestamp>-<hash>). Must not exist. */
@@ -98,13 +105,35 @@ export interface BatchOutcome {
   unitsRunNow: number;
 }
 
-/** One invocation of a batch (its creation or a resume), with the code and data it ran on. */
-interface Invocation {
+/**
+ * One invocation of a batch (its creation or a resume), with the code and data it ran on. It is written to the manifest
+ * before the invocation runs anything, and completed when it ends, so that an invocation that is interrupted (Ctrl-C,
+ * a crash, a full disk, a job timeout) is still on record with the commit and options it ran with. Every checkpoint line
+ * it writes carries its id (`inv`), which accounts for its runs even then.
+ */
+export interface Invocation {
+  /** Unique id, carried by every checkpoint line this invocation writes (absent before manifest schema 2). */
+  id?: string;
+  /** Process id: the lock file names it while the invocation runs. */
+  pid?: number;
+  /** The command line, when the batch was run from the CLI (node study/cli.ts <argv...>). */
+  argv?: string[];
+  /** Whether this invocation resumed the batch (false: it created it). */
+  resumed?: boolean;
   startedAt: string;
   finishedAt?: string;
   wallSeconds?: number;
   threads: number;
-  unitsRun: number;
+  /** Runs not yet in the checkpoint when it started. */
+  unitsPending?: number;
+  /** Runs it added to the checkpoint. Recorded when it ends, or counted from the checkpoint once it was interrupted. */
+  unitsRun?: number;
+  /** How it ended: the batch complete, left incomplete (a limit), or failed runs or an error. */
+  outcome?: 'complete' | 'incomplete' | 'failed';
+  /** It did not end: its process stopped while it ran. Set by the next invocation, which counts its runs. */
+  interrupted?: true;
+  /** What stopped it with an error, or the runs that failed. */
+  errors?: string[];
   maxRuns?: number;
   timeLimit?: number;
   /** The limits were one budget shared with the other batches of the invocation (`all`). */
@@ -117,7 +146,12 @@ interface Invocation {
   allowCommitChange?: true;
   /** A checkpoint line cut short by an earlier interruption was removed before this invocation appended to it. */
   repairedCheckpoint?: true;
+  /** The stale lock it took over (left by an interrupted invocation, or written on another machine). */
+  tookOverLock?: BatchLock['tookOver'];
 }
+
+/** Manifest schema. 2: invocations recorded when they start, with an id that tags their checkpoint lines. */
+export const MANIFEST_SCHEMA = 2;
 
 /**
  * The command that continues an incomplete batch. A batch resumes from the configuration saved in its directory, so
@@ -214,16 +248,48 @@ export async function runBatch(cfg: StudyConfig, opt: BatchOptions): Promise<Bat
   const unitMap = new Map<string, Unit>();
   for (const j of jobs) for (const u of j.units) unitMap.set(u.id, u);
 
+  const engine = engineInfo();
+  const data = dataVersions();
   let dir: string;
+  let lock: BatchLock;
+  if (opt.resume) {
+    dir = resolve(opt.resume);
+    if (!existsSync(resolve(dir, 'manifest.json')))
+      throw new Error(`${dir} has no manifest.json: not a study result directory`);
+    // Locked before its manifest is read: another invocation of this batch may be rewriting it.
+    lock = acquireLock(dir);
+  } else {
+    dir = createRunDir(opt.out || defaultRunDir(opt.command, configHash, now));
+    lock = acquireLock(dir);
+  }
+  try {
+    return await runLocked(dir, lock, { cfg, opt, log, now, jobs, resolved, configHash, unitMap, engine, data });
+  } finally {
+    lock.release();
+  }
+}
+
+interface Prepared {
+  cfg: StudyConfig;
+  opt: BatchOptions;
+  log: (msg: string) => void;
+  now: Date;
+  jobs: Job[];
+  resolved: { key: string; units: { id: string; type: string; options: unknown }[] }[];
+  configHash: string;
+  unitMap: Map<string, Unit>;
+  engine: Record<string, unknown>;
+  data: Record<string, string>;
+}
+
+/** The part of runBatch that runs with the batch directory locked. */
+async function runLocked(dir: string, lock: BatchLock, p: Prepared): Promise<BatchOutcome> {
+  const { cfg, opt, log, now, jobs, resolved, configHash, unitMap, engine, data } = p;
+  const mf = resolve(dir, 'manifest.json');
   let manifest: Record<string, unknown>;
   let git: ReturnType<typeof gitInfo>;
   let commitChanged = false;
-  const engine = engineInfo();
-  const data = dataVersions();
   if (opt.resume) {
-    dir = resolve(opt.resume);
-    const mf = resolve(dir, 'manifest.json');
-    if (!existsSync(mf)) throw new Error(`${dir} has no manifest.json: not a study result directory`);
     manifest = JSON.parse(readFileSync(mf, 'utf8')) as Record<string, unknown>;
     if (manifest.configHash !== configHash)
       throw new Error(
@@ -233,15 +299,10 @@ export async function runBatch(cfg: StudyConfig, opt: BatchOptions): Promise<Bat
     // The batch's own result files are not source changes: leave its directory out of the working-tree check.
     git = gitInfo([dir]);
     commitChanged = checkResume(dir, manifest, { engine, data, git }, !!opt.allowCommitChange);
-    if (commitChanged)
-      log(
-        `${opt.command}: resuming at ${describeGit(git.commit, git.dirty)}, not the batch's ${describeGit(manifest.gitCommit, manifest.gitDirty)} (--allow-commit-change, recorded)`,
-      );
   } else {
-    dir = createRunDir(opt.out || defaultRunDir(opt.command, configHash, now));
     git = gitInfo([dir]);
     manifest = {
-      schema: 1,
+      schema: MANIFEST_SCHEMA,
       command: opt.command,
       startedWith: opt.startedWith || opt.command,
       config: cfg.name,
@@ -260,19 +321,33 @@ export async function runBatch(cfg: StudyConfig, opt: BatchOptions): Promise<Bat
       invocations: [],
     };
     writeJson(resolve(dir, 'config.json'), { config: cfg, overrides: opt.overrides || {}, jobs: resolved });
-    writeJson(resolve(dir, 'manifest.json'), manifest);
   }
+  const writeManifest = (): void => writeJsonAtomic(mf, manifest);
+  const startedWith = typeof manifest.startedWith === 'string' ? manifest.startedWith : undefined;
+  const invocations = manifest.invocations as Invocation[];
 
   const ckpt = resolve(dir, 'checkpoint.jsonl');
   // Drop a line cut short by an earlier interruption before appending, so that the next result is not glued onto it.
   const repaired = repairCheckpoint(ckpt);
   const results = readCheckpoint(ckpt);
+  // An earlier invocation that never ended was interrupted (this one holds the lock now, so it is not running): its
+  // runs are the checkpoint lines that carry its id.
+  const lines = readCheckpointLines(ckpt);
+  for (const prev of invocations)
+    if (prev.id && !prev.finishedAt && prev.unitsRun === undefined) {
+      prev.interrupted = true;
+      prev.unitsRun = lines.filter((l) => l.inv === prev.id).length;
+    }
   const pending = [...unitMap.values()].filter((u) => !results.has(u.id));
   const threads = Math.max(1, Math.min(opt.threads || defaultThreads(), pending.length || 1));
   const inv: Invocation = {
+    id: randomUUID(),
+    pid: process.pid,
+    ...(opt.argv ? { argv: opt.argv } : {}),
+    resumed: !!opt.resume,
     startedAt: now.toISOString(),
     threads,
-    unitsRun: 0,
+    unitsPending: pending.length,
     gitCommit: git.commit,
     gitDirty: git.dirty,
     simulationVersion: engine.simulationVersion,
@@ -282,10 +357,23 @@ export async function runBatch(cfg: StudyConfig, opt: BatchOptions): Promise<Bat
   if (opt.timeLimit != null) inv.timeLimit = opt.timeLimit;
   if (opt.budget) inv.sharedLimits = true;
   if (commitChanged) inv.allowCommitChange = true;
-  if (repaired) {
-    inv.repairedCheckpoint = true;
-    log(`${opt.command}: removed a checkpoint line cut short by an interruption; that run runs again`);
-  }
+  if (repaired) inv.repairedCheckpoint = true;
+  if (lock.tookOver) inv.tookOverLock = lock.tookOver;
+  // Recorded before any run is dispatched: if this invocation is interrupted, the manifest still says what ran, on
+  // which commit, and with which options (and the next invocation counts its runs from the checkpoint).
+  invocations.push(inv);
+  manifest.status = 'running';
+  manifest.continueWith = continueCommand(startedWith, dir);
+  writeManifest();
+  if (lock.tookOver)
+    log(
+      `${opt.command}: took over a stale lock (${'unreadable' in lock.tookOver ? 'unreadable' : `process ${lock.tookOver.pid} on ${lock.tookOver.hostname}, not running here`})`,
+    );
+  if (commitChanged)
+    log(
+      `${opt.command}: resuming at ${describeGit(git.commit, git.dirty)}, not the batch's ${describeGit(manifest.gitCommit, manifest.gitDirty)} (--allow-commit-change, recorded)`,
+    );
+  if (repaired) log(`${opt.command}: removed a checkpoint line cut short by an interruption; that run runs again`);
   log(
     `${opt.command}: ${jobs.length} rows, ${unitMap.size} runs (${results.size} already checkpointed) on ${threads} thread(s) -> ${dir}`,
   );
@@ -293,36 +381,61 @@ export async function runBatch(cfg: StudyConfig, opt: BatchOptions): Promise<Bat
   const t0 = performance.now();
   const budget = opt.budget || makeBudget(opt.maxRuns, opt.timeLimit);
   let qi = 0;
+  let unitsRun = 0;
   const errors: string[] = [];
-  await runPool(
-    threads,
-    () => {
-      if (qi >= pending.length || !budgetLeft(budget)) return null;
-      if (budget.runsLeft != null) budget.runsLeft--;
-      return pending[qi++];
-    },
-    (d) => {
-      if (d.error) {
-        errors.push(`${d.id}: ${d.error}`);
-        return;
-      }
-      results.set(d.id, d.result);
-      appendCheckpoint(ckpt, d.id, d.result, d.ms);
-      inv.unitsRun++;
-      if (inv.unitsRun % 10 === 0 || results.size === unitMap.size)
-        log(`  ${results.size}/${unitMap.size} runs done (${((performance.now() - t0) / 1000).toFixed(0)} s)`);
-    },
-  );
-  inv.finishedAt = new Date().toISOString();
-  inv.wallSeconds = +((performance.now() - t0) / 1000).toFixed(1);
-  (manifest.invocations as Invocation[]).push(inv);
+  const finish = (outcome: Invocation['outcome']): void => {
+    inv.finishedAt = new Date().toISOString();
+    inv.wallSeconds = +((performance.now() - t0) / 1000).toFixed(1);
+    inv.unitsRun = unitsRun;
+    inv.outcome = outcome;
+  };
+  try {
+    await runPool(
+      threads,
+      () => {
+        if (qi >= pending.length || !budgetLeft(budget)) return null;
+        if (budget.runsLeft != null) budget.runsLeft--;
+        return pending[qi++];
+      },
+      (d) => {
+        if (d.error) {
+          errors.push(`${d.id}: ${d.error}`);
+          return;
+        }
+        results.set(d.id, d.result);
+        appendCheckpoint(ckpt, d.id, d.result, d.ms, inv.id);
+        unitsRun++;
+        if (unitsRun % 10 === 0 || results.size === unitMap.size)
+          log(`  ${results.size}/${unitMap.size} runs done (${((performance.now() - t0) / 1000).toFixed(0)} s)`);
+      },
+    );
+  } catch (e) {
+    // A worker that crashed, or a checkpoint that could not be written (a full disk): record how the invocation ended
+    // if the manifest can still be written. If it cannot, the record written at the start and the ids on its checkpoint
+    // lines still account for it.
+    finish('failed');
+    inv.errors = [e instanceof Error ? e.message : String(e)];
+    manifest.status = 'failed';
+    manifest.errors = inv.errors;
+    try {
+      writeManifest();
+    } catch {
+      // Already failing; the original error is the one to report.
+    }
+    throw e;
+  }
   if (errors.length) {
+    finish('failed');
+    inv.errors = errors;
     manifest.status = 'failed';
     manifest.errors = errors;
-    writeJson(resolve(dir, 'manifest.json'), manifest);
+    writeManifest();
     throw new Error(`${errors.length} run(s) failed; see ${dir}/manifest.json`);
   }
   const complete = results.size === unitMap.size;
+  finish(complete ? 'complete' : 'incomplete');
+  // Errors of an earlier failed invocation stay in that invocation's record.
+  delete manifest.errors;
   manifest.unitsDone = results.size;
   let rows: unknown[] | null = null;
   if (complete) {
@@ -333,16 +446,13 @@ export async function runBatch(cfg: StudyConfig, opt: BatchOptions): Promise<Bat
     manifest.status = 'complete';
     manifest.completedAt = inv.finishedAt;
     manifest.resultsSha256 = resultsHash(rows);
-    // A complete batch has nothing to continue (an earlier incomplete invocation left this).
+    // A complete batch has nothing to continue.
     delete manifest.continueWith;
   } else {
     manifest.status = 'incomplete';
-    manifest.continueWith = continueCommand(
-      typeof manifest.startedWith === 'string' ? manifest.startedWith : undefined,
-      dir,
-    );
+    manifest.continueWith = continueCommand(startedWith, dir);
   }
-  writeJson(resolve(dir, 'manifest.json'), manifest);
+  writeManifest();
   log(
     complete
       ? `${opt.command}: complete, ${rows!.length} rows -> ${dir}/results.json`
@@ -354,6 +464,6 @@ export async function runBatch(cfg: StudyConfig, opt: BatchOptions): Promise<Bat
     rows,
     unitsTotal: unitMap.size,
     unitsDone: results.size,
-    unitsRunNow: inv.unitsRun,
+    unitsRunNow: unitsRun,
   };
 }

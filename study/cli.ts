@@ -95,7 +95,8 @@ Options of the study commands and run --config (all takes them too, except --out
                        compared: edits made to an already dirty tree are not detected (a batch on a dirty tree can
                        only be published with --allow-dirty)
   --allow-commit-change  resume at another commit, or with a clean tree where the batch had a dirty one or the
-                       reverse (recorded; publish then needs --allow-dirty)
+                       reverse (recorded in the manifest before any run starts, so also if the invocation is
+                       interrupted; publish then needs --allow-dirty)
   --max-runs <n>       start at most n simulation runs in this invocation, then stop (resumable); with all, n runs
                        across all its batches
   --time-limit <s>     stop starting new runs s seconds after this invocation started (resumable); with all, one
@@ -108,13 +109,16 @@ Options of compare and publish:
   --allow-added-fields compare --expect-identical: also accept rows identical except fields A has and B lacks (a
                        field B has and A lacks is always a difference)
   --allow-dirty        publish a batch whose code is not one clean commit (uncommitted or untracked changes, or a
-                       resume with --allow-commit-change); recorded in the dataset's provenance
+                       resume with --allow-commit-change), or whose runs are not all accounted for by the invocations
+                       its manifest records; recorded in the dataset's provenance
 
 Unknown options, options a command does not use, missing values and invalid values are errors (exit code 2).
 
 Results are written as results.json, results.csv, summary.json, a checkpoint and manifest.json (simulation version,
-git commit, config hash, data versions, seeds, durations, timestamps, every invocation). Existing result directories
-are never overwritten.`;
+git commit, config hash, data versions, seeds, durations, timestamps, every invocation, recorded when it starts and
+completed when it ends; every checkpoint line names the invocation that ran it). Existing result directories are never
+overwritten. While an invocation runs, its batch directory is locked (batch.lock): a second invocation of the same
+batch is refused; a lock left by a process that has ended is taken over.`;
 
 function loadBest(file: string): BestPlans {
   const j = JSON.parse(readFileSync(resolve(file), 'utf8')) as Record<string, unknown>;
@@ -233,6 +237,7 @@ async function runConfig(
     command: name,
     startedWith: startedWith ?? name,
     configFile: file ? resolve(file) : undefined,
+    argv: process.argv.slice(2),
     overrides,
     threads: limits.threads,
     out: typeof flags.out === 'string' ? flags.out : undefined,
