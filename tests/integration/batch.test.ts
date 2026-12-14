@@ -367,6 +367,24 @@ describe('publish refuses rows that are not the batch output, and reserved ids',
       );
   });
 
+  it('an edited config.json does not hash to the manifest and is refused, even with --allow-dirty', () => {
+    const dir = copyOfA('config-edited');
+    const pub = join(tmp, 'pub-config-edited');
+    const saved = read(dir, 'config.json') as { config: Record<string, unknown> };
+    // The description and the type are what a published dataset says about its rows (simulated or calculated).
+    for (const edit of [{ description: 'something else' }, { type: 'webster' }]) {
+      writeFileSync(
+        join(dir, 'config.json'),
+        JSON.stringify({ ...saved, config: { ...saved.config, ...edit } }, null, 1) + '\n',
+      );
+      for (const allowDirty of [false, true])
+        expect(() => publish(dir, { publishedDir: pub, allowDirty })).toThrow(
+          /config\.json does not match the batch: it hashes to [0-9a-f]{12}, the manifest records [0-9a-f]{12}/,
+        );
+    }
+    expect(existsSync(pub)).toBe(false);
+  });
+
   it('a results.json with rows removed is refused for its row count', () => {
     const dir = copyOfA('short');
     writeRows(dir, rowsOf(dir).slice(1));

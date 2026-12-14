@@ -147,7 +147,13 @@ regression baseline and the engineering limits of the study, including:
 - the drawn crossing gate arms come down 2 s after the engine counts the gates as down (KI-22),
 - under a unified-signal plan that prohibits lefts, the southbound and northbound left faces still show flashing yellow
   arrows for the lefts the engine removes or holds (KI-24),
-- incomplete recovery from stalled vehicles and blockages, and detector-failure fallback limits,
+- incomplete recovery from stalled vehicles and blockages, and detector-failure fallback limits, including untimed
+  releases under detector failure that are not counted (KI-28),
+- gaps in the model's own checks: the tracks are checked once per train, 0.4 s before it arrives (KI-27); the zone
+  alarm does not see a northbound vehicle on the tracks (KI-29); the stalled-vehicle test checks one of its two
+  waiting vehicles (KI-30),
+- the recovery reported for a train followed by another before the queue recovered ends at the second train's call
+  (KI-31),
 - prohibited movements removed from demand instead of rerouted,
 - unverified geometry, westbound left-turn storage and railroad timing,
 - the existing-condition model does not match the GDOT capacity table, and the unified signal does not meet the
@@ -193,7 +199,8 @@ this repository. Since the merge of the migration (`881830c`), each push to `mai
 deployed with `npx wrangler deploy` as the Worker `traffic`, at https://traffic.bart-a2f.workers.dev. That uses the
 default (development) configuration in `wrangler.jsonc`, so `/api/version` reports `"environment": "development"`. The
 repository's own `.github/workflows/deploy.yml` stays inert: it does nothing unless the repository variable
-`DEPLOY_ENABLED` is `true` and the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set. `wrangler.jsonc`
+`DEPLOY_ENABLED` is `true` and the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set, as environment
+secrets of the protected `preview` and `production` environments, not repository secrets. `wrangler.jsonc`
 defines no routes or custom domains. See [Cloudflare](docs/architecture/cloudflare.md).
 
 ## Contributing

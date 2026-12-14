@@ -1,6 +1,8 @@
 # Deployment to Cloudflare. It does nothing unless deployment has been enabled deliberately:
 #   - repository variable DEPLOY_ENABLED = 'true'
-#   - repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
+#   - secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, stored as environment secrets of the 'preview' and
+#     'production' environments (a token for each, least privilege), never as repository secrets: environment branch
+#     rules and required reviewers protect only an environment's own secrets
 # and it deploys only from main. Pushes to main deploy to the target in repository variable DEPLOY_TARGET ('preview'
 # unless set to 'production'). A manual run chooses the target, and is skipped unless it was started on main
 # (workflow_dispatch can be started on any branch and cannot be filtered by branch, so both jobs check github.ref).

@@ -9,7 +9,9 @@ Each fix belongs in its own reviewable change that updates this file, the affect
 How the issues are tested:
 
 - **Preserved defects** are demonstrated by regression tests that pass while the defect exists
-  (`tests/regression/known-defects.test.ts`). Fixing the defect makes them fail, which is intended.
+  (`tests/regression/known-defects.test.ts`). Fixing the defect makes them fail, which is intended. Where the defect is
+  that one of the model's own checks does not enforce what it should (KI-30), the check's criterion is written out and
+  marked `it.fails` instead (`tests/safety/model-checks.test.ts`).
 - **Engineering criteria the design does not meet** are written as the criterion itself and marked `it.fails`
   (`tests/safety`, `tests/validation`). The suite stays green while the failure is known; if the model starts meeting
   the criterion, the test fails and the change has to be reviewed. Never relax a criterion to make a test pass.
@@ -42,6 +44,13 @@ How the issues are tested:
 | KI-24 | Under a lefts-prohibited plan at stage 4 the southbound and northbound left faces show flashing yellow arrows for lefts the engine removes or holds                           | Preserved defect    | `tests/regression/known-defects.test.ts`                              |
 | KI-25 | The overhead map and the 3D view draw the layout at literal coordinates copied from the legacy page, not from the geometry data                                               | Preserved quirk     | —                                                                     |
 | KI-26 | Stops in the track clearance zone are counted only under the unified signal; at stages 1 to 3 the published zone-stop fields are 0 by construction                            | Model limitation    | `tests/integration/worker.test.ts`                                    |
+| KI-27 | The check for a vehicle on the tracks when a train arrives is a single sample, 0.4 s before arrival                                                                           | Model limitation    | `tests/safety/model-checks.test.ts`                                   |
+| KI-28 | Under detector failure the unified signal can release Sweetwater straight from US 78, without the timed clearance and without counting it                                     | Engineering failure | `tests/safety/model-checks.test.ts`                                   |
+| KI-29 | The zone alarm does not see a northbound vehicle standing on the tracks                                                                                                       | Engineering failure | `tests/safety/model-checks.test.ts`                                   |
+| KI-30 | The stalled-vehicle scorecard test passes without checking that the waiting Temple Street vehicle was served                                                                  | Preserved defect    | `tests/safety/model-checks.test.ts`                                   |
+| KI-31 | When a second train is called before the queue has recovered from the first, the first train's recovery is reported as ending at that call                                    | Study gap           | `tests/safety/model-checks.test.ts`                                   |
+| KI-32 | Moving the recall slider while the scorecard is still running leaves the other stages' cells pending                                                                          | Preserved quirk     | none (page only; see the entry)                                       |
+| KI-33 | The page's controls stay live during a watched test; a vehicle sent meanwhile becomes the one the test judges                                                                 | Preserved quirk     | `tests/unit/page-controls.test.ts`                                    |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -306,6 +315,86 @@ at every stage. The findings reports show "n/a" for these cells; the API returns
 in `/api/study/summary`, and the notice of every dataset whose rows carry the fields says so
 (`tests/integration/worker.test.ts`). The published rows are left as the runner wrote them. Counting zone stops at
 every stage would change simulated results and belongs in its own versioned change.
+
+## KI-27: the train arrival check is one sample
+
+The engine checks the tracks for a vehicle once per train, 0.4 s before the train arrives (`updatePreempt` in
+`src/signals/preemption.ts`, the legacy rule). A vehicle found there stops the run (`S.halt`). Nothing checks the
+tracks again while the train is passing, so a vehicle that reached them after that sample would not be reported; and a
+vehicle still on the tracks at the sample counts as a train strike even if it would have cleared in the last 0.4 s.
+`tests/safety/model-checks.test.ts` places a vehicle on the tracks after the check and shows that the run goes on.
+
+In the published rail scenarios nothing was missed: in all 54 runs (18 rows, three seeds each), no vehicle was on the
+tracks at any step from a train's arrival until it had cleared, at either stage. Checking occupancy throughout each
+train's passage, and separating an advance-warning margin from actual occupancy, would change simulated results and
+belongs in its own versioned change.
+
+## KI-28: an untimed release under detector failure
+
+With the upstream detection failed, the unified signal cannot see vehicles turning out of Temple Street, so a release
+through the clearance state waits the fixed `K.faultClear` (16 s) and is counted as unverified (`unverified`, and
+`falseClear` if a vehicle was in fact in the path). But when US 78 has finished, the controller goes straight to
+Sweetwater if the detection it still has reports the Sweetwater path clear (`MAIN` to `SW` in
+`src/signals/controller.ts`, the legacy rule). That release has no timer and is not counted. In the published
+scenarios it happened 7, 12 and 11 times in the three hours of "detector failure, whole hour" and 7, 6 and 4 times
+with a train, besides the 181 and 178 counted timed clearances. At none of those releases was a vehicle the failed
+detection could not see in the Sweetwater path, so the published `falseClear` of 0 stands; the published `unverified`
+counts, and the findings' "181 timed clearances", leave these releases out.
+`tests/safety/model-checks.test.ts` demonstrates it. Routing every release under detector failure through the timed
+clearance would change simulated results and belongs in its own versioned change.
+
+## KI-29: the zone alarm misses a northbound vehicle on the tracks
+
+The unified signal's standing-vehicle alarm (`S.zoneAlarm`, which locks out Sweetwater and Temple) is evaluated only
+in the clearance state, and only when the next movement's own path is not clear (`CLR` in
+`src/signals/controller.ts`). A northbound vehicle standing on the tracks does not block US 78 or Sweetwater, so the
+controller moves on and never raises the alarm. In a 2023 PM run on the rail study's unified plan, a northbound
+vehicle held on the tracks stood there for 54 s and, in another seed, 88 s, while the controller cycled through its
+states with no alarm. `tests/safety/model-checks.test.ts` demonstrates it. The published stalled-vehicle scenario
+stalls a southbound vehicle (KI-03), so no published figure is affected; but the design as modelled has no response
+to a northbound vehicle stopped on the tracks.
+
+## KI-30: the stalled-vehicle test checks one of its two waiting vehicles
+
+The scorecard's "vehicle stalled in the zone" test (`zone-stall`, `src/simulation/scorecard.ts`) stalls a southbound
+vehicle, then sends a southbound vehicle (`vA`) and a Temple Street left turn (`vT`) to wait behind it. It passes once
+the stall has cleared and `vA` has been served, and its note says "the waiting traffic was served afterwards". It does
+not check `vT`: at stage 4 the test passes at 161.8 s with `vT` still waiting. `tests/safety/model-checks.test.ts`
+demonstrates it. Requiring both vehicles would change a scorecard verdict and belongs in its own reviewed change.
+
+## KI-31: recovery after a train that is followed by another
+
+The study measures recovery as the time from the gates rising until the number of vehicles waiting is back to what it
+was when the train was called (`runOne` in `study/runner/run.ts`, the legacy script's rule). It keeps one baseline. When
+the next train is called before the queue has recovered, the baseline is replaced by the (larger) queue at that call,
+and the earlier train is reported as recovered at that moment. In the published rail data this affects "two trains,
+5 min apart": with the existing signal and the first seed the first train's recovery is reported as 165 s, the time
+from the gates rising to the second train's call, where the same train alone took 495 s; with the unified signal and
+the third seed, 160 s where the train alone took 730 s. The second train's recovery is then measured against the queue
+at its own call, not against the queue before the first train. The published ranges for that scenario ("90 to 365 s"
+and "100 to 390 s" in the findings) understate it. The other scenarios' trains are far enough apart that no recovery
+was cut short. `tests/safety/model-checks.test.ts` demonstrates it. Measuring each train's recovery separately, or
+marking an interrupted one as such, changes published results and belongs in its own versioned change.
+
+## KI-32: the recall slider and a running scorecard
+
+The page runs the scorecard's tests one after another in a Web Worker. Moving the stage 2 recall slider re-runs the
+stage 2 column: `schedule([2])` starts a new generation and empties the queue (`src/ui/scorecard.ts`, the legacy
+`schedule`, identical in both legacy pages). If the first full scorecard is still running, the queued tests of stages
+1, 3 and 4 are dropped, and the result of the test in progress is discarded; their cells stay "still running" until the
+page is reloaded or the stage is changed. It affects only the page's display, never a simulated result. It is
+established from the code; there is no automated test, because the scorecard class needs the page. Keeping the other
+stages' queued tests is a page change for its own reviewed commit.
+
+## KI-33: the controls stay live during a watched test
+
+Selecting a scorecard cell runs that test on the page's own simulation (KI-20), and the page's controls stay live
+while it runs. The single-vehicle and detector-failure tests judge `S.tracked`, the most recently sent tracked
+vehicle; sending a car, motorcycle or bus meanwhile replaces it, and the test then judges the new vehicle. Trains,
+the exit blockage and the detector-failure switch can be changed during a test in the same way. When the test ends,
+its verdict is written into the cell, so the cell can show the result of a different scenario from the one the
+scorecard ran. `tests/unit/page-controls.test.ts` demonstrates it on the engine. Disabling the scenario controls
+during a watched test is a page change for its own reviewed commit.
 
 ## Change log
 

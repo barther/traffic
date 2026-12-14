@@ -22,3 +22,18 @@ Every published dataset was produced from a clean commit of this repository (`pr
 these reports.
 
 The limits that apply to every figure are listed in [known issues](../engineering/known-issues.md).
+
+## Figures in these reports affected by issues found since
+
+The reports are kept as written. These of their figures are affected by known issues recorded after they were
+published; the published datasets carry the same values, because they reproduce the same model exactly.
+
+- **Recovery after a train, "two trains, 5 min apart"** (both reports' rail tables: "90 to 365 s" for the existing
+  signal, "100 to 390 s" for the unified signal). When the second train is called before the queue has recovered
+  from the first, the first train's recovery is reported as ending at that call. In one run of each column it was cut
+  short that way: 165 s where the same train alone took 495 s, and 160 s where it took 730 s (KI-31).
+- **Detector failure** ("181 timed clearances", and the unverified counts 181 and 178 in the rail tables). Besides
+  those timed clearances the unified signal released Sweetwater straight from US 78, untimed and uncounted, 30 times in
+  the three hours of "detector failure, whole hour" and 17 times in "detector failure with a train". None of these
+  releases had a vehicle the failed detection could not see in its path, so "none happened to have a vehicle in the
+  path" stands (KI-28).

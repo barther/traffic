@@ -88,6 +88,25 @@ confirmed ones were fixed in reviewed commits, each checked by a separate skepti
   (zone stops counted only under the unified signal) recorded; a change log added; new tests for KI-17, KI-20 and the
   rail failure scenarios; the page-parity results made reproducible (`tests/browser/legacy-parity.spec.ts`).
 
+## External review after the merge
+
+A static review of the source and the study tooling (2026-12-14) raised 16 points. Each was checked against the code
+and, where it concerned behaviour, against the engine before anything was changed:
+
+- **Fixed, no result can change:** `publish` now refuses a `config.json` that does not hash to the batch's
+  `configHash`; the timing-search ranking refuses rows run under different conditions; `compare` refuses repeated row
+  identities, and a rail row at stages 1 to 3 is labelled `existing` only when it runs the existing timing; geometry
+  overrides, seeds, the train interval and scripted events are validated before a batch starts; the baseline capture
+  script refuses a bad `--jobs` or `--only` and writes nothing if a job is missing; the 3D view frees each vehicle's
+  own geometry when it leaves; the deploy docs say to keep the Cloudflare credentials as environment secrets of the
+  protected environments, not repository secrets.
+- **Recorded as known issues, not fixed** (each fix changes simulated results or a scorecard verdict): KI-27 to KI-33.
+  KI-28 and KI-31 affect figures in the archived reports; `docs/findings/README.md` lists them.
+- **Already recorded:** scripted events in a replicated set (KI-19).
+- **The owner's decision:** which Cloudflare deployment path is authoritative (Workers Builds deploys the default
+  configuration as `traffic`; the repository's workflow targets `preview` and `production`); see
+  `docs/architecture/cloudflare.md`.
+
 ## Page
 
 The page was compared with the hosted legacy page (`legacy/Sweetwater Road signal demo (3).html`) in Chromium.

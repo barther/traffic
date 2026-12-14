@@ -138,8 +138,14 @@ chooses the target. GitHub lets a manual run (`workflow_dispatch`) be started on
 for it, so both jobs also require `github.ref` to be `refs/heads/main`, and a run started elsewhere is skipped.
 `tests/integration/worker.test.ts` checks these conditions. A branch could still edit them in its own copy of the
 workflow, so before enabling deployment configure the GitHub environments `preview` and `production` with a
-deployment branch rule that allows only `main`, and with required reviewers. The API token
-needs only the "Workers Scripts: Edit" permission on the one account. Adding a custom domain or route is a change to
+deployment branch rule that allows only `main`, and with required reviewers.
+
+Store `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as **environment secrets** of `preview` and `production`,
+never as repository secrets. GitHub applies an environment's branch rule and required reviewers only to that
+environment's own secrets. A repository secret is available to every workflow run in the repository, so a workflow
+edited on another branch could read it without passing either rule. Give each environment its own token, each with
+only the "Workers Scripts: Edit" permission on the one account. The deploy job names its environment
+(`environment:`), so it reads the secrets of the environment it deploys to and no others. Adding a custom domain or route is a change to
 `wrangler.jsonc` that needs the domain owner's authorization.
 
 Manual deployment by someone authorized: `npm run deploy:preview` or `npm run deploy:production` with the two

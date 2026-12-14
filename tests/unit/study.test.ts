@@ -20,9 +20,9 @@ import {
   STALL_STOPPED_X,
   STALL_X,
 } from '../../study/runner/run.ts';
-import { cost, violations } from '../../study/optimizer/rank.ts';
+import { cost, rankGrid, violations } from '../../study/optimizer/rank.ts';
 import { compareRows, isIdentical, rowKey } from '../../study/analysis/compare.ts';
-import type { Plan, RunOptions, RunResult } from '../../study/runner/types.ts';
+import type { Plan, RunOptions, RunResult, SetResult } from '../../study/runner/types.ts';
 import geometry from '../../data/geometry/model-geometry.json' with { type: 'json' };
 import bestPlansData from '../../data/timing/best-plans.json' with { type: 'json' };
 import { readFileSync } from 'node:fs';
@@ -462,6 +462,29 @@ describe('outputs and analysis', () => {
     const c = compareRows(a, b);
     expect(c).toMatchObject({ matched: 1, identical: 1, onlyB: [rowKey(b[0])] });
   });
+  it('compareRows refuses a result set with two rows of the same identity, on either side', () => {
+    const r = { stage: 1, profile: 'x', load: 1, plan: 'p', reps: 1, dur: 1, delayAll: { mean: 1 } };
+    const twice = [r, { ...r, delayAll: { mean: 2 } }];
+    expect(() => compareRows(twice, [r], ['new', 'archive'])).toThrow(/new has more than one row identified as set\|/);
+    expect(() => compareRows([r], twice, ['new', 'archive'])).toThrow(/archive has more than one row/);
+  });
+  it('a rail row at stages 1 to 3 is labelled existing only when it runs the existing timing', () => {
+    const rail = (plans: Record<string, string>) =>
+      expandConfig(
+        {
+          name: 'rail-labels',
+          type: 'rail',
+          defaults: { dur: 60, warm: 0 },
+          groups: [{ profile: '2023PM', stages: [1, 4], plans, scenarios: ['eastbound train'], reps: 1 }],
+        } as unknown as StudyConfig,
+        shortHash,
+      ).map((j) => j.key);
+    expect(rail({ '1': 'existing', '4': 'nolefts' })).toEqual([
+      'rail|eastbound train|1|2023PM|existing',
+      'rail|eastbound train|4|2023PM|nolefts',
+    ]);
+    expect(rail({ '1': 'split', '4': 'nolefts' })[0]).toBe('rail|eastbound train|1|2023PM|split');
+  });
 });
 
 describe('compareRows: added and missing fields', () => {
@@ -525,5 +548,105 @@ describe('best plans from a timing-search ranking (--best)', () => {
     ) as { byProfile: Record<string, Record<string, { name: string }>> };
     const best = bestPlansFromRanking(archived.byProfile);
     expect(best).toEqual({ searched: bestPlansData.searched, profileMap: bestPlansData.profileMap });
+  });
+});
+
+describe('ranking a timing search', () => {
+  const row = (plan: string, delay: number, extra: Record<string, unknown> = {}) =>
+    ({
+      stage: 4,
+      profile: '2023AM',
+      load: 1,
+      plan,
+      reps: 2,
+      dur: 1800,
+      variant: 'P',
+      delayAll: { mean: delay },
+      servedAll: { mean: 1000 },
+      left: { mean: 0 },
+      lead: 60,
+      zoneStops: 0,
+      trackStops: 0,
+      boxStops: 0,
+      protBad: 0,
+      ...extra,
+    }) as unknown as SetResult;
+
+  it('ranks plans run under the same conditions', () => {
+    const r = rankGrid([row('P45/24/8/8/12', 40), row('P30/20/8/8/10', 30)]);
+    expect(r.byProfile['2023AM'].P.name).toBe('P30/20/8/8/10');
+  });
+
+  it('refuses a group whose rows were run at different demand levels or bay lengths', () => {
+    expect(() => rankGrid([row('P45/24/8/8/12', 40), row('P30/20/8/8/10', 10, { load: 0.5 })])).toThrow(
+      /Cannot rank 2023AM arrangement P: its rows were run under different conditions/,
+    );
+    expect(() => rankGrid([row('P45/24/8/8/12', 40), row('P30/20/8/8/10', 10, { wlBay: 60 })])).toThrow(
+      /different conditions/,
+    );
+  });
+
+  it('refuses a plan that appears twice in a group', () => {
+    expect(() => rankGrid([row('P45/24/8/8/12', 40), row('P45/24/8/8/12', 30)])).toThrow(
+      /plan P45\/24\/8\/8\/12 appears more than once/,
+    );
+  });
+});
+
+describe('scenario options and events are validated before anything runs', () => {
+  const run = (extra: Record<string, unknown>) => () =>
+    validateRunOptions({ stage: 4, profile: '2023PM', ...extra } as RunOptions);
+
+  it('refuses geometry overrides, intervals, flags and seeds of the wrong kind', () => {
+    expect(run({ trackShift: '2.1' })).toThrow(/run trackShift must be a finite number/);
+    expect(run({ wlBay: -5 })).toThrow(/run wlBay must be a finite number of at least 0/);
+    expect(run({ elBay: Number.NaN })).toThrow(/run elBay/);
+    expect(run({ trainEvery: 0 })).toThrow(/run trainEvery must be a finite number above 0/);
+    expect(run({ ntor: 'false' })).toThrow(/ntor must be true or false/);
+    expect(run({ tag: 3 })).toThrow(/tag must be a string/);
+    expect(run({ seed: 1.5 })).toThrow(/seed must be a whole number/);
+    expect(
+      run({ trackShift: 2.1, wlBay: 0, elBay: 60, trainEvery: 1200, ntor: false, tag: 'x', seed: 7 }),
+    ).not.toThrow();
+  });
+
+  it('refuses events of an unknown type, with missing, unknown or wrongly typed fields, or already done', () => {
+    expect(run({ events: [{ type: 'derail', at: 10 }] })).toThrow(
+      /event 1 type must be one of train, block, fault, stall/,
+    );
+    expect(run({ events: [{ type: 'block', at: 10 }] })).toThrow(/event 1 \(block\) needs 'on'/);
+    expect(run({ events: [{ type: 'block', at: 10, on: 'yes' }] })).toThrow(/on must be true or false/);
+    expect(run({ events: [{ type: 'train', at: -1 }] })).toThrow(/event 1 at must be a finite number of at least 0/);
+    expect(run({ events: [{ type: 'train', at: 5, dir: 2 }] })).toThrow(/dir must be 1 \(eastbound\) or -1/);
+    expect(run({ events: [{ type: 'train', at: 5, done: true }] })).toThrow(/unknown field 'done'/);
+    expect(run({ events: [{ type: 'stall', at: 5, for: 0 }] })).toThrow(/for must be a finite number above 0/);
+    expect(run({ events: 'train' })).toThrow(/events must be a list/);
+    expect(
+      run({
+        events: [
+          { type: 'train', at: 5, dir: -1 },
+          { type: 'block', at: 6, on: true },
+          { type: 'fault', at: 0, on: false },
+          { type: 'stall', at: 9, for: 60 },
+        ],
+      }),
+    ).not.toThrow();
+  });
+
+  it('refuses the same in a set group of a configuration', () => {
+    const cfg = (g: Record<string, unknown>): StudyConfig =>
+      ({
+        name: 'checks',
+        type: 'sets',
+        groups: [{ profiles: ['2023PM'], stages: [4], plans: ['nolefts'], ...g }],
+      }) as unknown as StudyConfig;
+    expect(() => expandConfig(cfg({ trackShift: ['2.1'] }), shortHash)).toThrow(
+      /group 1 trackShift must be a finite number/,
+    );
+    expect(() => expandConfig(cfg({ wlBay: 30 }), shortHash)).toThrow(/wlBay must be a non-empty list of numbers/);
+    expect(() => expandConfig(cfg({ events: [{ type: 'fault', at: 0 }] }), shortHash)).toThrow(/needs 'on'/);
+    expect(() =>
+      expandConfig(cfg({ wlBay: [30, 60], events: [{ type: 'fault', at: 0, on: true }] }), shortHash),
+    ).not.toThrow();
   });
 });
