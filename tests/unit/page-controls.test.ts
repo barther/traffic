@@ -88,3 +88,19 @@ describe('KI-20: a watched test keeps the demand multiplier the scorecard does n
       expect(half.status).toBe('pass');
     });
 });
+
+describe('KI-33: the page stays live while a test is watched', () => {
+  it.fails('a watched test judges the vehicle it started with, whatever the page sends meanwhile', () => {
+    const sim = createSim();
+    sim.setStage(4);
+    sim.startTest('lone-car');
+    for (let i = 0; i < 20 * 5 && !sim.S.tracked; i++) sim.step();
+    const judged = sim.S.tracked;
+    expect(judged).toBeTruthy();
+    // The page's "send a car" button, pressed 10 s into the test, once the entry is free (src/ui/controls.ts send()).
+    for (let i = 0; i < 20 * 10; i++) sim.step();
+    expect(sim.S.test!.done).toBe(false);
+    expect(sim.add('SB', 'car', { cautious: true, tracked: true })).toBeTruthy();
+    expect(sim.S.tracked).toBe(judged);
+  });
+});

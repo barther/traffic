@@ -147,7 +147,13 @@ regression baseline and the engineering limits of the study, including:
 - the drawn crossing gate arms come down 2 s after the engine counts the gates as down (KI-22),
 - under a unified-signal plan that prohibits lefts, the southbound and northbound left faces still show flashing yellow
   arrows for the lefts the engine removes or holds (KI-24),
-- incomplete recovery from stalled vehicles and blockages, and detector-failure fallback limits,
+- incomplete recovery from stalled vehicles and blockages, and detector-failure fallback limits, including untimed
+  releases under detector failure that are not counted (KI-28),
+- gaps in the model's own checks: the tracks are checked once per train, 0.4 s before it arrives (KI-27); the zone
+  alarm does not see a northbound vehicle on the tracks (KI-29); the stalled-vehicle test checks one of its two
+  waiting vehicles (KI-30),
+- the recovery reported for a train followed by another before the queue recovered ends at the second train's call
+  (KI-31),
 - prohibited movements removed from demand instead of rerouted,
 - unverified geometry, westbound left-turn storage and railroad timing,
 - the existing-condition model does not match the GDOT capacity table, and the unified signal does not meet the
