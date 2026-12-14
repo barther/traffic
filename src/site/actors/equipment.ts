@@ -2,9 +2,10 @@
 // heads with the span wire and poles they hang from, the stop sign. Where each stands comes from placements.ts (which
 // says what is located, reported, estimated and assumed); what each SHOWS comes from the view and from nowhere else:
 // the heads light the section the view's displayed indication names (src/signals/display.ts, displayedIndications),
-// the gate arms ease toward the view's arm target (gateArmTarget) and the flashers light as its flasher phase says
-// (flasherPhase). Which equipment stands follows the view's plan stage (src/site/stage.ts): the proposed Temple
-// Street signal at stage 4, the Temple Street stop sign at stages 1 to 3. There is no signal logic in this file.
+// the gate arms stand where the view's arm position puts them and the flashers light as its flasher says
+// (src/signals/crossing-sequence.ts, crossingSequence). Which equipment stands follows the view's plan stage
+// (src/site/stage.ts): the proposed Temple Street signal at stage 4, the Temple Street stop sign at stages 1 to 3.
+// There is no signal logic in this file, and the gates have no motion of their own: no easing, no clock.
 //
 // Heads are built here at the sizes of real hardware (300 mm lenses, sections 356 mm apart, backplates), because the
 // supplied signal models have fixed round faces and a 6 m arm; the gates are the supplied crossing-gate model. A span
@@ -47,8 +48,6 @@ const LENS = 0.15;
 const WIRE_PIECES = 28;
 /** Radians a gate arm stands up from horizontal when raised. */
 const ARM_UP = 1.43;
-/** The arm reaches its target in about this many seconds (the arms of a real gate take 10 to 15 to come down). */
-const ARM_SECONDS = 9;
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -523,7 +522,7 @@ export class Equipment {
   /** Whether any position came from data/site/equipment.json (otherwise every one is estimated by rule). */
   readonly located: boolean;
   readonly skipped: string[];
-  /** 0 (arms up) to 1 (arms down): where the arms are now, easing toward the view's target. */
+  /** 0 (arms up) to 1 (arms down): where the arms are drawn, which is where the view has them. */
   arm = 0;
   private readonly group = new THREE.Group();
   private readonly library: ModelLibrary;
@@ -679,10 +678,9 @@ export class Equipment {
     this.sets.existing.show(signals, time);
     this.sets.proposed.show(signals, time);
 
-    const target = view?.gates?.armTarget ?? 0;
+    // The arms are where the crossing sequence has them at the view's simulated time: nothing here moves them.
+    this.arm = Math.max(0, Math.min(1, view?.gates?.arm ?? 0));
     this.flasher = view?.gates?.flasher ?? -1;
-    const step = ctx.dt / ARM_SECONDS;
-    this.arm = target > this.arm ? Math.min(target, this.arm + step) : Math.max(target, this.arm - step);
     this.library.begin();
     this.gateDrawn = 0;
     const raised = (1 - this.arm) * ARM_UP;
@@ -722,11 +720,6 @@ export class Equipment {
   /** Releases the detailed gate model if no gate was near enough to be drawn with it in the last frame. */
   trim(now: number): void {
     this.library.trim(now);
-  }
-
-  /** Puts the arms at the view's target at once (tests and screenshots: the arms otherwise take seconds). */
-  settle(view: SiteView | null): void {
-    this.arm = view?.gates?.armTarget ?? 0;
   }
 
   /** What the equipment shows now, for tests: each head's lit section, the arm, the lit flasher. */

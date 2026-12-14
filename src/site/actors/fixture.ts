@@ -3,12 +3,14 @@
 // (sweetwaterSite.debug); the page never runs it on its own.
 //
 // NOTHING HERE IS SIMULATED. No engine runs: vehicles are put where the script says, they do not react to each other,
-// to the signals or to the train, and the train is not an observed train. The faces and gates are produced by the
-// display functions of src/signals/display.ts from a made-up signal state, so that the fixture exercises the same
-// functions the engine's view will be made with.
+// to the signals or to the train, and the train is not an observed train. The faces are produced by
+// displayedIndications (src/signals/display.ts) and the gates by crossingSequence
+// (src/signals/crossing-sequence.ts) from a made-up state, so that the fixture exercises the same functions the
+// engine's view is made with.
 import equipment from '../../../data/traffic/rail-equipment.json' with { type: 'json' };
 import vehicleTypes from '../../../data/traffic/vehicle-types.json' with { type: 'json' };
-import { displayedIndications, flasherPhase, gateArmTarget } from '../../signals/display.ts';
+import { crossingSequence } from '../../signals/crossing-sequence.ts';
+import { displayedIndications } from '../../signals/display.ts';
 import type { Heads, SignalState } from '../../simulation/types.ts';
 import { laneLine } from '../rides.ts';
 import type { Roadway } from '../roadway.ts';
@@ -169,7 +171,9 @@ export function fixtureView(roadway: Roadway, crossingStation: number, o: Fixtur
         NLA: head('F'),
       };
   const stage = o.unified ? 4 : 1;
+  // With a train: preemption began a minute ago, so the arms have long been down.
   const pre = train ? { start: time - 60, phase: 'hold' as const, clearAt: 0 } : null;
+  const gates = crossingSequence({ pre, preEndT: null, trains: [], stage, t: time });
   const cars = o.cars ?? 45;
   let units = consists.get(cars);
   if (!units) consists.set(cars, (units = fixtureConsist(cars)));
@@ -191,6 +195,6 @@ export function fixtureView(roadway: Roadway, crossingStation: number, o: Fixtur
         ]
       : [],
     signals: displayedIndications({ heads, stage }),
-    gates: { armTarget: gateArmTarget({ pre, t: time, stage }), flasher: flasherPhase({ pre, t: time }) },
+    gates: { arm: gates.arm, flasher: gates.flasher, phase: gates.phase },
   };
 }

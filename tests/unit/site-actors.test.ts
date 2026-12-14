@@ -287,16 +287,16 @@ describe('equipment placements', () => {
 describe('the scripted fixture', () => {
   const crossing = track.crossingWith(roadway.alignments.sweetwater.points)!;
 
-  it('takes its faces and gates from the display functions', () => {
+  it('takes its faces from the display functions and its gates from the crossing sequence', () => {
     const quiet = fixtureView(roadway, crossing, { time: 12 });
     expect(quiet.trains).toHaveLength(0);
-    expect(quiet.gates).toEqual({ armTarget: 0, flasher: -1 });
+    expect(quiet.gates).toEqual({ arm: 0, flasher: -1, phase: 'idle' });
     expect(quiet.signals).toMatchObject({ M: 'R', ML: 'R', SB: 'G', SBL: 'F', XN: 'G', NLA: 'F', TL: '', TR: '' });
     const train = fixtureView(roadway, crossing, { time: 12.6, train: true, unified: true });
     expect(train.trains).toHaveLength(1);
     // Preemption as displayed: US 78 green with its left-turn faces flashing yellow (KI-01), gates down, flasher 1.
     expect(train.signals).toMatchObject({ M: 'G', ML: 'F', SB: 'R', XN: 'R', TL: 'R', TR: 'R' });
-    expect(train.gates).toEqual({ armTarget: 1, flasher: 1 });
+    expect(train.gates).toMatchObject({ arm: 1, flasher: 1 });
   });
 
   it('puts its vehicles on lanes, the same every time, with simulated dimensions', () => {
@@ -331,14 +331,14 @@ describe('the site scene reads the simulation and never runs it', () => {
       e.isDirectory() ? files(`${dir}/${e.name}`) : e.name.endsWith('.ts') ? [`${dir}/${e.name}`] : [],
     );
 
-  it('src/site/actors imports only types from the simulation, and only the display functions from the signals', () => {
+  it('src/site/actors imports only types from the simulation, and from the signals only the display functions and the crossing sequence', () => {
     const problems: string[] = [];
     for (const file of files('src/site/actors')) {
       const text = readFileSync(resolve(ROOT, file), 'utf8');
       for (const m of text.matchAll(/^(import|export)\s+(type\s+)?[^;]*?from\s+'([^']+)';/gms)) {
         const [, , typeOnly, from] = m;
         if (/\/simulation\//.test(from) && !typeOnly) problems.push(`${file}: value import from ${from}`);
-        if (/\/signals\//.test(from) && !typeOnly && !/\/signals\/display\.ts$/.test(from))
+        if (/\/signals\//.test(from) && !typeOnly && !/\/signals\/(display|crossing-sequence)\.ts$/.test(from))
           problems.push(`${file}: import from ${from}`);
       }
       // Nothing the renderer is handed is written to.

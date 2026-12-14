@@ -81,6 +81,7 @@ How the issues are tested:
 | KI-33 | The page's controls stay live during a watched test; a vehicle sent meanwhile becomes the one the test judges                                                                 | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/browser/watch-controls.spec.ts`  |
 | KI-34 | The engine cannot tell where a turn lane opens from where it is full width: a vehicle in the taper does not hold the through lane                                             | Model limitation    | `tests/safety/model-checks.test.ts`, `tests/unit/taper-rule.test.ts`        |
 | KI-35 | The engine runs one made-up train at one speed per direction; the observed trains differ widely in length and speed                                                           | Model limitation    | `tests/unit/train-observations.test.ts`                                     |
+| KI-44 | The crossing gates were drawn on real time, not simulated time, and the engine reopened the crossing to vehicles under arms that were still down                              | Model limitation    | `tests/site/crossing-gates.test.ts`, `tests/unit/crossing-sequence.test.ts` |
 | KI-46 | The site scene drew the existing signal at US 78 on four mast arms of 12 to 19 m; it hangs from span wire                                                                     | Corrected (drawing) | `tests/site/signal-infrastructure.test.ts`                                  |
 | KI-47 | The proposed Temple Street signal was drawn with its southbound head 2 m beyond its stop line and no northbound repeater; stage 4 kept the interior stop bars                 | Corrected (drawing) | `tests/unit/site-signals.test.ts`, `tests/browser/site-signals.spec.ts`     |
 
@@ -174,6 +175,11 @@ preemption starts at the existing signal and 12 s after under the unified signal
 preemption) and the number of locomotives are model assumptions; the train length and speeds (115 cars, 25 mph
 westbound, 42 mph eastbound) are as reported by the requester (`data/timing/railroad.json`, basis `reported`). None
 has been checked against crossing-equipment settings or railroad records. Train frequency is unknown.
+
+The crossing sequence of simulation 3.0.x (KI-44) adds three assumed times to the same file: how long the flashers
+run before the arms move (3 s), how long the arms take to come down (12 s) and to go up (8 s). They are of the order
+usual for such equipment and are kept within the federal minimums for it (49 CFR 234.223 and 234.225, source
+`cfr-49-part-234`), which are limits for any crossing and say nothing about how this one is set.
 
 ## KI-09: existing-condition calibration discrepancies
 
@@ -310,6 +316,10 @@ treats them as down. The drawn timing is also fixed in code: changing the gate d
 moves the engine's gates and not the drawing. It affects only what the page shows, never a simulated result.
 `tests/regression/known-defects.test.ts` demonstrates it at every stage and checks that the legacy page carries both
 rules. Making the drawing follow `gateOn()` is a display change for its own reviewed commit.
+
+On simulation 3.0.x this issue no longer applies: the site scene does not read `gateArmTarget()` at all. It draws the
+crossing sequence (KI-44), in which the arms start to come down at the moment `gateOn()` turns true. The earlier
+page (1.0.0 and 2.0.0) and its two renderers are unchanged, and so is the demonstration of this issue.
 
 ## KI-23: the performance list's labels wrap one word per line
 
@@ -635,6 +645,76 @@ Not covered: eight observations are a small sample with no dates or times, so th
 long or slow trains come; trains that stop, switch or change speed at the crossing; and a second train on the
 adjacent track (the site has one track).
 
+## KI-44: the crossing gates ran on real time, and the engine reopened the crossing under lowered arms
+
+Simulation 3.0.0 had three unconnected timings for the crossing gates. The engine's `gateOn()`
+(`src/signals/crossing.ts`) closes the crossing to road vehicles 3 s after a train is called (12 s under the unified
+signal). `gateArmTarget()` (`src/signals/display.ts`) flipped the drawn arms' target 2 s later (KI-22). The site
+scene (`src/site/actors/equipment.ts`) then moved the arms toward that target at one ninth of their travel per second
+of real time, capped at a quarter of a second per frame, from the frame times `src/site/viewer.ts` gave it. So the
+arms' position depended on the playback speed and the frame rate, kept moving while the simulation was paused, and
+at 12x a train reached the crossing with the arms half way down. Measured on the 3.0.0 page (stage 1, an eastbound
+train, headless Chromium drawing 3 to 4 frames a second): at 1x the arms were down 8.7 simulated seconds after the
+call, at 4x 19.6 s after it, and at 12x they were 53 % down when the train arrived, 28 s after it
+([the crossing in 3.0.1](site-3.0.1-crossing.md) has the table, and what the same rule gives at 60 frames a second).
+
+**Corrected in 3.0.1 (in development), the picture.** One function of the simulation state gives the whole sequence
+(`crossingSequence(S)`, `src/signals/crossing-sequence.ts`): its phase, whether the flashers run and which is lit,
+and where the arms are from 0 (up) to 1 (down). It is derived from `S.pre`, `S.preEndT`, `S.trains`, `S.stage` and
+the times of `data/timing/railroad.json`, holds no state and reads no clock. The site scene draws exactly that
+(`GateView` in `src/site/actors/types.ts`, filled by `src/site/live.ts`): the arms are put where the sequence has them
+at the engine's time, with no easing. Pausing therefore freezes them, a restart puts them up, and 1x, 4x and 12x
+show the same arm position at the same simulated time. This applies to the page of 3.0.0 as well as 3.0.1: it is
+what the page draws, not a rule of the engine. The trains were already drawn by simulated time alone.
+
+What `gateOn()` means was settled first. The legacy engine calls it "gates down", but uses it for one thing: from
+that moment a vehicle that can still stop does not pass the gate line. At stages 1 to 3 it comes 3 s after the call,
+when no gate can be down (the flashers must run at least 3 s before an arm moves), and under the unified signal the
+engine lets vehicles between Temple Street and the track go on until then. Drawn as "arms down at `gateOn()`", the
+arms would come down in under 3 s at stages 1 to 3, and vehicles would drive under moving arms at stage 4. The
+sequence therefore takes `gateOn()` for what the engine uses it as: the crossing closes to road vehicles, which is
+the moment the arms **start** down. The flashers start `lightsLead` (3 s) before, the arms take `gateDescent` (12 s)
+to come down, and are down 13 s (stages 1 to 3) or 10 s (unified signal) before the train arrives. No engine rule
+changed for this: on 3.0.0, in the 64 train passages of the runs below, no vehicle's front passed a gate line later
+than 0.95 s after `gateOn()`, when an arm that takes 12 s has moved 8 % of its travel.
+
+**Corrected in 3.0.1, the engine (the switch `KI-44`).** The legacy engine reopens the crossing the moment
+preemption is released, 3 s after the last car has cleared: a driver standing at the gate line starts at once. With
+arms that need `gateRise` (8 s) to go up, vehicles drove under arms that had barely moved. In 3.0.1 `gateOn()` stays
+true until the arms are up, and a train called while they are still going up closes the crossing again at once (the
+arms turn back from where they are; the flashers never stopped). Sustained runs at the 2023 PM hour, the eight
+observed trains in turn, seeds 11 and 23 (`tests/site/crossing-gates.test.ts`; fronts passing a gate line with the
+arms more than a quarter down, of all vehicles that passed one):
+
+| Stage | 3.0.0                                              | 3.0.1                                        |
+| ----- | -------------------------------------------------- | -------------------------------------------- |
+| 1     | 13 of 579, the lowest arm 74 % down                | 0 of 518; the lowest arm at a front 9 % down |
+| 2     | 15 of 579, 75 % down                               | 0 of 538; 6 % down                           |
+| 3     | 13 of 568, 74 % down                               | 0 of 541; 15 % down                          |
+| 4     | 0 of 613; one truck under an arm 17 % down, rising | 0 of 620; the same truck, 17 % down          |
+
+On 3.0.0 every one of those passed while the arms were going up, the earliest 2.0 s after the release. On 3.0.1 what
+still passes with the arms not up does so in the first 1.9 s of the descent (a driver too close to the stop line to
+stop when the crossing closes), and the lowest an arm came over a vehicle's body was 19 % down, over a car. At stage
+4 nobody stands at the gates when they go up (the unified signal holds southbound traffic north of Temple Street),
+so the correction changes little there; the one vehicle in the table turned in from US 78 6.6 s after the release,
+a movement the engine holds during preemption and not during the rise.
+
+It changes simulated results on 3.0.1 only (1.0.0, 2.0.0 and 3.0.0 keep the legacy rule; `tests/regression` is
+unchanged): vehicles at the gates start up to 8 s later after every train. One hour at 2023 PM with a train every
+12 minutes, 3.0.0 to 3.0.1: at stage 1 mean delay of all traffic 238.3 to 254.1 s (seed 11) and 187.5 to 178.3 s
+(seed 23), vehicles served 1742 to 1726 and 1772 to 1764; at stage 3 263.6 to 227.0 s and 234.4 to 252.8 s; at
+stage 4 298.4 to 298.5 s with the same 1668 served. The differences at stages 1 to 3 go both ways and are of the
+size of the difference between seeds: two seeds do not separate an effect on delay from run-to-run variation.
+
+Not covered, and stated: every time of the sequence is an assumption until the railroad's or the signal agency's
+records are available (KI-08). The quarter-of-travel criterion is not a clearance for a 4.1 m trailer, which an arm
+would reach from about a tenth of its travel: a long vehicle that cannot stop when the crossing closes is under the
+arm as it comes down, as on a real crossing; none was in these runs. The turns from US 78 toward the crossing at
+stage 4 are not held during the rise. The 3 s between the last car clearing and the release is a literal of the
+legacy engine (`updatePreempt`). A train is not accepted while another is being served (`addTrain`), which on this
+single track is right; a second track is not modelled (KI-35). Trains keep one speed.
+
 ## KI-46: the existing signal was drawn on mast arms
 
 The equipment of the site scene (`src/site/actors/placements.ts`) drew the existing traffic signal at US 78 and
@@ -717,3 +797,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.0 (in development) | The engine's geometry is a property of each simulation, built for the geometry set of its version. No result of 1.0.0 or 2.0.0 changes (`tests/regression`). 3.0.0 runs on the site geometry set (`data/geometry/site-geometry.json`), so every result of 3.0.0 differs from 2.0.0's. | KI-06, KI-07, KI-16 |
 | 3.0.0 (in development) | A vehicle in the taper of a turn lane holds the through lane until its rear has passed the point where the lane is full width.                                                                                                                                                        | KI-34               |
 | 3.0.0 (in development) | Every train is one of the observed trains, drawn whole (direction, speed and length together) from a seeded stream of its own.                                                                                                                                                        | KI-35               |
+| 3.0.1 (in development) | The crossing stays closed to road vehicles until the gate arms are up again after a train (8 s from the release of preemption, an assumed time), and a train called while they are going up closes it again at once.                                                                  | KI-44               |

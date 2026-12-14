@@ -90,7 +90,10 @@ export interface SiteDebug {
   models(): ReturnType<Actors['models']>;
   /** Model against simulated dimensions (actors/fleet.ts). */
   fleetTable(): Promise<FleetRow[]>;
-  /** Puts the gate arms where the view's target has them, without the seconds they take to move. */
+  /**
+   * Does nothing any more: the gate arms are always where the view has them (GateView.arm), with no motion of the
+   * scene's own to wait for. Kept so that a script written for the eased arms still runs.
+   */
   settleGates(): void;
   /** Puts the free camera at a distance from a site point. */
   lookAt(x: number, y: number, range: number, bearing?: number, elevation?: number): void;
@@ -217,7 +220,6 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
   let camera: SiteCamera | null = null;
   let site: SiteScene | null = null;
   let pendingLook: [number, number, number, number, number] | null = null;
-  let settle = false;
   let clock = 0;
 
   const never = (): never => {
@@ -281,9 +283,7 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
         vehicleTypes.types as Record<VehicleTypeName, { len: number; w: number }>,
       );
     },
-    settleGates() {
-      settle = true;
-    },
+    settleGates() {},
     lookAt(x, y, range, bearing = 325, elevation = 30) {
       if (camera) camera.place(x, y, range, bearing, elevation);
       else pendingLook = [x, y, range, bearing, elevation];
@@ -485,8 +485,6 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
       // The place as it is at the view's plan stage: the stop bars the unified signal removes (scene.ts).
       const arranged = site!.setStage(current?.stage);
       if (arranged) state.stats = { ...state.stats, ...arranged };
-      if (settle) stage.equipment.settle(current);
-      settle = false;
       stage.hide = cam.view === 'driver' ? state.selected : null;
       stage.update(current, dt, cam.active);
 

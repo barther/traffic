@@ -462,7 +462,8 @@ arrive.
 `?simulation=3.0.0` runs the 3.0.0 engine with the controls, dashboard, event log and performance table of the
 earlier page, and draws it in the reconstructed scene (`src/site/app.ts`). The scene reads the engine through one
 module (`src/site/live.ts`) and writes nothing: a vehicle is drawn where the engine has it along its path, by the
-middle of its length; signal faces are `displayedIndications`, the gates `gateArmTarget` and `flasherPhase`. The
+middle of its length; signal faces are `displayedIndications`, the gates the crossing sequence
+(`crossingSequence`, [the crossing in 3.0.1](site-3.0.1-crossing.md)), a function of simulated time alone. The
 start-up is the earlier page's (the 2023 PM hour) with a 120 s warm-up, because the approaches are 300 to 435 m long.
 Six cameras: overhead, oblique, crossing, free, driver (from a selected vehicle, or riding a lane when none is
 selected) and follow. `?simulation=3.0.0&site=only` shows the place alone and starts no simulation.

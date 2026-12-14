@@ -51,7 +51,7 @@ interface View {
   }[];
   trains: { units: { type: string; length: number }[]; head: number; direction: number }[];
   signals: Record<string, string> | null;
-  gates: { armTarget: number; flasher: number } | null;
+  gates: { arm: number; flasher: number; phase?: string } | null;
 }
 interface Drawn {
   id: number;
@@ -330,11 +330,7 @@ test('a scripted view is drawn as given, with models, level of detail and releas
   expect(empty.actors!.models).toMatchObject({ lod1: 0, lod2: 0 });
   expect(models.filter((m) => !/manifest\.json$|infrastructure\//.test(m))).toEqual([]);
 
-  await page.evaluate((v) => {
-    const d = globalThis.sweetwaterSite!.debug;
-    d.setSnapshot(v);
-    d.settleGates();
-  }, view);
+  await page.evaluate((v) => globalThis.sweetwaterSite!.debug.setSnapshot(v), view);
   let s = await settle(page, 4);
   expect(s.source).toBe('fixture');
   // The page says that what it shows is a fixture for as long as it shows it.
@@ -393,7 +389,7 @@ test('a scripted view is drawn as given, with models, level of detail and releas
     expect(lit, id).toBe(view.signals![face]);
   }
   expect(shown).toMatchObject({ arm: 1, flasher: view.gates!.flasher, gates: 2, proposed: false });
-  expect(view.gates).toEqual({ armTarget: 1, flasher: 0 });
+  expect(view.gates).toMatchObject({ arm: 1, flasher: 0 });
   // Half a second later the flashing faces are dark and the other flasher is lit; steady faces are unchanged.
   await page.evaluate(() => {
     const d = globalThis.sweetwaterSite!.debug;

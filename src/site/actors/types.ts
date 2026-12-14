@@ -3,11 +3,12 @@
 // This is the whole interface between the simulation and the 3.0.0 scene. The scene never reads the engine: whoever
 // owns the engine fills a SiteView from it once per step (or per frame) and hands it to Actors.update(view, dt). The
 // view is read-only: nothing in src/site/actors writes to it, and nothing in it is computed here. In particular the
-// signal faces are the output of displayedIndications(S) and the gates of gateArmTarget(S) and flasherPhase(S)
-// (src/signals/display.ts); the renderer shows them and decides nothing.
+// signal faces are the output of displayedIndications(S) (src/signals/display.ts) and the gates of
+// crossingSequence(S) (src/signals/crossing-sequence.ts); the renderer shows them and decides nothing.
 //
 // Frame: the site frame (docs/engineering/site-reconstruction.md), x metres east, y metres north, z metres NAVD88.
 // Headings are radians counter-clockwise from east, the direction of travel: atan2(north, east).
+import type { CrossingPhase } from '../../signals/crossing-sequence.ts';
 import type { DisplayedIndications } from '../../signals/display.ts';
 import type { VehicleTypeName } from '../../simulation/types.ts';
 
@@ -65,12 +66,20 @@ export interface TrainView {
   readonly track?: number;
 }
 
-/** The crossing's warning devices, as src/signals/display.ts gives them. */
+/**
+ * The crossing's warning devices at the view's time, as the crossing sequence gives them
+ * (crossingSequence(S), src/signals/crossing-sequence.ts): a function of the simulation state alone.
+ */
 export interface GateView {
-  /** gateArmTarget(S): 1 arms down, 0 arms up. The scene eases the arms toward it and adds nothing else. */
-  readonly armTarget: 0 | 1;
-  /** flasherPhase(S): which of the two flashers is lit (0 or 1), or -1 when both are dark. */
+  /**
+   * Where the arms are: 0 upright, 1 horizontal, in between the fraction of their travel. The scene puts them
+   * there and adds nothing: no easing, no time of its own.
+   */
+  readonly arm: number;
+  /** Which of the two flashers is lit (0 or 1), or -1 when both are dark. */
   readonly flasher: number;
+  /** The phase of the sequence, for the page and for tests. Not drawn. */
+  readonly phase?: CrossingPhase;
 }
 
 export interface SiteView {
