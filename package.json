@@ -23,6 +23,7 @@
     "test:regression": "vitest run tests/regression",
     "test:safety": "vitest run tests/safety",
     "test:validation": "vitest run tests/validation",
+    "test:site": "vitest run tests/site",
     "test:browser": "playwright test",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "study": "node study/cli.ts",

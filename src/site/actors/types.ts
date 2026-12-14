@@ -77,6 +77,12 @@ export interface SiteView {
   /** Simulated time, seconds (S.t). Flashing faces and turn indicators blink on it. */
   readonly time: number;
   /**
+   * The plan stage the simulation is at (S.stage, 1 to 4), for what the place itself looks like at that stage: under
+   * the unified signal (4) the stop sign and the interior stop bars are gone and the proposed equipment stands. Left
+   * out: the existing arrangement (stages 1 to 3).
+   */
+  readonly stage?: number;
+  /**
    * Fraction of a simulation step that has passed since `time`'s step was taken (DriverTick.alpha), 0 to 1. Vehicles
    * are drawn between their previous pose and this one by it, as the earlier renderer did. Left out: drawn as given.
    */

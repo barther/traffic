@@ -231,6 +231,7 @@ export function createLiveView(sim: Simulation, paths: SitePaths, crossing: numb
       });
       return {
         time: S.t,
+        stage: S.stage,
         alpha,
         step: sim.K.dt,
         vehicles,
