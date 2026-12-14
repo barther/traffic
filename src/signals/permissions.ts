@@ -19,7 +19,11 @@ export function arrowProtected(sim: Sim, tc: TurnDef): boolean {
 /** Turns toward the railroad (eastbound left, westbound right) are held during preemption and while the zone is held. */
 export function turnLocked(sim: Sim, tc: TurnDef): boolean {
   const S = sim.S;
-  return !!(tc.rr && (S.pre || S.zoneHold));
+  if (!tc.rr) return false;
+  // Scenario K.preemptPermissive (off unless asked for; stages 1 to 3): preemption does not hold these turns, which
+  // then follow what their faces display. The unified signal's own lock (stage 4) and the zone hold are not changed.
+  if (S.pre && !(sim.K.preemptPermissive && S.stage < 4)) return true;
+  return !!S.zoneHold;
 }
 
 /** A US 78 left may turn permissively on the through green while its arrow is red (it still needs a gap). */

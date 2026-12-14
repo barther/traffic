@@ -1,0 +1,18 @@
+{
+  "id": "train-observations",
+  "version": "1.0.0",
+  "description": "Eight trains observed at crossing 726570V by the requester, in the order supplied. Each row is one observed train: its direction, speed, car count and total length together; the rows are never taken apart. No dates, times or headways were supplied, so the observations say nothing about how often trains come or when: arrival scheduling is a separate input. The car count is as reported: whether it includes locomotives, whether the length does, and whether an articulated multi-platform car (a five-unit intermodal well car is about 265 ft) was counted as one car, were not stated. Two of the trains (41 cars in 7,194 ft, 52 cars in 7,399 ft) are of the length per reported car that articulated intermodal equipment gives; all eight are plausible trains and none is altered.",
+  "basis": "reported",
+  "sources": ["requester-train-observations"],
+  "units": { "speed": "mph", "length": "ft" },
+  "observations": [
+    { "id": "T1", "direction": "west", "speedMph": 19, "cars": 137, "lengthFt": 8304 },
+    { "id": "T2", "direction": "west", "speedMph": 16, "cars": 91, "lengthFt": 5707 },
+    { "id": "T3", "direction": "east", "speedMph": 28, "cars": 93, "lengthFt": 7103 },
+    { "id": "T4", "direction": "east", "speedMph": 29, "cars": 41, "lengthFt": 7194 },
+    { "id": "T5", "direction": "east", "speedMph": 41, "cars": 45, "lengthFt": 3809 },
+    { "id": "T6", "direction": "east", "speedMph": 30, "cars": 52, "lengthFt": 7399 },
+    { "id": "T7", "direction": "west", "speedMph": 16, "cars": 110, "lengthFt": 7572 },
+    { "id": "T8", "direction": "east", "speedMph": 39, "cars": 90, "lengthFt": 5243 }
+  ]
+}

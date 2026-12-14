@@ -1,0 +1,1610 @@
+{
+ "frame": "sweetwater-site/1",
+ "sources": [
+  "usgs-lidar-ga-central-2018",
+  "usda-naip",
+  "openstreetmap"
+ ],
+ "credits": "Lidar: U.S. Geological Survey 3D Elevation Program (public domain) · Imagery: NAIP, USDA Farm Service Agency (public domain) · Map data © OpenStreetMap contributors (ODbL)",
+ "notUsed": {
+  "usgs-3dep-dem": "no USGS DEM product was used; the terrain is gridded here from the point cloud",
+  "gdot-public-gis": "no GDOT GIS layer was used",
+  "google": "no Google imagery or anything derived from it was read or used"
+ },
+ "pipeline": "python3 scripts/site/build_site_data.py --cache DIR (see scripts/site/README.md); cachePath is relative to DIR/downloads",
+ "records": [
+  {
+   "id": "usgs-3dep-lidar-ga-central-6-2018",
+   "registryId": "usgs-lidar-ga-central-2018",
+   "registryNote": null,
+   "title": "USGS 3DEP lidar point cloud, Entwine Point Tile resource GA_Central_6_2018",
+   "collection": "GA_Central_6_2018",
+   "project": "GA_Central_2019_B19, work unit GA_Central_6_2019 (the EPT and the reports use the name GA_Central_6_2018)",
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept.json",
+   "publisher": "U.S. Geological Survey (public bucket usgs-lidar-public, AWS Open Data)",
+   "licence": "U.S. Geological Survey 3D Elevation Program data: U.S. public domain. The vendor metadata states 'Access Constraints: No restrictions apply to this data' and 'Use Constraints: None ... Acknowledgment of owner would be appreciated for products derived from these data.' Suggested credit: U.S. Geological Survey, 3D Elevation Program.",
+   "immutable": true,
+   "acquired": [
+    "2020-01-26"
+   ],
+   "acquiredBasis": "GPS time of the returns inside the extent; project collection window 2020-01-08 to 2020-01-29 (vendor metadata)",
+   "retrieved": "2026-12-14",
+   "nativeCrs": "EPSG:3857 in the EPT (source tiles: NAD83(2011) Albers, EPSG:6350); heights NAVD88 (GEOID12B) metres",
+   "sensor": "Teledyne Optech Galaxy Prime, 1064 nm, nominal 2000 m above ground, USGS quality level 2",
+   "pointsInExtent": 1462476,
+   "densityAllReturnsPerM2": 3.57,
+   "densityGroundPerM2": 2.067,
+   "nominalPulseSpacingM": 0.642,
+   "classHistogram": {
+    "1": {
+     "count": 66120,
+     "name": "unclassified (processed, not ground)"
+    },
+    "2": {
+     "count": 846473,
+     "name": "ground"
+    },
+    "5": {
+     "count": 453680,
+     "name": "high vegetation"
+    },
+    "6": {
+     "count": 95763,
+     "name": "building"
+    },
+    "7": {
+     "count": 440,
+     "name": "low noise"
+    }
+   },
+   "flightLines": {
+    "1371": {
+     "points": 1462476,
+     "startUtc": "2020-01-26T04:52:52Z",
+     "endUtc": "2020-01-26T04:53:01Z"
+    }
+   },
+   "coverageOfExtent": {
+    "xmin": -320.0,
+    "xmax": 320.0,
+    "ymin": -320.0,
+    "ymax": 320.0,
+    "shareOf10mCellsWithPoints": 1.0
+   },
+   "statedAccuracy": {
+    "vertical": "project report: non-vegetated RMSEz 0.0785 m (0.154 m at 95 %), 27 check points; vegetated 0.218 m at the 95th percentile, 23 points",
+    "horizontal": "not tested; the metadata field is blank. Sensor specification 1/10,000 of flying height (0.20 m at 2000 m). Swath-to-swath calibration residual stated as 2 cm or less"
+   },
+   "usedFor": "terrain, buildings, vegetation, railroad centreline, pavement classes, the registration reference",
+   "files": [
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept.json",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept.json",
+     "sha256": "ab1606330ee709c743a1aed33454014fff2af3d5f839cbfbb517c919fa460f66",
+     "bytes": 2527,
+     "retrieved": "2026-12-14T16:14:51Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-hierarchy/0-0-0-0.json",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-hierarchy/0-0-0-0.json",
+     "sha256": "7de1009ee779a009988a1819bb8a921f6637c4addb61aada752730501e9ce903",
+     "bytes": 106745,
+     "retrieved": "2026-12-14T16:14:51Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-hierarchy/6-50-59-31.json",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-hierarchy/6-50-59-31.json",
+     "sha256": "bddb94133dbb6656b062e8fa595cc787e3f659f65980520a414426293e91ca65",
+     "bytes": 3060,
+     "retrieved": "2026-12-14T16:14:51Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-hierarchy/6-50-59-32.json",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-hierarchy/6-50-59-32.json",
+     "sha256": "fc1e553beae18016a888d20e0beea22a519f567116c03a62fc247e3a838da263",
+     "bytes": 1007,
+     "retrieved": "2026-12-14T16:14:51Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-hierarchy/6-50-60-31.json",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-hierarchy/6-50-60-31.json",
+     "sha256": "5ed58be33dd8479b6c219b9682f59cd9f8b639e42d744015d6a9d61bb7533475",
+     "bytes": 2999,
+     "retrieved": "2026-12-14T16:14:51Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-hierarchy/6-50-60-32.json",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-hierarchy/6-50-60-32.json",
+     "sha256": "cf2abb7ce917c3cfc4bb7b0f22bbef660809af4be981e8556813960bb0128ae9",
+     "bytes": 1358,
+     "retrieved": "2026-12-14T16:14:51Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/0-0-0-0.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/0-0-0-0.laz",
+     "sha256": "144c5d0777f7e80c0460c80b01410de4aa7330284abc191b5318dfa018b10d3b",
+     "bytes": 214090,
+     "retrieved": "2026-12-14T16:14:51Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/1-1-1-0.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/1-1-1-0.laz",
+     "sha256": "6e3c93a4e3e18d503ef9af42e9b40b5e5138fcc61de6776b4701144808d163ff",
+     "bytes": 106126,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/1-1-1-1.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/1-1-1-1.laz",
+     "sha256": "72379f92c7153c40a785d9a13b7d31c02a09464ac3e16f4c28050695f67ff592",
+     "bytes": 76508,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/2-3-3-1.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/2-3-3-1.laz",
+     "sha256": "0d65ad8f4bebad832f6971e024686cad6f8dd9db63618eb2c45e1512fdf34c75",
+     "bytes": 77668,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/2-3-3-2.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/2-3-3-2.laz",
+     "sha256": "0b1d360c9706004af6f7b5a6245bbf85c470bc8191d5c6c306252c421c4ff96a",
+     "bytes": 40530,
+     "retrieved": "2026-12-14T16:14:51Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/3-6-7-3.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/3-6-7-3.laz",
+     "sha256": "2a45cf2672ddb4117a129bb1d6a69926fe9d9bd951aaad5ba8d3f995498a2b2f",
+     "bytes": 122334,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/3-6-7-4.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/3-6-7-4.laz",
+     "sha256": "2967a1d1588790769bd1782fd7ffca99ffd50841d15b0f12909ad0af18e8fc64",
+     "bytes": 239345,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/4-12-14-7.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/4-12-14-7.laz",
+     "sha256": "931988d62081142fb819a868abdbdf6b1934e3d5819610153ddadb927109ff12",
+     "bytes": 177623,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/4-12-14-8.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/4-12-14-8.laz",
+     "sha256": "c3eeb3364368f17c73bbe375dc6d6619ca94086493337e1f1c40941b6ea471ed",
+     "bytes": 141916,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/4-12-15-7.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/4-12-15-7.laz",
+     "sha256": "fb0b77d8f3362092396c345fabac45dd7eab12d9dce6093a420c08214f565071",
+     "bytes": 85360,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/4-12-15-8.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/4-12-15-8.laz",
+     "sha256": "ca1c7ec05d2eba66f34681a58a7068b6715a07f12b2e575b4ebf458727250dec",
+     "bytes": 70051,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/5-25-29-15.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/5-25-29-15.laz",
+     "sha256": "dc591f7672ec195a5add5c3d2dde014faa20fb8d9013012c614863d84b911747",
+     "bytes": 281634,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/5-25-29-16.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/5-25-29-16.laz",
+     "sha256": "b0ce1fa10a208ed4abce1f1313d22c3c1851df9ff8328f1ab5f10bc5fa3dc03c",
+     "bytes": 91518,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/5-25-30-15.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/5-25-30-15.laz",
+     "sha256": "df683cada6621e432c195b24b6a18ab332d2672f55d5f36458b00ed69f77be2a",
+     "bytes": 238770,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/5-25-30-16.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/5-25-30-16.laz",
+     "sha256": "16f552e542ca09e2ad4d4a28debd0f21cb92fc06415adaae63c7e8fc289e9ed2",
+     "bytes": 90734,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/6-50-59-31.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/6-50-59-31.laz",
+     "sha256": "6f13dbab6d2412373f58a2e75a79a701dfea1032832596179fe1392a36dd9335",
+     "bytes": 295265,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/6-50-59-32.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/6-50-59-32.laz",
+     "sha256": "026ac4cb50c0df5476376e63b0d5eb242f806e86bd71712dd09928c810a0fd76",
+     "bytes": 165367,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/6-50-60-31.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/6-50-60-31.laz",
+     "sha256": "05120602ad9a41502efa83e7f8aca34911f5dea30c6e931f177e58f6698ed03e",
+     "bytes": 234096,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/6-50-60-32.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/6-50-60-32.laz",
+     "sha256": "600b86aeee8c2f7af11c559ff1064d37e1d533f10afcd2027afe276257ffcc41",
+     "bytes": 232891,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/7-100-119-63.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/7-100-119-63.laz",
+     "sha256": "88c83cd850276d561bfdc7367243c778925f7fbf205e9549eca60ffa66b88646",
+     "bytes": 329417,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/7-100-119-64.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/7-100-119-64.laz",
+     "sha256": "41ee5d97877ad5771bedd0adaffd06deadf638ef53bd702f9875ada7dc589648",
+     "bytes": 225401,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/7-100-120-63.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/7-100-120-63.laz",
+     "sha256": "ed090aa829284f3949ac5cd578c4493b7cbafda5a1e43f6f708f29d6bf661b28",
+     "bytes": 264732,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/7-100-120-64.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/7-100-120-64.laz",
+     "sha256": "cd82abbcb843c57ab584ad04650ed7a08f221d770ff284193c1f58c1e579a97c",
+     "bytes": 305491,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/7-100-121-63.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/7-100-121-63.laz",
+     "sha256": "fdaf0be2b5c3ce0107e2061513d4a00238e94c799c16c10a93b18ecfe5f10364",
+     "bytes": 391335,
+     "retrieved": "2026-12-14T16:14:52Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/7-100-121-64.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/7-100-121-64.laz",
+     "sha256": "af3c20a162632d6a706414b94826c97b622edf25fb81e5cd75ffd891c0df5751",
+     "bytes": 192217,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/7-101-119-63.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/7-101-119-63.laz",
+     "sha256": "b7ccef602ef63edf0b206ece60c479bfaa6db304723a75c64766379892faa757",
+     "bytes": 247799,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/7-101-119-64.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/7-101-119-64.laz",
+     "sha256": "e058d433d17dd7db0beabf93a1ee5e82e7c37efbc7bfc89b30b562af4860a267",
+     "bytes": 262782,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/7-101-120-63.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/7-101-120-63.laz",
+     "sha256": "51c897a830b227e8cff515ac103247a2f4d51b9458a82dc8769289b2a4db491b",
+     "bytes": 184232,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/7-101-120-64.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/7-101-120-64.laz",
+     "sha256": "412c2975b6c3747b5e7185e7273987701fa9fd2037c0851094b9d8a157a60f30",
+     "bytes": 221089,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/7-101-121-63.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/7-101-121-63.laz",
+     "sha256": "830e31c4ac34055044a637e1b3f3f2eb4937e88c0e962608db56e91338304858",
+     "bytes": 288402,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/7-101-121-64.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/7-101-121-64.laz",
+     "sha256": "8e9a2d7319ccf846def67ab2a96b28739822907df7d14fd5410aa3d7a4189f31",
+     "bytes": 268858,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-201-239-127.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-201-239-127.laz",
+     "sha256": "593a8cbfdb308b02ba76f9f8c532fadb07b0e22268e62b8c57339a730de57207",
+     "bytes": 219532,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-201-239-128.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-201-239-128.laz",
+     "sha256": "ea40c05fc4d79a7b8c62cb7574eff7162a9a8b23935fbceeb27814c6049dcfb0",
+     "bytes": 418932,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-201-240-127.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-201-240-127.laz",
+     "sha256": "e959678456ea67fc6ee6b0a15b9e5be3ef5821b2d79326eca03f75b221278bf4",
+     "bytes": 309659,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-201-240-128.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-201-240-128.laz",
+     "sha256": "83d971814b3c8a42b158cb38cf8eb0a7e416e161790cadd2a14f7db9a3170560",
+     "bytes": 331057,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-201-241-127.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-201-241-127.laz",
+     "sha256": "7d08ff021752be5d3e8d24684791d1ee428715ce3a5533133c0d41ec36e61e82",
+     "bytes": 173768,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-201-241-128.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-201-241-128.laz",
+     "sha256": "9e1532c302c357d4d9d5015b652d3c3d75f352362299a4100d0b846cb2da49cc",
+     "bytes": 312306,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-201-242-127.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-201-242-127.laz",
+     "sha256": "1d861d14e1054eded6db2b48a7857f34459b71ed5e6e0d49b9b3173f67b020b8",
+     "bytes": 344264,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-201-242-128.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-201-242-128.laz",
+     "sha256": "d59bd4524066fdc122df342a36c3dc14189c855aca6da6a147f1813770081152",
+     "bytes": 307998,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-202-239-127.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-202-239-127.laz",
+     "sha256": "28cb70633c93890accee132be6b273030466fb54baf95c9e9df749c1ea99a8cf",
+     "bytes": 177877,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-202-239-128.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-202-239-128.laz",
+     "sha256": "c6d540f5c2f6a4ad8c09c777d04d9784a08e84dc9a997ed94ecb990b972056e4",
+     "bytes": 341354,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-202-240-127.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-202-240-127.laz",
+     "sha256": "91c07be03d23a9b5ed92be3de7fc477291a6caf2997aede60f2ca21d17173f38",
+     "bytes": 217297,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-202-240-128.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-202-240-128.laz",
+     "sha256": "7cade63d4cf7c86981d4e09be0997b5dfbc2ebe8f6c8c3eee42158ea58f0adbf",
+     "bytes": 315146,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-202-241-127.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-202-241-127.laz",
+     "sha256": "bdb24906ce0dcecaee4eabd9e187184f022ea6f5d59e8e1bbbab7693815b9f30",
+     "bytes": 274056,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-202-241-128.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-202-241-128.laz",
+     "sha256": "4e230e279f1d32c2e49a33eb0b17aebafb212d0eceee98075407b3d334c71d62",
+     "bytes": 277695,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-202-242-127.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-202-242-127.laz",
+     "sha256": "93974798217ed0a46375981810f7d0f05f88bf1695801ad2cfcb5022ec39b464",
+     "bytes": 270506,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-202-242-128.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-202-242-128.laz",
+     "sha256": "5de30fd2bbc0784d9343a0228bedf1eb56409b769d307c23294871c1b0766cfa",
+     "bytes": 268014,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-203-239-127.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-203-239-127.laz",
+     "sha256": "ae2485e420c6185fc18d7012eb4e9ee8cf5159ea210c5f63ee2fefdf481b8471",
+     "bytes": 161671,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-203-239-128.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-203-239-128.laz",
+     "sha256": "a0241a9d8cafb9d227128f2e59ad4e07bcf5dbe08d0ad33336bec9b93f274054",
+     "bytes": 383076,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-203-240-127.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-203-240-127.laz",
+     "sha256": "b0afb2d74591b6bc1ac54639ae266f25f47e8c65b188ec6238ae1a71e8a1309c",
+     "bytes": 217537,
+     "retrieved": "2026-12-14T16:14:53Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-203-240-128.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-203-240-128.laz",
+     "sha256": "ec4680151b3f1e9abd9a0f0589252bd1256645f0410bc8a8022f7f63d0614f77",
+     "bytes": 368174,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-203-241-127.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-203-241-127.laz",
+     "sha256": "04fa99db9e5c3451ff61fa305a38441af7d77081a13cb22f8c1af9d44508e762",
+     "bytes": 161668,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-203-241-128.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-203-241-128.laz",
+     "sha256": "267aa3d826cdd5627ce96b47777e26e3f4e493d5e8f0346dd4a10922d2ccf313",
+     "bytes": 355862,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-203-242-127.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-203-242-127.laz",
+     "sha256": "498f8856235978d4036e5e8ccbfa16cb569ba56f813a3da71f48c24253b58901",
+     "bytes": 205411,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/8-203-242-128.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/8-203-242-128.laz",
+     "sha256": "11a7e296fcce369fb90908b99a1b206536dfb5ceb949481b446c2188c9e7b3f7",
+     "bytes": 224488,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-402-479-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-402-479-255.laz",
+     "sha256": "fb8ee613950ece35ee1606c19eae1cd1c528acc9678a554319310755ddfe5a6f",
+     "bytes": 314893,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-402-479-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-402-479-256.laz",
+     "sha256": "8afbbbf9b757c7288b9f2f5435fa436dc7910ff18f457a5c241f6f1542d24d98",
+     "bytes": 140414,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-402-480-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-402-480-255.laz",
+     "sha256": "86732db5b57ea3d08e6e104d9c03a675c1f0d2f66310ba64df4e7f0ac47d8626",
+     "bytes": 308911,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-402-480-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-402-480-256.laz",
+     "sha256": "cc3fbf0c89ed0df064c13ab697006ba1119c8fe511d08b9cf44d429cac33e200",
+     "bytes": 159874,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-402-481-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-402-481-255.laz",
+     "sha256": "9f7790ca157e21fd154c89ea8dcf7831c8a372057aebdcdbc6cd356869902e93",
+     "bytes": 138129,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-402-481-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-402-481-256.laz",
+     "sha256": "bbe0443adf0218b4c941584024b104fe861b868253d12f6c5d46046d3aaa6a8a",
+     "bytes": 186079,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-402-482-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-402-482-255.laz",
+     "sha256": "910573b1d90eb60c54b43bfdb3a0fb94cb85ecf90e4fa6f94bf96cf5ffd65bcb",
+     "bytes": 128936,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-402-482-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-402-482-256.laz",
+     "sha256": "d1eaac862b593e36904591deb6185b9a9f5ea924ddce8be82dffe879cd3130fc",
+     "bytes": 325246,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-402-483-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-402-483-255.laz",
+     "sha256": "f6e84de1c69ab3bbadd3fb07ec91f3844494245713af7a58a1d5fc75e2ea7885",
+     "bytes": 284257,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-402-483-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-402-483-256.laz",
+     "sha256": "f98b8c60dc806338645d8d2c8d2f667bdc66b8c8d434d52831bd5645ad903ca3",
+     "bytes": 153533,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-402-484-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-402-484-255.laz",
+     "sha256": "066af81b843eda9be6efd6885d7766d7ebebe8beec8a83d86f8680f6b8125cf0",
+     "bytes": 326784,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-402-484-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-402-484-256.laz",
+     "sha256": "b3b78f46866dba167355c33994cc95a00db334bf0c8d933352bf3c438894debf",
+     "bytes": 249857,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-403-479-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-403-479-255.laz",
+     "sha256": "e3a528027c985550542d181b2624a91e0a5a36bcddf2dfc770c6e73b74fab4b5",
+     "bytes": 325165,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-403-479-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-403-479-256.laz",
+     "sha256": "79e01b1f63c69bbbca714f48e532b3ce569a1ce210d47319ebe33b04a9676f2f",
+     "bytes": 222212,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-403-480-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-403-480-256.laz",
+     "sha256": "46390f038bd9ccd7aa7805b95fecc0272e136b410668f6b8ea4271c898bc0deb",
+     "bytes": 316086,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-403-481-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-403-481-255.laz",
+     "sha256": "f12a345072831e6249bb95a39effa8fe40e93f0f63fb17bd749f91fada8d0ca6",
+     "bytes": 217103,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-403-482-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-403-482-255.laz",
+     "sha256": "d639bb0fbc73ce4e0f508665aecccf3c0c3719aa4e4ecb4028f5f7e7380894af",
+     "bytes": 303156,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-403-482-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-403-482-256.laz",
+     "sha256": "c6bf8432aeb7d523ebc257349cfde5074e2c645a91a35d63d96a17fdb82b2e84",
+     "bytes": 159208,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-403-483-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-403-483-255.laz",
+     "sha256": "7ac4940d67028b8b2dc37e96178a933421f20c52bebbc2691f1f1aa14ee5a352",
+     "bytes": 343445,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-403-484-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-403-484-255.laz",
+     "sha256": "909897a0eb5ce9adb9ebbb7d3cc01e512c92f4c8935c413b6a878ba4de18ab53",
+     "bytes": 313198,
+     "retrieved": "2026-12-14T16:14:54Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-403-484-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-403-484-256.laz",
+     "sha256": "46e172cb6ad3558954a3b6a63e7bb1a8bc471cdb55be16a71a780f0cf108f530",
+     "bytes": 169320,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-404-479-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-404-479-255.laz",
+     "sha256": "db6d4d832c63e2a16a2da6503d939ae4405b31149b38f0b60434db54d32b7706",
+     "bytes": 284103,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-404-479-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-404-479-256.laz",
+     "sha256": "45c3d9a0272fe968e3af79bbc64e85ba9a3d06b040ad8b06e2ae4aa3fbbd2378",
+     "bytes": 192418,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-404-480-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-404-480-255.laz",
+     "sha256": "3277a60a88a289ce8f75c2b3b48c995682e1419d493387e6dc089f03537de4ad",
+     "bytes": 168192,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-404-480-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-404-480-256.laz",
+     "sha256": "75d9c2ddcb5f1ce149228235addb0582c742990b488eed8c49a3f0355e5bef60",
+     "bytes": 298590,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-404-481-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-404-481-256.laz",
+     "sha256": "7dfa13f45d5763fffbfb8e92f7f1e804658578a9a1cb233396c5fa64495c6fcd",
+     "bytes": 225171,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-404-482-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-404-482-255.laz",
+     "sha256": "3afc000bfb533e0e1b85dfdaffcf9316981d8c10409332903428087ae63768ab",
+     "bytes": 226527,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-404-483-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-404-483-255.laz",
+     "sha256": "8485555cf14dde98479b70db493a87a166826f3da4b796b11f8d593e6323d1e1",
+     "bytes": 256783,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-404-483-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-404-483-256.laz",
+     "sha256": "88fb8a12fe7a9fa96366c46f021ca07adc8395ff2485c3353c2714ff38ad7143",
+     "bytes": 141803,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-404-484-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-404-484-255.laz",
+     "sha256": "3358496ea53c1c0d82b63d138d80a0990170e80c5bbeae41f063f0d2e6475d92",
+     "bytes": 311884,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-404-484-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-404-484-256.laz",
+     "sha256": "e487b272ce4a0ffd490e3149af0022a41fda7c345337a011bedcdc04b77e0743",
+     "bytes": 290589,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-405-479-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-405-479-255.laz",
+     "sha256": "9a4149087406ee15853b1d11a7a1fcd289f85ecc53ea16a0832c9f8b95ef813a",
+     "bytes": 209814,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-405-479-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-405-479-256.laz",
+     "sha256": "4f9347aaae1f67afad794442c2bdc63741e91cfae6f08f325cf4af9d23c3605a",
+     "bytes": 231879,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-405-480-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-405-480-255.laz",
+     "sha256": "97e73531fb4bb854280ac04cd924ab589be0a1574437d45c9dd4337ef458a8c0",
+     "bytes": 242598,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-405-480-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-405-480-256.laz",
+     "sha256": "3699bafda7fa9a921b69a62c17f8c055d02373cc3e3def8e9f6a701fbc8ac95e",
+     "bytes": 185101,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-405-481-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-405-481-255.laz",
+     "sha256": "0fa5b5404ed3469a041efb7ed8d41a90fa404a4b6fac54ef3f3a058b310d4c66",
+     "bytes": 262388,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-405-482-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-405-482-256.laz",
+     "sha256": "667bb03c9729bfd11b6d029b97e469a0182f6118d43d38ffa03f63243f625b34",
+     "bytes": 142128,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-405-483-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-405-483-255.laz",
+     "sha256": "6422efaf4030ecfc967f865e6a6d0ed9796279aeff75fd43e5a7efdfadfb17ce",
+     "bytes": 193859,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-405-483-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-405-483-256.laz",
+     "sha256": "c02624eb20af62757f5f7cd7d8f55272ad2ce57789fc62452e1d160b711048e4",
+     "bytes": 189163,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-405-484-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-405-484-255.laz",
+     "sha256": "96035a2d81822f2863f00cfaad6f15961085c82271f03c195d881f86cc2cf520",
+     "bytes": 304798,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-405-484-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-405-484-256.laz",
+     "sha256": "104f71d61b28e416d58f89bb7766ddfdd5b0ce64ba0d390aa2d3dd99e8e8d999",
+     "bytes": 341051,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-406-479-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-406-479-255.laz",
+     "sha256": "249473c95ccba42052675341677b5c4710db9e68fc4237063b28cb9dee39600b",
+     "bytes": 249871,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-406-479-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-406-479-256.laz",
+     "sha256": "2d48caf8afadff18101e1a786bb12a767b5925ec5587d9d28ebe017fbe02bf6d",
+     "bytes": 151753,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-406-480-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-406-480-255.laz",
+     "sha256": "1d662a941931672d0e1c1918ed49e5e62f592940e71e13417b0fc81c6d17dbee",
+     "bytes": 291498,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-406-481-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-406-481-255.laz",
+     "sha256": "f1522bdbdf32bffa83124123a525e1bc52bc27dd5661766d08cc050f7fd95238",
+     "bytes": 301831,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-406-482-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-406-482-255.laz",
+     "sha256": "62ad8c7343b50b1cd0e0458463424abb2995b41cfd7e2b7932e5a58d4bebd4df",
+     "bytes": 210138,
+     "retrieved": "2026-12-14T16:14:55Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-406-483-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-406-483-255.laz",
+     "sha256": "8262417e67423e49c8bdc18576574f5d266ba00e59a497a8ca03306c8fcaad8c",
+     "bytes": 206199,
+     "retrieved": "2026-12-14T16:14:56Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-406-483-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-406-483-256.laz",
+     "sha256": "70ded9ad5813a94c2990fdea40e75cdc44b944f22d214a86e08ea8c264f0e7df",
+     "bytes": 184505,
+     "retrieved": "2026-12-14T16:14:56Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-406-484-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-406-484-255.laz",
+     "sha256": "e21f4e2805980ddccb9432697a6b1ed70e9e6e29a6ea3ff36d73d7f20fdfdde0",
+     "bytes": 218445,
+     "retrieved": "2026-12-14T16:14:56Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/9-406-484-256.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/9-406-484-256.laz",
+     "sha256": "73c2fedcc643c229b08b33ae9cd5d8748d6b7d8f9554e23cdac8751cb77c6a44",
+     "bytes": 333431,
+     "retrieved": "2026-12-14T16:14:56Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/ept-data/10-807-968-511.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Central_6_2018/ept-data/10-807-968-511.laz",
+     "sha256": "345f2a432d513a214a84fca0d1c688d815835a125eaebb9d9c74667b2a242401",
+     "bytes": 124481,
+     "retrieved": "2026-12-14T16:14:56Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/metadata/project-report.pdf",
+     "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/GA_Central_2019_B19/GA_Central_6_2019/reports/19064_Project%20Report_Block2.pdf",
+     "sha256": "52cdf29c264181c86d11de439e49ddda940e0c2500eb709a745710df80020c37",
+     "bytes": 1284907,
+     "retrieved": "2026-12-14T16:55:30Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/metadata/summary-report.pdf",
+     "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/GA_Central_2019_B19/GA_Central_6_2019/reports/USGS_GA_Central_6_2018_Summary_Report.pdf",
+     "sha256": "6ca462ea3e4840301c0153a859b2b0bbbaaaf3c5dad9a8276707e960e46cc96b",
+     "bytes": 188677,
+     "retrieved": "2026-12-14T16:55:30Z"
+    },
+    {
+     "cachePath": "lidar/GA_Central_6_2018/metadata/classified-point-cloud.xml",
+     "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/GA_Central_2019_B19/GA_Central_6_2019/reports/vendor_provided_xml/GA_Central_6_2018_ClassifiedPointCloud.xml",
+     "sha256": "961fa2c5bfaa285b3edd20638aaf4f3bf04d902667cbb940619665dbb991af52",
+     "bytes": 17097,
+     "retrieved": "2026-12-14T16:55:30Z"
+    }
+   ]
+  },
+  {
+   "id": "usgs-3dep-lidar-ga-statewide-b2-2018",
+   "registryId": null,
+   "registryNote": "no entry in data/reference/sources.json; cited by this record id only",
+   "title": "USGS 3DEP lidar point cloud, Entwine Point Tile resource GA_Statewide_B2_2018",
+   "collection": "GA_Statewide_B2_2018",
+   "project": "GA_Statewide_2018_B18_DRRA, work unit GA_Statewide_B2_2018",
+   "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept.json",
+   "publisher": "U.S. Geological Survey (public bucket usgs-lidar-public, AWS Open Data)",
+   "licence": "U.S. Geological Survey 3D Elevation Program data: U.S. public domain. The vendor metadata states 'Access Constraints: No restrictions apply to this data' and 'Use Constraints: None ... Acknowledgment of owner would be appreciated for products derived from these data.' Suggested credit: U.S. Geological Survey, 3D Elevation Program.",
+   "immutable": true,
+   "acquired": [
+    "2019-04-18",
+    "2019-04-22"
+   ],
+   "acquiredBasis": "GPS time of the returns inside the extent; project collection window 2019-01-28 to 2019-04-24 (vendor metadata)",
+   "retrieved": "2026-12-14",
+   "nativeCrs": "EPSG:3857 in the EPT (source tiles: NAD83(2011) Albers, EPSG:6350); heights NAVD88 (GEOID12B) metres",
+   "sensor": "Teledyne Optech Galaxy Prime, 1064 nm, nominal 2000 m above ground, USGS quality level 2",
+   "pointsInExtent": 991133,
+   "densityAllReturnsPerM2": 2.42,
+   "densityGroundPerM2": 0.356,
+   "nominalPulseSpacingM": 0.827,
+   "classHistogram": {
+    "1": {
+     "count": 144962,
+     "name": "unclassified (processed, not ground)"
+    },
+    "2": {
+     "count": 145734,
+     "name": "ground"
+    },
+    "3": {
+     "count": 44258,
+     "name": "low vegetation"
+    },
+    "4": {
+     "count": 72041,
+     "name": "medium vegetation"
+    },
+    "5": {
+     "count": 542595,
+     "name": "high vegetation"
+    },
+    "6": {
+     "count": 41504,
+     "name": "building"
+    },
+    "7": {
+     "count": 39,
+     "name": "low noise"
+    }
+   },
+   "flightLines": {
+    "1102": {
+     "points": 463241,
+     "startUtc": "2019-04-18T07:06:52Z",
+     "endUtc": "2019-04-18T07:06:57Z"
+    },
+    "1115": {
+     "points": 527892,
+     "startUtc": "2019-04-22T03:44:15Z",
+     "endUtc": "2019-04-22T03:44:20Z"
+    }
+   },
+   "coverageOfExtent": {
+    "xmin": -320.0,
+    "xmax": 40.93,
+    "ymin": -96.71,
+    "ymax": 320.0,
+    "shareOf10mCellsWithPoints": 0.3374
+   },
+   "statedAccuracy": {
+    "vertical": "project report: non-vegetated RMSEz 0.0501 m (0.0981 m at 95 %), 40 check points; vegetated 0.0970 m at the 95th percentile, 27 points",
+    "horizontal": "not tested; the metadata field is blank. Sensor specification 1/10,000 of flying height (0.20 m at 2000 m). Swath-to-swath calibration residual stated as 2 cm or less"
+   },
+   "usedFor": "independent cross-check in the registration study only (covers the north-west third of the extent)",
+   "files": [
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept.json",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept.json",
+     "sha256": "ea4653f36a3f2842f11d72ea5172661e71c83d9a3043b6109956be968d072ed4",
+     "bytes": 2515,
+     "retrieved": "2026-12-14T16:16:45Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-hierarchy/0-0-0-0.json",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-hierarchy/0-0-0-0.json",
+     "sha256": "5884f99eb24f38d660f5e2cce8fae1bcc309cc1414bc6cef3a15d760a7e6ea3e",
+     "bytes": 607499,
+     "retrieved": "2026-12-14T16:16:45Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-hierarchy/8-133-51-127.json",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-hierarchy/8-133-51-127.json",
+     "sha256": "c1bac994c4e142e295e1f9f5578cf8a7fbb105f50b4ecf69cb28fe17c9fdff0d",
+     "bytes": 888,
+     "retrieved": "2026-12-14T16:16:45Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/0-0-0-0.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/0-0-0-0.laz",
+     "sha256": "6c23a28d1d837404e901ce0dc7c85adc24d8021fdbce493fcccc2cf1bcaf5525",
+     "bytes": 75210,
+     "retrieved": "2026-12-14T16:16:45Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/1-1-0-0.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/1-1-0-0.laz",
+     "sha256": "fd62af8227fbafb90320d81d50f2d7925827b1a29caf817bac04bf4c1027d9cb",
+     "bytes": 68059,
+     "retrieved": "2026-12-14T16:16:45Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/2-2-0-1.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/2-2-0-1.laz",
+     "sha256": "b71566bde0e390a30ac38a02bcd55849f4b50ccd80bbf148db863c34ac6f3e4e",
+     "bytes": 206228,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/3-4-1-3.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/3-4-1-3.laz",
+     "sha256": "250df619113f676088834dc077045fbdf47f7c7c1b3c57968f4ff3d9a310e8ee",
+     "bytes": 232768,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/4-8-3-7.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/4-8-3-7.laz",
+     "sha256": "0822862375faffb550502ab258c29fa3295ba0f81191954695a8dc94158d59e9",
+     "bytes": 213702,
+     "retrieved": "2026-12-14T16:16:45Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/5-16-6-15.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/5-16-6-15.laz",
+     "sha256": "99b15a0c9bd581bc9cac5bf299df224d3e7e3fa78b04bd88258906586d7cea9a",
+     "bytes": 162497,
+     "retrieved": "2026-12-14T16:16:45Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/6-33-12-31.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/6-33-12-31.laz",
+     "sha256": "6cdd5fc0b6d4906f5cd8957f90cd28cac1aa818eaba040c632d28e2a63fac791",
+     "bytes": 36557,
+     "retrieved": "2026-12-14T16:16:45Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/7-66-25-63.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/7-66-25-63.laz",
+     "sha256": "4276f56a7355560ebe760cd76f7356bac2126a30a6ae4a6f94c54b20d27d71d5",
+     "bytes": 164874,
+     "retrieved": "2026-12-14T16:16:45Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/8-133-51-127.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/8-133-51-127.laz",
+     "sha256": "17f91be37ab4ab57cbc7e3ecf8b8aff9166d17bb514c6f962a746c283647a16d",
+     "bytes": 279998,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/9-266-102-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/9-266-102-255.laz",
+     "sha256": "589fe7437315ee14c8fea1f287401eb1ad78500bb9fcbfae33652f421d9c7bb5",
+     "bytes": 368259,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/9-266-103-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/9-266-103-255.laz",
+     "sha256": "cb6114fc8de9ec64c83142787fbee2f0ed3bb795eddd264b686a6336815af206",
+     "bytes": 463120,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/9-267-102-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/9-267-102-255.laz",
+     "sha256": "2961c8c316061ec1697e77e5feb0f236926b1ace7ffc5a77ef2108b9cf9df9fa",
+     "bytes": 132368,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/9-267-103-255.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/9-267-103-255.laz",
+     "sha256": "9ae71f2164985aaaa4f9af5483db903bb86aceaf3361b9c8c4bcbdd99d56ec93",
+     "bytes": 121845,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/10-532-204-510.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/10-532-204-510.laz",
+     "sha256": "6c319f3df35a854c93c751c46639d153c492cab24fa292b4333e0affe682c85f",
+     "bytes": 208807,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/10-532-205-510.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/10-532-205-510.laz",
+     "sha256": "63535b7292e2750bcba1920ac2282393b40ff5847c15b76b850cda689c0a1b5a",
+     "bytes": 312453,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/10-532-206-510.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/10-532-206-510.laz",
+     "sha256": "77188c18493dff9fd892830dcd2034dc065cc95c7dae9dbaee21d70a5977c1c6",
+     "bytes": 336495,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/10-533-204-510.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/10-533-204-510.laz",
+     "sha256": "be1f8d9567758be41dfe55b035c6892173d22c001f6b22b19885595f286acd3a",
+     "bytes": 204561,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/10-533-205-510.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/10-533-205-510.laz",
+     "sha256": "71a815a64162e4ef210ab60a62822d93a56bb11791a8940945c3ca5bbd15cea9",
+     "bytes": 359093,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/10-533-206-510.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/10-533-206-510.laz",
+     "sha256": "004ad3911847c92e258c6462b12b93b8a09a528325ef445288d6435b747a9d8f",
+     "bytes": 332905,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/10-534-205-510.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/10-534-205-510.laz",
+     "sha256": "20ae33c73157440f11183b45d8cfb4bdc90359c68574019b5dc116656c6198e0",
+     "bytes": 315114,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/10-534-206-510.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/10-534-206-510.laz",
+     "sha256": "c4ebaccfca0907f7ac8a3ddc11c53ecccd18da87e8e1ebbb00444945a0997fc4",
+     "bytes": 315419,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1064-409-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1064-409-1020.laz",
+     "sha256": "f10528de15296fe1d8826d4c10e5bd22b43bfc54c4a842ce64de02c2cea1b92b",
+     "bytes": 144717,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1064-410-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1064-410-1020.laz",
+     "sha256": "b545df07019699255b4d0b9d6921c29772d20aa4c24051f275783996b11c4de1",
+     "bytes": 229081,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1064-411-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1064-411-1020.laz",
+     "sha256": "104ce19da985e3be3aab58af1f9db0604f9e88dc541288389c8cdbebb2f869c3",
+     "bytes": 175838,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1064-412-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1064-412-1020.laz",
+     "sha256": "04865bc06a52135a6824a78bcb8f36139995affa3fd211a40264d2643a5cf881",
+     "bytes": 206027,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1064-413-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1064-413-1020.laz",
+     "sha256": "ad401ffe5d70894ca0c052b8c029d47ebeef9eaf3e1b8db43555bd5abda89745",
+     "bytes": 198717,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1065-409-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1065-409-1020.laz",
+     "sha256": "752c096583836963233839c905426739dc9a637cbccff94127bbfff15076279d",
+     "bytes": 169557,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1065-410-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1065-410-1020.laz",
+     "sha256": "f5e71188482681c24f64defb0e332d5d5cb4b6bf17eeec023a85d06430d308d8",
+     "bytes": 246997,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1065-411-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1065-411-1020.laz",
+     "sha256": "3d8f3603a883f4415106a49c8c4de55395e6e09abdc92368ab530a2b105544a9",
+     "bytes": 143702,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1065-412-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1065-412-1020.laz",
+     "sha256": "1db56f1913d706cda8a742da9b0152187af1111270b0658e8fa09f3e7c2d4b94",
+     "bytes": 233713,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1065-413-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1065-413-1020.laz",
+     "sha256": "14562305208ab6a0574ce607ce5987b8e5e747b6d11c63d9002510b6c76bb4fa",
+     "bytes": 222144,
+     "retrieved": "2026-12-14T16:16:46Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1066-409-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1066-409-1020.laz",
+     "sha256": "93de8829f7811a9a8b0b949a2bcf5d4119d621fede71630623837b8866fdb178",
+     "bytes": 153378,
+     "retrieved": "2026-12-14T16:16:47Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1066-410-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1066-410-1020.laz",
+     "sha256": "a969e25fad657a5f23f6c5afdd4bd073746bef6744a46aec2afa2e1922f31093",
+     "bytes": 223960,
+     "retrieved": "2026-12-14T16:16:47Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1066-411-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1066-411-1020.laz",
+     "sha256": "c7c49eb2e2613a8630173217d2965c600823f8624b63c2b063db1dae5f522094",
+     "bytes": 203251,
+     "retrieved": "2026-12-14T16:16:47Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1066-412-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1066-412-1020.laz",
+     "sha256": "a1048ed363717b908193792c6615624a6553ecc67058d69837498c7a78b879c6",
+     "bytes": 226588,
+     "retrieved": "2026-12-14T16:16:47Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1066-413-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1066-413-1020.laz",
+     "sha256": "0a6a67309f8ba7edb8e3aef9fbb17641d9e820b23c0a33ae38fa62dd79e8a465",
+     "bytes": 190962,
+     "retrieved": "2026-12-14T16:16:47Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1067-409-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1067-409-1020.laz",
+     "sha256": "d6126f796d5abb67336a848b42820d332342bb7d01db571eef1d68fcc0ae1e9a",
+     "bytes": 150032,
+     "retrieved": "2026-12-14T16:16:47Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1067-410-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1067-410-1020.laz",
+     "sha256": "94e442e97d84c031e0f507199032d3d2a1127e6fd6b2524b33c4ee026a93f677",
+     "bytes": 178402,
+     "retrieved": "2026-12-14T16:16:47Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1067-411-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1067-411-1020.laz",
+     "sha256": "e6327e03b58ad92926df669c55bc459081c60dc118047589ba17901b9e258a9e",
+     "bytes": 204328,
+     "retrieved": "2026-12-14T16:16:47Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1067-412-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1067-412-1020.laz",
+     "sha256": "f239256ce4935305147d58f763b81b63ffe17ff9f3c3c963f55fefe0704a43dd",
+     "bytes": 214749,
+     "retrieved": "2026-12-14T16:16:47Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1067-413-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1067-413-1020.laz",
+     "sha256": "92fbb27a4d068db2ce9de35a0346eba9c551669600b985751b8ba6c1e533bd51",
+     "bytes": 233463,
+     "retrieved": "2026-12-14T16:16:47Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/ept-data/11-1068-413-1020.laz",
+     "url": "https://usgs-lidar-public.s3.amazonaws.com/GA_Statewide_B2_2018/ept-data/11-1068-413-1020.laz",
+     "sha256": "6e93c17cead49eef778d4742af9df6012c0ed0519e64ba2101983c5dc52fca42",
+     "bytes": 157025,
+     "retrieved": "2026-12-14T16:16:47Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/metadata/project-report.pdf",
+     "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/GA_Statewide_2018_B18_DRRA/GA_Statewide_B2_2018/reports/18066_Project%20Report_Blk02.pdf",
+     "sha256": "1583763ad4a65fd9a17e0367d264c9521dd7a82182e1b164659c759370ed80ec",
+     "bytes": 2266939,
+     "retrieved": "2026-12-14T16:55:30Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/metadata/summary-report.pdf",
+     "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/GA_Statewide_2018_B18_DRRA/GA_Statewide_B2_2018/reports/USGS_GA_Statewide_B2_2018_Summary_Report.pdf",
+     "sha256": "2affd7f3a3ed4b6ea861753ae130f4ea77a240bb666e7ab5783f1f0bd653b648",
+     "bytes": 261220,
+     "retrieved": "2026-12-14T16:55:31Z"
+    },
+    {
+     "cachePath": "lidar/GA_Statewide_B2_2018/metadata/classified-point-cloud.xml",
+     "url": "https://prd-tnm.s3.amazonaws.com/StagedProducts/Elevation/metadata/GA_Statewide_2018_B18_DRRA/GA_Statewide_B2_2018/reports/vendor_provided_xml/18066_B2_ClassifiedPointCloud.xml",
+     "sha256": "7edb47f075ab8244d4e14a32b3c38279314c8074621959175b0214617957cd56",
+     "bytes": 34579,
+     "retrieved": "2026-12-14T16:55:31Z"
+    }
+   ]
+  },
+  {
+   "id": "usda-naip-m-3308411-se",
+   "registryId": "usda-naip",
+   "title": "USDA NAIP orthoimagery, quarter quad Austell SE (m_3308411_se), 2019, 2021, 2023 and 2025",
+   "collection": "naip (Microsoft Planetary Computer STAC), assets under https://naipeuwest.blob.core.windows.net/naip/v002/ga/",
+   "url": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip",
+   "publisher": "USDA Farm Service Agency (producer); hosted as cloud-optimised GeoTIFF by Microsoft Planetary Computer",
+   "licence": "Public domain. From the image file's own description tag: \"Image courtesy of USDA Farm Service Agency's National Agriculture Imagery Program (NAIP) ... Imagery has been placed in the public domain and may be used and reproduced without permission or fee. Please credit 'NAIP imagery provided by USDA Farm Service Agency' on any use.\" The 2019 FGDC metadata adds: 'Use_Constraints: None. The USDA-FPAC-BC Aerial Photography Field office asks to be credited in derived products.'",
+   "immutable": false,
+   "immutableNote": "the image pixels are fixed (windowPixelSha256 is checked); the window files are re-encoded locally, so their own hash depends on the GDAL build",
+   "acquired": {
+    "2025": "2025-10-15",
+    "2023": "2023-10-04",
+    "2021": "2021-11-15",
+    "2019": "2019-09-11"
+   },
+   "retrieved": "2026-12-14",
+   "items": [
+    {
+     "itemId": "ga_m_3308411_se_16_030_20251015",
+     "year": 2025,
+     "acquired": "2025-10-15",
+     "gsdMetres": 0.3,
+     "nativeCrs": "EPSG:26916",
+     "href": "https://naipeuwest.blob.core.windows.net/naip/v002/ga/2025/ga_030cm_2025/33084/m_3308411_se_16_030_20251015.tif",
+     "stacItem": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ga_m_3308411_se_16_030_20251015",
+     "windowSha256": "58a4333bffa14157bf1d9d17ef310ecbbc29c2a5d8df8a54dea6accdf28edf35",
+     "windowPixelSha256": "b9ea8220a5318e67618432702609fada06cfe9095f78492a6223322ad7b71019",
+     "retrieved": "2026-12-14T16:22:34Z",
+     "localPixelMetres": 0.3,
+     "localSizePixels": [
+      2134,
+      2134
+     ],
+     "contractorTag": "Surdex A Bowman Company, 636-368-4400, www.surdex.com",
+     "scratchFiles": [
+      "analysis/naip_2025_rgbn.tif",
+      "analysis/naip_2025_rgb.png",
+      "analysis/naip_2025_ndvi.tif"
+     ]
+    },
+    {
+     "itemId": "ga_m_3308411_se_16_060_20231004_20240103",
+     "year": 2023,
+     "acquired": "2023-10-04",
+     "gsdMetres": 0.6,
+     "nativeCrs": "EPSG:26916",
+     "href": "https://naipeuwest.blob.core.windows.net/naip/v002/ga/2023/ga_060cm_2023/33084/m_3308411_se_16_060_20231004_20240103.tif",
+     "stacItem": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ga_m_3308411_se_16_060_20231004_20240103",
+     "windowSha256": "ccc573829d227cb8e47554cff92cff79456409bbfda005836e4ee63f275835c0",
+     "windowPixelSha256": "087e2d0f771a9ab7de6098b670e457b4741d716b98ce6eb55778bbc5e3f6da69",
+     "retrieved": "2026-12-14T16:22:48Z",
+     "localPixelMetres": 0.6,
+     "localSizePixels": [
+      1068,
+      1068
+     ],
+     "contractorTag": null,
+     "scratchFiles": [
+      "analysis/naip_2023_rgbn.tif",
+      "analysis/naip_2023_rgb.png",
+      "analysis/naip_2023_ndvi.tif"
+     ]
+    },
+    {
+     "itemId": "ga_m_3308411_se_16_060_20211115",
+     "year": 2021,
+     "acquired": "2021-11-15",
+     "gsdMetres": 0.6,
+     "nativeCrs": "EPSG:26916",
+     "href": "https://naipeuwest.blob.core.windows.net/naip/v002/ga/2021/ga_060cm_2021/33084/m_3308411_se_16_060_20211115.tif",
+     "stacItem": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ga_m_3308411_se_16_060_20211115",
+     "windowSha256": "9232ac496a05392d2c9f5f20a4c1be014a1f58a406b0f0c7228742b23f4a68f1",
+     "windowPixelSha256": "524229ef3b04834461f528a7abafcabe652899853bfe58b9f4cdef50db402532",
+     "retrieved": "2026-12-14T16:22:53Z",
+     "localPixelMetres": 0.6,
+     "localSizePixels": [
+      1068,
+      1068
+     ],
+     "contractorTag": null,
+     "scratchFiles": [
+      "analysis/naip_2021_rgbn.tif",
+      "analysis/naip_2021_rgb.png",
+      "analysis/naip_2021_ndvi.tif"
+     ]
+    },
+    {
+     "itemId": "ga_m_3308411_se_16_060_20190911_20200102",
+     "year": 2019,
+     "acquired": "2019-09-11",
+     "gsdMetres": 0.6,
+     "nativeCrs": "EPSG:26916",
+     "href": "https://naipeuwest.blob.core.windows.net/naip/v002/ga/2019/ga_60cm_2019/33084/m_3308411_se_16_060_20190911.tif",
+     "stacItem": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ga_m_3308411_se_16_060_20190911_20200102",
+     "windowSha256": "8702bd78ffca0f58a77e9eca73ac5bfcc24ba1d48f8dc5802e6aaeb304454b3c",
+     "windowPixelSha256": "7d45ddd0c3c0bdfee8825cc7bd1c768d2a104e96aed77569b8bef9d6d1d78138",
+     "retrieved": "2026-12-14T16:22:58Z",
+     "localPixelMetres": 0.6,
+     "localSizePixels": [
+      1068,
+      1068
+     ],
+     "contractorTag": null,
+     "scratchFiles": [
+      "analysis/naip_2019_rgbn.tif",
+      "analysis/naip_2019_rgb.png",
+      "analysis/naip_2019_ndvi.tif"
+     ]
+    }
+   ],
+   "catalogue": [
+    {
+     "id": "ga_m_3308411_se_16_1_20100706",
+     "date": "2010-07-06",
+     "gsd": 1.0
+    },
+    {
+     "id": "ga_m_3308411_se_16_1_20130730_20131029",
+     "date": "2013-07-30",
+     "gsd": 1.0
+    },
+    {
+     "id": "ga_m_3308411_se_16_1_20150731_20151221",
+     "date": "2015-07-31",
+     "gsd": 1.0
+    },
+    {
+     "id": "ga_m_3308411_se_16_1_20170921_20171207",
+     "date": "2017-09-21",
+     "gsd": 1.0
+    },
+    {
+     "id": "ga_m_3308411_se_16_060_20190911_20200102",
+     "date": "2019-09-11",
+     "gsd": 0.6
+    },
+    {
+     "id": "ga_m_3308411_se_16_060_20211115",
+     "date": "2021-11-15",
+     "gsd": 0.6
+    },
+    {
+     "id": "ga_m_3308411_se_16_060_20231004_20240103",
+     "date": "2023-10-04",
+     "gsd": 0.6
+    },
+    {
+     "id": "ga_m_3308411_se_16_030_20251015",
+     "date": "2025-10-15",
+     "gsd": 0.3
+    }
+   ],
+   "statedAccuracy": "NAIP specification (FGDC metadata of the 2019 image): 'From 2009 to present all NAIP imagery acquisitions used the +/- 6 meters to ground specification.' No tested accuracy is published for this quarter-quad.",
+   "usedFor": "ortho.jpg (2025, 0.3 m); NDVI and brightness votes in the pavement classes (2025); the registration study (all four years)",
+   "files": [
+    {
+     "cachePath": "naip/stac-search.json",
+     "url": "https://planetarycomputer.microsoft.com/api/stac/v1/search",
+     "sha256": "352a2be45fd7835ef58b1fdd1e6ffec13db74094804d399ffe567845e04d6121",
+     "bytes": 23108,
+     "retrieved": "2026-12-14T16:22:25Z",
+     "note": "POST; body = collections [naip], intersects = the site extent polygon"
+    },
+    {
+     "cachePath": "naip/ga_m_3308411_se_16_030_20251015_site-window.tif",
+     "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ga/2025/ga_030cm_2025/33084/m_3308411_se_16_030_20251015.tif",
+     "sha256": "58a4333bffa14157bf1d9d17ef310ecbbc29c2a5d8df8a54dea6accdf28edf35",
+     "bytes": 17808539,
+     "retrieved": "2026-12-14T16:22:34Z",
+     "note": "window col_off=7174 row_off=5830 width=2455 height=2455 of the COG, read by HTTP range requests and re-encoded losslessly (deflate); pixels unchanged"
+    },
+    {
+     "cachePath": "naip/ga_m_3308411_se_16_060_20231004_20240103_site-window.tif",
+     "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ga/2023/ga_060cm_2023/33084/m_3308411_se_16_060_20231004_20240103.tif",
+     "sha256": "ccc573829d227cb8e47554cff92cff79456409bbfda005836e4ee63f275835c0",
+     "bytes": 4202520,
+     "retrieved": "2026-12-14T16:22:48Z",
+     "note": "window col_off=3902 row_off=3227 width=1228 height=1228 of the COG, read by HTTP range requests and re-encoded losslessly (deflate); pixels unchanged"
+    },
+    {
+     "cachePath": "naip/ga_m_3308411_se_16_060_20211115_site-window.tif",
+     "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ga/2021/ga_060cm_2021/33084/m_3308411_se_16_060_20211115.tif",
+     "sha256": "9232ac496a05392d2c9f5f20a4c1be014a1f58a406b0f0c7228742b23f4a68f1",
+     "bytes": 4408233,
+     "retrieved": "2026-12-14T16:22:53Z",
+     "note": "window col_off=3902 row_off=3227 width=1228 height=1228 of the COG, read by HTTP range requests and re-encoded losslessly (deflate); pixels unchanged"
+    },
+    {
+     "cachePath": "naip/ga_m_3308411_se_16_060_20190911_20200102_site-window.tif",
+     "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ga/2019/ga_60cm_2019/33084/m_3308411_se_16_060_20190911.tif",
+     "sha256": "8702bd78ffca0f58a77e9eca73ac5bfcc24ba1d48f8dc5802e6aaeb304454b3c",
+     "bytes": 4129470,
+     "retrieved": "2026-12-14T16:22:58Z",
+     "note": "window col_off=3902 row_off=3227 width=1228 height=1228 of the COG, read by HTTP range requests and re-encoded losslessly (deflate); pixels unchanged"
+    },
+    {
+     "cachePath": "naip/m_3308411_se_16_060_20190911_fgdc.txt",
+     "url": "https://naipeuwest.blob.core.windows.net/naip/v002/ga/2019/ga_fgdc_2019/33084/m_3308411_se_16_060_20190911.txt",
+     "sha256": "3ebc8552fef2ffeb431d45626e50ec650503fe4eae99ecc780a29c89b99ba859",
+     "bytes": 17431,
+     "retrieved": "2026-12-14T16:58:13Z",
+     "note": "read with a short-lived anonymous SAS token from the Planetary Computer; the token is not stored"
+    }
+   ]
+  },
+  {
+   "id": "openstreetmap-extract",
+   "registryId": "openstreetmap",
+   "title": "OpenStreetMap, map call of the editing API for the site bounding box",
+   "url": "https://api.openstreetmap.org/api/0.6/map?bbox=-84.665004,33.790774,-84.656796,33.797626",
+   "publisher": "OpenStreetMap contributors / OpenStreetMap Foundation",
+   "licence": "Open Data Commons Open Database License (ODbL) 1.0, https://www.openstreetmap.org/copyright . Attribution '© OpenStreetMap contributors' must be kept wherever this data or anything derived from it is shown. Share-alike: a database derived from this extract (including this file, which is a derivative database) may only be distributed under the ODbL; works produced from it (images, a rendered scene) need the attribution but not the same licence.",
+   "attribution": "© OpenStreetMap contributors",
+   "immutable": false,
+   "immutableNote": "a live database: a later download may differ. The file hash changes on every download (the response names the server process); contentSha256 changes only with the map data",
+   "contentSha256": "5e47a19d0c68d41dc2c4a396a1b18866a05b2f9c9f6a19c305a609d75e913452",
+   "acquired": "database state at retrieval; newest edit in the extract 2026-09-20T08:08:18Z",
+   "retrieved": "2026-12-14",
+   "statedAccuracy": "none; volunteer tracing",
+   "usedFor": "osm.json; names and matches in buildings.json; the street/lot split in pavement.json; search corridors and a comparison source in the registration study",
+   "files": [
+    {
+     "cachePath": "osm/map.osm.xml",
+     "url": "https://api.openstreetmap.org/api/0.6/map?bbox=-84.665004,33.790774,-84.656796,33.797626",
+     "sha256": "095e10d98f050119b646a8bfdf4aa1eb69657315e6ffd1f7fda53c16a00bfe70",
+     "bytes": 1002951,
+     "retrieved": "2026-12-14T16:23:44Z"
+    }
+   ]
+  },
+  {
+   "id": "usgs-tnm-lpc-products",
+   "registryId": "usgs-lidar-ga-central-2018",
+   "title": "The National Map API: lidar point cloud products over the site (tile names, project names, publication dates)",
+   "url": "https://tnmaccess.nationalmap.gov/api/v1/products?bbox=-84.6645,33.7912,-84.6573,33.7972&datasets=Lidar%20Point%20Cloud%20(LPC)&outputFormat=JSON",
+   "publisher": "U.S. Geological Survey",
+   "licence": "U.S. public domain",
+   "immutable": false,
+   "acquired": "catalogue state at retrieval",
+   "retrieved": "2026-12-14",
+   "usedFor": "identifying the two lidar projects and their metadata; no geometry",
+   "files": [
+    {
+     "cachePath": "lidar/tnm-lpc-products.json",
+     "url": "https://tnmaccess.nationalmap.gov/api/v1/products?bbox=-84.6645,33.7912,-84.6573,33.7972&datasets=Lidar%20Point%20Cloud%20(LPC)&outputFormat=JSON",
+     "sha256": "7e631697cc08cf46a325f9e634e27427f25ede49c9c3c5c25665e53df28b400e",
+     "bytes": 158,
+     "retrieved": "2026-12-14T16:58:12Z"
+    }
+   ]
+  }
+ ],
+ "outputs": {
+  "data/site/buildings.json": {
+   "bytes": 152767,
+   "sha256": "b4a990babbf2ca1a35dbd1f318ce6f8bad4df66314407191ef040b57df5e1846"
+  },
+  "data/site/ortho.json": {
+   "bytes": 7088,
+   "sha256": "a3f705a1c4be5b13e329f8c7b6928ebd4d5d855588247762e6e2532e8548cc44"
+  },
+  "data/site/osm.json": {
+   "bytes": 92783,
+   "sha256": "47ca742249377e025129c2ce05c779ae0c3b9d38e91ba51b22b2c032f884f2c1"
+  },
+  "data/site/pavement.json": {
+   "bytes": 121705,
+   "sha256": "178a57f230d4dcfb49cfef063025b95dd46f75616512aca6f3d7996533330adc"
+  },
+  "data/site/railroad.json": {
+   "bytes": 13812,
+   "sha256": "8dbddef99a880ce332ac233007db11f64472b9282d4d65318eacb1b09b4ad6b4"
+  },
+  "data/site/registration.json": {
+   "bytes": 40951,
+   "sha256": "5061cb735d56c458adc921101d64ac0eb414eabbe9da741893957d086bda725d"
+  },
+  "data/site/terrain.json": {
+   "bytes": 4725,
+   "sha256": "3929156e5be7e0c69bb2a0792f998c904d081343c80b68df04725e55c27c77bd"
+  },
+  "data/site/vegetation.json": {
+   "bytes": 156584,
+   "sha256": "d0d6b38b0dba7d93b02b775e704ec6b02c137b71237a8f337925f1cc57578022"
+  },
+  "public/site/ortho.jpg": {
+   "bytes": 1311727,
+   "sha256": "874ba24a490646f72ecdb497484face1660ffb0d027fa336286e9e4a8efaa779"
+  },
+  "public/site/terrain-1m-mask.bin": {
+   "bytes": 410881,
+   "sha256": "ede636a530b8556d92694cdc9a489a505ed350d4c6e54db418dfcec09fa5f7f0"
+  },
+  "public/site/terrain-1m.bin": {
+   "bytes": 821762,
+   "sha256": "f5a402c21c38ec4a4fdea4c1e90ba8d658e42246e95f48ab4a7e0d4461706ec9"
+  },
+  "public/site/terrain-core-50cm-mask.bin": {
+   "bytes": 410881,
+   "sha256": "a53aec73033315663dca765292c7cf3f3197574dc8f207d381112c97798bf4e2"
+  },
+  "public/site/terrain-core-50cm.bin": {
+   "bytes": 821762,
+   "sha256": "4fcdf3309ba4425a89b24028e76fa304fa278f29c8d58dfca96494b43e44d996"
+  }
+ }
+}

@@ -6,7 +6,6 @@ import { gateOn } from '../signals/crossing.ts';
 import { arrowProtected, permissiveOnThroughGreen, turnLocked } from '../signals/permissions.ts';
 import { nbNearTemple, nbOncoming, oppBusy, sbOncoming } from './conflicts.ts';
 import { crossing, exitRoom, occ, oppInBox, turningLeft } from './occupancy.ts';
-import { FIXED } from './parameters.ts';
 import { leaderOf, nearest, trMergeU } from './routing.ts';
 import { log } from './state.ts';
 import type { Head, Leader, Sim, TurnDef, Vehicle, VehicleType } from './types.ts';
@@ -63,7 +62,7 @@ export function nrOK(sim: Sim, v: Vehicle): boolean {
   for (i = 0; i < S.veh.length; i++) {
     o = S.veh[i];
     if (o.path === 'SL') return false;
-    if (o.path === 'EB0' && o.x < FIXED.ebRightOnRedReach) {
+    if (o.path === 'EB0' && o.x < sim.G.ebRightOnRedReach) {
       d = K.xEB - o.x;
       if (o.x > K.xEB + 0.3) return false;
       if (H.M.s !== 'R' && ((o.v > 1 && d < o.v * 5 + 6) || (o.v <= 1 && d < 8 && H.M.s === 'G'))) return false;
@@ -106,14 +105,14 @@ export function rtorOK(sim: Sim, v: Vehicle, tc: TurnDef): boolean {
         )
           return false;
       }
-      if (o.path === 'WL' && (o.x > FIXED.wlPastStop || (H.ML.s !== 'R' && o.x > FIXED.wlApproach))) return false;
+      if (o.path === 'WL' && (o.x > sim.G.wlPastStop || (H.ML.s !== 'R' && o.x > sim.G.wlApproach))) return false;
     } else {
       if (o.path === 'NB' && o.x - o.len < tc.at + 2) {
         d = tc.at - o.x;
         if (o.x > K.nbLine + 0.3 || (o.v > 1 && d < o.v * 6 + 6) || (H.XN.s === 'G' && d < 40)) return false;
       }
-      if (o.path === 'NL' && o.x > K.nbLine + 0.3) return false;
-      if (o.path === 'EL' && (o.x > FIXED.elPastStop || (H.ML.s !== 'R' && o.x > FIXED.elApproach))) return false;
+      if (o.path === 'NL' && o.x > sim.TURN.NL!.stop + 0.3) return false;
+      if (o.path === 'EL' && (o.x > sim.G.elPastStop || (H.ML.s !== 'R' && o.x > sim.G.elApproach))) return false;
     }
   }
   return true;
@@ -145,8 +144,8 @@ export function templeBlocked(sim: Sim, v: Vehicle, ignoreQueue: boolean): boole
     if (o.path === 'NB' && o.v > 4 && o.x > K.nbBoxEnd - 6 && o.x <= K.nbTrkA - 3) return true;
     if ((o.path === 'TR' || (o.path === 'TL' && o.x > K.tStop + 0.05)) && o !== v) return true;
     if (v.turn !== 'R' && o.path === 'SB') {
-      if (o.x > FIXED.templeConflictSB && o.x - o.len < K.tlMerge + 1.5) return true;
-      if (o.v > 0.5 && o.x > (ignoreQueue ? FIXED.templeQueueSB : K.tlMerge - 18) && o.x < K.tlMerge + 1.5) return true;
+      if (o.x > sim.G.templeConflictSB && o.x - o.len < K.tlMerge + 1.5) return true;
+      if (o.v > 0.5 && o.x > (ignoreQueue ? sim.G.templeQueueSB : K.tlMerge - 18) && o.x < K.tlMerge + 1.5) return true;
     }
   }
   if (v.turn !== 'R') {
@@ -248,20 +247,20 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     // which under the unified signal is inside the zone. With K.twHold the driver waits for the gap behind the stop
     // line instead. Starting from rest 12 ft further back takes about 3 s longer, so the gap needed is 7.5 s in place
     // of 4.5 s.
-    if (v.turn === 'TW' && v.x <= FIXED.twTurnPoint) {
+    if (v.turn === 'TW' && v.x <= sim.G.twTurnPoint) {
       if (st4 && K.twHold && v.x <= K.tLine + 0.2) {
         if (nbNearTemple(sim, 3) && hold(sim, v, K.tLine)) cap(K.tLine);
-      } else if (nbNearTemple(sim) && hold(sim, v, FIXED.twWaitPoint)) cap(FIXED.twWaitPoint);
+      } else if (nbNearTemple(sim) && hold(sim, v, sim.G.twWaitPoint)) cap(sim.G.twWaitPoint);
     }
     if (
       !st4 &&
-      v.x <= FIXED.twReach &&
-      ((lr - T.gap - T.len < FIXED.keepClearTemple && !(lv > 2)) ||
+      v.x <= sim.G.twReach &&
+      ((lr - T.gap - T.len < sim.G.keepClearTemple && !(lv > 2)) ||
         turningLeft(sim) ||
-        ((v.v < 2 || (H.XS.s !== 'G' && FIXED.twWaitPoint - v.x >= (v.v * v.v) / 9)) && courtesy(sim))) &&
-      hold(sim, v, FIXED.twWaitPoint)
+        ((v.v < 2 || (H.XS.s !== 'G' && sim.G.twWaitPoint - v.x >= (v.v * v.v) / 9)) && courtesy(sim))) &&
+      hold(sim, v, sim.G.twWaitPoint)
     )
-      cap(FIXED.twWaitPoint);
+      cap(sim.G.twWaitPoint);
     if (v.x <= K.rrLine + 0.2) {
       let stop = false;
       canStop = K.rrLine - v.x >= (v.v * v.v) / 13 - 0.05;

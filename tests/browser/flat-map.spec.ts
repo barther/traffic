@@ -17,3 +17,13 @@ test('falls back to the flat overhead map', async ({ page }) => {
   expect(await simTime(page)).toBeGreaterThan(t0);
   expect(errors).toEqual([]);
 });
+
+// The flat map straightens every leg, so a reference dataset (true layout) is not drawn on it.
+test('the reference-geometry overlay is not drawn on the flat map, and says why', async ({ page }) => {
+  await page.goto('/?overlay=synthetic');
+  await page.waitForFunction(() => globalThis.sweetwater?.app.referenceOverlay() !== undefined);
+  expect(await page.evaluate(() => globalThis.sweetwater?.app.renderer)).toBe('canvas');
+  expect(await page.evaluate(() => globalThis.sweetwater?.app.referenceOverlay())).toBeNull();
+  await expect(page.locator('#reference-overlay')).toContainText('drawn on the 3D view only');
+  await expect(page.locator('#reference-overlay input')).toHaveCount(0);
+});

@@ -1,0 +1,340 @@
+{
+  "id": "model-sources",
+  "version": "1.0.0",
+  "description": "The 33 glTF binary files scripts/assets/convert-models.ts converts, as listed in the manifest.csv of the package they were delivered in ('Sweetwater-Geometry/models'): file, size, sha256, creator, licence and model page are copied from that manifest; copyright is the asset.copyright string inside each file. The files themselves are not in the repository. 'front' is given only where the file has no front or rear node names to derive it from. Generic visual proxies: the simulation's vehicle and train dimensions stay authoritative.",
+  "licenceStatement": "CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/ (the package README: \"All models declare CC0 in their own metadata\").",
+  "models": [
+    {
+      "file": "infrastructure/level-crossing-gate-lod1.glb",
+      "bytes": 476220,
+      "sha256": "39204767a75475b510ed1d9338840b739b76be07d8bfc808d5a76e3f6f7f3d66",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/level-crossing-gate",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "infrastructure/level-crossing-gate-lod2.glb",
+      "bytes": 99144,
+      "sha256": "98607aeb0a9315380cb7e896242db7388422917a0a20142badef3018fb4c1b8c",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/level-crossing-gate",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "infrastructure/railway-crossing-lod1.glb",
+      "bytes": 257244,
+      "sha256": "c7e35f31c220dbb8b4703f67e58c9bb13d986f7e813bc38fc68b58ff90579b82",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/railway-crossing",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "infrastructure/railway-crossing-lod2.glb",
+      "bytes": 91884,
+      "sha256": "97f62a6e8bdf99d3f74547af95fbcdb99ae42dc237490ec098621bc4f096230e",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/railway-crossing",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "infrastructure/traffic-light-lod1.glb",
+      "bytes": 226464,
+      "sha256": "9e28c0d70645b72df5cb5c69965c89dda24a36b07abf69dcbc613a8801ccd5fb",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/traffic-light",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "infrastructure/traffic-light-lod2.glb",
+      "bytes": 76208,
+      "sha256": "423cdca5ff589af67ddbfe2f65a0325e26f22f4e17cd7057e96cd7d9f7d31181",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/traffic-light",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "infrastructure/traffic-signal-mast-lod1.glb",
+      "bytes": 485228,
+      "sha256": "e16f3fa96a5b1340fe929ca5c30d9c6a25d85b145fd60998b1e736c325d92427",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/traffic-signal-mast",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "infrastructure/traffic-signal-mast-lod2.glb",
+      "bytes": 227188,
+      "sha256": "18dd751d007f29e577ace71a77146e739d1c220a3f3341cdfdfb375b5f2460b9",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/traffic-signal-mast",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "rail/covered-freight-wagon-lod1.glb",
+      "bytes": 970532,
+      "sha256": "5806312c403942759b6647eb5925c3102b68a9b87993307221fd5cc14c92b61b",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/covered-freight-wagon",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "rail/covered-freight-wagon-lod2.glb",
+      "bytes": 175804,
+      "sha256": "8ae72f33fef3e7c8e681764ceac4e5a6ab8d69f25f69b72aa950caaf02a84782",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/covered-freight-wagon",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "rail/diesel-locomotive-lod1.glb",
+      "bytes": 1076932,
+      "sha256": "a9012bb956c067a753fd912e80d5d155cbf4af4701ca5d429c48a47f03cd683b",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/diesel-locomotive",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "rail/diesel-locomotive-lod2.glb",
+      "bytes": 220552,
+      "sha256": "bb78888dfb3506b51eaafadd2b08cc58acd8694bd46af8349e39e92ccdde79c0",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/diesel-locomotive",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "rail/rail-tank-wagon-lod1.glb",
+      "bytes": 897148,
+      "sha256": "e4e324aea69a205d90488132a36e81f5acdcf1b8f7ed7d99c62d089a0a243d8b",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/rail-tank-wagon",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "rail/rail-tank-wagon-lod2.glb",
+      "bytes": 169380,
+      "sha256": "b200d5397b4f785ac85ffebd768ad144909fa352ccdc60eee4963ff23f654a47",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/rail-tank-wagon",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "road/city-bus-lod1.glb",
+      "bytes": 251012,
+      "sha256": "b77c1ef7774139f916c35126565b2e91e8d99553b0090bdf01079bf9ed844bae",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/city-bus",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "road/city-bus-lod2.glb",
+      "bytes": 95636,
+      "sha256": "39a41f717064f7f98f7d06572ccde86bd83e349373057e88b8c80968690a827a",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/city-bus",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "road/cruiser-motorcycle-lod1.glb",
+      "bytes": 1200452,
+      "sha256": "019fa9cc87bd77b76b578cd0f588742e40ff06f0ae77a07b4cfc1350eb02dd8a",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/cruiser-motorcycle",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "road/cruiser-motorcycle-lod2.glb",
+      "bytes": 241908,
+      "sha256": "e9920dd16fc061077b3d5644603f4c48e4b2f590031488a44ab2f61a45b15ba5",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/cruiser-motorcycle",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "road/delivery-van-lod1.glb",
+      "bytes": 196028,
+      "sha256": "5629d3762a3c91f007bcc592ee362e1ec77788714777a59449748aa0e73327b0",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/delivery-van",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "road/delivery-van-lod2.glb",
+      "bytes": 66908,
+      "sha256": "4c6d165e7ed863c8aabba89af2b8e38ac4ec9f0529e4ee0c362161e6bc6c7d79",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/delivery-van",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "road/dump-truck-lod1.glb",
+      "bytes": 967812,
+      "sha256": "2b418336ae79595bc01171869788c94d56776bd9f50743bdb025c1f7ef6b2b07",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/dump-truck",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "road/dump-truck-lod2.glb",
+      "bytes": 223648,
+      "sha256": "6594e45ce13c0a3240171ed05be2274014ebe4900615087aed1457920633bc35",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/dump-truck",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "road/family-sedan-lod1.glb",
+      "bytes": 1006584,
+      "sha256": "888340c9d14c2076639f40a339c4fe10913bd6afa5897538cdb6f6d58c314681",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/family-sedan",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "road/family-sedan-lod2.glb",
+      "bytes": 122748,
+      "sha256": "5bc150a22f9363ab1551c773282bd5da286cad2534304e2b24f12fbbca1e9d38",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/family-sedan",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "road/hatchback-lod1.glb",
+      "bytes": 217424,
+      "sha256": "51816627382232b5d7f0582e2aaff6c5f63c482bd6c859e05022fa129ebdfce0",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/hatchback",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "road/hatchback-lod2.glb",
+      "bytes": 77432,
+      "sha256": "a313acc6600f7b0085875695ee477c39bbf8fa78c9c2d5127759a5ffc3252600",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/hatchback",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "road/pickup-truck-lod1.glb",
+      "bytes": 335284,
+      "sha256": "d3d4a6692263e82a3a05beb10bde995849a488d8e14502a033567c493d912fb5",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/pickup-truck",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "road/pickup-truck-lod2.glb",
+      "bytes": 110628,
+      "sha256": "e7d540525cd730d5f92bd01298277823ae4e67a54cdaf2dffe7597649dc05fe0",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/pickup-truck",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "road/school-bus.glb",
+      "bytes": 593508,
+      "sha256": "b7506e19b0e9f3308153447ea4fcdb45e84338683cd66361ed9c1cf8f8eeb3bc",
+      "creator": "Innerscene",
+      "licence": "CC0 1.0",
+      "page": "https://www.innerscene.com/tools/library/3d-parts/school-bus-conventional-generic-plain-yellow-37312b25",
+      "requiredExtensions": [],
+      "copyright": "Authored by Innerscene Corp (innerscene.com). Public domain: dedicated under CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/. Free to use, modify and redistribute for any purpose, with no credit required.",
+      "front": "+x",
+      "frontBasis": "seen in a rendering of the file; it has no front or rear node names"
+    },
+    {
+      "file": "road/semi-truck-lod1.glb",
+      "bytes": 987364,
+      "sha256": "67975fe95f5b1c3960b94bf9a5b534d407f3b6f0b4315af026132cec4838865c",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/semi-truck",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "road/semi-truck-lod2.glb",
+      "bytes": 268288,
+      "sha256": "7886effedc2fda3c1477523c54a39d3e19ed9ab32f22ffeb4f82d918648046aa",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/semi-truck",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "road/suv-lod1.glb",
+      "bytes": 223020,
+      "sha256": "25b58b42925eb7b97cfdd6189b364573c6b951d35caed5ed925c7c02979ccbbc",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/suv",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    },
+    {
+      "file": "road/suv-lod2.glb",
+      "bytes": 73424,
+      "sha256": "58e1dd78021bd9d10c21980ae447b686d8a79cf9b01a0735bac79a8354b395e4",
+      "creator": "tevy",
+      "licence": "CC0 1.0",
+      "page": "https://tevy.dev/models/suv",
+      "requiredExtensions": ["EXT_meshopt_compression", "KHR_mesh_quantization", "KHR_texture_basisu"],
+      "copyright": "CC0 1.0, https://tevy.dev"
+    }
+  ]
+}

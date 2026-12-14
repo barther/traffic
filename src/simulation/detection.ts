@@ -2,7 +2,6 @@
 // positions over each detector.
 import { log } from './state.ts';
 import { inBox, occ } from './occupancy.ts';
-import { FIXED } from './parameters.ts';
 import type { Calls, Sim, Vehicle } from './types.ts';
 
 /**
@@ -44,9 +43,9 @@ export function readCalls(sim: Sim): Calls {
     a: st === 4 && !f && occ(sim, 'SB', K.aN, K.aS),
     d: st === 4 && occ(sim, 'TL', K.tStop - 14, K.tStop + 0.5),
     e: st === 4 && occ(sim, 'TR', K.tStop - 14, K.tStop + 0.5),
-    el: occ(sim, 'EL', FIXED.elLoop[0], FIXED.elLoop[1]),
-    wl: occ(sim, 'WL', FIXED.wlLoop[0], FIXED.wlLoop[1]),
-    nl: occ(sim, 'NL', K.nbLoop, K.nbLine + 0.5),
+    el: occ(sim, 'EL', sim.G.elLoop[0], sim.G.elLoop[1]),
+    wl: occ(sim, 'WL', sim.G.wlLoop[0], sim.G.wlLoop[1]),
+    nl: occ(sim, 'NL', sim.G.nlLoop[0], sim.G.nlLoop[1]),
     fb: f && S.alarm,
     recall: st === 2,
   };

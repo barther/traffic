@@ -5,6 +5,8 @@ import { appendFileSync, existsSync, mkdirSync, readFileSync, renameSync, trunca
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import geometry from '../../data/geometry/model-geometry.json' with { type: 'json' };
+import siteGeometry from '../../data/geometry/site-geometry.json' with { type: 'json' };
+import trainObservations from '../../data/scenarios/train-observations.json' with { type: 'json' };
 import volumes from '../../data/traffic/gdot-design-hour-volumes.json' with { type: 'json' };
 import demandMix from '../../data/traffic/demand-mix.json' with { type: 'json' };
 import streams from '../../data/traffic/synthetic-streams.json' with { type: 'json' };
@@ -13,7 +15,12 @@ import studyPlans from '../../data/timing/study-plans.json' with { type: 'json' 
 import bestPlans from '../../data/timing/best-plans.json' with { type: 'json' };
 import { canonical } from './config.ts';
 import { DATA_VERSIONS } from '../../src/simulation/parameters.ts';
-import { behaviorOf, LEGACY_CORE_SHA256, type SimulationVersion } from '../../src/simulation/version.ts';
+import {
+  behaviorOf,
+  LEGACY_CORE_SHA256,
+  SIMULATION_VERSION,
+  type SimulationVersion,
+} from '../../src/simulation/version.ts';
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const RUNS_DIR = resolve(REPO_ROOT, 'study/results/runs');
@@ -32,8 +39,18 @@ export const resultsHash = (rows: unknown[]): string => sha256(JSON.stringify(ro
 const fileHash = (rel: string): string =>
   sha256(canonical(JSON.parse(readFileSync(resolve(REPO_ROOT, rel), 'utf8')))).slice(0, 16);
 
-/** Versions and content hashes of everything a result depends on. */
-export function dataVersions(): Record<string, string> {
+/**
+ * Versions and content hashes of everything a result depends on. `versions` are the behaviour versions the runs use
+ * (the default version when none is given): what an engine reads depends on its version. Every version reads the files
+ * listed first. A version on the site geometry set (3.0.0) also reads that set, which replaces the positions of the
+ * model geometry (the constants and rules that are not positions still come from the model file); a version that
+ * draws its trains from the observed ones (KI-35) also reads the observations. Those two are recorded only for a batch
+ * with such a run, so the metadata of every other batch is what it always was.
+ */
+export function dataVersions(versions: readonly SimulationVersion[] = [SIMULATION_VERSION]): Record<string, string> {
+  const used = versions.map((v) => behaviorOf(v));
+  const site = used.some((B) => B.geometry === 'site');
+  const observed = used.some((B) => B.has('KI-35'));
   return {
     ...DATA_VERSIONS,
     geometry: `${geometry.id}@${geometry.version}#${fileHash('data/geometry/model-geometry.json')}`,
@@ -44,7 +61,20 @@ export function dataVersions(): Record<string, string> {
     studyPlans: `${studyPlans.id}@${studyPlans.version}`,
     bestPlans: `${bestPlans.id}@${bestPlans.version}`,
     railScenarios: fileHash('data/scenarios/rail-scenarios.json'),
+    ...(site
+      ? { siteGeometry: `${siteGeometry.id}@${siteGeometry.version}#${fileHash('data/geometry/site-geometry.json')}` }
+      : {}),
+    ...(observed
+      ? {
+          trainObservations: `${trainObservations.id}@${trainObservations.version}#${fileHash('data/scenarios/train-observations.json')}`,
+        }
+      : {}),
   };
+}
+
+/** The behaviour versions a set of runs uses: each run's own, or the default where it names none. */
+export function versionsUsed(options: readonly { simulation?: SimulationVersion }[]): SimulationVersion[] {
+  return [...new Set(options.map((o) => o.simulation ?? SIMULATION_VERSION))].sort();
 }
 
 /**

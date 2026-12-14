@@ -71,6 +71,12 @@ Built from `data/` by `src/simulation/parameters.ts`; see the data files for uni
   `nbClear`, `tStop`, `tlEnd`, `tlMerge`, `trEnd`, `trMerge`, `xEB`, `xWB`, `boxW`, `W`, `L`)
 
 `TURN` holds the turning movements at US 78 (stop line, arc, controlling head, receiving path, railroad flag) and
-`SWITCH` the lane-change points; `FIXED` names positions the legacy engine wrote as literals, and `DEMAND_MIX` the
-vehicle, turn and driver mix and the headway rule it wrote as literals in its arrival rules
-(`data/traffic/demand-mix.json`).
+`SWITCH` the lane-change points (in the site geometry set also where a turn lane is full width, `full`). `G` holds
+the rest of the engine's geometry: the positions the legacy engine wrote as literals (`fixedPoints` of the geometry
+data) and the positions it computed from the model's shared lengths, each per path (`pathEnd`, `nbBoxStart`,
+`nbBoxNorth`, `ebBoxEnd`, `wbBoxEnd`, `nlLoop`), with the name of the geometry set and its data (`set`, `data`).
+`K`, `TURN`, `SWITCH` and `G` are built for the geometry set of the engine's version (`VERSION_GEOMETRY` in
+`src/simulation/version.ts`): the model set for 1.0.0 and 2.0.0, the site set for 3.0.0. The exported constant
+`FIXED` is the fixed points of the model set, for code that describes the model; the engine reads `sim.G`.
+`DEMAND_MIX` is the vehicle, turn and driver mix and the headway rule the legacy engine wrote as literals in its
+arrival rules (`data/traffic/demand-mix.json`).

@@ -1,0 +1,104 @@
+{
+  "frame": "sweetwater-site/1",
+  "origin": {
+    "lon": -84.6609,
+    "lat": 33.7942
+  },
+  "projection": "+proj=aeqd +lat_0=33.7942 +lon_0=-84.6609 +datum=WGS84 +units=m",
+  "axes": "x = east metres, y = north metres from the origin (no rotation, true ground metres); z = NAVD88 metres",
+  "verticalDatum": "NAVD88 (GEOID12B), metres, as delivered by the lidar",
+  "extent": {
+    "x0": -320.0,
+    "y0": -320.0,
+    "x1": 320.0,
+    "y1": 320.0
+  },
+  "grids": {
+    "site": {
+      "file": "terrain-1m.bin",
+      "maskFile": "terrain-1m-mask.bin",
+      "x0": -320.0,
+      "y0": -320.0,
+      "cell": 1.0,
+      "nx": 641,
+      "ny": 641,
+      "z0": 320.0,
+      "encoding": "int16-cm-le",
+      "maskEncoding": "uint8 (1 = a ground return within maskRadius of the node, 0 = interpolated across a gap)",
+      "maskRadius": 1.0,
+      "rowOrder": "south-first",
+      "registration": "node: sample (ix, iy) is at x = x0 + ix*cell, y = y0 + iy*cell; byte offset = 2*(iy*nx + ix)",
+      "bytes": 821762,
+      "sha256": "f5a402c21c38ec4a4fdea4c1e90ba8d658e42246e95f48ab4a7e0d4461706ec9",
+      "maskSha256": "ede636a530b8556d92694cdc9a489a505ed350d4c6e54db418dfcec09fa5f7f0",
+      "stats": {
+        "zMin": 299.39,
+        "zMax": 321.94,
+        "zMean": 315.08,
+        "measuredNodeShare": 0.9157,
+        "interpolatedNodeShare": 0.0843,
+        "maxDistanceToGroundReturn": 16.46
+      }
+    },
+    "core": {
+      "file": "terrain-core-50cm.bin",
+      "maskFile": "terrain-core-50cm-mask.bin",
+      "x0": -160.0,
+      "y0": -160.0,
+      "cell": 0.5,
+      "nx": 641,
+      "ny": 641,
+      "z0": 320.0,
+      "encoding": "int16-cm-le",
+      "maskEncoding": "uint8 (1 = a ground return within maskRadius of the node, 0 = interpolated across a gap)",
+      "maskRadius": 1.0,
+      "rowOrder": "south-first",
+      "registration": "node: sample (ix, iy) is at x = x0 + ix*cell, y = y0 + iy*cell; byte offset = 2*(iy*nx + ix)",
+      "bytes": 821762,
+      "sha256": "4fcdf3309ba4425a89b24028e76fa304fa278f29c8d58dfca96494b43e44d996",
+      "maskSha256": "a53aec73033315663dca765292c7cf3f3197574dc8f207d381112c97798bf4e2",
+      "stats": {
+        "zMin": 308.51,
+        "zMax": 321.95,
+        "zMean": 317.12,
+        "measuredNodeShare": 0.9076,
+        "interpolatedNodeShare": 0.0924,
+        "maxDistanceToGroundReturn": 11.74
+      }
+    }
+  },
+  "decode": "z = z0 + int16 / 100; int16 little-endian; rows south to north, each row west to east",
+  "sources": [
+    "usgs-lidar-ga-central-2018"
+  ],
+  "basis": "derived",
+  "condition": "existing",
+  "provenance": {
+    "record": "usgs-3dep-lidar-ga-central-6-2018 (see data/site/sources.json)",
+    "collection": "USGS 3DEP lidar point cloud, EPT GA_Central_6_2018 (project GA_Central_2019_B19, work unit GA_Central_6_2019)",
+    "acquired": [
+      "2020-01-26"
+    ],
+    "classUsed": "2 (bare-earth ground), withheld points excluded",
+    "groundReturnsInExtent": 846473
+  },
+  "method": "Delaunay TIN over all class-2 lidar returns (including a 12 m margin beyond the extent), linearly interpolated at each grid node. No smoothing, no breaklines, no hydro-flattening. Nodes with no ground return within maskRadius (under buildings, vehicles and dense canopy) take the TIN value that spans the gap and are 0 in the mask.",
+  "resolutionSupported": {
+    "groundReturnsPerM2Extent": 2.067,
+    "groundReturnsPerM2Core": 2.079,
+    "meanGroundReturnSpacingCoreM": 0.694,
+    "medianNearestNeighbourCoreM": 0.573,
+    "statement": "Ground returns are about 0.7 m apart (roughly 2 per square metre). That supports a 1 m grid fully and a 0.5 m grid marginally; a 0.25 m grid would be 8 interpolated nodes for every measured one, so the core grid is written at 0.5 m and no 0.25 m grid is produced. Features narrower than about 1 m (kerb faces, rail heads) are not resolved in this surface."
+  },
+  "noise": {
+    "what": "residual of each core ground return from a plane fitted to its neighbours within 1.5 m (roughness plus ranging noise; not an accuracy figure)",
+    "samples": 21247,
+    "medianAbsM": 0.012,
+    "p95AbsM": 0.075
+  },
+  "statedAccuracy": {
+    "vertical": "project report 19064 Block 2 (GA_Central_2019_B19): non-vegetated vertical accuracy RMSEz 0.0785 m (0.154 m at 95 %) from 27 check points; vegetated 0.218 m at the 95th percentile from 23",
+    "horizontal": "not tested and not stated in the project metadata (the field is blank). Sensor specification: 1/10,000 of flying height = 0.20 m at the 2000 m nominal height; beam footprint about 0.5 m (0.25 mrad)"
+  },
+  "note": "A surface interpolated from an airborne survey flown 2020-01-26 (the ground as it existed then); not a field survey and not current conditions."
+}

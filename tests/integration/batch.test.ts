@@ -23,6 +23,7 @@ import { readCheckpoint, readCheckpointLines } from '../../study/runner/output.t
 import { publish } from '../../study/runner/publish.ts';
 import { runSet } from '../../study/runner/run.ts';
 import type { StudyConfig } from '../../study/runner/config.ts';
+import { createSim } from '../../src/simulation/engine.ts';
 import { IN_DEVELOPMENT, SIMULATION_VERSION } from '../../src/simulation/version.ts';
 import { ROOT } from '../support/legacy.ts';
 
@@ -134,6 +135,53 @@ describe('resuming', () => {
     });
     await runBatch(CFG, { command: 'tiny', resume: dir, threads: 1, maxRuns: 1, log: quiet });
     expect(manifestOf(dir).continueWith).toMatch(/^npm run study -- run --resume .*\/d-old$/);
+  });
+
+  it('records what its runs read: the site geometry set and the observed trains for a 3.0.0 batch, and only then', async () => {
+    // A batch on the default version records what it always did.
+    const usual = manifestOf(join(tmp, 'a')).dataVersions as Record<string, string>;
+    expect(usual).not.toHaveProperty('siteGeometry');
+    expect(usual).not.toHaveProperty('trainObservations');
+    expect(usual.geometry).toMatch(/^sweetwater-model-geometry@\d+\.\d+\.\d+#[0-9a-f]{16}$/);
+    // A 3.0.0 batch also records the geometry set its engine runs on, with the hash of its content, and the
+    // observations its trains are drawn from. The model geometry stays: its constants and rules are still read.
+    const out = await runBatch(CFG, {
+      command: 'tiny',
+      out: join(tmp, 'site'),
+      threads: 1,
+      maxRuns: 1,
+      overrides: { simulation: '3.0.0' },
+      log: quiet,
+    });
+    const m = manifestOf(out.dir);
+    const data = m.dataVersions as Record<string, string>;
+    expect(m.simulationVersion).toBe('3.0.0');
+    expect(data.siteGeometry).toMatch(/^sweetwater-site-geometry@\d+\.\d+\.\d+#[0-9a-f]{16}$/);
+    expect(data.siteGeometry.split('#')[0]).toBe(createSim({ version: '3.0.0' }).G.data);
+    expect(data.trainObservations).toMatch(/^train-observations@\d+\.\d+\.\d+#[0-9a-f]{16}$/);
+    expect({ ...data, siteGeometry: undefined, trainObservations: undefined }).toEqual({
+      ...usual,
+      siteGeometry: undefined,
+      trainObservations: undefined,
+    });
+    expect(m.invocations[0].dataVersions).toEqual(data);
+    // Resuming it on another site geometry or other observations is refused, whatever is allowed.
+    for (const key of ['siteGeometry', 'trainObservations']) {
+      const was = data[key];
+      editManifest(out.dir, (x) => ((x.dataVersions as Record<string, string>)[key] = was.replace(/#.*/, '#00')));
+      for (const allowCommitChange of [false, true])
+        await expect(
+          runBatch(CFG, {
+            command: 'tiny',
+            resume: out.dir,
+            overrides: { simulation: '3.0.0' },
+            allowCommitChange,
+            log: quiet,
+          }),
+        ).rejects.toThrow(new RegExp(`data versions differ .*${key}: .*#00 ->`));
+      editManifest(out.dir, (x) => ((x.dataVersions as Record<string, string>)[key] = was));
+    }
+    expect(readCheckpoint(join(out.dir, 'checkpoint.jsonl')).size).toBe(1);
   });
 
   it.each([

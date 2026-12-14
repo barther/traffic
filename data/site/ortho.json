@@ -1,0 +1,174 @@
+{
+  "frame": "sweetwater-site/1",
+  "origin": {
+    "lon": -84.6609,
+    "lat": 33.7942
+  },
+  "projection": "+proj=aeqd +lat_0=33.7942 +lon_0=-84.6609 +datum=WGS84 +units=m",
+  "sources": [
+    "usda-naip"
+  ],
+  "basis": "derived",
+  "condition": "existing",
+  "file": "ortho.jpg",
+  "extent": {
+    "x0": -320.1,
+    "y0": -320.1,
+    "x1": 320.1,
+    "y1": 320.1
+  },
+  "width": 2134,
+  "height": 2134,
+  "pixelSize": 0.3,
+  "orientation": "north up; pixel (col 0, row 0) is the north-west corner; the centre of pixel (col, row) is at x = x0 + (col + 0.5) * pixelSize, y = y1 - (row + 0.5) * pixelSize",
+  "bands": "RGB, 8 bit, JPEG quality 85 (4:2:0 chroma)",
+  "bytes": 1311727,
+  "sha256": "874ba24a490646f72ecdb497484face1660ffb0d027fa336286e9e4a8efaa779",
+  "credits": "Imagery: USDA NAIP 2025 (public domain; NAIP imagery provided by USDA Farm Service Agency)",
+  "item": {
+    "itemId": "ga_m_3308411_se_16_030_20251015",
+    "year": 2025,
+    "acquired": "2025-10-15",
+    "gsdMetres": 0.3,
+    "nativeCrs": "EPSG:26916",
+    "href": "https://naipeuwest.blob.core.windows.net/naip/v002/ga/2025/ga_030cm_2025/33084/m_3308411_se_16_030_20251015.tif",
+    "stacItem": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ga_m_3308411_se_16_030_20251015",
+    "windowSha256": "58a4333bffa14157bf1d9d17ef310ecbbc29c2a5d8df8a54dea6accdf28edf35",
+    "windowPixelSha256": "b9ea8220a5318e67618432702609fada06cfe9095f78492a6223322ad7b71019",
+    "retrieved": "2026-12-14T16:22:34Z",
+    "localPixelMetres": 0.3,
+    "localSizePixels": [
+      2134,
+      2134
+    ],
+    "contractorTag": "Surdex A Bowman Company, 636-368-4400, www.surdex.com",
+    "scratchFiles": [
+      "analysis/naip_2025_rgbn.tif",
+      "analysis/naip_2025_rgb.png",
+      "analysis/naip_2025_ndvi.tif"
+    ]
+  },
+  "acquired": "2025-10-15",
+  "licence": "Public domain. From the image file's own description tag: \"Image courtesy of USDA Farm Service Agency's National Agriculture Imagery Program (NAIP) ... Imagery has been placed in the public domain and may be used and reproduced without permission or fee. Please credit 'NAIP imagery provided by USDA Farm Service Agency' on any use.\"",
+  "statedAccuracy": "NAIP specification (FGDC metadata of the 2019 image): 'From 2009 to present all NAIP imagery acquisitions used the +/- 6 meters to ground specification.' No tested accuracy is published for this quarter-quad.",
+  "method": "Window of the NAIP cloud-optimised GeoTIFF read in its native grid (NAD83 / UTM zone 16N); each output pixel centre is converted local -> longitude/latitude -> UTM (no datum shift) and the image sampled bicubically. The output pixel equals the native ground sample distance; nothing is upsampled, sharpened, colour-corrected or shifted.",
+  "otherYearsInScratch": [
+    {
+      "itemId": "ga_m_3308411_se_16_060_20231004_20240103",
+      "year": 2023,
+      "acquired": "2023-10-04",
+      "gsdMetres": 0.6,
+      "nativeCrs": "EPSG:26916",
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/ga/2023/ga_060cm_2023/33084/m_3308411_se_16_060_20231004_20240103.tif",
+      "stacItem": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ga_m_3308411_se_16_060_20231004_20240103",
+      "windowSha256": "ccc573829d227cb8e47554cff92cff79456409bbfda005836e4ee63f275835c0",
+      "windowPixelSha256": "087e2d0f771a9ab7de6098b670e457b4741d716b98ce6eb55778bbc5e3f6da69",
+      "retrieved": "2026-12-14T16:22:48Z",
+      "localPixelMetres": 0.6,
+      "localSizePixels": [
+        1068,
+        1068
+      ],
+      "contractorTag": null,
+      "scratchFiles": [
+        "analysis/naip_2023_rgbn.tif",
+        "analysis/naip_2023_rgb.png",
+        "analysis/naip_2023_ndvi.tif"
+      ]
+    },
+    {
+      "itemId": "ga_m_3308411_se_16_060_20211115",
+      "year": 2021,
+      "acquired": "2021-11-15",
+      "gsdMetres": 0.6,
+      "nativeCrs": "EPSG:26916",
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/ga/2021/ga_060cm_2021/33084/m_3308411_se_16_060_20211115.tif",
+      "stacItem": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ga_m_3308411_se_16_060_20211115",
+      "windowSha256": "9232ac496a05392d2c9f5f20a4c1be014a1f58a406b0f0c7228742b23f4a68f1",
+      "windowPixelSha256": "524229ef3b04834461f528a7abafcabe652899853bfe58b9f4cdef50db402532",
+      "retrieved": "2026-12-14T16:22:53Z",
+      "localPixelMetres": 0.6,
+      "localSizePixels": [
+        1068,
+        1068
+      ],
+      "contractorTag": null,
+      "scratchFiles": [
+        "analysis/naip_2021_rgbn.tif",
+        "analysis/naip_2021_rgb.png",
+        "analysis/naip_2021_ndvi.tif"
+      ]
+    },
+    {
+      "itemId": "ga_m_3308411_se_16_060_20190911_20200102",
+      "year": 2019,
+      "acquired": "2019-09-11",
+      "gsdMetres": 0.6,
+      "nativeCrs": "EPSG:26916",
+      "href": "https://naipeuwest.blob.core.windows.net/naip/v002/ga/2019/ga_60cm_2019/33084/m_3308411_se_16_060_20190911.tif",
+      "stacItem": "https://planetarycomputer.microsoft.com/api/stac/v1/collections/naip/items/ga_m_3308411_se_16_060_20190911_20200102",
+      "windowSha256": "8702bd78ffca0f58a77e9eca73ac5bfcc24ba1d48f8dc5802e6aaeb304454b3c",
+      "windowPixelSha256": "7d45ddd0c3c0bdfee8825cc7bd1c768d2a104e96aed77569b8bef9d6d1d78138",
+      "retrieved": "2026-12-14T16:22:58Z",
+      "localPixelMetres": 0.6,
+      "localSizePixels": [
+        1068,
+        1068
+      ],
+      "contractorTag": null,
+      "scratchFiles": [
+        "analysis/naip_2019_rgbn.tif",
+        "analysis/naip_2019_rgb.png",
+        "analysis/naip_2019_ndvi.tif"
+      ]
+    }
+  ],
+  "catalogue": [
+    {
+      "id": "ga_m_3308411_se_16_1_20100706",
+      "date": "2010-07-06",
+      "gsd": 1.0
+    },
+    {
+      "id": "ga_m_3308411_se_16_1_20130730_20131029",
+      "date": "2013-07-30",
+      "gsd": 1.0
+    },
+    {
+      "id": "ga_m_3308411_se_16_1_20150731_20151221",
+      "date": "2015-07-31",
+      "gsd": 1.0
+    },
+    {
+      "id": "ga_m_3308411_se_16_1_20170921_20171207",
+      "date": "2017-09-21",
+      "gsd": 1.0
+    },
+    {
+      "id": "ga_m_3308411_se_16_060_20190911_20200102",
+      "date": "2019-09-11",
+      "gsd": 0.6
+    },
+    {
+      "id": "ga_m_3308411_se_16_060_20211115",
+      "date": "2021-11-15",
+      "gsd": 0.6
+    },
+    {
+      "id": "ga_m_3308411_se_16_060_20231004_20240103",
+      "date": "2023-10-04",
+      "gsd": 0.6
+    },
+    {
+      "id": "ga_m_3308411_se_16_030_20251015",
+      "date": "2025-10-15",
+      "gsd": 0.3
+    }
+  ],
+  "limitations": [
+    "An orthophoto is rectified to a terrain model: roofs, poles, signal heads, vehicles and tree crowns lean away from the nadir line and are NOT at their true plan position; only ground-level features are.",
+    "Leaf-on (mid October): tree crowns hide parts of the pavement edges and of the track.",
+    "Absolute horizontal accuracy is specified only as +/- 6 m; see data/site/registration.json for what was measured against the lidar.",
+    "The photograph shows 15 October 2025; the lidar terrain is from 26 January 2020."
+  ]
+}

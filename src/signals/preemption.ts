@@ -4,22 +4,54 @@ import { gateOn, trainClearAt } from './crossing.ts';
 import { log } from '../simulation/state.ts';
 import { occ, sbDirAny, zoneSouthBusy } from '../simulation/occupancy.ts';
 import { RAIL } from '../simulation/parameters.ts';
+import { rgen } from '../simulation/random.ts';
+import { FT, MPH, sampleObservation, TRAIN_OBSERVATIONS } from '../simulation/train-observations.ts';
 import type { Sim, Train, Wants } from '../simulation/types.ts';
 
-/** Announces a train (dir 1 eastbound, -1 westbound; omitted: alternate) and starts preemption. */
+/**
+ * Announces a train (dir 1 eastbound, -1 westbound; omitted: alternate, or with KI-35 the direction of the observed
+ * train drawn) and starts preemption.
+ */
 export function addTrain(sim: Sim, dir?: number | null): boolean {
   const S = sim.S;
   const K = sim.K;
   if (S.pre) return false;
-  if (dir == null) {
-    dir = S.trainDir;
-    S.trainDir = -S.trainDir;
+  let len: number;
+  let sp: number;
+  let cars: number;
+  let obs: string | undefined;
+  if (sim.B.has('KI-35')) {
+    // One observed train, whole. Asked for in a direction: one of that direction's observations.
+    const want = dir == null ? null : dir > 0 ? 'east' : 'west';
+    const o = sampleObservation(
+      rgen(sim, 'T'),
+      want ? TRAIN_OBSERVATIONS.map((x) => (x.direction === want ? 1 : 0)) : undefined,
+    );
+    dir = o.direction === 'east' ? 1 : -1;
+    len = o.lengthFt * FT;
+    sp = o.speedMph * MPH;
+    cars = o.cars;
+    obs = o.id;
+  } else {
+    if (dir == null) {
+      dir = S.trainDir;
+      S.trainDir = -S.trainDir;
+    }
+    const Tr = K.train;
+    const units = Tr.locos + Tr.cars;
+    len = Tr.locos * Tr.loco + Tr.cars * Tr.car + (units - 1) * Tr.gap;
+    sp = dir > 0 ? Tr.east : Tr.west;
+    cars = Tr.cars;
   }
-  const Tr = K.train;
-  const units = Tr.locos + Tr.cars;
-  const len = Tr.locos * Tr.loco + Tr.cars * Tr.car + (units - 1) * Tr.gap;
-  const sp = dir > 0 ? Tr.east : Tr.west;
-  S.trains.push({ dir, arriveAt: S.t + (S.stage === 4 ? RAIL.unifiedWarn : K.warn), len, speed: sp, checked: false });
+  const train: Train = {
+    dir,
+    arriveAt: S.t + (S.stage === 4 ? RAIL.unifiedWarn : K.warn),
+    len,
+    speed: sp,
+    checked: false,
+  };
+  if (obs) train.obs = obs;
+  S.trains.push(train);
   S.pre = { start: S.t, phase: 'xfer', clearAt: 0 };
   S.ph = 'MAIN';
   S.st4 = 'MAIN';
@@ -30,8 +62,9 @@ export function addTrain(sim: Sim, dir?: number | null): boolean {
       ' train approaching at ' +
       Math.round(sp * 2.237) +
       ' mph, ' +
-      Tr.cars +
-      ' cars. It will hold the crossing for about ' +
+      cars +
+      (obs ? ' reported cars' : ' cars') +
+      '. It will hold the crossing for about ' +
       Math.round((len + 8) / sp) +
       ' s. Railroad preemption starts.',
     'warn',

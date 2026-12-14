@@ -4,7 +4,7 @@
 // does (tests/support/versions.ts). A criterion is never relaxed to make it pass.
 import { describe, expect } from 'vitest';
 import { createSim } from '../../src/simulation/engine.ts';
-import type { SimulationVersion } from '../../src/simulation/version.ts';
+import { behaviorOf, type SimulationVersion } from '../../src/simulation/version.ts';
 import { expandConfig } from '../../study/runner/config.ts';
 import { shortHash } from '../../study/runner/output.ts';
 import { SEEDS } from '../../study/runner/plans.ts';
@@ -120,6 +120,12 @@ describe('the zone alarm at stage 4', () => {
               .sort((a: Loose, b: Loose) => b.x - a.x)[0] ?? null;
           if (stalled) stalled.stall = { x: (K.nbTrkA + K.nbTrkB) / 2 + stalled.len / 2, until: S.t + 90 };
         }
+        // The stall lasts 90 s from when it is set, which in the model set is long enough to stand 30 s on the tracks:
+        // the vehicle is at most 91 m from them. On the site set the approach is 340 m long and passes the US 78
+        // signal, so there the 90 s run from when the vehicle reaches the tracks. The model versions are left as
+        // they were.
+        if (sim.behavior.geometry !== 'model' && stalled?.stall && stalled.x <= K.nbTrkA)
+          stalled.stall.until = S.t + 90;
         if (stalled && stalled.v < 0.1 && stalled.x > K.nbTrkA && stalled.x - stalled.len < K.nbTrkB) stood += K.dt;
         if (S.zoneAlarm) alarm = true;
       }),
@@ -155,10 +161,25 @@ describe('recovery after a train (study measurement)', () => {
     (r.recovery ?? []).map((x) => (x < 0 ? { recovery: null, censored: 'end' } : { recovery: x, censored: null }));
 
   // Existing signal, first seed: the first (eastbound) train is identical in both runs until the second is called.
-  const pair = (version: SimulationVersion): { one: RunResult; two: RunResult } => ({
-    one: runOne({ ...railRun('eastbound train', 1, 0, version), dur: 1500 }),
-    two: runOne({ ...railRun('two trains, 5 min apart', 1, 0, version), dur: 1500 }),
-  });
+  // The study runs an hour; 1500 s of it is enough for the model versions, whose one train holds the crossing for
+  // under a minute. A version that draws observed trains (KI-35) gets 3000 s: its train holds the crossing for 200 s
+  // and the queue behind it takes 710 s to recover.
+  // The two runs are made once for each version and read by both criteria (they are deterministic and are only
+  // read); on the site set they are the slow part, so the criteria are given time for them.
+  const pairs = new Map<SimulationVersion, { one: RunResult; two: RunResult }>();
+  const pair = (version: SimulationVersion): { one: RunResult; two: RunResult } => {
+    let p = pairs.get(version);
+    if (!p) {
+      const dur = behaviorOf(version).has('KI-35') ? 3000 : 1500;
+      p = {
+        one: runOne({ ...railRun('eastbound train', 1, 0, version), dur }),
+        two: runOne({ ...railRun('two trains, 5 min apart', 1, 0, version), dur }),
+      };
+      pairs.set(version, p);
+    }
+    return p;
+  };
+  const SLOW = 300_000;
 
   criterion(
     'KI-31',
@@ -178,6 +199,7 @@ describe('recovery after a train (study measurement)', () => {
         expect(first.atLeast).toBeLessThanOrEqual(alone.recovery!);
       }
     },
+    SLOW,
   );
 
   criterion(
@@ -195,6 +217,34 @@ describe('recovery after a train (study measurement)', () => {
       expect(e.cleared).toBeGreaterThan(e.called);
       if (e.censored === null) expect(e.duration).toBeGreaterThanOrEqual(e.cleared! - e.called);
       else expect(e.censored).toBe('end');
+    },
+    SLOW,
+  );
+});
+
+describe('the taper of a turn lane', () => {
+  criterion(
+    'KI-34',
+    'a vehicle standing in the taper of a turn lane holds the through vehicle behind it',
+    (version) => {
+      const sim = createSim({ version }) as Loose;
+      sim.setStage(1);
+      // No arrivals but the two sent here.
+      sim.S.flags.external = true;
+      // The westbound left-turn lane with a taper of 10 m, whatever the version's geometry gives it: the rule is judged
+      // here, not the geometry. The turning vehicle stops with its rear 2 m past the point where the lane opens.
+      const sw = sim.SWITCH.WL;
+      sw.full = sw.at + 10;
+      const turning = sim.add('WB0', 'car', { turn: 'WL' });
+      turning.stall = { x: sw.at + 2 + turning.len, until: 1e9 };
+      for (let i = 0; i < 20 * 6; i++) sim.step();
+      const through = sim.add('WB0', 'car');
+      for (let i = 0; i < 20 * 80; i++) sim.step();
+      expect(turning.path).toBe('WL');
+      expect(turning.v).toBe(0);
+      expect(turning.x - turning.len).toBeLessThan(sw.full);
+      // The through vehicle is behind it, not past it: half of the turning vehicle is still in its lane.
+      expect(through.x).toBeLessThan(turning.x - turning.len);
     },
   );
 });

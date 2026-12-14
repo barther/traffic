@@ -1,12 +1,12 @@
 // KI-32: moving the stage 2 recall slider while the first scorecard is still running. The page runs the scorecard's
 // tests one after another in a Web Worker; the slider re-runs the stage 2 column. The legacy page dropped every other
 // queued test and the result of the test in progress, so their cells stayed "still running". Run on every behaviour
-// version of the page (?simulation=): expected to fail on a version that does not correct KI-32
+// version whose page runs the simulation (?simulation=): expected to fail on a version that does not correct KI-32
 // (docs/engineering/known-issues.md).
 import { expect, test } from '@playwright/test';
-import { corrects, VERSIONS } from '../support/corrections.ts';
+import { corrects, PAGE_VERSIONS } from '../support/corrections.ts';
 
-for (const version of VERSIONS)
+for (const version of PAGE_VERSIONS)
   test(`[${version}] the recall slider re-runs stage 2 without dropping the other stages' tests (KI-32)`, async ({
     page,
   }) => {

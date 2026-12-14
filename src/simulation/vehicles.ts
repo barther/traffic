@@ -2,7 +2,6 @@
 import { behaviorStep } from './kinematics.ts';
 import { served } from './metrics.ts';
 import { inBox, inZone, whereOf } from './occupancy.ts';
-import { FIXED } from './parameters.ts';
 import { rgen } from './random.ts';
 import { APP, GRP, leaderOf, lineOf, trMergeU, turnStep } from './routing.ts';
 import { log } from './state.ts';
@@ -68,6 +67,22 @@ function stoodInZone(sim: Sim, v: Vehicle, dt: number): void {
     v.zflag = true;
     C.stood++;
     log(sim, 'A vehicle is standing ' + whereOf(sim, v) + ', inside the clear zone.', 'bad');
+  }
+}
+
+/** Where a path ends: a vehicle whose rear has passed it has left the model (sim.G.pathEnd). */
+function pathEnd(sim: Sim, path: string): number {
+  const G = sim.G;
+  switch (path) {
+    case 'SB':
+    case 'NB':
+    case 'EB0':
+    case 'WB0':
+    case 'TE':
+    case 'TW':
+      return G.pathEnd[path];
+    default:
+      return G.pathEndOther;
   }
 }
 
@@ -216,9 +231,7 @@ export function moveVehicles(sim: Sim): void {
   // Trip time: from arrival at the edge of the model (queueing off the edge included) to leaving it. Start and end are
   // the same at every stage, so it compares arrangements whose stop lines are in different places.
   S.veh = S.veh.filter((q) => {
-    const keep =
-      q.x - q.len <
-      (q.path === 'SB' || q.path === 'NB' ? K.L : q.path === 'TE' || q.path === 'TW' ? FIXED.templeExit : K.W + 2);
+    const keep = q.x - q.len < pathEnd(sim, q.path);
     if (!keep && q.t0 != null && q.app) {
       const TP = S.perf.trip || (S.perf.trip = {});
       const tp = TP[q.app] || (TP[q.app] = { n: 0, s: 0 });

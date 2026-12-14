@@ -89,9 +89,9 @@ describe('source provenance of data/', () => {
 
   it('every geometry entry records its unit, condition, basis, confidence and sources', () => {
     const bad = entries
-      .filter((e) => e.file === 'data/geometry/model-geometry.json' && e.path !== '(whole file)')
+      .filter((e) => e.file.startsWith('data/geometry/') && e.path !== '(whole file)')
       .filter((e) => !e.unit || !e.condition || !e.confidence || e.sources.length === 0)
-      .map((e) => e.path);
+      .map((e) => `${e.file} ${e.path}`);
     expect(bad).toEqual([]);
   });
 
@@ -151,8 +151,10 @@ describe('source provenance of data/', () => {
     expect(registry.basis.measured).toMatch(/document or drawing/);
   });
 
-  it('a measured value is read from an agency document or drawing, not from a report of a person or of the model', () => {
-    const isDocument = (s: string): boolean => ['agency-document', 'agency-drawing'].includes(kindOf(s) ?? '');
+  it('a measured value is read from an agency document, drawing or survey product, not from a report of a person or of the model', () => {
+    // An agency document or drawing, or an agency survey product read at its stated resolution (orthoimagery, lidar).
+    const isDocument = (s: string): boolean =>
+      ['agency-document', 'agency-drawing', 'agency-imagery', 'agency-survey-data'].includes(kindOf(s) ?? '');
     const isReport = (s: string): boolean =>
       ['personal-report', 'model-output', 'model-report'].includes(kindOf(s) ?? '');
     const bad = entries

@@ -14,7 +14,7 @@ import { reason as reasonFn } from '../signals/status.ts';
 import { spawnAuto } from './demand.ts';
 import { readCalls } from './detection.ts';
 import { headMax as headMaxFn, perfStep, waitMax as waitMaxFn } from './metrics.ts';
-import { buildConstants, buildSwitches, buildTurns, buildVehicleTypes } from './parameters.ts';
+import { buildConstants, buildGeometry, buildSwitches, buildTurns, buildVehicleTypes } from './parameters.ts';
 import { checkTest, startTest as startTestFn } from './scorecard.ts';
 import { createInitialState, log as logFn, reset as resetFn, setStage as setStageFn } from './state.ts';
 import { add as addFn, moveVehicles } from './vehicles.ts';
@@ -22,6 +22,7 @@ import type {
   AddOptions,
   SimConstants,
   Sim,
+  SimGeometry,
   SimState,
   SwitchTable,
   Train,
@@ -70,6 +71,8 @@ export interface Simulation {
   readonly behavior: Behavior;
   readonly S: SimState;
   readonly K: SimConstants;
+  /** Geometry that is not in K, TURN or SWITCH: the fixed points and per-path positions of the version's geometry set. */
+  readonly G: SimGeometry;
   readonly TYPES: Record<VehicleTypeName, VehicleType>;
   readonly SWITCH: SwitchTable;
   readonly TURN: TurnTable;
@@ -98,13 +101,15 @@ export interface CreateSimOptions {
 /** Creates an independent engine with default parameters, stage 1, no traffic. */
 export function createSim(opts: CreateSimOptions = {}): Simulation {
   const B = behaviorOf(opts.version);
+  const K = buildConstants(B.geometry);
   const sim: Sim = {
     B,
     S: createInitialState(),
-    K: buildConstants(),
+    K,
+    G: buildGeometry(B.geometry, K),
     TYPES: buildVehicleTypes(),
-    TURN: buildTurns(),
-    SWITCH: buildSwitches(),
+    TURN: buildTurns(B.geometry),
+    SWITCH: buildSwitches(B.geometry),
     rs: {},
   };
   resetFn(sim);
@@ -113,6 +118,7 @@ export function createSim(opts: CreateSimOptions = {}): Simulation {
     behavior: B,
     S: sim.S,
     K: sim.K,
+    G: sim.G,
     TYPES: sim.TYPES,
     SWITCH: sim.SWITCH,
     TURN: sim.TURN,

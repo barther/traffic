@@ -1,7 +1,6 @@
 // Conflicting traffic for turning movements and protected arrows (legacy sbConflict, arrowFoul, oppBusy, sbOncoming,
 // nbOncoming, nbNearTemple). Gap-acceptance constants (5 s, 6 m, 8 m, 10 m, 26 m) are the legacy rule values.
 import { inBox } from './occupancy.ts';
-import { FIXED } from './parameters.ts';
 import type { Sim, Vehicle } from './types.ts';
 
 /**
@@ -62,23 +61,23 @@ export function oppBusy(sim: Sim, v: Vehicle): boolean {
   for (i = 0; i < S.veh.length; i++) {
     o = S.veh[i];
     if (east) {
-      if (o.path === 'WB0' && o.x < FIXED.wbOpposingReach) {
-        d = FIXED.wbConflictForEL - o.x;
+      if (o.path === 'WB0' && o.x < sim.G.wbOpposingReach) {
+        d = sim.G.wbConflictForEL - o.x;
         if (d < 0 || (o.v > 1 && d < o.v * K.gapLeft + 5) || (o.v <= 1 && d < 10)) return true;
       }
       if (
         o.path === 'WR' &&
-        (o.x > FIXED.wrStop || (o.v > 1 && FIXED.wrStop - o.x < o.v * 5 + 6) || (o.v <= 1 && FIXED.wrStop - o.x < 8))
+        (o.x > sim.G.wrStop || (o.v > 1 && sim.G.wrStop - o.x < o.v * 5 + 6) || (o.v <= 1 && sim.G.wrStop - o.x < 8))
       )
         return true;
     } else {
-      if (o.path === 'EB0' && o.x < FIXED.ebOpposingReach) {
-        d = FIXED.ebConflictForWL - o.x;
+      if (o.path === 'EB0' && o.x < sim.G.ebOpposingReach) {
+        d = sim.G.ebConflictForWL - o.x;
         if (d < 0 || (o.v > 1 && d < o.v * K.gapLeft + 5) || (o.v <= 1 && d < 10)) return true;
       }
       if (
         o.path === 'ER' &&
-        (o.x > FIXED.erStop || (o.v > 1 && FIXED.erStop - o.x < o.v * 5 + 6) || (o.v <= 1 && FIXED.erStop - o.x < 8))
+        (o.x > sim.G.erStop || (o.v > 1 && sim.G.erStop - o.x < o.v * 5 + 6) || (o.v <= 1 && sim.G.erStop - o.x < 8))
       )
         return true;
     }
@@ -107,7 +106,7 @@ export function sbOncoming(sim: Sim): boolean {
 export function nbOncoming(sim: Sim): boolean {
   const S = sim.S;
   const K = sim.K;
-  const a = K.L - K.boxS;
+  const a = sim.G.nbBoxStart;
   let i: number;
   let o: Vehicle;
   let d: number;
@@ -127,9 +126,9 @@ export function nbNearTemple(sim: Sim, extra?: number): boolean {
   const K = sim.K;
   for (let i = 0; i < S.veh.length; i++) {
     const o = S.veh[i];
-    if (o.path !== 'NB' || o.x - o.len >= FIXED.nbTempleReach) continue;
+    if (o.path !== 'NB' || o.x - o.len >= sim.G.nbTempleReach) continue;
     if (S.heads.XN.s === 'R' && o.x <= K.nbLine + 0.3 && !o.from) continue;
-    const d = FIXED.nbTempleConflict - o.x;
+    const d = sim.G.nbTempleConflict - o.x;
     if (d < 0 || (o.v > 1 && d < o.v * (K.gapLeft + (extra || 0)) + 4)) return true;
   }
   return false;

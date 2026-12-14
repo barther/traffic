@@ -57,6 +57,21 @@ What these mean in practice here:
   to a known issue. Never relax a criterion to turn a failing engineering scenario into a passing one.
 - **Say what is simulated.** Pages, API responses and documents must not present model output as measured or field
   conditions.
+- **The site reconstruction uses public sources only.** `data/site/` and `public/site/` are built from USGS lidar,
+  USDA NAIP orthoimagery and OpenStreetMap (`scripts/site/`), in one frame (`data/site/frame.json`), and
+  `data/site/roadway.json` is digitized on the public orthoimage. Nothing from `private/` or from Google imagery goes
+  into them. Every lane records its basis (measured, estimated, unresolved); do not idealise a taper, a stop bar or a
+  lane count, and do not move a source by eye: registrations are measured and recorded. Simulation 3.0.0 is in
+  development and nothing run on it is published. See `docs/engineering/site-reconstruction.md`.
+- **Reference geometry is not an input, and not all of it is public.** A reference dataset
+  (`src/geometry/reference-geometry.ts`) is drawn with `?overlay=` and measured against the model by
+  `scripts/geometry/reference-geometry-review.ts`; the engine, the studies and the Worker read none (a test checks
+  this). Every layer of a dataset states its own provenance and reuse terms. Only datasets cleared for publication go
+  in `data/reference/`; today that is the synthetic one, generated from the model. Geometry traced over Google Earth
+  imagery, and anything derived from it (a dataset, a review, a screenshot, a figure quoted from it), stays in
+  `private/`, which git ignores: do not commit it, paste it into a document or test, or deploy it. Using any reference
+  geometry to change the model is a change to an engineering assumption, with everything that requires. See
+  `docs/engineering/reference-geometry.md`.
 
 ## Known defects are preserved on purpose
 
@@ -80,6 +95,9 @@ its tests, documentation and version updated together. See `docs/engineering/kno
 | `src/workers/`    | Browser Web Worker running scorecard tests off the main thread                       |
 | `worker/`         | Cloudflare Worker (server side): static assets and the read-only `/api`              |
 | `data/`           | Geometry, timing, traffic, scenarios and source references, independent of code      |
+| `data/site/`      | The reconstructed site (3.0.0): frame, terrain, track, buildings, lane-level roadway |
+| `src/site/`       | Simulation 3.0.0 (in development): lane model, paths, 3D scene, the engine's view    |
+| `scripts/site/`   | Rebuilds the site's lidar, orthoimage and OpenStreetMap products from public sources |
 | `study/`          | Headless study runner, configurations, optimizer, analysis, results                  |
 | `tests/`          | unit, integration, regression (parity), safety and validation (engineering), browser |
 | `legacy/`         | The original files, preserved byte for byte, and the frozen reference engine         |

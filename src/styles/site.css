@@ -1,0 +1,85 @@
+/* The reconstructed site (src/site/viewer.ts), shown with ?simulation=3.0.0 while that version is in development. */
+body.site-mode:not(.site-live) .stages,
+body.site-mode:not(.site-live) .transport,
+body.site-mode:not(.site-live) .layout,
+body.site-mode:not(.site-live) .lower,
+body.site-mode:not(.site-live) .wrap > .panel {
+  display: none;
+}
+.mapbox.site {
+  aspect-ratio: 16 / 9;
+  background: #c8d3dc;
+}
+.mapbox.site canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+}
+.site-notice {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  background: var(--surface);
+}
+.site-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-top: 10px;
+}
+.site-bar .check {
+  align-items: center;
+  font-size: 14px;
+}
+.site-bar .check input {
+  margin-top: 0;
+}
+.site-notice.site-fixture {
+  border-left-color: #b3541e;
+  background: #fff6e8;
+  color: #3a2408;
+}
+.site-notice[hidden] {
+  display: none;
+}
+.mapbox.site canvas:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+.site-bar select {
+  font: inherit;
+  font-size: 14px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+  max-width: 100%;
+}
+.site-bar select[hidden] {
+  display: none;
+}
+#site-help {
+  margin-bottom: 4px;
+}
+
+/* The 3.0.0 page with its simulation (src/site/app.ts) keeps the controls, the dashboard, the event log and the
+   performance table (the first panel after the event log). Hidden: the acceptance tests, which are not run on this
+   version; the detection overlays, which the site scene does not draw; and the published study findings and their
+   assumptions, which are results of the earlier versions on the model geometry and are not results of this one. */
+body.site-live .lower > .panel:first-child,
+body.site-live .transport .ovl,
+body.site-live .wrap > .panel ~ .panel,
+body.site-live .wrap > .assume {
+  display: none;
+}
+body.site-live .lower {
+  grid-template-columns: minmax(0, 1fr);
+}

@@ -65,6 +65,12 @@ export interface TurnDef {
 export interface SwitchDef {
   from: string;
   at: number;
+  /**
+   * Where the lane the vehicle moves into has its full width: a vehicle whose rear has passed it is laterally clear of
+   * the path it left. Present only in a geometry set that separates the opening of a turn lane from its full width (the
+   * site set); absent, the lane is taken to be full width where it opens (`at`), as in the model set.
+   */
+  full?: number;
 }
 
 export type TurnTable = Record<string, TurnDef | undefined>;
@@ -149,6 +155,20 @@ export interface SimConstants {
   noTW?: boolean;
   noSL?: boolean;
   twHold?: boolean;
+  /**
+   * Behavioural scenario, off unless set: drivers stand two abreast in the flare of the southbound approach at US 78.
+   * A right-turning vehicle narrow enough for the flare (SimGeometry.flare) keeps to its right-hand side from the
+   * track to the stop bar, beside the file of through and left-turning vehicles, and neither file holds the other
+   * there. Does nothing on a geometry set without a flare.
+   */
+  abreast?: boolean;
+  /**
+   * Behavioural scenario, off unless set, stages 1 to 3: during railroad preemption the turns from US 78 toward the
+   * crossing (eastbound left, westbound right) are not held by the engine but follow what their faces display, a
+   * flashing yellow arrow and a green ball (KI-01, KI-02): they turn when there is a gap and room beyond. Off, the
+   * engine holds them for as long as preemption lasts, whatever is displayed.
+   */
+  preemptPermissive?: boolean;
   /** No-turn-on-red rules of the unified signal; on unless explicitly false. */
   ntor?: boolean;
 }
@@ -250,6 +270,8 @@ export interface Train {
   checked: boolean;
   /** A vehicle was on the tracks in the 0.4 s before arrival (versions that correct KI-27). */
   margin?: boolean;
+  /** The observed train this one is (versions with KI-35): an id of data/scenarios/train-observations.json. */
+  obs?: string;
 }
 
 export interface Preempt {
@@ -449,12 +471,90 @@ export interface SimState {
   heads: Heads;
 }
 
+/**
+ * Positions the legacy engine wrote as literals in its rules (fixedPoints of the geometry data, KI-16). Metres along
+ * the path each belongs to.
+ */
+export interface FixedPoints {
+  trMergeExisting: number;
+  templeExit: number;
+  twTurnPoint: number;
+  twWaitPoint: number;
+  twReach: number;
+  keepClearTemple: number;
+  templeConflictSB: number;
+  templeQueueSB: number;
+  nbTempleReach: number;
+  nbTempleConflict: number;
+  wbOpposingReach: number;
+  wbConflictForEL: number;
+  ebOpposingReach: number;
+  ebConflictForWL: number;
+  wrStop: number;
+  erStop: number;
+  ebRightOnRedReach: number;
+  wlPastStop: number;
+  wlApproach: number;
+  elPastStop: number;
+  elApproach: number;
+  elLoop: readonly [number, number];
+  wlLoop: readonly [number, number];
+  zoneStallPoint: number;
+}
+
+/** The geometry sets an engine can run on (src/simulation/version.ts says which version runs on which). */
+export type GeometrySetName = 'model' | 'site';
+
+/**
+ * The geometry of one simulation that is not in K, TURN or SWITCH: the fixed points, and the positions the legacy
+ * engine computed from the model's shared lengths (one length for both Sweetwater paths, one for both US 78 paths, one
+ * intersection length for both US 78 directions, one stop line for the northbound through and left lanes). They are
+ * per path here, so that a geometry set whose paths are not mirror images of each other can state them. The model set
+ * fills them with the legacy expressions, evaluated once when the engine is created from values nothing changes
+ * afterwards (K.L, K.W, K.boxN, K.boxS, K.boxW, K.xEB, K.xWB, K.nbLoop, K.nbLine), so every number is the one the
+ * legacy engine computed at each use. Fixed for the life of the engine: the study's geometry options (track shift, turn
+ * bays) write to K and SWITCH, as before, and to nothing here.
+ */
+export interface SimGeometry extends FixedPoints {
+  /** The geometry set these positions come from, and the id and version of its data. */
+  readonly set: GeometrySetName;
+  readonly data: string;
+  /**
+   * Where each path ends: a vehicle whose rear has passed it has left the model. Model: K.L for SB and NB,
+   * fixedPoints.templeExit for TE and TW, K.W + 2 for EB0 and WB0.
+   */
+  readonly pathEnd: Readonly<Record<'SB' | 'NB' | 'EB0' | 'WB0' | 'TE' | 'TW', number>>;
+  /**
+   * The same for a vehicle on any other path (a turn or a Temple approach, which it always leaves by joining another
+   * path first). Model: K.W + 2.
+   */
+  readonly pathEndOther: number;
+  /** South edge of the US 78 intersection on the northbound path. Model: K.L - K.boxS. */
+  readonly nbBoxStart: number;
+  /** North edge of the US 78 intersection on the northbound path, as the box-busy check reads it. Model: K.L - K.boxN. */
+  readonly nbBoxNorth: number;
+  /** Far edge of the US 78 intersection on the eastbound and westbound paths. Model: K.xEB + K.boxW, K.xWB + K.boxW. */
+  readonly ebBoxEnd: number;
+  readonly wbBoxEnd: number;
+  /** The northbound left-turn lane's detector, on the NL path. Model: [K.nbLoop, K.nbLine + 0.5], the through lane's. */
+  readonly nlLoop: readonly [number, number];
+  /**
+   * The flare of the southbound approach at US 78, where the pavement beyond the single file can hold a second
+   * vehicle: the stretch of the SB path it runs over (from `from` to K.xLine), its narrowest width, and the side
+   * clearance a driver is taken to need. Read only by the side-by-side scenario (K.abreast). Absent in a geometry set
+   * that has no such pavement (the model set), where the scenario does nothing.
+   */
+  readonly flare?: { readonly from: number; readonly width: number; readonly margin: number };
+}
+
 /** The engine context passed to every core function: state, constants, per-instance tables and random streams. */
 export interface Sim {
   /** The behaviour version this engine runs and the corrections it applies (src/simulation/version.ts). */
   B: Behavior;
   S: SimState;
   K: SimConstants;
+  /** Geometry that is not in K, TURN or SWITCH (see SimGeometry). */
+  G: SimGeometry;
   TYPES: Record<VehicleTypeName, VehicleType>;
   TURN: TurnTable;
   SWITCH: SwitchTable;

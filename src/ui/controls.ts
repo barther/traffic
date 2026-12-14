@@ -62,10 +62,11 @@ export interface ControlsOptions {
   $: Lookup;
   sim: Simulation;
   driver: FixedStepDriver;
-  scorecard: Scorecard;
+  /** The scorecard, as far as the controls use it (a page that runs no acceptance tests gives one that does nothing). */
+  scorecard: Pick<Scorecard, 'watch' | 'clearWatch' | 'render' | 'schedule'>;
   view: ViewOptions;
   /** The 3D view, once built (null while building it or when WebGL is unavailable). */
-  three: () => ThreeView | null;
+  three: () => Pick<ThreeView, 'camera'> | null;
 }
 
 export interface Controls {

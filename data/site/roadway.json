@@ -1,0 +1,5698 @@
+{
+ "id": "sweetwater-site-roadway",
+ "version": "1.2.0",
+ "frame": "sweetwater-site/1",
+ "digitizedOn": "usda-naip-2025",
+ "description": "Lane-level roadway of US 78 (Veterans Memorial Hwy) x Sweetwater Road x Temple Street and the Norfolk Southern grade crossing, Lithia Springs, Georgia, digitized from the USDA NAIP orthoimage of 2025-10-15 (0.3 m). Positions are as read off the orthoimage and carry its georeferencing: nothing was shifted. The NAIP specification is +/-6 m absolute; data/site/registration.json measures this image about 0.7 m west and 0.1-0.3 m north of the lidar. Relative positions (widths, lengths between features a few tens of metres apart) are good to about one image pixel (0.3 m) where the feature is visible; each lane says what it rests on. The lidar (2020) was used only as a cross-check and for pavement under tree canopy, where a note says so. Nothing here is simulated.",
+ "sources": [
+  "usda-naip",
+  "usgs-lidar-ga-central-2018",
+  "openstreetmap"
+ ],
+ "basis": "estimated",
+ "condition": "existing",
+ "extent": {
+  "x0": -320,
+  "y0": -320,
+  "x1": 320,
+  "y1": 320
+ },
+ "alignments": {
+  "us78": {
+   "name": "US 78 (Veterans Memorial Hwy), west to east",
+   "points": [
+    [
+     -319.88,
+     -63.44
+    ],
+    [
+     -314.91,
+     -63.31
+    ],
+    [
+     -309.94,
+     -63.18
+    ],
+    [
+     -304.98,
+     -63.04
+    ],
+    [
+     -300.01,
+     -62.91
+    ],
+    [
+     -295.05,
+     -62.78
+    ],
+    [
+     -290.08,
+     -62.65
+    ],
+    [
+     -285.11,
+     -62.51
+    ],
+    [
+     -280.15,
+     -62.34
+    ],
+    [
+     -275.18,
+     -62.14
+    ],
+    [
+     -270.22,
+     -61.92
+    ],
+    [
+     -265.26,
+     -61.69
+    ],
+    [
+     -260.3,
+     -61.43
+    ],
+    [
+     -255.34,
+     -61.17
+    ],
+    [
+     -250.38,
+     -60.89
+    ],
+    [
+     -245.42,
+     -60.6
+    ],
+    [
+     -240.46,
+     -60.31
+    ],
+    [
+     -235.5,
+     -60.02
+    ],
+    [
+     -230.54,
+     -59.72
+    ],
+    [
+     -225.58,
+     -59.43
+    ],
+    [
+     -220.62,
+     -59.14
+    ],
+    [
+     -215.66,
+     -58.85
+    ],
+    [
+     -210.7,
+     -58.58
+    ],
+    [
+     -205.74,
+     -58.32
+    ],
+    [
+     -200.78,
+     -58.08
+    ],
+    [
+     -195.81,
+     -57.85
+    ],
+    [
+     -190.85,
+     -57.64
+    ],
+    [
+     -185.89,
+     -57.44
+    ],
+    [
+     -180.92,
+     -57.24
+    ],
+    [
+     -175.96,
+     -57.04
+    ],
+    [
+     -171.0,
+     -56.84
+    ],
+    [
+     -166.03,
+     -56.62
+    ],
+    [
+     -161.07,
+     -56.39
+    ],
+    [
+     -156.11,
+     -56.15
+    ],
+    [
+     -151.15,
+     -55.87
+    ],
+    [
+     -146.19,
+     -55.57
+    ],
+    [
+     -141.23,
+     -55.23
+    ],
+    [
+     -136.28,
+     -54.86
+    ],
+    [
+     -131.33,
+     -54.44
+    ],
+    [
+     -126.38,
+     -53.97
+    ],
+    [
+     -121.44,
+     -53.45
+    ],
+    [
+     -116.51,
+     -52.87
+    ],
+    [
+     -111.58,
+     -52.23
+    ],
+    [
+     -106.66,
+     -51.52
+    ],
+    [
+     -101.76,
+     -50.74
+    ],
+    [
+     -96.86,
+     -49.9
+    ],
+    [
+     -91.98,
+     -48.99
+    ],
+    [
+     -87.1,
+     -48.03
+    ],
+    [
+     -82.24,
+     -47.0
+    ],
+    [
+     -77.39,
+     -45.93
+    ],
+    [
+     -72.56,
+     -44.8
+    ],
+    [
+     -67.73,
+     -43.62
+    ],
+    [
+     -62.91,
+     -42.4
+    ],
+    [
+     -58.11,
+     -41.13
+    ],
+    [
+     -53.32,
+     -39.82
+    ],
+    [
+     -48.54,
+     -38.47
+    ],
+    [
+     -43.76,
+     -37.09
+    ],
+    [
+     -39.0,
+     -35.68
+    ],
+    [
+     -34.25,
+     -34.24
+    ],
+    [
+     -29.5,
+     -32.76
+    ],
+    [
+     -24.77,
+     -31.27
+    ],
+    [
+     -20.04,
+     -29.75
+    ],
+    [
+     -15.31,
+     -28.21
+    ],
+    [
+     -10.6,
+     -26.65
+    ],
+    [
+     -5.89,
+     -25.06
+    ],
+    [
+     -1.19,
+     -23.45
+    ],
+    [
+     3.5,
+     -21.81
+    ],
+    [
+     8.18,
+     -20.14
+    ],
+    [
+     12.85,
+     -18.45
+    ],
+    [
+     17.51,
+     -16.72
+    ],
+    [
+     22.15,
+     -14.96
+    ],
+    [
+     26.79,
+     -13.16
+    ],
+    [
+     31.4,
+     -11.33
+    ],
+    [
+     36.01,
+     -9.47
+    ],
+    [
+     40.6,
+     -7.56
+    ],
+    [
+     45.17,
+     -5.62
+    ],
+    [
+     49.72,
+     -3.63
+    ],
+    [
+     54.26,
+     -1.6
+    ],
+    [
+     58.77,
+     0.47
+    ],
+    [
+     63.27,
+     2.59
+    ],
+    [
+     67.74,
+     4.75
+    ],
+    [
+     72.19,
+     6.96
+    ],
+    [
+     76.62,
+     9.21
+    ],
+    [
+     81.02,
+     11.51
+    ],
+    [
+     85.4,
+     13.86
+    ],
+    [
+     89.75,
+     16.25
+    ],
+    [
+     94.08,
+     18.69
+    ],
+    [
+     98.38,
+     21.18
+    ],
+    [
+     102.65,
+     23.71
+    ],
+    [
+     106.9,
+     26.29
+    ],
+    [
+     111.11,
+     28.92
+    ],
+    [
+     115.3,
+     31.59
+    ],
+    [
+     119.46,
+     34.31
+    ],
+    [
+     123.59,
+     37.08
+    ],
+    [
+     127.68,
+     39.89
+    ],
+    [
+     131.75,
+     42.75
+    ],
+    [
+     135.78,
+     45.65
+    ],
+    [
+     139.77,
+     48.6
+    ],
+    [
+     143.73,
+     51.6
+    ],
+    [
+     147.66,
+     54.64
+    ],
+    [
+     151.56,
+     57.72
+    ],
+    [
+     155.43,
+     60.84
+    ],
+    [
+     159.27,
+     63.99
+    ],
+    [
+     163.08,
+     67.18
+    ],
+    [
+     166.87,
+     70.39
+    ],
+    [
+     170.64,
+     73.63
+    ],
+    [
+     174.38,
+     76.89
+    ],
+    [
+     178.11,
+     80.17
+    ],
+    [
+     181.83,
+     83.47
+    ],
+    [
+     185.53,
+     86.78
+    ],
+    [
+     189.23,
+     90.1
+    ],
+    [
+     192.91,
+     93.43
+    ],
+    [
+     196.59,
+     96.77
+    ],
+    [
+     200.27,
+     100.11
+    ],
+    [
+     203.94,
+     103.46
+    ],
+    [
+     207.62,
+     106.8
+    ],
+    [
+     211.3,
+     110.13
+    ],
+    [
+     214.99,
+     113.46
+    ],
+    [
+     218.68,
+     116.78
+    ],
+    [
+     222.38,
+     120.1
+    ],
+    [
+     226.07,
+     123.42
+    ],
+    [
+     229.77,
+     126.74
+    ],
+    [
+     233.47,
+     130.06
+    ],
+    [
+     237.16,
+     133.38
+    ],
+    [
+     240.85,
+     136.71
+    ],
+    [
+     244.54,
+     140.04
+    ],
+    [
+     248.22,
+     143.38
+    ],
+    [
+     251.89,
+     146.72
+    ],
+    [
+     255.56,
+     150.07
+    ],
+    [
+     259.22,
+     153.43
+    ],
+    [
+     262.86,
+     156.81
+    ],
+    [
+     266.5,
+     160.19
+    ],
+    [
+     270.12,
+     163.59
+    ],
+    [
+     273.73,
+     167.01
+    ],
+    [
+     277.32,
+     170.44
+    ],
+    [
+     280.9,
+     173.89
+    ],
+    [
+     284.46,
+     177.35
+    ],
+    [
+     288.02,
+     180.81
+    ],
+    [
+     291.59,
+     184.28
+    ],
+    [
+     295.15,
+     187.74
+    ],
+    [
+     298.71,
+     191.2
+    ],
+    [
+     302.27,
+     194.67
+    ],
+    [
+     305.83,
+     198.13
+    ],
+    [
+     309.39,
+     201.59
+    ],
+    [
+     312.95,
+     205.06
+    ],
+    [
+     316.52,
+     208.52
+    ],
+    [
+     320.08,
+     211.98
+    ]
+   ],
+   "provenance": {
+    "basis": "derived",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Reference line, not a painted line: a cubic least-squares spline (knots every 90 m) through the white north edge line of US 78 tracked on the orthoimage every metre (stations 30-292 and 396-674; rms residual 0.22 m, the edge line itself wanders up to 0.9 m where turn lanes are added), moved 5.5 m to the south, sampled every 5 m and continued straight to the edge of the extent. Lane edges are offsets from this line; its own position carries no engineering meaning."
+   }
+  },
+  "sweetwater": {
+   "name": "Sweetwater Road, south to north",
+   "points": [
+    [
+     122.29,
+     -319.93
+    ],
+    [
+     120.51,
+     -315.28
+    ],
+    [
+     118.73,
+     -310.63
+    ],
+    [
+     116.94,
+     -305.98
+    ],
+    [
+     115.16,
+     -301.33
+    ],
+    [
+     113.38,
+     -296.68
+    ],
+    [
+     111.6,
+     -292.03
+    ],
+    [
+     109.82,
+     -287.38
+    ],
+    [
+     108.04,
+     -282.73
+    ],
+    [
+     106.26,
+     -278.08
+    ],
+    [
+     104.48,
+     -273.43
+    ],
+    [
+     102.7,
+     -268.78
+    ],
+    [
+     100.92,
+     -264.13
+    ],
+    [
+     99.13,
+     -259.48
+    ],
+    [
+     97.35,
+     -254.83
+    ],
+    [
+     95.57,
+     -250.18
+    ],
+    [
+     93.79,
+     -245.53
+    ],
+    [
+     92.01,
+     -240.88
+    ],
+    [
+     90.23,
+     -236.23
+    ],
+    [
+     88.45,
+     -231.58
+    ],
+    [
+     86.67,
+     -226.93
+    ],
+    [
+     84.89,
+     -222.28
+    ],
+    [
+     83.11,
+     -217.63
+    ],
+    [
+     81.34,
+     -212.98
+    ],
+    [
+     79.56,
+     -208.33
+    ],
+    [
+     77.79,
+     -203.67
+    ],
+    [
+     76.02,
+     -199.02
+    ],
+    [
+     74.25,
+     -194.37
+    ],
+    [
+     72.48,
+     -189.71
+    ],
+    [
+     70.7,
+     -185.06
+    ],
+    [
+     68.93,
+     -180.41
+    ],
+    [
+     67.16,
+     -175.75
+    ],
+    [
+     65.38,
+     -171.1
+    ],
+    [
+     63.61,
+     -166.45
+    ],
+    [
+     61.83,
+     -161.8
+    ],
+    [
+     60.04,
+     -157.15
+    ],
+    [
+     58.25,
+     -152.5
+    ],
+    [
+     56.46,
+     -147.86
+    ],
+    [
+     54.66,
+     -143.22
+    ],
+    [
+     52.86,
+     -138.57
+    ],
+    [
+     51.05,
+     -133.93
+    ],
+    [
+     49.25,
+     -129.29
+    ],
+    [
+     47.44,
+     -124.65
+    ],
+    [
+     45.64,
+     -120.01
+    ],
+    [
+     43.83,
+     -115.37
+    ],
+    [
+     42.04,
+     -110.73
+    ],
+    [
+     40.24,
+     -106.08
+    ],
+    [
+     38.44,
+     -101.44
+    ],
+    [
+     36.65,
+     -96.79
+    ],
+    [
+     34.85,
+     -92.15
+    ],
+    [
+     33.05,
+     -87.51
+    ],
+    [
+     31.25,
+     -82.87
+    ],
+    [
+     29.45,
+     -78.22
+    ],
+    [
+     27.64,
+     -73.59
+    ],
+    [
+     25.83,
+     -68.95
+    ],
+    [
+     24.01,
+     -64.31
+    ],
+    [
+     22.18,
+     -59.68
+    ],
+    [
+     20.34,
+     -55.05
+    ],
+    [
+     18.5,
+     -50.43
+    ],
+    [
+     16.65,
+     -45.8
+    ],
+    [
+     14.8,
+     -41.18
+    ],
+    [
+     12.92,
+     -36.57
+    ],
+    [
+     10.99,
+     -31.98
+    ],
+    [
+     9.02,
+     -27.41
+    ],
+    [
+     7.04,
+     -22.84
+    ],
+    [
+     5.04,
+     -18.28
+    ],
+    [
+     3.04,
+     -13.72
+    ],
+    [
+     1.06,
+     -9.15
+    ],
+    [
+     -0.9,
+     -4.57
+    ],
+    [
+     -2.89,
+     -0.01
+    ],
+    [
+     -4.88,
+     4.56
+    ],
+    [
+     -6.85,
+     9.13
+    ],
+    [
+     -8.79,
+     13.71
+    ],
+    [
+     -10.67,
+     18.32
+    ],
+    [
+     -12.51,
+     22.95
+    ],
+    [
+     -14.33,
+     27.59
+    ],
+    [
+     -16.13,
+     32.23
+    ],
+    [
+     -17.91,
+     36.88
+    ],
+    [
+     -19.69,
+     41.53
+    ],
+    [
+     -21.47,
+     46.18
+    ],
+    [
+     -23.25,
+     50.83
+    ],
+    [
+     -25.03,
+     55.48
+    ],
+    [
+     -26.8,
+     60.13
+    ],
+    [
+     -28.56,
+     64.79
+    ],
+    [
+     -30.31,
+     69.45
+    ],
+    [
+     -32.06,
+     74.11
+    ],
+    [
+     -33.8,
+     78.78
+    ],
+    [
+     -35.54,
+     83.44
+    ],
+    [
+     -37.28,
+     88.11
+    ],
+    [
+     -39.02,
+     92.78
+    ],
+    [
+     -40.75,
+     97.45
+    ],
+    [
+     -42.46,
+     102.12
+    ],
+    [
+     -44.17,
+     106.8
+    ],
+    [
+     -45.86,
+     111.48
+    ],
+    [
+     -47.52,
+     116.17
+    ],
+    [
+     -49.18,
+     120.87
+    ],
+    [
+     -50.84,
+     125.57
+    ],
+    [
+     -52.52,
+     130.25
+    ],
+    [
+     -54.21,
+     134.94
+    ],
+    [
+     -55.9,
+     139.62
+    ],
+    [
+     -57.6,
+     144.3
+    ],
+    [
+     -59.31,
+     148.98
+    ],
+    [
+     -61.01,
+     153.66
+    ],
+    [
+     -62.72,
+     158.33
+    ],
+    [
+     -64.44,
+     163.01
+    ],
+    [
+     -66.15,
+     167.68
+    ],
+    [
+     -67.87,
+     172.35
+    ],
+    [
+     -69.58,
+     177.03
+    ],
+    [
+     -71.29,
+     181.71
+    ],
+    [
+     -73.01,
+     186.38
+    ],
+    [
+     -74.74,
+     191.05
+    ],
+    [
+     -76.47,
+     195.72
+    ],
+    [
+     -78.23,
+     200.38
+    ],
+    [
+     -80.01,
+     205.03
+    ],
+    [
+     -81.79,
+     209.68
+    ],
+    [
+     -83.57,
+     214.33
+    ],
+    [
+     -85.35,
+     218.98
+    ],
+    [
+     -87.14,
+     223.62
+    ],
+    [
+     -88.98,
+     228.25
+    ],
+    [
+     -90.85,
+     232.87
+    ],
+    [
+     -92.73,
+     237.48
+    ],
+    [
+     -94.62,
+     242.08
+    ],
+    [
+     -96.55,
+     246.67
+    ],
+    [
+     -98.49,
+     251.26
+    ],
+    [
+     -100.43,
+     255.84
+    ],
+    [
+     -102.36,
+     260.43
+    ],
+    [
+     -104.29,
+     265.02
+    ],
+    [
+     -106.22,
+     269.61
+    ],
+    [
+     -108.16,
+     274.2
+    ],
+    [
+     -110.1,
+     278.79
+    ],
+    [
+     -112.05,
+     283.37
+    ],
+    [
+     -114.0,
+     287.95
+    ],
+    [
+     -115.97,
+     292.52
+    ],
+    [
+     -117.94,
+     297.1
+    ],
+    [
+     -119.91,
+     301.67
+    ],
+    [
+     -121.9,
+     306.23
+    ],
+    [
+     -123.88,
+     310.8
+    ],
+    [
+     -125.88,
+     315.36
+    ],
+    [
+     -127.88,
+     319.92
+    ]
+   ],
+   "provenance": {
+    "basis": "derived",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Reference line, not a painted line: the straight line through the yellow centre line of the south leg (bearing 339.0 degrees), bent by a shape-preserving (PCHIP) curve through hand-read centre-line offsets north of US 78 (3.2 m west at the crossing, back to 1 m by station 560, then following the white east edge line north of 590), sampled every 5 m. North of station 540 the centre line is under tree canopy: +/-1 m there."
+   }
+  },
+  "temple": {
+   "name": "Temple Street, from Sweetwater Road east and north-east",
+   "points": [
+    [
+     -10.73,
+     16.42
+    ],
+    [
+     -6.33,
+     18.76
+    ],
+    [
+     -1.94,
+     21.1
+    ],
+    [
+     2.46,
+     23.44
+    ],
+    [
+     6.84,
+     25.8
+    ],
+    [
+     11.28,
+     28.05
+    ],
+    [
+     15.63,
+     30.46
+    ],
+    [
+     20.0,
+     32.84
+    ],
+    [
+     24.33,
+     35.31
+    ],
+    [
+     28.7,
+     37.68
+    ],
+    [
+     33.11,
+     40.0
+    ],
+    [
+     37.5,
+     42.35
+    ],
+    [
+     41.84,
+     44.79
+    ],
+    [
+     46.17,
+     47.24
+    ],
+    [
+     50.5,
+     49.69
+    ],
+    [
+     54.83,
+     52.15
+    ],
+    [
+     59.17,
+     54.59
+    ],
+    [
+     63.51,
+     57.03
+    ],
+    [
+     67.85,
+     59.47
+    ],
+    [
+     72.2,
+     61.89
+    ],
+    [
+     76.55,
+     64.3
+    ],
+    [
+     80.91,
+     66.71
+    ],
+    [
+     85.27,
+     69.12
+    ],
+    [
+     89.62,
+     71.54
+    ],
+    [
+     93.96,
+     73.98
+    ],
+    [
+     98.3,
+     76.42
+    ],
+    [
+     102.61,
+     78.9
+    ],
+    [
+     106.91,
+     81.41
+    ],
+    [
+     111.19,
+     83.97
+    ],
+    [
+     115.44,
+     86.55
+    ],
+    [
+     119.66,
+     89.19
+    ],
+    [
+     123.85,
+     91.88
+    ],
+    [
+     128.01,
+     94.61
+    ],
+    [
+     132.14,
+     97.39
+    ],
+    [
+     136.24,
+     100.21
+    ],
+    [
+     140.31,
+     103.08
+    ],
+    [
+     144.34,
+     106.0
+    ],
+    [
+     148.35,
+     108.96
+    ],
+    [
+     152.31,
+     111.97
+    ],
+    [
+     156.24,
+     115.03
+    ],
+    [
+     160.14,
+     118.13
+    ],
+    [
+     164.0,
+     121.27
+    ],
+    [
+     167.83,
+     124.45
+    ],
+    [
+     171.63,
+     127.66
+    ],
+    [
+     175.4,
+     130.91
+    ],
+    [
+     179.14,
+     134.2
+    ],
+    [
+     182.86,
+     137.51
+    ],
+    [
+     186.55,
+     140.85
+    ],
+    [
+     190.21,
+     144.22
+    ],
+    [
+     193.85,
+     147.62
+    ],
+    [
+     197.46,
+     151.05
+    ],
+    [
+     201.04,
+     154.51
+    ],
+    [
+     204.59,
+     158.0
+    ],
+    [
+     208.11,
+     161.51
+    ],
+    [
+     211.6,
+     165.06
+    ],
+    [
+     215.06,
+     168.64
+    ],
+    [
+     218.49,
+     172.25
+    ],
+    [
+     221.89,
+     175.89
+    ],
+    [
+     225.25,
+     179.56
+    ],
+    [
+     228.58,
+     183.26
+    ],
+    [
+     231.86,
+     187.01
+    ],
+    [
+     235.11,
+     190.78
+    ],
+    [
+     238.32,
+     194.58
+    ],
+    [
+     241.49,
+     198.42
+    ],
+    [
+     244.62,
+     202.29
+    ],
+    [
+     247.71,
+     206.2
+    ],
+    [
+     250.74,
+     210.14
+    ],
+    [
+     253.74,
+     214.12
+    ],
+    [
+     256.71,
+     218.11
+    ],
+    [
+     259.64,
+     222.14
+    ],
+    [
+     262.55,
+     226.18
+    ],
+    [
+     265.44,
+     230.23
+    ],
+    [
+     268.31,
+     234.3
+    ],
+    [
+     271.18,
+     238.37
+    ],
+    [
+     274.03,
+     242.45
+    ],
+    [
+     276.87,
+     246.54
+    ],
+    [
+     279.66,
+     250.66
+    ],
+    [
+     282.39,
+     254.82
+    ],
+    [
+     285.03,
+     259.04
+    ],
+    [
+     287.57,
+     263.32
+    ],
+    [
+     289.96,
+     267.69
+    ],
+    [
+     292.2,
+     272.13
+    ],
+    [
+     294.24,
+     276.67
+    ],
+    [
+     296.07,
+     281.31
+    ],
+    [
+     297.68,
+     286.02
+    ],
+    [
+     299.11,
+     290.78
+    ],
+    [
+     300.39,
+     295.59
+    ],
+    [
+     301.57,
+     300.43
+    ],
+    [
+     302.68,
+     305.28
+    ],
+    [
+     303.75,
+     310.15
+    ],
+    [
+     304.82,
+     315.01
+    ],
+    [
+     305.93,
+     319.86
+    ]
+   ],
+   "provenance": {
+    "basis": "derived",
+    "sources": [
+     "usda-naip",
+     "usgs-lidar-ga-central-2018"
+    ],
+    "note": "Reference line along the yellow centre line: least-squares spline (knots every 45 m) through centre points derived from the tracked edge lines (stations 14-350, rms 0.12 m); beyond station 350 the street is under tree canopy and the line follows the pavement seen in the 2020 lidar intensity image (+/-1.5 m)."
+   }
+  }
+ },
+ "legs": [
+  {
+   "id": "us78-west",
+   "alignment": "us78",
+   "lanes": [
+    {
+     "id": "us78w-wb",
+     "kind": "through",
+     "travel": -1,
+     "a": [
+      [
+       0.0,
+       0.8
+      ],
+      [
+       5.0,
+       0.86
+      ],
+      [
+       32.0,
+       1.65
+      ],
+      [
+       47.0,
+       1.91
+      ],
+      [
+       65.0,
+       1.96
+      ],
+      [
+       94.0,
+       1.7
+      ],
+      [
+       119.0,
+       1.72
+      ],
+      [
+       153.0,
+       2.18
+      ],
+      [
+       170.0,
+       2.25
+      ],
+      [
+       195.0,
+       2.11
+      ],
+      [
+       209.0,
+       1.8
+      ],
+      [
+       231.0,
+       1.6
+      ],
+      [
+       240.0,
+       1.8
+      ],
+      [
+       265.0,
+       1.88
+      ],
+      [
+       297.0,
+       1.92
+      ],
+      [
+       310.0,
+       2.15
+      ],
+      [
+       317.0,
+       2.15
+      ]
+     ],
+     "b": [
+      [
+       0.0,
+       5.2
+      ],
+      [
+       23.0,
+       5.2
+      ],
+      [
+       39.0,
+       5.5
+      ],
+      [
+       62.0,
+       5.6
+      ],
+      [
+       100.0,
+       5.35
+      ],
+      [
+       119.0,
+       5.38
+      ],
+      [
+       147.0,
+       5.68
+      ],
+      [
+       160.0,
+       5.92
+      ],
+      [
+       171.0,
+       5.95
+      ],
+      [
+       194.0,
+       5.85
+      ],
+      [
+       227.0,
+       5.3
+      ],
+      [
+       244.0,
+       5.46
+      ],
+      [
+       270.0,
+       5.47
+      ],
+      [
+       289.0,
+       5.55
+      ],
+      [
+       317.0,
+       5.6
+      ]
+     ],
+     "markA": {
+      "color": "yellow",
+      "style": "double"
+     },
+     "markB": {
+      "color": "white",
+      "style": "solid"
+     },
+     "provenance": {
+      "basis": "measured",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Westbound lane leaving the intersection (one lane). Edge a: yellow centre line, from station 231 the north line of the hatched median and of the left-turn lane; edge b: white edge line. painted line centres tracked on cross profiles of the 0.3 m orthoimage (averaged 3 m along the road), +/-0.15 m across the road. West of station 150 fewer points; the edge line is not painted across the north-west curb return (stations 300-317: held at 5.6, estimated)."
+     }
+    },
+    {
+     "id": "us78w-median",
+     "kind": "median",
+     "travel": 0,
+     "a": [
+      [
+       231.0,
+       1.6
+      ],
+      [
+       240.0,
+       1.8
+      ],
+      [
+       265.0,
+       1.88
+      ],
+      [
+       297.0,
+       1.92
+      ]
+     ],
+     "b": [
+      [
+       231.0,
+       1.6
+      ],
+      [
+       233.0,
+       1.46
+      ],
+      [
+       242.0,
+       0.99
+      ],
+      [
+       250.0,
+       0.58
+      ],
+      [
+       262.0,
+       0.0
+      ],
+      [
+       276.0,
+       -0.4
+      ],
+      [
+       284.0,
+       -0.5
+      ],
+      [
+       297.0,
+       1.92
+      ]
+     ],
+     "markB": {
+      "color": "yellow",
+      "style": "solid"
+     },
+     "provenance": {
+      "basis": "measured",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Yellow cross-hatched painted median. Opens at station 231 where the two yellow lines part; closed at its east end by a diagonal from (284, -0.5) to (297, 1.9) that is the taper of the left-turn bay. The south line carries a row of white dots from station 262 that cannot be separated from the yellow line at 0.3 m; the edge is their common centre, +/-0.3 m."
+     }
+    },
+    {
+     "id": "us78w-eb-left",
+     "kind": "left",
+     "travel": 1,
+     "a": [
+      [
+       284.0,
+       -0.5
+      ],
+      [
+       297.0,
+       1.92
+      ],
+      [
+       310.0,
+       2.15
+      ],
+      [
+       317.0,
+       2.15
+      ]
+     ],
+     "b": [
+      [
+       284.0,
+       -0.5
+      ],
+      [
+       298.0,
+       -0.67
+      ],
+      [
+       317.0,
+       -0.75
+      ]
+     ],
+     "stop": 316.3,
+     "stopBarWidth": 0.6,
+     "markB": {
+      "color": "white",
+      "style": "solid"
+     },
+     "provenance": {
+      "basis": "measured",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Eastbound left-turn bay. Opens (zero width) at station 284 +/-2 where the closing diagonal of the hatched median leaves the dotted lane line (white dots from 283, solid from 301); the diagonal reaches the yellow line at station 297 +/-2, where the bay has its full width of 2.6 m growing to 2.9 m at the bar (centre of yellow line to centre of white line; under the 3.0 m full-width threshold). The yellow paint is only resolved to about 0.6 m (image chroma), hence the +/-2 m on the two stations. Stop bar approach edge at 316.3 (bar 316.3-316.95 at half height, +/-0.3 m). Left arrow at station 308."
+     }
+    },
+    {
+     "id": "us78w-eb-through",
+     "kind": "through",
+     "travel": 1,
+     "a": [
+      [
+       0.0,
+       0.8
+      ],
+      [
+       5.0,
+       0.86
+      ],
+      [
+       32.0,
+       1.65
+      ],
+      [
+       47.0,
+       1.91
+      ],
+      [
+       65.0,
+       1.96
+      ],
+      [
+       94.0,
+       1.7
+      ],
+      [
+       119.0,
+       1.72
+      ],
+      [
+       153.0,
+       2.18
+      ],
+      [
+       170.0,
+       2.25
+      ],
+      [
+       195.0,
+       2.11
+      ],
+      [
+       209.0,
+       1.8
+      ],
+      [
+       231.0,
+       1.6
+      ],
+      [
+       233.0,
+       1.46
+      ],
+      [
+       242.0,
+       0.99
+      ],
+      [
+       250.0,
+       0.58
+      ],
+      [
+       262.0,
+       0.0
+      ],
+      [
+       276.0,
+       -0.4
+      ],
+      [
+       284.0,
+       -0.5
+      ],
+      [
+       298.0,
+       -0.67
+      ],
+      [
+       317.0,
+       -0.75
+      ]
+     ],
+     "b": [
+      [
+       0.0,
+       -2.4
+      ],
+      [
+       21.0,
+       -2.4
+      ],
+      [
+       30.0,
+       -2.0
+      ],
+      [
+       49.0,
+       -1.82
+      ],
+      [
+       64.0,
+       -1.72
+      ],
+      [
+       99.0,
+       -1.95
+      ],
+      [
+       103.0,
+       -2.18
+      ],
+      [
+       125.0,
+       -2.05
+      ],
+      [
+       150.0,
+       -1.61
+      ],
+      [
+       168.0,
+       -1.33
+      ],
+      [
+       186.0,
+       -1.34
+      ],
+      [
+       200.0,
+       -1.49
+      ],
+      [
+       207.0,
+       -1.63
+      ],
+      [
+       212.0,
+       -1.85
+      ],
+      [
+       232.0,
+       -2.32
+      ],
+      [
+       237.0,
+       -2.5
+      ],
+      [
+       242.0,
+       -2.64
+      ],
+      [
+       253.0,
+       -3.11
+      ],
+      [
+       264.0,
+       -3.63
+      ],
+      [
+       276.0,
+       -4.01
+      ],
+      [
+       289.0,
+       -4.25
+      ],
+      [
+       317.0,
+       -4.38
+      ]
+     ],
+     "stop": 316.4,
+     "stopBarWidth": 0.6,
+     "markB": {
+      "color": "white",
+      "style": "solid"
+     },
+     "provenance": {
+      "basis": "measured",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Eastbound through lane (one lane). Edge a: yellow centre line, then the south line of the hatched median, then the white line beside the left-turn bay; edge b: the white line beside the right-turn lanes, the kerb nose at 232-237, the white edge line elsewhere. painted line centres tracked on cross profiles of the 0.3 m orthoimage (averaged 3 m along the road), +/-0.15 m across the road; stop bar approach edge at 316.4 (bar 316.4-317.0, +/-0.3 m). West of station 150 lower precision (+/-0.3 m)."
+     }
+    },
+    {
+     "id": "us78w-eb-right",
+     "kind": "right",
+     "travel": 1,
+     "a": [
+      [
+       237.0,
+       -2.5
+      ],
+      [
+       242.0,
+       -2.64
+      ],
+      [
+       253.0,
+       -3.11
+      ],
+      [
+       264.0,
+       -3.63
+      ],
+      [
+       276.0,
+       -4.01
+      ],
+      [
+       289.0,
+       -4.25
+      ],
+      [
+       317.0,
+       -4.38
+      ]
+     ],
+     "b": [
+      [
+       237,
+       -2.5
+      ],
+      [
+       246,
+       -5.09
+      ],
+      [
+       253,
+       -6.83
+      ],
+      [
+       256,
+       -7.03
+      ],
+      [
+       272,
+       -7.85
+      ],
+      [
+       285,
+       -8.26
+      ],
+      [
+       304,
+       -8.34
+      ],
+      [
+       317,
+       -8.13
+      ]
+     ],
+     "stop": 316.4,
+     "stopBarWidth": 0,
+     "markB": {
+      "color": "white",
+      "style": "solid"
+     },
+     "provenance": {
+      "basis": "estimated",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Eastbound right-turn lane. It starts at the kerb nose east of the plaza driveway (station 237, zero width) and is 3.0 m wide from station 249 (lane line dotted 243-258, solid from 258); 3.75-4.0 m wide to the corner. Edges measured (+/-0.2 m). UNRESOLVED stop line: no bar is visible in this lane between stations 315.4 and 324, and stations 309-315 are hidden by the lean of the building at the corner; the stop station is taken from the through lane beside it and no bar is drawn (stopBarWidth 0). A ground photograph or a leaf-off, off-nadir image would resolve it."
+     }
+    },
+    {
+     "id": "us78w-eb-right-plaza-west",
+     "kind": "right",
+     "travel": 1,
+     "a": [
+      [
+       21.0,
+       -2.4
+      ],
+      [
+       30.0,
+       -2.0
+      ],
+      [
+       49.0,
+       -1.82
+      ],
+      [
+       64.0,
+       -1.72
+      ],
+      [
+       99.0,
+       -1.95
+      ],
+      [
+       103.0,
+       -2.18
+      ],
+      [
+       104.0,
+       -2.17
+      ]
+     ],
+     "b": [
+      [
+       21,
+       -2.4
+      ],
+      [
+       26,
+       -2.87
+      ],
+      [
+       30,
+       -3.59
+      ],
+      [
+       35,
+       -4.61
+      ],
+      [
+       41,
+       -5.32
+      ],
+      [
+       54,
+       -5.31
+      ],
+      [
+       84,
+       -5.5
+      ],
+      [
+       97,
+       -5.68
+      ],
+      [
+       104,
+       -5.65
+      ]
+     ],
+     "markB": {
+      "color": "white",
+      "style": "solid"
+     },
+     "provenance": {
+      "basis": "estimated",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Right-turn (deceleration) lane into the shopping-centre driveway at station 104-112, right arrows at 64 and 94; opens at the nose of a chevron island at station 21. Outside the 160 m approach: tracked lines, +/-0.3 m, fewer points."
+     }
+    },
+    {
+     "id": "us78w-eb-right-plaza-east",
+     "kind": "right",
+     "travel": 1,
+     "a": [
+      [
+       125.0,
+       -2.05
+      ],
+      [
+       150.0,
+       -1.61
+      ],
+      [
+       168.0,
+       -1.33
+      ],
+      [
+       186.0,
+       -1.34
+      ],
+      [
+       200.0,
+       -1.49
+      ],
+      [
+       207.0,
+       -1.63
+      ],
+      [
+       212.0,
+       -1.85
+      ]
+     ],
+     "b": [
+      [
+       125,
+       -2.05
+      ],
+      [
+       145,
+       -4.81
+      ],
+      [
+       150,
+       -5.25
+      ],
+      [
+       163,
+       -5.12
+      ],
+      [
+       183,
+       -5.12
+      ],
+      [
+       200,
+       -5.36
+      ],
+      [
+       212,
+       -5.5
+      ]
+     ],
+     "markB": {
+      "color": "white",
+      "style": "solid"
+     },
+     "provenance": {
+      "basis": "estimated",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Right-turn lane into the shopping-centre driveway at station 212-232, right arrows at 173 and 203; it opens along a chevron island (stations 113-145) and ends at a small chevron island at 207-214. Tracked lines, +/-0.3 m."
+     }
+    }
+   ]
+  },
+  {
+   "id": "us78-east",
+   "alignment": "us78",
+   "lanes": [
+    {
+     "id": "us78e-wb-right",
+     "kind": "right",
+     "travel": -1,
+     "a": [
+      [
+       341,
+       6.55
+      ],
+      [
+       343,
+       6.62
+      ],
+      [
+       345,
+       6.72
+      ],
+      [
+       351,
+       6.79
+      ],
+      [
+       355,
+       6.84
+      ],
+      [
+       359,
+       7.05
+      ],
+      [
+       365,
+       7.01
+      ],
+      [
+       375,
+       6.89
+      ],
+      [
+       379,
+       6.89
+      ],
+      [
+       383,
+       7.3
+      ]
+     ],
+     "b": [
+      [
+       341.0,
+       10.7
+      ],
+      [
+       343.0,
+       10.47
+      ],
+      [
+       345.0,
+       10.32
+      ],
+      [
+       351.0,
+       9.96
+      ],
+      [
+       355.0,
+       10.04
+      ],
+      [
+       359.0,
+       9.97
+      ],
+      [
+       363.0,
+       9.76
+      ],
+      [
+       367.0,
+       9.48
+      ],
+      [
+       371.0,
+       9.1
+      ],
+      [
+       375.0,
+       8.64
+      ],
+      [
+       377.0,
+       8.35
+      ],
+      [
+       379.0,
+       7.97
+      ],
+      [
+       381.0,
+       7.67
+      ],
+      [
+       383.0,
+       7.3
+      ]
+     ],
+     "stop": 341.65,
+     "stopBarWidth": 0,
+     "markB": {
+      "color": "white",
+      "style": "solid"
+     },
+     "provenance": {
+      "basis": "measured",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Westbound right-turn lane. Edge b is the white edge line on the outside, edge a the white lane line (solid 341-354, dotted 354-385). The two lines were tracked every metre: they are one line east of station 383 +/-1.5 (opening, zero width); width 1.1 m at 379, 1.75 m at 375, 2.2 m at 371, 2.5 m at 367, 2.75 m at 363, 2.9 m at 359, 3.0 m at station 358 +/-1.5, 3.2 m from 355 to 351, 3.6 m at 345, flaring into the corner return. About 1 m of pavement lies outside the edge line (not modelled). painted line centres tracked on cross profiles of the 0.3 m orthoimage (averaged 3 m along the road), +/-0.15 m across the road. NO STOP BAR is painted in this lane (clear pavement, stations 334-348 checked): the stop station is taken from the through lane beside it (derived) and no bar is drawn (stopBarWidth 0); right-turning traffic next meets the bar before the track on Sweetwater Road."
+     }
+    },
+    {
+     "id": "us78e-wb",
+     "kind": "through",
+     "travel": -1,
+     "a": [
+      [
+       341.0,
+       3.0
+      ],
+      [
+       346.0,
+       3.2
+      ],
+      [
+       358.0,
+       3.28
+      ],
+      [
+       367.0,
+       3.35
+      ],
+      [
+       373.0,
+       3.29
+      ],
+      [
+       379.0,
+       3.25
+      ],
+      [
+       385.5,
+       3.1
+      ],
+      [
+       388.0,
+       2.95
+      ],
+      [
+       395.0,
+       2.95
+      ],
+      [
+       404.0,
+       2.75
+      ],
+      [
+       411.0,
+       2.2
+      ],
+      [
+       418.0,
+       1.2
+      ],
+      [
+       419.0,
+       1.1
+      ],
+      [
+       430.0,
+       1.15
+      ],
+      [
+       437.0,
+       1.1
+      ],
+      [
+       444.0,
+       1.3
+      ],
+      [
+       455.0,
+       1.5
+      ],
+      [
+       462.0,
+       1.71
+      ],
+      [
+       470.0,
+       1.86
+      ],
+      [
+       492.0,
+       2.24
+      ],
+      [
+       520.0,
+       2.3
+      ],
+      [
+       545.0,
+       2.02
+      ],
+      [
+       600.0,
+       1.85
+      ],
+      [
+       630.0,
+       2.1
+      ],
+      [
+       658.0,
+       2.06
+      ],
+      [
+       673.0,
+       1.67
+      ],
+      [
+       692.0,
+       1.37
+      ],
+      [
+       707.0,
+       0.86
+      ],
+      [
+       722.0,
+       0.43
+      ],
+      [
+       725.0,
+       0.4
+      ]
+     ],
+     "b": [
+      [
+       341.0,
+       6.55
+      ],
+      [
+       343.0,
+       6.62
+      ],
+      [
+       345.0,
+       6.72
+      ],
+      [
+       351.0,
+       6.79
+      ],
+      [
+       355.0,
+       6.84
+      ],
+      [
+       359.0,
+       7.05
+      ],
+      [
+       365.0,
+       7.01
+      ],
+      [
+       375.0,
+       6.89
+      ],
+      [
+       379.0,
+       6.89
+      ],
+      [
+       383.0,
+       7.3
+      ],
+      [
+       385.0,
+       7.09
+      ],
+      [
+       387.0,
+       6.98
+      ],
+      [
+       388.0,
+       6.92
+      ],
+      [
+       408.0,
+       6.2
+      ],
+      [
+       425.0,
+       5.3
+      ],
+      [
+       434.0,
+       4.98
+      ],
+      [
+       449.0,
+       5.07
+      ],
+      [
+       481.0,
+       5.65
+      ],
+      [
+       492.0,
+       5.73
+      ],
+      [
+       530.0,
+       5.72
+      ],
+      [
+       553.0,
+       5.43
+      ],
+      [
+       578.0,
+       5.31
+      ],
+      [
+       597.0,
+       5.33
+      ],
+      [
+       635.0,
+       5.67
+      ],
+      [
+       656.0,
+       5.55
+      ],
+      [
+       673.0,
+       5.22
+      ],
+      [
+       725.0,
+       5.2
+      ]
+     ],
+     "stop": 341.65,
+     "stopBarWidth": 0.6,
+     "markB": {
+      "color": "white",
+      "style": "solid"
+     },
+     "provenance": {
+      "basis": "measured",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Westbound through lane (one lane). Edge b: white edge line, from station 383 westward the lane line beside the right-turn lane; edge a: yellow centre line, from 419 westward the north line of the hatched median, from 385.5 the white line beside the left-turn bay. painted line centres tracked on cross profiles of the 0.3 m orthoimage (averaged 3 m along the road), +/-0.15 m across the road; stop bar 340.95-341.65 at half height (+/-0.3 m). East of station 530 fewer points, +/-0.3 m; east of 673 the edge line is under a tree and is extrapolated (estimated)."
+     }
+    },
+    {
+     "id": "us78e-wb-left",
+     "kind": "left",
+     "travel": -1,
+     "a": [
+      [
+       341.0,
+       -0.5
+      ],
+      [
+       346.0,
+       -0.4
+      ],
+      [
+       355.0,
+       -0.19
+      ],
+      [
+       366.0,
+       -0.08
+      ],
+      [
+       372.0,
+       0.14
+      ],
+      [
+       377.0,
+       0.3
+      ],
+      [
+       385.5,
+       3.1
+      ]
+     ],
+     "b": [
+      [
+       341,
+       3.0
+      ],
+      [
+       346,
+       3.2
+      ],
+      [
+       358,
+       3.28
+      ],
+      [
+       367,
+       3.35
+      ],
+      [
+       373,
+       3.29
+      ],
+      [
+       379,
+       3.25
+      ],
+      [
+       385.5,
+       3.1
+      ]
+     ],
+     "stop": 341.65,
+     "stopBarWidth": 0.6,
+     "markB": {
+      "color": "white",
+      "style": "solid"
+     },
+     "provenance": {
+      "basis": "measured",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Westbound left-turn bay. Opens (zero width) at station 385.5 +/-2 where the closing diagonal of the hatched median meets the line of the lane line (the yellow diagonal is seen from (377, 0.3) to (385, 2.9), the white dots end at 379); the diagonal leaves the yellow line at station 377 +/-2 (width 3.0-3.1 m there, 3.4 m from 367 to 355, 3.5 m at the bar). Lane line solid 341.7-367, dotted 368-379. The yellow paint is only resolved to about 0.6 m (image chroma), hence the +/-2 m. Left arrows at stations 349 and 365. Stop bar approach edge 341.65 (the bar reads 341.05-341.4 in this lane, partly crossed by a mast-arm shadow; taken as one bar with the through lane, +/-0.3 m)."
+     }
+    },
+    {
+     "id": "us78e-median",
+     "kind": "median",
+     "travel": 0,
+     "a": [
+      [
+       377.0,
+       0.3
+      ],
+      [
+       385.5,
+       3.1
+      ],
+      [
+       388.0,
+       2.95
+      ],
+      [
+       395.0,
+       2.95
+      ],
+      [
+       404.0,
+       2.75
+      ],
+      [
+       411.0,
+       2.2
+      ],
+      [
+       418.0,
+       1.2
+      ],
+      [
+       419.0,
+       1.1
+      ]
+     ],
+     "b": [
+      [
+       377,
+       0.3
+      ],
+      [
+       382,
+       0.35
+      ],
+      [
+       392,
+       0.42
+      ],
+      [
+       400,
+       0.64
+      ],
+      [
+       411,
+       0.73
+      ],
+      [
+       419,
+       1.1
+      ]
+     ],
+     "markA": {
+      "color": "yellow",
+      "style": "solid"
+     },
+     "provenance": {
+      "basis": "measured",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Yellow cross-hatched painted median east of the left-turn bay: closed on the west by the diagonal (377, 0.3)-(385.5, 3.1); the two yellow lines meet at station 419 +/-3, under a tree shadow (417-422). painted line centres tracked on cross profiles of the 0.3 m orthoimage (averaged 3 m along the road), +/-0.15 m across the road (+/-0.25 m on the hatch lines, crossed by the hatch bars)."
+     }
+    },
+    {
+     "id": "us78e-eb",
+     "kind": "through",
+     "travel": 1,
+     "a": [
+      [
+       341.0,
+       -0.5
+      ],
+      [
+       346.0,
+       -0.4
+      ],
+      [
+       355.0,
+       -0.19
+      ],
+      [
+       366.0,
+       -0.08
+      ],
+      [
+       372.0,
+       0.14
+      ],
+      [
+       377.0,
+       0.3
+      ],
+      [
+       382.0,
+       0.35
+      ],
+      [
+       392.0,
+       0.42
+      ],
+      [
+       400.0,
+       0.64
+      ],
+      [
+       411.0,
+       0.73
+      ],
+      [
+       419.0,
+       1.1
+      ],
+      [
+       430.0,
+       1.15
+      ],
+      [
+       437.0,
+       1.1
+      ],
+      [
+       444.0,
+       1.3
+      ],
+      [
+       455.0,
+       1.5
+      ],
+      [
+       462.0,
+       1.71
+      ],
+      [
+       470.0,
+       1.86
+      ],
+      [
+       492.0,
+       2.24
+      ],
+      [
+       520.0,
+       2.3
+      ],
+      [
+       545.0,
+       2.02
+      ],
+      [
+       600.0,
+       1.85
+      ],
+      [
+       630.0,
+       2.1
+      ],
+      [
+       658.0,
+       2.06
+      ],
+      [
+       673.0,
+       1.67
+      ],
+      [
+       692.0,
+       1.37
+      ],
+      [
+       707.0,
+       0.86
+      ],
+      [
+       722.0,
+       0.43
+      ],
+      [
+       725.0,
+       0.4
+      ]
+     ],
+     "b": [
+      [
+       341.0,
+       -3.5
+      ],
+      [
+       378.0,
+       -3.47
+      ],
+      [
+       395.0,
+       -3.34
+      ],
+      [
+       405.0,
+       -3.03
+      ],
+      [
+       414.0,
+       -2.8
+      ],
+      [
+       426.0,
+       -2.64
+      ],
+      [
+       440.0,
+       -2.46
+      ],
+      [
+       451.0,
+       -2.12
+      ],
+      [
+       462.0,
+       -1.94
+      ],
+      [
+       470.0,
+       -1.79
+      ],
+      [
+       478.0,
+       -1.65
+      ],
+      [
+       495.0,
+       -1.61
+      ],
+      [
+       508.0,
+       -1.47
+      ],
+      [
+       524.0,
+       -1.54
+      ],
+      [
+       544.0,
+       -1.7
+      ],
+      [
+       576.0,
+       -1.9
+      ],
+      [
+       608.0,
+       -1.81
+      ],
+      [
+       629.0,
+       -1.45
+      ],
+      [
+       657.0,
+       -1.48
+      ],
+      [
+       676.0,
+       -2.02
+      ],
+      [
+       696.0,
+       -2.42
+      ],
+      [
+       704.0,
+       -2.8
+      ],
+      [
+       718.0,
+       -3.09
+      ],
+      [
+       725.0,
+       -3.1
+      ]
+     ],
+     "markA": {
+      "color": "yellow",
+      "style": "double"
+     },
+     "markB": {
+      "color": "white",
+      "style": "solid"
+     },
+     "provenance": {
+      "basis": "measured",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Eastbound lane leaving the intersection (one lane). Edge a: the yellow line. Edge b: white line (solid 378-414, dotted 425-450 and 632-665 across driveways, solid elsewhere), painted line centres tracked on cross profiles of the 0.3 m orthoimage (averaged 3 m along the road), +/-0.15 m across the road. Stations 341-378: no line can be seen on the right (open apron in front of the corner building, a vehicle at 349-353): edge held at -3.5, estimated. East of 530 fewer points, +/-0.3 m."
+     }
+    },
+    {
+     "id": "us78e-shoulder-south",
+     "kind": "shoulder",
+     "travel": 0,
+     "a": [
+      [
+       451.0,
+       -2.12
+      ],
+      [
+       462.0,
+       -1.94
+      ],
+      [
+       470.0,
+       -1.79
+      ],
+      [
+       478.0,
+       -1.65
+      ],
+      [
+       495.0,
+       -1.61
+      ],
+      [
+       508.0,
+       -1.47
+      ],
+      [
+       524.0,
+       -1.54
+      ],
+      [
+       544.0,
+       -1.7
+      ],
+      [
+       576.0,
+       -1.9
+      ],
+      [
+       608.0,
+       -1.81
+      ],
+      [
+       629.0,
+       -1.45
+      ],
+      [
+       657.0,
+       -1.48
+      ],
+      [
+       676.0,
+       -2.02
+      ],
+      [
+       696.0,
+       -2.42
+      ],
+      [
+       704.0,
+       -2.8
+      ],
+      [
+       718.0,
+       -3.09
+      ],
+      [
+       725.0,
+       -3.1
+      ]
+     ],
+     "b": [
+      [
+       451,
+       -4.9
+      ],
+      [
+       470,
+       -5.0
+      ],
+      [
+       530,
+       -5.8
+      ],
+      [
+       680,
+       -5.9
+      ],
+      [
+       725,
+       -5.9
+      ]
+     ],
+     "provenance": {
+      "basis": "estimated",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Paved strip 3-4 m wide south of the eastbound edge line, from the first church driveway (station 451) to the edge of the extent, crossed by the driveways at 440-452, 500-540 and 632-665 (not modelled). No arrows are visible on it: entered as a shoulder; whether it is signed or used as a right-turn/auxiliary lane is UNRESOLVED from the image. Outer edge (grass) read to +/-0.7 m at four stations."
+     }
+    }
+   ]
+  },
+  {
+   "id": "sweetwater-south",
+   "alignment": "sweetwater",
+   "lanes": [
+    {
+     "id": "sww-s-sb",
+     "kind": "through",
+     "travel": -1,
+     "a": [
+      [
+       0.0,
+       -0.12
+      ],
+      [
+       36.0,
+       -0.17
+      ],
+      [
+       64.0,
+       -0.28
+      ],
+      [
+       94.0,
+       -0.27
+      ],
+      [
+       150.0,
+       -0.16
+      ],
+      [
+       173.0,
+       0.02
+      ],
+      [
+       237.0,
+       0.03
+      ],
+      [
+       306.2,
+       0.05
+      ]
+     ],
+     "b": [
+      [
+       0,
+       3.14
+      ],
+      [
+       16,
+       3.04
+      ],
+      [
+       58,
+       3.05
+      ],
+      [
+       87,
+       2.95
+      ],
+      [
+       145,
+       3.03
+      ],
+      [
+       176,
+       3.1
+      ],
+      [
+       186,
+       3.3
+      ],
+      [
+       239,
+       3.25
+      ],
+      [
+       277,
+       3.36
+      ],
+      [
+       285,
+       3.47
+      ],
+      [
+       290,
+       3.6
+      ],
+      [
+       294,
+       3.71
+      ],
+      [
+       298,
+       3.86
+      ],
+      [
+       306.2,
+       4.2
+      ]
+     ],
+     "markA": {
+      "color": "yellow",
+      "style": "double"
+     },
+     "markB": {
+      "color": "white",
+      "style": "solid"
+     },
+     "provenance": {
+      "basis": "measured",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Southbound lane leaving the intersection (one lane), 3.2-3.3 m between the yellow centre line and the white edge line. painted line centres tracked on cross profiles of the 0.3 m orthoimage (averaged 3 m along the road), +/-0.15 m across the road. South of station 150 fewer points; from 298 the edge line curves into the south-west corner (estimated to 306.2)."
+     }
+    },
+    {
+     "id": "sww-s-nb-left",
+     "kind": "left",
+     "travel": 1,
+     "a": [
+      [
+       237.0,
+       0.03
+      ],
+      [
+       306.2,
+       0.05
+      ]
+     ],
+     "b": [
+      [
+       237,
+       0.03
+      ],
+      [
+       242,
+       -0.55
+      ],
+      [
+       250,
+       -1.4
+      ],
+      [
+       254,
+       -1.87
+      ],
+      [
+       258,
+       -2.2
+      ],
+      [
+       262,
+       -2.4
+      ],
+      [
+       266,
+       -2.71
+      ],
+      [
+       270,
+       -3.0
+      ],
+      [
+       274,
+       -3.16
+      ],
+      [
+       286,
+       -3.28
+      ],
+      [
+       298,
+       -3.33
+      ],
+      [
+       306.2,
+       -3.4
+      ]
+     ],
+     "stop": 302.85,
+     "stopBarWidth": 0.7,
+     "markB": {
+      "color": "white",
+      "style": "solid"
+     },
+     "provenance": {
+      "basis": "measured",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Northbound left-turn lane. Opens (zero width) at station 237 +/-2 where a dotted white line leaves the yellow centre line (first dot seen at 240, the line extrapolated back along its slope of 0.11 m/m); the taper line is dotted to about 268 and solid from 273.7; 3.0 m wide from station 270 +/-2; 3.3-3.4 m at the bar. painted line centres tracked on cross profiles of the 0.3 m orthoimage (averaged 3 m along the road), +/-0.15 m across the road. Stop bar approach edge 302.85 (bar 302.85-303.65 at half height, +/-0.3 m). Left arrows at stations 274 and 293."
+     }
+    },
+    {
+     "id": "sww-s-nb",
+     "kind": "shared",
+     "travel": 1,
+     "a": [
+      [
+       0.0,
+       -0.12
+      ],
+      [
+       36.0,
+       -0.17
+      ],
+      [
+       64.0,
+       -0.28
+      ],
+      [
+       94.0,
+       -0.27
+      ],
+      [
+       150.0,
+       -0.16
+      ],
+      [
+       173.0,
+       0.02
+      ],
+      [
+       237.0,
+       0.03
+      ],
+      [
+       242.0,
+       -0.55
+      ],
+      [
+       250.0,
+       -1.4
+      ],
+      [
+       254.0,
+       -1.87
+      ],
+      [
+       258.0,
+       -2.2
+      ],
+      [
+       262.0,
+       -2.4
+      ],
+      [
+       266.0,
+       -2.71
+      ],
+      [
+       270.0,
+       -3.0
+      ],
+      [
+       274.0,
+       -3.16
+      ],
+      [
+       286.0,
+       -3.28
+      ],
+      [
+       298.0,
+       -3.33
+      ],
+      [
+       306.2,
+       -3.4
+      ]
+     ],
+     "b": [
+      [
+       0,
+       -3.4
+      ],
+      [
+       33,
+       -3.28
+      ],
+      [
+       90,
+       -3.45
+      ],
+      [
+       150,
+       -3.26
+      ],
+      [
+       182,
+       -3.15
+      ],
+      [
+       208,
+       -3.21
+      ],
+      [
+       224,
+       -3.39
+      ],
+      [
+       227,
+       -3.69
+      ],
+      [
+       247,
+       -4.45
+      ],
+      [
+       250,
+       -4.65
+      ],
+      [
+       258,
+       -5.42
+      ],
+      [
+       263,
+       -5.87
+      ],
+      [
+       269,
+       -6.23
+      ],
+      [
+       279,
+       -6.52
+      ],
+      [
+       290,
+       -6.61
+      ],
+      [
+       306.2,
+       -6.72
+      ]
+     ],
+     "stop": 305.3,
+     "stopBarWidth": 0.85,
+     "markB": {
+      "color": "white",
+      "style": "solid"
+     },
+     "provenance": {
+      "basis": "measured",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Northbound lane: the single approach lane, which shifts east as the left-turn lane opens and serves through and right turns at the bar (a through/right arrow at station 281; an RXR symbol at 262.5-268.7 between transverse bars at 257.5-258.25 and 272.8-273.55). The east edge line moves out from -3.3 at station 224 to -6.5 at 279. painted line centres tracked on cross profiles of the 0.3 m orthoimage (averaged 3 m along the road), +/-0.15 m across the road. Stop bar approach edge 305.3 (bar 305.3-306.15, +/-0.3 m): 2.45 m beyond the left-turn lane bar (staggered)."
+     }
+    }
+   ]
+  },
+  {
+   "id": "sweetwater-crossing",
+   "alignment": "sweetwater",
+   "lanes": [
+    {
+     "id": "sww-x-sb-us78",
+     "kind": "shared",
+     "travel": -1,
+     "a": [
+      [
+       333.65,
+       0.25
+      ],
+      [
+       338.0,
+       0.3
+      ],
+      [
+       349.0,
+       0.17
+      ]
+     ],
+     "b": [
+      [
+       333.65,
+       7.2
+      ],
+      [
+       336,
+       6.9
+      ],
+      [
+       339,
+       6.5
+      ],
+      [
+       342,
+       6.0
+      ],
+      [
+       345,
+       5.0
+      ],
+      [
+       347.5,
+       3.47
+      ],
+      [
+       349.0,
+       3.37
+      ]
+     ],
+     "stop": 334.6,
+     "stopBarWidth": 0.85,
+     "provenance": {
+      "basis": "estimated",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "The ONE southbound approach lane from the bar at the track, over the crossing, to the US 78 stop bar (all movements; no arrows, no lane line). It is entered with its actual pavement: 3.2 to 3.3 m wide at the track bar, widening south of the track on the west to a white kerb line (6.0 m from the centre at stations 342 to 346, 6.6 at 338 to 340, 7.2 at the bar), where the single stop bar is 6.9 m long (approach edge 334.6 +/-0.3 m, slightly skewed). `markedEdge` is the continuation of the solid white box line north of the track (3.4 m from the centre): it is not painted south of the track and marks where a single file of vehicles would keep to. The flare is pavement, not a lane: nothing in the image establishes a second lane or a right-turn pocket. Whether drivers stand two abreast in it is behaviour, to be modelled as an option and measured, not geometry. The widening across the crossing surface (339 to 347.5) is interpolated, not observed."
+     },
+     "markedEdge": [
+      [
+       333.65,
+       3.4
+      ],
+      [
+       342.0,
+       3.4
+      ],
+      [
+       347.0,
+       3.51
+      ],
+      [
+       349.0,
+       3.37
+      ]
+     ]
+    },
+    {
+     "id": "sww-x-sb-box",
+     "kind": "through",
+     "travel": -1,
+     "a": [
+      [
+       349.0,
+       0.17
+      ],
+      [
+       355.0,
+       -0.11
+      ],
+      [
+       368.0,
+       -0.15
+      ],
+      [
+       374.7,
+       -0.17
+      ]
+     ],
+     "b": [
+      [
+       349.0,
+       3.37
+      ],
+      [
+       350.0,
+       3.3
+      ],
+      [
+       355.0,
+       3.0
+      ],
+      [
+       359.0,
+       2.9
+      ],
+      [
+       372.0,
+       2.88
+      ],
+      [
+       374.7,
+       2.87
+      ]
+     ],
+     "stop": 349.75,
+     "stopBarWidth": 0.75,
+     "markA": {
+      "color": "yellow",
+      "style": "double"
+     },
+     "markB": {
+      "color": "white",
+      "style": "solid"
+     },
+     "provenance": {
+      "basis": "measured",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Southbound inner lane between the bar north of Temple Street (374.7) and the bar at the track: a 2.9-3.1 m lane boxed by a solid white line on its west side and the yellow line on its east, with a transverse white bar at each end. This lane ends at the bar at the track: approach edge 349.75 (bar 349.0-349.75, +/-0.3 m), 6.8 m north of the track centreline. A truck stands in the box at 350-357."
+     }
+    },
+    {
+     "id": "sww-x-shoulder-west",
+     "kind": "shoulder",
+     "travel": 0,
+     "a": [
+      [
+       347.5,
+       3.47
+      ],
+      [
+       350.0,
+       3.3
+      ],
+      [
+       355.0,
+       3.0
+      ],
+      [
+       359.0,
+       2.9
+      ],
+      [
+       372.0,
+       2.88
+      ],
+      [
+       374.7,
+       2.87
+      ],
+      [
+       376.0,
+       2.88
+      ]
+     ],
+     "b": [
+      [
+       347.5,
+       5.0
+      ],
+      [
+       350,
+       4.8
+      ],
+      [
+       376,
+       4.8
+      ]
+     ],
+     "provenance": {
+      "basis": "estimated",
+      "sources": [
+       "usda-naip",
+       "usgs-lidar-ga-central-2018"
+      ],
+      "note": "Paved strip about 2 m wide west of the solid white line of the boxed southbound lane, from the crossing to station 376: too narrow for a lane. Its west edge (pavement against gravel) is read to +/-0.5 m on the orthoimage and agrees with the 2020 lidar intensity image (pavement edge 4.8-5.0 m from the centre)."
+     }
+    },
+    {
+     "id": "sww-x-nb-bar",
+     "kind": "through",
+     "travel": 1,
+     "a": [
+      [
+       333.65,
+       0.25
+      ],
+      [
+       336.1,
+       0.28
+      ]
+     ],
+     "b": [
+      [
+       333.65,
+       -5.3
+      ],
+      [
+       336.1,
+       -5.3
+      ]
+     ],
+     "stop": 335.15,
+     "stopBarWidth": 0.9,
+     "provenance": {
+      "basis": "measured",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Northbound throat between the intersection and the transverse bar before the track: one unmarked lane, which also receives the US 78 turns. The white bar (335.15-336.05 at half height, +/-0.3 m) spans offsets -5.3 to +0.2 (5.5 m): read as the stop line before the track, 7.8 m south of the track centreline. The lane is drawn as wide as the bar (5.55 m, flagged: no lane lines are painted here); the white kerb line of the north-east return lies 0.3 to 1.4 m beyond the east end of the bar and that wedge is part of the junction outline."
+     }
+    },
+    {
+     "id": "sww-x-nb",
+     "kind": "through",
+     "travel": 1,
+     "a": [
+      [
+       336.1,
+       0.28
+      ],
+      [
+       338.0,
+       0.3
+      ],
+      [
+       349.0,
+       0.17
+      ]
+     ],
+     "b": [
+      [
+       336.1,
+       -5.3
+      ],
+      [
+       336.5,
+       -5.6
+      ],
+      [
+       338.5,
+       -4.9
+      ],
+      [
+       341.4,
+       -4.9
+      ],
+      [
+       344.5,
+       -5.4
+      ],
+      [
+       346.5,
+       -5.9
+      ],
+      [
+       349.0,
+       -7.2
+      ]
+     ],
+     "provenance": {
+      "basis": "estimated",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Northbound lane over the crossing, from the bar before the track to the north edge of the crossing surface (5.3-7.4 m wide, unmarked). The centre is interpolated between the bar end and the yellow line north of the track; the east edge is the kerb line read at a few points (+/-0.5 m) and is not visible on the crossing surface itself (stations 339-347.5)."
+     }
+    }
+   ]
+  },
+  {
+   "id": "sweetwater-north",
+   "alignment": "sweetwater",
+   "lanes": [
+    {
+     "id": "sww-n-sb",
+     "kind": "through",
+     "travel": -1,
+     "a": [
+      [
+       374.7,
+       -0.17
+      ],
+      [
+       382.0,
+       -0.25
+      ],
+      [
+       413.0,
+       -0.25
+      ]
+     ],
+     "b": [
+      [
+       374.7,
+       2.87
+      ],
+      [
+       384.0,
+       2.93
+      ],
+      [
+       402.0,
+       2.92
+      ],
+      [
+       413.0,
+       2.93
+      ]
+     ],
+     "stop": 374.7,
+     "stopBarWidth": 0.85,
+     "markA": {
+      "color": "yellow",
+      "style": "double"
+     },
+     "provenance": {
+      "basis": "estimated",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Southbound lane, last 38 m before the transverse white bar north of Temple Street: approach edge 374.7 (bar 373.85-374.7 at half height, +/-0.3 m; it spans this lane only), RXR symbol at 379-384. The yellow centre line is measured (painted line centres tracked on cross profiles of the 0.3 m orthoimage (averaged 3 m along the road), +/-0.15 m across the road); NO line is painted on the west side between stations 376 and 413 (the solid lane line of the outer lane ends at 413 and the box line starts at the bar): the west edge here is the straight join of the two, and stations 376-404 are in tree shadow."
+     }
+    },
+    {
+     "id": "sww-n-sb-north",
+     "kind": "through",
+     "travel": -1,
+     "a": [
+      [
+       413.0,
+       -0.25
+      ],
+      [
+       460.0,
+       -0.25
+      ],
+      [
+       480.0,
+       -0.23
+      ],
+      [
+       505.0,
+       -0.18
+      ],
+      [
+       545.0,
+       -0.26
+      ],
+      [
+       600.0,
+       -0.25
+      ],
+      [
+       650.0,
+       -0.25
+      ],
+      [
+       687.0,
+       -0.3
+      ]
+     ],
+     "b": [
+      [
+       413.0,
+       2.93
+      ],
+      [
+       418.0,
+       2.94
+      ],
+      [
+       460.0,
+       2.99
+      ],
+      [
+       480.0,
+       3.09
+      ],
+      [
+       488.0,
+       2.99
+      ],
+      [
+       516.0,
+       3.0
+      ],
+      [
+       530.0,
+       2.9
+      ],
+      [
+       600.0,
+       2.9
+      ],
+      [
+       640.0,
+       2.75
+      ],
+      [
+       666.0,
+       2.8
+      ],
+      [
+       687.0,
+       3.1
+      ]
+     ],
+     "markA": {
+      "color": "yellow",
+      "style": "double"
+     },
+     "markB": {
+      "color": "white",
+      "style": "solid"
+     },
+     "provenance": {
+      "basis": "measured",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Southbound lane north of station 413 (continues as sww-n-sb). North of the side street (station 460-478) it is the only southbound lane (3.2 m, yellow centre line to white edge line); from 459 to 413 a solid white lane line separates it from the outer lane (3.2 m). painted line centres tracked on cross profiles of the 0.3 m orthoimage (averaged 3 m along the road), +/-0.15 m across the road to station 520; north of 540 the road is under tree canopy and the lines are read in gaps only (+/-0.4 m, estimated north of 600)."
+     }
+    },
+    {
+     "id": "sww-n-sb-right",
+     "kind": "right",
+     "travel": -1,
+     "a": [
+      [
+       376.0,
+       2.88
+      ],
+      [
+       384.0,
+       2.93
+      ],
+      [
+       402.0,
+       2.92
+      ],
+      [
+       418.0,
+       2.94
+      ],
+      [
+       460.0,
+       2.99
+      ]
+     ],
+     "b": [
+      [
+       376,
+       4.8
+      ],
+      [
+       400,
+       7.2
+      ],
+      [
+       407,
+       7.2
+      ],
+      [
+       458,
+       7.15
+      ],
+      [
+       460,
+       7.1
+      ]
+     ],
+     "provenance": {
+      "basis": "estimated",
+      "sources": [
+       "usda-naip",
+       "usgs-lidar-ga-central-2018",
+       "openstreetmap"
+      ],
+      "note": "Southbound right-turn lane into a PRIVATE DRIVEWAY, not into a public road and not on to US 78. It starts at the south return of Ben Hill Road (the public side street on the west, station 460-478), full width from its start: 4.2 m between the solid white lane line, painted from station 459 to 413 only, and a faint joint 7.2 m from the centre (pale pavement continues about 0.9 m further; no edge line; +/-0.5 m). Two arrows at stations 422 and 451 (offset +4.6) hook to the west, the right of southbound traffic (re-read on a 12 px/m crop: right-turn arrows, not merge arrows; shape resolved to about 0.5 m). What it serves: in the 2025 image the west side south of station 404 is under a tree crown (a car stands at station 399, offset 5), but the leaf-off 2020 lidar intensity shows asphalt leaving Sweetwater Road between about stations 391 and 410 around a small oval island, into the parking lot of the building at about (-70, 60); OpenStreetMap maps that as an unnamed service way (916347669) joining Sweetwater Road at (-25, 62), and tags the Sweetwater segment from Ben Hill Road to that point lanes=3 with a right-turn lane. South of the driveway only the 2 m paved strip sww-x-shoulder-west remains: there is no lane to US 78. The edges south of station 400 (a straight narrowing to 4.8 m at 376) are kept from version 1.0 and are not observed: the true edge there is the driveway mouth (surface driveway-west-lot)."
+     },
+     "serves": {
+      "what": "private parking-lot driveway on the west side of Sweetwater Road (not a public street)",
+      "mouthStations": [
+       391,
+       410
+      ],
+      "mouthXY": [
+       [
+        -27.63,
+        41.29
+       ],
+       [
+        -34.42,
+        59.07
+       ]
+      ],
+      "osmWay": 916347669,
+      "surface": "driveway-west-lot"
+     }
+    },
+    {
+     "id": "sww-n-nb",
+     "kind": "through",
+     "travel": 1,
+     "a": [
+      [
+       374.7,
+       -0.17
+      ],
+      [
+       382.0,
+       -0.25
+      ],
+      [
+       460.0,
+       -0.25
+      ],
+      [
+       480.0,
+       -0.23
+      ],
+      [
+       505.0,
+       -0.18
+      ],
+      [
+       545.0,
+       -0.26
+      ],
+      [
+       600.0,
+       -0.25
+      ],
+      [
+       650.0,
+       -0.25
+      ],
+      [
+       687.0,
+       -0.3
+      ]
+     ],
+     "b": [
+      [
+       374.7,
+       -3.75
+      ],
+      [
+       376,
+       -3.62
+      ],
+      [
+       381,
+       -3.54
+      ],
+      [
+       447,
+       -3.64
+      ],
+      [
+       479,
+       -3.56
+      ],
+      [
+       520,
+       -3.55
+      ],
+      [
+       567,
+       -3.55
+      ],
+      [
+       609,
+       -3.44
+      ],
+      [
+       640,
+       -3.54
+      ],
+      [
+       687,
+       -3.45
+      ]
+     ],
+     "markB": {
+      "color": "white",
+      "style": "solid"
+     },
+     "provenance": {
+      "basis": "measured",
+      "sources": [
+       "usda-naip"
+      ],
+      "note": "Northbound lane north of Temple Street (one lane, 3.3-3.4 m). painted line centres tracked on cross profiles of the 0.3 m orthoimage (averaged 3 m along the road), +/-0.15 m across the road to station 520; north of 540 under tree canopy (+/-0.4 m, estimated north of 600)."
+     }
+    }
+   ]
+  },
+  {
+   "id": "temple",
+   "alignment": "temple",
+   "lanes": [
+    {
+     "id": "temple-wb",
+     "kind": "shared",
+     "travel": -1,
+     "a": [
+      [
+       11.45,
+       -0.2
+      ],
+      [
+       13,
+       -0.1
+      ],
+      [
+       30,
+       0.0
+      ],
+      [
+       224,
+       0.0
+      ],
+      [
+       350,
+       0.05
+      ],
+      [
+       448,
+       0.1
+      ]
+     ],
+     "b": [
+      [
+       11.45,
+       3.2
+      ],
+      [
+       12,
+       3.19
+      ],
+      [
+       20,
+       2.97
+      ],
+      [
+       30,
+       3.05
+      ],
+      [
+       56,
+       3.17
+      ],
+      [
+       69,
+       3.03
+      ],
+      [
+       81,
+       3.1
+      ],
+      [
+       100,
+       2.91
+      ],
+      [
+       160,
+       2.91
+      ],
+      [
+       202,
+       2.95
+      ],
+      [
+       244,
+       2.88
+      ],
+      [
+       306,
+       2.85
+      ],
+      [
+       344,
+       2.9
+      ],
+      [
+       448,
+       3.0
+      ]
+     ],
+     "stop": 12.15,
+     "stopBarWidth": 0.7,
+     "markA": {
+      "color": "yellow",
+      "style": "double"
+     },
+     "markB": {
+      "color": "white",
+      "style": "solid"
+     },
+     "provenance": {
+      "basis": "measured",
+      "sources": [
+       "usda-naip",
+       "usgs-lidar-ga-central-2018"
+      ],
+      "note": "Temple Street lane toward Sweetwater Road (one lane, 3.0-3.2 m between the yellow centre line and the white north edge line), ending at a white stop bar square to the street: approach edge 12.15 (bar 11.45-12.15 at half height, +/-0.3 m; 3.75 m long). No arrows: left and right turns share the lane. painted line centres tracked on cross profiles of the 0.3 m orthoimage (averaged 3 m along the road), +/-0.15 m across the road to station 82 and in the gaps between tree shadows to 350; stations 350-448 are under canopy and follow the pavement seen in the 2020 lidar intensity (estimated, +/-1.5 m)."
+     }
+    },
+    {
+     "id": "temple-eb",
+     "kind": "through",
+     "travel": 1,
+     "a": [
+      [
+       11.45,
+       -0.2
+      ],
+      [
+       13,
+       -0.1
+      ],
+      [
+       30,
+       0.0
+      ],
+      [
+       224,
+       0.0
+      ],
+      [
+       350,
+       0.05
+      ],
+      [
+       448,
+       0.1
+      ]
+     ],
+     "b": [
+      [
+       11.45,
+       -8.3
+      ],
+      [
+       12.7,
+       -7.56
+      ],
+      [
+       14.4,
+       -6.44
+      ],
+      [
+       18,
+       -4.85
+      ],
+      [
+       21,
+       -4.15
+      ],
+      [
+       26,
+       -3.5
+      ],
+      [
+       33,
+       -3.35
+      ],
+      [
+       41,
+       -3.4
+      ],
+      [
+       55,
+       -3.14
+      ],
+      [
+       68,
+       -3.26
+      ],
+      [
+       98,
+       -3.32
+      ],
+      [
+       144,
+       -3.3
+      ],
+      [
+       448,
+       -3.3
+      ]
+     ],
+     "markB": {
+      "color": "white",
+      "style": "solid"
+     },
+     "provenance": {
+      "basis": "measured",
+      "sources": [
+       "usda-naip",
+       "usgs-lidar-ga-central-2018"
+      ],
+      "note": "Temple Street lane away from Sweetwater Road (one lane, 3.2-3.3 m). At its mouth the south edge line swings out along the large-radius return from the crossing (-8.3 at station 11.45, -3.5 at 26). painted line centres tracked on cross profiles of the 0.3 m orthoimage (averaged 3 m along the road), +/-0.15 m across the road to station 68 and 82-144; beyond 144 the south edge is in tree shadow and is held at -3.3 (estimated); stations 350-448 under canopy (estimated, +/-1.5 m)."
+     }
+    }
+   ]
+  }
+ ],
+ "junctions": [
+  {
+   "id": "us78-sweetwater",
+   "ring": [
+    [
+     -4.19,
+     -33.07
+    ],
+    [
+     -4.92,
+     -30.9
+    ],
+    [
+     -5.65,
+     -28.73
+    ],
+    [
+     -6.39,
+     -26.56
+    ],
+    [
+     -7.12,
+     -24.39
+    ],
+    [
+     -7.85,
+     -22.23
+    ],
+    [
+     -8.58,
+     -20.06
+    ],
+    [
+     -16.61,
+     -22.74
+    ],
+    [
+     -12.6,
+     -20.8
+    ],
+    [
+     -11.1,
+     -19.7
+    ],
+    [
+     -8.8,
+     -17.4
+    ],
+    [
+     -7.6,
+     -15.6
+    ],
+    [
+     -6.9,
+     -14.3
+    ],
+    [
+     -6.1,
+     -12.9
+    ],
+    [
+     -5.57,
+     -11.95
+    ],
+    [
+     -3.66,
+     -11.13
+    ],
+    [
+     -1.74,
+     -10.31
+    ],
+    [
+     0.17,
+     -9.49
+    ],
+    [
+     2.09,
+     -8.67
+    ],
+    [
+     4.0,
+     -7.85
+    ],
+    [
+     5.92,
+     -7.03
+    ],
+    [
+     4.95,
+     -4.78
+    ],
+    [
+     5.85,
+     -5.65
+    ],
+    [
+     7.4,
+     -6.2
+    ],
+    [
+     8.9,
+     -6.65
+    ],
+    [
+     10.0,
+     -6.9
+    ],
+    [
+     10.85,
+     -6.95
+    ],
+    [
+     12.11,
+     -7.31
+    ],
+    [
+     12.93,
+     -9.53
+    ],
+    [
+     13.75,
+     -11.75
+    ],
+    [
+     14.58,
+     -13.97
+    ],
+    [
+     15.4,
+     -16.19
+    ],
+    [
+     16.22,
+     -18.41
+    ],
+    [
+     17.05,
+     -20.63
+    ],
+    [
+     17.6,
+     -22.5
+    ],
+    [
+     18.0,
+     -25.0
+    ],
+    [
+     18.2,
+     -28.0
+    ],
+    [
+     18.3,
+     -30.0
+    ],
+    [
+     18.16,
+     -31.7
+    ],
+    [
+     16.15,
+     -32.54
+    ],
+    [
+     14.13,
+     -33.39
+    ],
+    [
+     12.12,
+     -34.24
+    ],
+    [
+     10.11,
+     -35.08
+    ],
+    [
+     8.09,
+     -35.93
+    ],
+    [
+     6.6,
+     -34.9
+    ],
+    [
+     4.8,
+     -33.7
+    ],
+    [
+     2.5,
+     -32.8
+    ],
+    [
+     0.1,
+     -32.4
+    ],
+    [
+     -2.2,
+     -32.6
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Paved area of the signalised intersection. Its four straight sides are the far edges of the stop bars (US 78 stations 317.0 and 341.0, Sweetwater stations 306.2 and 333.65), measured to +/-0.3 m. North-west and north-east returns follow white kerb lines read off a 26 px/m crop at 6 and 4 points (+/-0.5 m). The south-west return is a faint arc in front of the plaza building (+/-1 m) and the south-east return is NOT resolved: the corner is an open apron in front of the corner building, partly under its lean and a mast-arm shadow; the ring there joins the two lane edges with a nominal curve."
+   }
+  },
+  {
+   "id": "sweetwater-temple",
+   "ring": [
+    [
+     -5.21,
+     4.9
+    ],
+    [
+     -7.32,
+     10.52
+    ],
+    [
+     -9.99,
+     17.0
+    ],
+    [
+     -12.2,
+     22.57
+    ],
+    [
+     -14.62,
+     28.82
+    ],
+    [
+     -11.29,
+     30.11
+    ],
+    [
+     -10.3,
+     29.2
+    ],
+    [
+     -9.5,
+     28.5
+    ],
+    [
+     -8.0,
+     27.0
+    ],
+    [
+     -6.0,
+     25.9
+    ],
+    [
+     -4.0,
+     25.4
+    ],
+    [
+     -2.13,
+     24.63
+    ],
+    [
+     -0.53,
+     21.62
+    ],
+    [
+     3.27,
+     14.47
+    ],
+    [
+     3.0,
+     14.0
+    ],
+    [
+     2.5,
+     12.5
+    ],
+    [
+     2.2,
+     11.0
+    ],
+    [
+     1.8,
+     9.5
+    ],
+    [
+     1.6,
+     8.0
+    ],
+    [
+     1.56,
+     7.82
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Paved area where Temple Street meets Sweetwater Road, immediately north of the crossing surface (EXISTING layout: Temple Street is stop-controlled, Sweetwater Road is not). West side: the yellow line beside the boxed southbound lane (the southbound lanes are lanes of leg sweetwater-crossing, not part of this ring). North return (6 points) and the large south return from the crossing into Temple Street (6 points, radius about 25 m) follow white edge lines read off a 36 px/m crop, +/-0.4 m. The mouth is closed at the far edge of the Temple Street stop bar (station 11.45)."
+   }
+  }
+ ],
+ "surfaces": [
+  {
+   "id": "crossing-surface",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -6.84,
+     -6.72
+    ],
+    [
+     -8.68,
+     1.76
+    ],
+    [
+     1.5,
+     6.19
+    ],
+    [
+     3.7,
+     -2.12
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip",
+     "usgs-lidar-ga-central-2018"
+    ],
+    "note": "Dark crossing surface across the track, Sweetwater stations 339.0-347.5 (8.5 m along the road, +/-0.5 m), about 12 m wide; its material (rubber, asphalt or concrete panels) cannot be told from the image. The track centreline of data/site/railroad.json (lidar) crosses the alignment at station 342.94, inside the surface (its middle is 343.25)."
+   }
+  },
+  {
+   "id": "us78-north-margin-west",
+   "kind": "shoulder",
+   "ring": [
+    [
+     -38.86,
+     -29.86
+    ],
+    [
+     -37.9,
+     -29.56
+    ],
+    [
+     -35.99,
+     -28.97
+    ],
+    [
+     -35.08,
+     -28.69
+    ],
+    [
+     -34.13,
+     -28.39
+    ],
+    [
+     -32.22,
+     -27.79
+    ],
+    [
+     -30.33,
+     -27.19
+    ],
+    [
+     -28.42,
+     -26.59
+    ],
+    [
+     -26.51,
+     -25.98
+    ],
+    [
+     -24.64,
+     -25.38
+    ],
+    [
+     -22.74,
+     -24.76
+    ],
+    [
+     -20.86,
+     -24.15
+    ],
+    [
+     -18.96,
+     -23.53
+    ],
+    [
+     -17.05,
+     -22.91
+    ],
+    [
+     -16.61,
+     -22.76
+    ],
+    [
+     -12.6,
+     -20.8
+    ],
+    [
+     -11.1,
+     -19.7
+    ],
+    [
+     -8.8,
+     -17.4
+    ],
+    [
+     -7.6,
+     -15.6
+    ],
+    [
+     -6.9,
+     -14.3
+    ],
+    [
+     -6.1,
+     -12.9
+    ],
+    [
+     -5.57,
+     -11.95
+    ],
+    [
+     -6.22,
+     -9.67
+    ],
+    [
+     -6.31,
+     -9.71
+    ],
+    [
+     -6.59,
+     -11.35
+    ],
+    [
+     -6.61,
+     -12.82
+    ],
+    [
+     -9.89,
+     -16.17
+    ],
+    [
+     -11.61,
+     -17.33
+    ],
+    [
+     -13.47,
+     -18.07
+    ],
+    [
+     -15.2,
+     -19.06
+    ],
+    [
+     -17.07,
+     -19.78
+    ],
+    [
+     -18.78,
+     -20.82
+    ],
+    [
+     -20.41,
+     -22.3
+    ],
+    [
+     -24.19,
+     -23.52
+    ],
+    [
+     -27.91,
+     -24.87
+    ],
+    [
+     -29.78,
+     -25.61
+    ],
+    [
+     -31.62,
+     -26.35
+    ],
+    [
+     -33.48,
+     -27.09
+    ],
+    [
+     -39.16,
+     -28.88
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Paved margin outside the painted north edge line of US 78 west of Sweetwater Road and outside the white line of the north-west return, out to the EDGE OF PAVEMENT. The outer edge is where the grey surface gives way to vegetation, found on cross profiles every 2 m (stations 285-317: 1.0 m beyond the edge-line centre at 285-291, 1.5-1.7 m at 297-305, widening round the return to 4.1 m at 317), +/-0.3 m. Asphalt and bare gravel are both grey in the image and cannot be told apart: where the margin is wider than about 1 m (the return) part of it may be gravel."
+   }
+  },
+  {
+   "id": "us78-north-margin-east",
+   "kind": "shoulder",
+   "ring": [
+    [
+     12.11,
+     -7.31
+    ],
+    [
+     13.08,
+     -7.07
+    ],
+    [
+     13.99,
+     -6.86
+    ],
+    [
+     14.95,
+     -6.57
+    ],
+    [
+     15.91,
+     -6.29
+    ],
+    [
+     16.87,
+     -5.99
+    ],
+    [
+     18.71,
+     -5.42
+    ],
+    [
+     20.62,
+     -4.81
+    ],
+    [
+     21.57,
+     -4.5
+    ],
+    [
+     22.5,
+     -4.12
+    ],
+    [
+     24.27,
+     -3.38
+    ],
+    [
+     25.19,
+     -2.99
+    ],
+    [
+     26.13,
+     -2.64
+    ],
+    [
+     27.95,
+     -1.95
+    ],
+    [
+     28.88,
+     -1.59
+    ],
+    [
+     29.83,
+     -1.27
+    ],
+    [
+     31.72,
+     -0.62
+    ],
+    [
+     32.57,
+     -0.33
+    ],
+    [
+     33.52,
+     -0.01
+    ],
+    [
+     35.42,
+     0.63
+    ],
+    [
+     36.37,
+     0.95
+    ],
+    [
+     37.27,
+     1.22
+    ],
+    [
+     39.18,
+     1.83
+    ],
+    [
+     40.14,
+     2.13
+    ],
+    [
+     41.11,
+     2.42
+    ],
+    [
+     42.95,
+     2.96
+    ],
+    [
+     43.91,
+     3.26
+    ],
+    [
+     44.88,
+     3.53
+    ],
+    [
+     45.86,
+     3.79
+    ],
+    [
+     46.79,
+     4.0
+    ],
+    [
+     47.78,
+     4.23
+    ],
+    [
+     48.75,
+     4.5
+    ],
+    [
+     49.72,
+     4.77
+    ],
+    [
+     50.71,
+     5.01
+    ],
+    [
+     51.63,
+     5.23
+    ],
+    [
+     51.36,
+     5.82
+    ],
+    [
+     50.45,
+     5.61
+    ],
+    [
+     49.46,
+     5.37
+    ],
+    [
+     48.49,
+     5.1
+    ],
+    [
+     47.51,
+     4.82
+    ],
+    [
+     46.52,
+     4.59
+    ],
+    [
+     45.6,
+     4.39
+    ],
+    [
+     44.62,
+     4.12
+    ],
+    [
+     43.65,
+     3.85
+    ],
+    [
+     42.68,
+     3.56
+    ],
+    [
+     40.85,
+     3.01
+    ],
+    [
+     39.89,
+     2.73
+    ],
+    [
+     38.93,
+     2.43
+    ],
+    [
+     37.02,
+     1.82
+    ],
+    [
+     36.12,
+     1.55
+    ],
+    [
+     35.17,
+     1.23
+    ],
+    [
+     33.27,
+     0.59
+    ],
+    [
+     32.32,
+     0.27
+    ],
+    [
+     31.48,
+     -0.02
+    ],
+    [
+     29.59,
+     -0.67
+    ],
+    [
+     28.64,
+     -0.99
+    ],
+    [
+     27.71,
+     -1.35
+    ],
+    [
+     25.89,
+     -2.03
+    ],
+    [
+     24.95,
+     -2.39
+    ],
+    [
+     24.03,
+     -2.77
+    ],
+    [
+     22.26,
+     -3.51
+    ],
+    [
+     21.34,
+     -3.89
+    ],
+    [
+     20.38,
+     -4.2
+    ],
+    [
+     18.48,
+     -4.81
+    ],
+    [
+     16.64,
+     -5.38
+    ],
+    [
+     15.71,
+     -5.75
+    ],
+    [
+     13.8,
+     -6.36
+    ],
+    [
+     11.77,
+     -6.42
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Paved margin outside the white edge line of the westbound right-turn lane, out to the edge of pavement: 0.55-0.7 m beyond the edge-line centre where it was found on cross profiles (stations 345-361, +/-0.2 m), 0.95 m at the corner (341); from 363 to 383 the same 0.65 m is assumed (the profile finder is disturbed by the edge line there). Round the north-east return the white kerb line of the junction outline is itself the edge of pavement to within about 0.3 m (grass beyond)."
+   }
+  },
+  {
+   "id": "driveway-west-lot",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -34.14,
+     59.18
+    ],
+    [
+     -30.57,
+     49.8
+    ],
+    [
+     -26.13,
+     41.86
+    ],
+    [
+     -36.6,
+     42.3
+    ],
+    [
+     -42.6,
+     43.3
+    ],
+    [
+     -50.6,
+     52.3
+    ],
+    [
+     -50.6,
+     60.3
+    ],
+    [
+     -38.6,
+     59.3
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip",
+     "usgs-lidar-ga-central-2018",
+     "openstreetmap"
+    ],
+    "note": "Mouth of the private parking-lot driveway on the west side of Sweetwater Road that the southbound right-turn lane serves (lot of the building at about (-70, 60); the lot also opens on Ben Hill Road). Outline read off the leaf-off 2020 lidar intensity image (+/-1.5 m) and moved into image coordinates; a small oval island at about (-36.5, 49.5) stands in the mouth and is NOT cut out of this outline. Under tree crowns in the 2025 image. OpenStreetMap service way 916347669."
+   },
+   "serves": "private parking lot, west side of Sweetwater Road, Sweetwater stations 391-410"
+  },
+  {
+   "id": "side-street-ben-hill-road",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -50.9,
+     104.24
+    ],
+    [
+     -50.5,
+     104.3
+    ],
+    [
+     -53.0,
+     106.0
+    ],
+    [
+     -58.0,
+     107.5
+    ],
+    [
+     -66.0,
+     106.3
+    ],
+    [
+     -76.0,
+     104.6
+    ],
+    [
+     -76.0,
+     110.8
+    ],
+    [
+     -68.0,
+     112.8
+    ],
+    [
+     -60.0,
+     115.5
+    ],
+    [
+     -55.0,
+     120.5
+    ],
+    [
+     -54.09,
+     125.45
+    ],
+    [
+     -51.0,
+     117.01
+    ],
+    [
+     -47.63,
+     107.58
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip",
+     "openstreetmap"
+    ],
+    "note": "Mouth of Ben Hill Road (public side street, named from OpenStreetMap way 9188541) on the west side of Sweetwater Road, Sweetwater stations 458-479, with its first 25 m. A white stop bar crosses its eastbound lane at about (-58, 111.5). Outline read off a 12 px/m crop, +/-1 m."
+   },
+   "serves": "Ben Hill Road (public street)"
+  },
+  {
+   "id": "driveway-temple-north-36",
+   "kind": "asphalt",
+   "ring": [
+    [
+     19.47,
+     36.11
+    ],
+    [
+     23.88,
+     38.59
+    ],
+    [
+     21.07,
+     43.78
+    ],
+    [
+     16.54,
+     41.23
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Narrow drive leaving the north side of Temple Street at stations 36-41 (a pale strip across the verge in the 14 px/m strip). Outline nominal beyond the edge line, +/-1 m; what it serves is not resolved (the open lot north of Temple Street)."
+   },
+   "serves": "lot north of Temple Street (unresolved)"
+  },
+  {
+   "id": "side-road-temple-north-82",
+   "kind": "asphalt",
+   "ring": [
+    [
+     59.26,
+     58.2
+    ],
+    [
+     76.38,
+     67.58
+    ],
+    [
+     70.92,
+     69.18
+    ],
+    [
+     61.44,
+     69.63
+    ],
+    [
+     52.72,
+     64.73
+    ],
+    [
+     53.43,
+     59.39
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Mouth of the road that joins the north side of Temple Street where the white edge line is interrupted, stations 81.5-101; it leaves to the north-west toward the church parking. Only the gap in the edge line is measured (+/-0.5 m); the rest of the outline is a rough reading of a 10 px/m strip, +/-2 m."
+   },
+   "serves": "road to the church parking north of Temple Street"
+  },
+  {
+   "id": "driveway-plaza-east",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -107.01,
+     -53.49
+    ],
+    [
+     -88.13,
+     -50.58
+    ],
+    [
+     -83.82,
+     -51.42
+    ],
+    [
+     -89.2,
+     -60.67
+    ],
+    [
+     -102.43,
+     -63.0
+    ],
+    [
+     -107.49,
+     -57.2
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Shopping-plaza driveway on the south side of US 78, between the chevron island at the end of the plaza right-turn lane (station 212) and the kerb nose where the intersection right-turn lane starts (232-237). The opening along US 78 is measured (+/-0.5 m); its depth is nominal."
+   },
+   "serves": "shopping plaza south of US 78 (east driveway)"
+  },
+  {
+   "id": "apron-southeast-corner",
+   "kind": "asphalt",
+   "ring": [
+    [
+     17.05,
+     -20.63
+    ],
+    [
+     51.53,
+     -6.62
+    ],
+    [
+     53.79,
+     -11.67
+    ],
+    [
+     22.77,
+     -24.35
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Open paved apron in front of the building on the south-east corner: no kerb or edge line separates it from the eastbound lane between US 78 stations 341 and 378 (vehicles are parked on it). Depth to the building front about 5.5 m, +/-1.5 m (the building leans over its own front in the image)."
+   },
+   "serves": "frontage and parking of the south-east corner building"
+  },
+  {
+   "id": "frontage-sweetwater-southeast",
+   "kind": "asphalt",
+   "ring": [
+    [
+     37.01,
+     -84.86
+    ],
+    [
+     33.43,
+     -72.29
+    ],
+    [
+     28.18,
+     -57.13
+    ],
+    [
+     20.54,
+     -37.5
+    ],
+    [
+     24.52,
+     -35.88
+    ],
+    [
+     42.93,
+     -82.57
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Paved frontage with parked vehicles along the east side of Sweetwater Road south of US 78 (stations 250-300), open to the northbound lane along the white edge line; depth nominal (+/-1.5 m)."
+   },
+   "serves": "parking in front of the businesses on the east side of Sweetwater Road"
+  },
+  {
+   "id": "lot-sweetwater-southwest",
+   "kind": "asphalt",
+   "ring": [
+    [
+     49.13,
+     -138.09
+    ],
+    [
+     42.97,
+     -122.24
+    ],
+    [
+     36.72,
+     -124.66
+    ],
+    [
+     42.89,
+     -140.52
+    ]
+   ],
+   "provenance": {
+    "basis": "unresolved",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Parking area adjoining the west side of Sweetwater Road about stations 196-213 (vehicles parked 7 m from the centre line in a 10 px/m strip). Whether it opens on the road along this whole length or by a narrower driveway was not examined closely: outline nominal."
+   },
+   "serves": "parking lot, west side of Sweetwater Road south of US 78"
+  },
+  {
+   "id": "driveway-church-west",
+   "kind": "asphalt",
+   "ring": [
+    [
+     104.65,
+     22.0
+    ],
+    [
+     116.36,
+     29.77
+    ],
+    [
+     120.07,
+     23.96
+    ],
+    [
+     108.02,
+     16.44
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Driveway on the south side of US 78 east of the intersection where the eastbound edge line is dotted (stations 425-450) and the paved strip us78e-shoulder-south begins; it serves the parking of the buildings at about (110, 10). Opening +/-2 m, depth nominal."
+   },
+   "serves": "parking south of US 78, 110 m east of Sweetwater Road"
+  }
+ ],
+ "symbols": [
+  {
+   "type": "arrow-left",
+   "xy": [
+    -15.51,
+    -27.64
+   ],
+   "headingDegrees": 71.8,
+   "note": "eastbound left-turn bay, US 78 station 308"
+  },
+  {
+   "type": "arrow-right",
+   "xy": [
+    -43.26,
+    -43.19
+   ],
+   "headingDegrees": 73.9,
+   "note": "eastbound right-turn lane, US 78 station 277"
+  },
+  {
+   "type": "arrow-right",
+   "xy": [
+    -14.33,
+    -34.52
+   ],
+   "headingDegrees": 72.0,
+   "note": "eastbound right-turn lane, US 78 station 307"
+  },
+  {
+   "type": "arrow-right",
+   "xy": [
+    -255.73,
+    -64.8
+   ],
+   "headingDegrees": 87.0,
+   "note": "right-turn lane into the plaza (west driveway), station 64"
+  },
+  {
+   "type": "arrow-right",
+   "xy": [
+    -225.76,
+    -63.15
+   ],
+   "headingDegrees": 86.7,
+   "note": "right-turn lane into the plaza (west driveway), station 94"
+  },
+  {
+   "type": "arrow-right",
+   "xy": [
+    -146.87,
+    -58.92
+   ],
+   "headingDegrees": 86.5,
+   "note": "right-turn lane into the plaza (east driveway), station 173"
+  },
+  {
+   "type": "arrow-right",
+   "xy": [
+    -116.77,
+    -56.53
+   ],
+   "headingDegrees": 83.2,
+   "note": "right-turn lane into the plaza (east driveway), station 203"
+  },
+  {
+   "type": "hatch",
+   "xy": [
+    -56.71,
+    -39.81
+   ],
+   "headingDegrees": 74.7,
+   "note": "yellow cross-hatched median, stations 231-297 (lane us78w-median)"
+  },
+  {
+   "type": "hatch",
+   "xy": [
+    -297.78,
+    -66.85
+   ],
+   "headingDegrees": 88.5,
+   "note": "white chevron island at the start of the west plaza right-turn lane, stations 5-40"
+  },
+  {
+   "type": "hatch",
+   "xy": [
+    -189.87,
+    -61.4
+   ],
+   "headingDegrees": 87.7,
+   "note": "white chevron island between the two plaza right-turn lanes, stations 113-145"
+  },
+  {
+   "type": "hatch",
+   "xy": [
+    -109.75,
+    -55.5
+   ],
+   "headingDegrees": 81.8,
+   "note": "small white chevron island at the end of the east plaza right-turn lane, stations 207-214"
+  },
+  {
+   "type": "arrow-right",
+   "xy": [
+    18.9,
+    -7.1
+   ],
+   "headingDegrees": 249.1,
+   "note": "westbound right-turn lane, US 78 station 347.5"
+  },
+  {
+   "type": "arrow-left",
+   "xy": [
+    22.8,
+    -13.2
+   ],
+   "headingDegrees": 248.8,
+   "note": "westbound left-turn bay, US 78 station 349"
+  },
+  {
+   "type": "arrow-left",
+   "xy": [
+    37.51,
+    -7.0
+   ],
+   "headingDegrees": 247.4,
+   "note": "westbound left-turn bay, US 78 station 365"
+  },
+  {
+   "type": "hatch",
+   "xy": [
+    67.49,
+    6.52
+   ],
+   "headingDegrees": 243.7,
+   "note": "yellow cross-hatched median, stations 376-419 (lane us78e-median)"
+  },
+  {
+   "type": "arrow-left",
+   "xy": [
+    25.17,
+    -63.71
+   ],
+   "headingDegrees": 338.5,
+   "note": "northbound left-turn lane, Sweetwater station 274"
+  },
+  {
+   "type": "arrow-left",
+   "xy": [
+    18.33,
+    -45.97
+   ],
+   "headingDegrees": 338.2,
+   "note": "northbound left-turn lane, Sweetwater station 293"
+  },
+  {
+   "type": "arrow-through-right",
+   "xy": [
+    25.94,
+    -55.86
+   ],
+   "headingDegrees": 338.3,
+   "note": "northbound right lane, Sweetwater station 281: a combined arrow, read as through/right (shape only resolved to about 0.5 m: unresolved between through/right and right only)"
+  },
+  {
+   "type": "rxr",
+   "xy": [
+    31.21,
+    -70.37
+   ],
+   "headingDegrees": 338.7,
+   "note": "northbound right lane. As painted: a transverse white line at Sweetwater stations 257.5-258.25, the X from 262.5 to 268.7 (6.2 m, centre 265.6, about 2.4 m wide), a transverse line at 272.8-273.55: 16.05 m overall, +/-0.3 m. xy is the centre of the X. The two R letters are not resolved at 0.3 m (a small white block at 260.6-262.5 may be part of one). Advance marking for the crossing north of US 78.",
+   "lengthM": 16.05,
+   "xLengthM": 6.2,
+   "transverseLines": true,
+   "transverseLineStations": [
+    [
+     257.5,
+     258.25
+    ],
+    [
+     272.8,
+     273.55
+    ]
+   ],
+   "lettersResolved": false
+  },
+  {
+   "type": "rxr",
+   "xy": [
+    -18.67,
+    34.66
+   ],
+   "headingDegrees": 159.1,
+   "note": "southbound lane north of Temple Street. Visible in the 2025 image: the X from station 379.0 to 384.3 (its north end runs into tree shadow, so 5.3 m is a minimum), centre 381.6. xy is the centre of the X. Transverse lines: the south one is the bar at 373.85-374.7 (also the stop bar of this lane); the north one is NOT visible in 2025 (tree shadow 383-400) and is taken from the 2020 lidar intensity image, which shows a transverse line at about station 388 (+/-1.5 m, estimated): overall length about 14.5 m. The R letters are not resolved.",
+   "lengthM": 14.5,
+   "xLengthM": 5.3,
+   "transverseLines": true,
+   "transverseLineStations": [
+    [
+     373.85,
+     374.7
+    ],
+    [
+     387.5,
+     388.5
+    ]
+   ],
+   "lettersResolved": false
+  },
+  {
+   "type": "arrow-right",
+   "xy": [
+    -35.86,
+    70.3
+   ],
+   "headingDegrees": 159.4,
+   "note": "southbound outer lane, Sweetwater station 421: the arrow hooks to the west, i.e. to the right of southbound traffic (shape resolved to about 0.5 m)"
+  },
+  {
+   "type": "arrow-right",
+   "xy": [
+    -45.99,
+    97.51
+   ],
+   "headingDegrees": 159.9,
+   "note": "southbound outer lane, Sweetwater station 450"
+  }
+ ]
+}

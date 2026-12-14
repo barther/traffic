@@ -5,7 +5,6 @@
 import { addTrain } from '../signals/preemption.ts';
 import { headMax, waitMax } from './metrics.ts';
 import { sbDir } from './occupancy.ts';
-import { FIXED } from './parameters.ts';
 import { log, reset } from './state.ts';
 import { add } from './vehicles.ts';
 import type { AddOptions, Sim, TestStatus, Vehicle } from './types.ts';
@@ -204,7 +203,7 @@ export function startTest(sim: Sim, id: string): void {
   } else if (id === 'zone-stall') {
     at(sim, 0.2, () => {
       T.vS = addV('SB', 'car');
-      T.vS!.stall = { x: FIXED.zoneStallPoint, until: 1e9 };
+      T.vS!.stall = { x: sim.G.zoneStallPoint, until: 1e9 };
     });
     at(sim, 45, () => {
       T.vA = addV('SB', 'car', { tracked: true });
