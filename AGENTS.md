@@ -57,6 +57,11 @@ What these mean in practice here:
   to a known issue. Never relax a criterion to turn a failing engineering scenario into a passing one.
 - **Say what is simulated.** Pages, API responses and documents must not present model output as measured or field
   conditions.
+- **The traced geometry is a reference, not an input.** `data/reference/traced-geometry.json` is a tracing over
+  imagery supplied by the requester. The engine, the studies and the Worker do not read it (a test checks this); it is
+  drawn only with `?overlay=traced` and compared with the model in `docs/engineering/traced-geometry-review.md`. Using
+  any of it to change the model is a change to an engineering assumption, with everything that requires. The package
+  it came from stays outside the repository. See `docs/engineering/traced-geometry.md`.
 
 ## Known defects are preserved on purpose
 

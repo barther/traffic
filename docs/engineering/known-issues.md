@@ -142,12 +142,21 @@ condition, basis, confidence and sources (see the [assumption register](../assum
 crossing width is 57 ft in the model; the GDOT drawing suggests 63 to 74 ft, which affects clearance times. Driveways,
 the Houston Street intersection south of US 78 and coordination with adjacent signals are not modelled.
 
+A tracing of the intersection over aerial imagery, supplied on 14 December 2026, is kept as an optional reference
+dataset and compared with the model geometry in [traced geometry](traced-geometry.md). It is not a survey and no model
+value was changed because of it. Where it differs most: its southbound stop bar at US 78 is 4.2 m nearer the track
+than the model's stop line, and its US 78 intersection is about 10 m longer, stop bar to stop bar, each way.
+
 ## KI-07: westbound left-turn storage length is unverified
 
 The model's westbound US 78 left-turn bay is 31.5 m (about 103 ft, four cars), traced from an aerial image and not on
 the GDOT drawing. With 185 westbound lefts an hour in the 2023 PM peak the bay overflows and blocks the single through
 lane, which drives westbound delay. The geometry study (`npm run study:geometry`) shows PM results depend heavily on
 this length; capacity results all use the 103 ft bay.
+
+The tracing supplied on 14 December 2026 ([traced geometry](traced-geometry.md)) has this bay opening 46.4 m before
+the stop bar, with a lane line 46.1 m long. It is a tracing over imagery, not a measurement; the model value is
+unchanged.
 
 ## KI-08: railroad timing assumptions are unverified
 
