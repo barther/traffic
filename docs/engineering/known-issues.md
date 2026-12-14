@@ -433,7 +433,8 @@ Measured effect, 2.0.0 with KI-27, KI-28 and this correction against 2.0.0 with 
 and the 272 scorecard cells are identical, and in five 2023 AM and five 2053 AM hours on each of the unified signal's
 three plans the alarms and the time under them are the same as on 1.0.0 (16 and 164 s, 87 and 1,184 s on plan C;
 none on plans S and P). No published scenario leaves a northbound vehicle standing in the zone long enough to be
-reported. The full studies are rerun for the 2.0.0 release.
+reported. In the studies re-run on 2.0.0 for the release it changed none of the 178 rows
+([discrepancy report](../findings/2.0.0-discrepancy-report.md)).
 
 ## KI-30: the stalled-vehicle test checks one of its two waiting vehicles
 
