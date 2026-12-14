@@ -5,7 +5,7 @@
 // The fallback to the flat map without WebGL is in flat-map.spec.ts (it needs its own browser launch options).
 import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { simTime, watch } from './support.ts';
+import { kvLayout, simTime, watch } from './support.ts';
 
 test.describe('the page', () => {
   test('loads and runs under the CSP with no errors and no outside requests', async ({ page, baseURL }) => {
@@ -74,14 +74,15 @@ test.describe('the page', () => {
   });
 
   // KI-23, kept from the legacy page on purpose: in the "Performance in this run" list the first value's long
-  // unbroken text takes the whole width of the `auto` column, so the label column is 0 px wide and the labels wrap one
-  // word per line (the legacy page renders the same at 1400 px). Fixing the layout is a separate change; this fails
-  // when it lands.
-  test('KI-23: the performance list label column collapses, as in the legacy page', async ({ page }) => {
+  // unbroken text takes nearly the whole width for the `auto` column, so the label column collapses to a few pixels
+  // at most and every label wraps one word per line (the legacy page renders the same at 1400 px). Fixing the layout
+  // is a separate change; this fails when it lands.
+  test('KI-23: the performance list labels wrap one word per line, as in the legacy page', async ({ page }) => {
     await page.goto('/');
     await page.waitForFunction(() => (globalThis.sweetwater?.sim.S.t ?? 0) > 5);
-    const columns = await page.locator('#kv').evaluate((e) => getComputedStyle(e).gridTemplateColumns);
-    expect(columns.split(' ')[0]).toBe('0px');
+    const kv = await kvLayout(page);
+    expect(kv.multiWord).toBeGreaterThan(5);
+    expect(kv.oneWordPerLine).toBe(kv.multiWord);
   });
 });
 

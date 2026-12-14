@@ -162,7 +162,8 @@ These are reproduced exactly by the migrated code and documented in
     migrated page carries the shell's rules (`src/styles/app.css`, part 1), so it reproduces the hosted page rather
     than the standalone rendering, and visual parity is measured against `Sweetwater Road signal demo (3).html`.
 13. **The performance list's label column collapses.** At most widths the "Performance in this run" list's labels get
-    a 0 px column and wrap one word per line, in both legacy pages; the migrated page reproduces it (KI-23).
+    a column of 0 px (a few pixels in other Chromium builds) and wrap one word per line, in both legacy pages; the
+    migrated page reproduces it (KI-23).
 
 ## The headless study script
 

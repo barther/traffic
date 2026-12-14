@@ -252,12 +252,15 @@ rules. Making the drawing follow `gateOn()` is a display change for its own revi
 
 The "Performance in this run" panel lays out its list as two grid columns, `minmax(0,1fr) auto`
 (`src/styles/app.css`, from the legacy page). The first value, the delay and level of service of every approach, is
-one long line that does not wrap, so the `auto` column takes the whole width and the label column is 0 px wide: the
-labels overflow and wrap one word per line, the first one over that value. The hosted legacy page renders it this way
+one long line that does not wrap, so the `auto` column takes nearly the whole width and the label column collapses to a
+few pixels at most (0 px in this repository's container Chromium, 4.8 px in the CI runner's, whose text metrics
+differ): the labels overflow and wrap one word per line, the first one over that value. The hosted legacy page renders it this way
 at every width tested (390, 1024, 1280, 1400 and 1920 px; at 768 px the panel is wide enough), and so did the
 standalone legacy file when it was checked during the migration. The values are correct; only the layout is hard to
 read. The migration keeps it for visual parity; `tests/browser/smoke.spec.ts` demonstrates it and
-`tests/browser/legacy-parity.spec.ts` compares it with the hosted legacy page at each of those widths. Fixing the
+`tests/browser/legacy-parity.spec.ts` compares it with the hosted legacy page at each of those widths. Both tests check
+where each label's words land (every label of more than one word on as many lines as it has words), not the column's
+exact width, which depends on the browser build. Fixing the
 layout is a separate change.
 
 ## KI-24: left faces flash for lefts a prohibited-lefts plan holds

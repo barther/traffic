@@ -12,6 +12,7 @@
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { kvLayout } from './support.ts';
 
 const ROOT = fileURLToPath(new URL('../../', import.meta.url));
 const LEGACY_FILE = `${ROOT}legacy/Sweetwater Road signal demo (3).html`;
@@ -296,15 +297,15 @@ test.describe('the page against the legacy page', () => {
   test('KI-23: the performance list collapses the same way at every width', async ({ browser, baseURL }) => {
     const p = await openPair(browser, baseURL!);
     await frames(p, 30);
-    const columns = (page: Page) => page.locator('#kv').evaluate((e) => getComputedStyle(e).gridTemplateColumns);
     for (const width of [390, 768, 1024, 1280, 1400, 1920]) {
       await both(p, (page) => page.setViewportSize({ width, height: 900 }));
       await frames(p, 2);
-      const [a, b] = [await columns(p.legacy), await columns(p.migrated)];
-      expect(`${width}px: ${b}`).toBe(`${width}px: ${a}`);
-      const first = b.split(' ')[0];
-      if (width === 768) expect(first).not.toBe('0px');
-      else expect(first).toBe('0px');
+      const [a, b] = [await kvLayout(p.legacy), await kvLayout(p.migrated)];
+      expect({ width, ...b }).toEqual({ width, ...a });
+      expect(b.multiWord).toBeGreaterThan(5);
+      // At 768 px the panel is wide enough; at every other width every label wraps one word per line.
+      if (width === 768) expect(b.oneWordPerLine).toBeLessThan(b.multiWord);
+      else expect(b.oneWordPerLine).toBe(b.multiWord);
     }
     expect(p.outside).toEqual([]);
   });
