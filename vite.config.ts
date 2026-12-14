@@ -51,7 +51,9 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks(id) {
-          if (id.includes('node_modules/three/')) return 'three';
+          // Only the library itself. Its example modules (the glTF loader the model check imports on demand) stay
+          // with the code that asks for them, so the default page does not download them.
+          if (id.includes('node_modules/three/build/')) return 'three';
           return undefined;
         },
       },

@@ -43,12 +43,20 @@ const modelCheck = (page: Page): Promise<ModelCheckResult | undefined> =>
 test.describe('converted model assets', () => {
   test('the default page downloads no model and no model code', async ({ page }) => {
     const requested: string[] = [];
+    const scripts: Promise<string>[] = [];
     page.on('request', (r) => requested.push(r.url()));
+    page.on('response', (r) => {
+      if (/\.js(\?|$)/.test(r.url())) scripts.push(r.text().catch(() => ''));
+    });
     await page.goto('/');
     await page.waitForFunction(() => (globalThis.sweetwater?.sim.S.t ?? 0) > 40);
     await expect(page.locator('#model-check')).toHaveCount(0);
     expect(await modelCheck(page)).toBeUndefined();
     expect(requested.filter((u) => /\/models\/|model-check|model-assets|GLTFLoader/.test(u))).toEqual([]);
+    // Nor is the glTF loader bundled into a chunk the default page does download (its messages name it).
+    const code = await Promise.all(scripts);
+    expect(code.length).toBeGreaterThan(1);
+    expect(code.filter((text) => text.includes('THREE.GLTFLoader')).length).toBe(0);
   });
 
   test('every model loads under the CSP, matches the manifest, draws and is released', async ({
