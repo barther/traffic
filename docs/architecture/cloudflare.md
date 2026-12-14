@@ -12,25 +12,46 @@ Object, queue or paid feature is used, and no route or custom domain is configur
   are not served.
 - **`/api/*`** (`worker/index.ts`): read-only JSON.
 
-| Endpoint                     | Returns                                                                                                                  |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
-| `GET /api/health`            | `{status, environment, time}`, never cached                                                                              |
-| `GET /api/version`           | app, simulation and build simulation versions, legacy core hash, build time, git commit, `gitDirty`, environment         |
-| `GET /api/study/summary`     | the model notice, the lead-vehicle criterion count, the dataset index and headline baseline rows                         |
-| `GET /api/study/profiles`    | a notice (model inputs and model output); every GDOT design hour's volumes by movement, truck percentages and best plans |
-| `GET /api/study/results`     | the model notice and the index of published datasets with their provenance                                               |
-| `GET /api/study/results/:id` | the model notice and one dataset; filter with `?profile=`, `stage=`, `plan=`, `tag=`, `scenario=`, `variant=`, `load=`   |
+| Endpoint                     | Returns                                                                                                                    |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
+| `GET /api/health`            | `{status, environment, time}`, never cached                                                                                |
+| `GET /api/version`           | app, simulation and build simulation versions, legacy core hash, build time, git commit, `gitDirty`, environment           |
+| `GET /api/study/summary`     | the notice, the lead-vehicle criterion count, the dataset index and headline baseline rows (`stopsInZone`: below)          |
+| `GET /api/study/profiles`    | a notice (model inputs and model output); every GDOT design hour's volumes by movement, truck percentages and best plans   |
+| `GET /api/study/results`     | the notice and the index of published datasets with their provenance                                                       |
+| `GET /api/study/results/:id` | the dataset's notice and the dataset; filter with `?profile=`, `stage=`, `plan=`, `tag=`, `scenario=`, `variant=`, `load=` |
 
 The data are the curated datasets in `study/results/published/`, bundled into the Worker at build time
 (`worker/data/published.ts`). The Worker never runs a simulation; heavy computation stays in the browser or in the
 headless study runner.
 
-Every successful `/api/study/*` response has a top-level `notice` saying that it is model output (simulated results) or model
-input, not field measurements. Each dataset also keeps its own `provenance.note`. `/api/study/profiles` keeps the
-sources of the two kinds of data apart: `volumesSources` (the GDOT concept report the volumes were digitized from) and
-`bestPlansBasis` (`model-output`) with `bestPlansSources` (the timing search on the model), both resolved through
-`data/reference/sources.json`, so the timing plans are never attributed to the report. Dataset ids are looked up as own
-properties only, so a name such as `constructor` or `__proto__` is an unknown dataset (404).
+Every successful `/api/study/*` response has a top-level `notice` saying what its data are, and that they are not field
+measurements: simulated results (model output), a calculation, or model input. Each dataset also keeps its own
+`provenance.note`. A dataset's notice follows the engine its provenance records (`provenance.engine`, written by
+`study/runner/publish.ts`), never its id (`producedBy()` and `datasetNotice()` in `worker/routes/study.ts`):
+
+- the simulation engine (`... (src/simulation)`): the simulated-results notice;
+- a formula (today the Webster dataset, `Webster formula (study/analysis/stats.ts)`): a notice that it is a
+  calculation from model inputs and assumptions, that the simulation model was not run, and that it is not simulated
+  results or field measurements;
+- any other engine: a notice that claims neither and points to the provenance. No published dataset has one;
+  `tests/integration/worker.test.ts` fails if one is published.
+
+The results index and the summary list every dataset, so their notice is the simulated-results notice followed by the
+datasets whose engine is not the simulation engine, named as exceptions.
+
+Stops in the clear zone (from the Temple Street stop line to the far side of US 78) are counted by the engine only
+under the unified signal (stage 4; `src/simulation/vehicles.ts`). In the published rows for stages 1 to 3, `zoneStops`
+and `zoneSec` are therefore 0 whether or not vehicles stood there: not a count. The rows are served as published, and
+the notice of every dataset whose rows have those fields says so. In the summary, `stopsInZone` is `null` for stages 1
+to 3 (existing signal and detection pilot) and the count only for stage 4, and the summary's notice explains the
+`null`.
+
+`/api/study/profiles` keeps the sources of the two kinds of data apart: `volumesSources` (the GDOT concept report the
+volumes were digitized from) and `bestPlansBasis` (`model-output`) with `bestPlansSources` (the timing search on the
+model), both resolved through `data/reference/sources.json`, so the timing plans are never attributed to the report.
+Dataset ids are looked up as own properties only, so a name such as `constructor` or `__proto__` is an unknown dataset
+(404).
 
 `gitDirty` is `true` when the build's working tree had changes to tracked files or untracked files that are not
 ignored, `false` when it was clean, and `null` only when git could not be run (`scripts/build/write-build-info.ts`).

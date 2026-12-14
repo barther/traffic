@@ -6,7 +6,16 @@ import { describe, expect, it } from 'vitest';
 import worker from '../../worker/index.ts';
 import { SECURITY_HEADERS, etagOf, ifNoneMatch, json } from '../../worker/middleware/headers.ts';
 import { DATASETS, INDEX } from '../../worker/data/published.ts';
-import { PROFILES_NOTICE, RESULTS_NOTICE } from '../../worker/routes/study.ts';
+import {
+  CALCULATION_NOTICE,
+  INDEX_NOTICE,
+  PROFILES_NOTICE,
+  RESULTS_NOTICE,
+  SUMMARY_ZONE_NOTICE,
+  ZONE_FIELDS_NOTICE,
+  datasetNotice,
+  producedBy,
+} from '../../worker/routes/study.ts';
 import { SIMULATION_VERSION } from '../../src/simulation/version.ts';
 import type { Env } from '../../worker/types.ts';
 import sources from '../../data/reference/sources.json' with { type: 'json' };
@@ -68,9 +77,29 @@ describe('API', () => {
   it('GET /api/study/summary serves precomputed results with the model notice', async () => {
     const j = await body(await get('/api/study/summary'));
     expect(j.simulationVersion).toBe(SIMULATION_VERSION);
-    expect(j.notice).toBe(RESULTS_NOTICE);
+    expect(j.notice).toBe(`${INDEX_NOTICE} ${SUMMARY_ZONE_NOTICE}`);
     expect(String(j.notice)).toMatch(/^Simulated results from a model\b.*not field measurements/);
     expect(j.datasets).toEqual(INDEX.datasets);
+  });
+
+  it('GET /api/study/summary reports stopsInZone only where the engine counts it (stage 4), null elsewhere', async () => {
+    // The engine counts zone stops only under the unified signal (src/simulation/vehicles.ts), so the 0 in the
+    // published stage 1 to 3 rows is not a count and must not be presented as one.
+    const j = await body(await get('/api/study/summary'));
+    expect(String(j.notice)).toMatch(
+      /stopsInZone is null for .*stages 1 to 3.*only under the unified signal \(stage 4\)/,
+    );
+    const rows = j.baseline as { stage: number; profile: string; plan: string; stopsInZone: number | null }[];
+    const published = DATASETS.baseline.rows as { stage: number; zoneStops: number }[];
+    expect(rows).toHaveLength(published.length);
+    const unified = rows.filter((r) => r.stage === 4);
+    const other = rows.filter((r) => r.stage !== 4);
+    expect(unified.length).toBeGreaterThan(0);
+    expect(other.length).toBeGreaterThan(0);
+    rows.forEach((r, i) =>
+      expect(r.stopsInZone, `${r.profile} ${r.plan}`).toBe(r.stage === 4 ? published[i].zoneStops : null),
+    );
+    expect(unified.some((r) => (r.stopsInZone ?? 0) > 0)).toBe(true);
   });
 
   it('GET /api/study/profiles lists every documented design hour', async () => {
@@ -105,20 +134,64 @@ describe('API', () => {
   });
 
   it('GET /api/study/results lists and serves datasets with the model notice, with filters', async () => {
-    expect(await body(await get('/api/study/results'))).toEqual({ notice: RESULTS_NOTICE, ...INDEX });
+    expect(await body(await get('/api/study/results'))).toEqual({ notice: INDEX_NOTICE, ...INDEX });
     for (const [id, ds] of Object.entries(DATASETS)) {
       const all = await body(await get(`/api/study/results/${id}`));
-      expect(all).toEqual({ notice: RESULTS_NOTICE, ...ds });
+      expect(all).toEqual({ notice: datasetNotice(ds), ...ds });
       expect((all.rows as unknown[]).length).toBe(ds.rows.length);
     }
     const rail = await body(await get('/api/study/results/rail?stage=4'));
-    expect(rail.notice).toBe(RESULTS_NOTICE);
+    expect(rail.notice).toBe(datasetNotice(DATASETS.rail));
     expect((rail.rows as { stage: number }[]).every((r) => r.stage === 4)).toBe(true);
     const expected = (DATASETS.rail.rows as { stage: number }[]).filter((r) => r.stage === 4);
     expect(expected.length).toBeGreaterThan(0);
     expect((rail.rows as unknown[]).length).toBe(expected.length);
     expect(rail.rows).toEqual(expected);
     expect(rail.filters).toEqual({ stage: '4' });
+  });
+
+  it('a simulated dataset carries the simulated-results notice, with how to read zoneStops and zoneSec', async () => {
+    const simulated = Object.values(DATASETS).filter((d) => producedBy(d.provenance.engine) === 'simulation');
+    expect(simulated.length).toBeGreaterThan(0);
+    for (const ds of simulated) {
+      const notice = String((await body(await get(`/api/study/results/${ds.id}`))).notice);
+      expect(notice, ds.id).toBe(`${RESULTS_NOTICE} ${ZONE_FIELDS_NOTICE}`);
+      expect(notice, ds.id).toMatch(
+        /zoneStops .* and zoneSec .* are counted only under the unified signal \(stage 4\)/,
+      );
+    }
+  });
+
+  it('the Webster dataset is labelled a calculation, not simulated results', async () => {
+    expect(producedBy(DATASETS.webster.provenance.engine)).toBe('calculation');
+    for (const q of ['', '?profile=2023AM']) {
+      const j = await body(await get(`/api/study/results/webster${q}`));
+      expect(j.notice, q).toBe(CALCULATION_NOTICE);
+      expect(String(j.notice), q).toMatch(/^A calculation, not simulated results and not field measurements\b/);
+      expect(String(j.notice), q).not.toMatch(/^Simulated results/);
+    }
+    // The index and the summary list the Webster dataset too, and name it as the exception.
+    expect(INDEX_NOTICE).toMatch(/Exception: webster, whose provenance engine is not the simulation engine/);
+  });
+
+  it('the notice follows the provenance engine, not the dataset id', async () => {
+    expect(datasetNotice({ ...DATASETS.webster, id: 'baseline' })).toBe(CALCULATION_NOTICE);
+    expect(datasetNotice({ ...DATASETS.baseline, id: 'webster' })).toBe(`${RESULTS_NOTICE} ${ZONE_FIELDS_NOTICE}`);
+    const prov = DATASETS.rail.provenance;
+    const saved = prov.engine;
+    try {
+      prov.engine = 'Webster formula (study/analysis/stats.ts)';
+      expect((await body(await get('/api/study/results/rail'))).notice).toBe(
+        `${CALCULATION_NOTICE} ${ZONE_FIELDS_NOTICE}`,
+      );
+      prov.engine = 'some other program';
+      const notice = String((await body(await get('/api/study/results/rail'))).notice);
+      expect(notice).not.toMatch(/^Simulated results|^A calculation/);
+      expect(notice).toMatch(/not field measurements/);
+    } finally {
+      prov.engine = saved;
+    }
+    expect((await body(await get('/api/study/results/rail'))).notice).toBe(`${RESULTS_NOTICE} ${ZONE_FIELDS_NOTICE}`);
   });
 
   it('every /api/study response carries a top-level notice that it is model output or model input', async () => {
@@ -303,6 +376,13 @@ describe('configuration consistency', () => {
       expect(d.provenance.executed).toBe(true);
       expect(d.provenance.simulationVersion).toBeTruthy();
       expect(d.provenance.configHash).toBeTruthy();
+    }
+  });
+
+  it('every published dataset has an engine the API can label, and the index records the same engine', () => {
+    for (const d of Object.values(DATASETS)) {
+      expect(producedBy(d.provenance.engine), d.id).not.toBe('unknown');
+      expect(INDEX.datasets.find((e) => e.id === d.id)?.engine, d.id).toBe(d.provenance.engine);
     }
   });
 

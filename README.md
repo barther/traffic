@@ -106,12 +106,16 @@ The Cloudflare Worker answers `GET` (and `HEAD`) on:
 | `/api/study/results`     | The index of published datasets                                                                                  |
 | `/api/study/results/:id` | One published dataset, optionally filtered by `profile`, `stage`, `plan`, `tag`, `scenario`, `variant` or `load` |
 
-Every successful `/api/study` response carries a top-level `notice` saying that it is model output (simulated results;
-for `/api/study/profiles`, model inputs and timing plans found by the model), not field measurements. Every successful
-response except `/api/health` carries a weak ETag computed from its body and is answered with 304 when `If-None-Match`
-matches; `/api/health` and error responses are `no-store` with no ETag. Errors are JSON,
-`{error: {status, code, message, requestId}}`, with no notice. Data versions are not in `/api/version`; each published
-dataset records its own in its provenance. See [Cloudflare](docs/architecture/cloudflare.md).
+Every successful `/api/study` response carries a top-level `notice` saying what its data are and that they are not
+field measurements: simulated results (model output); for the Webster dataset, a calculation from model inputs, not a
+simulation (the notice follows the engine in each dataset's provenance, not its id); for `/api/study/profiles`, model
+inputs and timing plans found by the model. The engine counts stops in the clear zone only under the unified signal
+(stage 4): in published rows for stages 1 to 3, `zoneStops` and `zoneSec` are 0 because they are not counted, which
+the notice says, and the summary's `stopsInZone` is `null` there. Every successful response except `/api/health`
+carries a weak ETag computed from its body and is answered with 304 when `If-None-Match` matches; `/api/health` and
+error responses are `no-store` with no ETag. Errors are JSON, `{error: {status, code, message, requestId}}`, with no
+notice. Data versions are not in `/api/version`; each published dataset records its own in its provenance. See
+[Cloudflare](docs/architecture/cloudflare.md).
 
 ## Tests
 
