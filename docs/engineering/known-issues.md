@@ -18,6 +18,9 @@ runner's `--simulation`, the page's `?simulation=`):
   ([site reconstruction](site-reconstruction.md)) instead of the schematic model geometry, plus KI-34 and KI-35. A version names
   the geometry set it runs on (`VERSION_GEOMETRY`); 1.0.0 and 2.0.0 keep the model set. It has no baselines, no study
   has been run on it, and nothing run on it can be published.
+- **3.0.1** is in development and is not released: 3.0.0 plus the corrections of the physical-correctness review
+  (the issues from KI-36 on), each a switch of its own. 3.0.0 stays selectable beside it, so that what each correction
+  changes can be measured. The same limits apply: no study, nothing published.
 
 The results published under 1.0.0 (`study/results/published/`, served by the site) stay as published. The studies
 re-run on 2.0.0 are a separate corrected result set (`study/results/corrected/2.0.0/`), and the discrepancy report
