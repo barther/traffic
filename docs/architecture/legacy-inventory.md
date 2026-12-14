@@ -122,8 +122,11 @@ These are reproduced exactly by the migrated code and documented in
    display therefore permits a movement the simulation prohibits (KI-01; the westbound right, also `rr`, is held
    under a green ball in the same way, KI-02).
 2. **Scorecard and watched test can disagree.** The scorecard runs each test in a fresh engine with default
-   timing (`runOne` in the worker), but selecting a cell runs the test on the page's own engine, whose `K` keeps
-   any timing plan chosen in the menu. With a non-default plan the watched run can end differently from its cell.
+   timing and demand (`runOne` in the worker), but selecting a cell runs the test on the page's own engine, whose `K`
+   keeps any timing plan chosen in the menu and whose state keeps the demand multiplier (`S.load`, the traffic
+   menu's custom multiplier), which `reset()` does not touch. With a non-default plan or multiplier the watched run
+   can end differently from its cell: at stage 4 the "Sustained heavy traffic" test fails in a fresh engine and passes
+   with the multiplier at 0.5.
 3. **Two different `swMax` rules.** The page's `applyPlan` sets `K.swMax=Math.max(28,max[1])`; the study script
    sets `K.swMax=Math.max(K.swMax,max[1])`. They agree on a fresh engine and diverge only if plans are applied
    repeatedly to one engine. Both are kept where they were.
@@ -139,7 +142,7 @@ These are reproduced exactly by the migrated code and documented in
    (`v._p`). Nothing in the core read it. The migrated renderer keeps poses in its own `WeakMap` instead.
 8. **Study runs mutate shared tables.** `wlBay`/`elBay` options rewrite `SWITCH.WL.at`/`SWITCH.EL.at` and
    `trackShift` moves six entries of `K` (`trkN`, `trkS`, `rrLine`, `nbTrkA`, `nbTrkB`, `nbRR`). Literals elsewhere
-   in the core (for example the stall position at 78 m and the Temple left-turn wait point at 65.4 m) do not move
+   in the core (for example the stall position at 78 m and the Temple left-turn wait point at 65.3 m) do not move
    with them.
 9. **Prohibited movements are deleted, not rerouted.** With `noSBL`, `noTW` or `noSL` the arrival is drawn and
    then never queued (`S.pend.push` is skipped).

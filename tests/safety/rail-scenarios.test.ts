@@ -2,6 +2,7 @@
 // runs each). Criteria are stated plainly; known failures are `it.fails` with their known issue. See the note in
 // scorecard.test.ts: a failing criterion is never relaxed to make it pass.
 import { describe, expect, it } from 'vitest';
+import scenarios from '../../data/scenarios/rail-scenarios.json' with { type: 'json' };
 import { published } from '../support/published.ts';
 import type { Loose } from '../support/legacy.ts';
 
@@ -19,6 +20,19 @@ const TRAIN_SCENARIOS = [
   'train every 20 min',
   'exit blocked during a train',
 ];
+
+const FAILURE_SCENARIOS = [
+  'detector failure, whole hour',
+  'detector failure with a train',
+  'vehicle stalled in the zone 60 s',
+  'exit blocked 45 s of every 150 s',
+];
+
+it('the published rail dataset holds every unified-signal scenario of data/scenarios/rail-scenarios.json', () => {
+  const names = scenarios.scenarios.map((x) => x.name);
+  expect([...TRAIN_SCENARIOS, ...FAILURE_SCENARIOS]).toEqual(names);
+  expect(rows().map((r) => r.scenario)).toEqual(names);
+});
 
 describe('unified signal: trains', () => {
   for (const s of TRAIN_SCENARIOS)
@@ -42,6 +56,20 @@ describe('unified signal: trains', () => {
 });
 
 describe('unified signal: failures', () => {
+  for (const s of FAILURE_SCENARIOS)
+    it(`${s}: no signal conflict, no halt and no protected arrow shown into a conflict`, () => {
+      const r = row(s);
+      expect({ conflicts: r.conflicts, halts: r.halts, protBad: r.protBad }).toEqual({
+        conflicts: 0,
+        halts: 0,
+        protBad: 0,
+      });
+    });
+  for (const s of ['detector failure, whole hour', 'detector failure with a train'])
+    it(`${s}: no vehicle stops in the zone, on the tracks or in the intersection`, () => {
+      const r = row(s);
+      expect({ zone: r.zoneStops, track: r.trackStops, box: r.boxStops }).toEqual({ zone: 0, track: 0, box: 0 });
+    });
   it.fails('detector failure: every release of the zone is verified (KI-04, detector-failure fallback)', () => {
     expect(row('detector failure, whole hour').unverified).toBe(0);
   });

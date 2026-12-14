@@ -6,8 +6,9 @@
 // fails, the remaining tests run here on the main thread, one every 40 ms. Selecting a cell instead runs that test on
 // the page's own engine ("watch"), at 12x, and records its result in the cell when it finishes.
 //
-// LEGACY BEHAVIOUR, preserved (docs/architecture/legacy-inventory.md, item 2): the worker uses default timing, while a
-// watched test runs with the page's K, which keeps any timing plan chosen in the menu; the two can disagree.
+// LEGACY BEHAVIOUR, preserved (docs/architecture/legacy-inventory.md, item 2; KI-20): the worker uses default timing
+// and demand, while a watched test runs on the page's engine, whose K keeps any timing plan chosen in the menu and
+// whose S keeps what reset() keeps, including the demand multiplier S.load; the two can disagree.
 // The group rows are positional (item 10): before test 0 and before test 7.
 import { runOne, type TestResult } from '../simulation/matrix.ts';
 import { TESTS, testApplies } from '../simulation/scorecard.ts';
