@@ -8,7 +8,7 @@ import { behaviorOf } from '../../src/simulation/version.ts';
 import { stat } from '../analysis/stats.ts';
 import { canonical } from './config.ts';
 import { PLANS, SEEDS } from './plans.ts';
-import type { Plan, RunOptions, RunResult, SetResult, StudyEvent } from './types.ts';
+import type { CongestionEpisode, Plan, RunOptions, RunResult, SetResult, StudyEvent, TrainRecovery } from './types.ts';
 
 /** Approaches reported by the study. */
 export const APPS = ['EB', 'WB', 'NB', 'SB', 'Temple'] as const;
@@ -113,6 +113,17 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
   let preWas = false;
   let preEnd: number | null = null;
   let qAtPre = 0;
+  // KI-31 (versions that correct it): a record per train and per congestion episode, on the same samples (every 5 s)
+  // and with the same baseline rule (the waiting count at the first sample showing the train) as the legacy measurement
+  // above, so a train that no other train follows reports the legacy value. A train whose recovery the next train's call
+  // cuts short is censored ('next-train'): it took at least `atLeast` s, and nothing more is observed. Trains whose
+  // recoveries overlap form one episode, from the first call back to the waiting count at that call after the last
+  // train's gates rose. Times are seconds after the warm-up.
+  const censoring = behaviorOf(o.simulation).has('KI-31');
+  const trains: TrainRecovery[] = [];
+  const episodes: CongestionEpisode[] = [];
+  let open: TrainRecovery | null = null;
+  let episode: CongestionEpisode | null = null;
   let stalls = 0;
   let holdSec = 0;
   const stalled: { v: Vehicle; for: number; at: number | null; end?: boolean }[] = [];
@@ -197,10 +208,59 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
         recov.push(S.t - preEnd);
         preEnd = null;
       }
+      if (censoring) {
+        const n = tot(q);
+        const ts = S.t - warm;
+        if (!S.pre && preWas) {
+          if (open) open.cleared = ts;
+          if (episode) episode.cleared = ts;
+        }
+        // Recoveries first, each against its own baseline: a train or an episode back to its baseline at the sample
+        // where the next train is called has recovered (the legacy measurement reports the same value). An episode can
+        // recover only while none of its trains is at the crossing.
+        if (open && open.cleared != null && n <= open.queueAtCall + 2) {
+          open.recovery = ts - open.cleared;
+          open = null;
+        }
+        if (episode && !(S.pre && preWas) && episode.cleared != null && n <= episode.queueAtCall + 2) {
+          episode.recovery = ts - episode.cleared;
+          episode.duration = ts - episode.called;
+          episode = null;
+        }
+        if (S.pre && !preWas) {
+          if (open) {
+            open.censored = 'next-train';
+            open.atLeast = open.cleared == null ? 0 : ts - open.cleared;
+          }
+          open = { called: ts, cleared: null, queueAtCall: n, recovery: null, censored: null };
+          trains.push(open);
+          if (episode) episode.trains++;
+          else {
+            episode = {
+              trains: 1,
+              called: ts,
+              cleared: null,
+              queueAtCall: n,
+              recovery: null,
+              duration: null,
+              censored: null,
+            };
+            episodes.push(episode);
+          }
+        }
+      }
       preWas = !!S.pre;
     }
   }
   if (preEnd != null) recov.push(-1); // never recovered within the run
+  if (open) {
+    open.censored = 'end';
+    open.atLeast = open.cleared == null ? 0 : S.t - warm - open.cleared;
+  }
+  if (episode) {
+    episode.censored = 'end';
+    episode.atLeast = S.t - warm - episode.called;
+  }
   const C = S.counters as unknown as Record<string, number>;
   const b: Record<string, number> = base || {};
   const P = S.perf;
@@ -280,11 +340,22 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
   if (C.trackMargin !== undefined) r.trackMargin = C.trackMargin - (b.trackMargin || 0);
   r.hard = C.hard - (b.hard || 0);
   r.empty = C.empty - (b.empty || 0);
-  r.recovery = recov;
+  if (censoring) {
+    r.trains = trains.map(roundTimes);
+    r.episodes = episodes.filter((e) => e.trains >= 2).map(roundTimes);
+  } else r.recovery = recov;
   r.cycles = P.ph.SW.n;
   r.stalls = stalls;
   r.holdSec = +holdSec.toFixed(1);
   return r;
+}
+
+/** A train or episode record with its times rounded to 0.1 s (counts are whole numbers already). */
+function roundTimes<T extends TrainRecovery | CongestionEpisode>(x: T): T {
+  const out = { ...x } as unknown as Record<string, unknown>;
+  for (const k of ['called', 'cleared', 'recovery', 'duration', 'atLeast'])
+    if (typeof out[k] === 'number') out[k] = +(out[k] as number).toFixed(1);
+  return out as unknown as T;
 }
 
 /** One configuration over several seeds: the same seed gives every alternative the same arrivals. */
@@ -372,6 +443,9 @@ export function aggregateSet(o: RunOptions, rs: RunResult[]): SetResult {
   out.halts = rs.filter((r) => r.halt).length;
   out.conflicts = rs.filter((r) => r.conflict).length;
   out.growth = rs[0].growth.map((_, j) => +(rs.reduce((a, r) => a + (r.growth[j] || 0), 0) / n).toFixed(0));
-  out.recovery = rs.map((r) => r.recovery as number[]);
+  if (rs.some((r) => r.trains)) {
+    out.trains = rs.map((r) => r.trains ?? []);
+    out.episodes = rs.map((r) => r.episodes ?? []);
+  } else out.recovery = rs.map((r) => r.recovery as number[]);
   return out;
 }

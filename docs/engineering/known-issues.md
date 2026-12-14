@@ -468,6 +468,37 @@ alternative the criterion admits. Second, trains whose recoveries overlap form o
 the first train's call back to the queue before it. Measuring each train's recovery separately, or marking an
 interrupted one as such, changes published results and belongs in its own versioned change.
 
+**Corrected in 2.0.0** (`runOne` in `study/runner/run.ts`). A run reports `trains`, a record per train, and
+`episodes`, the congestion episodes of two or more trains, instead of the legacy `recovery` list; set and rail rows
+carry them per run (`TrainRecovery` and `CongestionEpisode` in `study/runner/types.ts`). The measurement keeps the
+legacy samples (every 5 s) and baseline rule (the waiting count at the first sample showing the train), so a train
+that no other train follows reports the legacy value. Each train's record has its call, the gates rising, the waiting
+count at the call and one of three outcomes:
+
+- **recovered**: `recovery`, seconds from the gates rising until the waiting count was back within 2 of the count at
+  its call;
+- **interrupted** (`censored: 'next-train'`): the next train was called first; the recovery took at least `atLeast`
+  seconds, the time from the gates rising to that call, and nothing more about it is observed;
+- **not recovered within the run** (`censored: 'end'`, the legacy -1): at least `atLeast` seconds. A train whose gates
+  had not risen when the run ended is reported this way with `atLeast` 0; the legacy list left it out.
+
+A recovery is checked before the next train's call at the same sample, so a train that is back to its baseline at that
+sample counts as recovered. An episode starts at the first train's call and ends when, with none of its trains at the
+crossing, the waiting count is back within 2 of the count at that first call; its `recovery` runs from the last
+train's gates rising and its `duration` from the first call. The study's report table shows the recovered,
+interrupted and unrecovered trains and the episodes in separate columns. Both criteria pass on 2.0.0 and still fail on
+1.0.0.
+
+Measured effect, rail study on 2.0.0 (KI-27 to KI-29 and this correction) against the same without it: in all 18 rows
+only the recovery fields change, and every train that no other train cut short reports the legacy value. Two trains
+are interrupted, both in "two trains, 5 min apart": with the existing signal, the first seed's first train (reported
+as 165 s; at least 165 s, and 495 s when the same train runs alone), in an episode of 1,185 s from the first call
+(680 s after the second train's gates rose); with the unified signal, the third seed's first train (reported as 160 s;
+at least 160 s, 730 s alone), in an episode of 1,155 s (645 s after the second train). In the unified signal's second
+seed the first train recovered at the sample where the second was called, 160 s as before, and no episode forms. The
+rows that ended without recovery (-1) report at least 760 s, 2,785 s, 2,785 s and 2,785 s. The other trains,
+including "train every 20 min", recovered before the next call.
+
 ## KI-32: the recall slider and a running scorecard
 
 The page runs the scorecard's tests one after another in a Web Worker. Moving the stage 2 recall slider re-runs the
@@ -520,3 +551,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 2.0.0 (in development) | The scorecard's stalled-vehicle test passes only once both vehicles waiting behind the stall have been served.                                                                        | KI-30  |
 | 2.0.0 (in development) | A scorecard test judges the vehicle it sent; the page disables the controls that change a test's scenario while it runs on the map.                                                   | KI-33  |
 | 2.0.0 (in development) | Every seed of a replicated study set gets its own copy of the scripted events.                                                                                                        | KI-19  |
+| 2.0.0 (in development) | Recovery after a train is reported per train, with recoveries the next train interrupts censored, and successive trains whose recoveries overlap reported as congestion episodes.     | KI-31  |

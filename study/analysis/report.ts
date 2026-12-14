@@ -1,4 +1,5 @@
 // Plain-text tables of study rows for the terminal (the JSON and CSV files are the record).
+import type { CongestionEpisode, TrainRecovery } from '../runner/types.ts';
 import { LOS_SIG } from './stats.ts';
 
 type Row = Record<string, unknown>;
@@ -11,6 +12,24 @@ const m = (v: unknown): string => {
 };
 const pad = (s: string, n: number): string => (s.length >= n ? s : s + ' '.repeat(n - s.length));
 
+/**
+ * One bracketed list per run of the items `f` keeps (seconds), e.g. "[425][][1015]": a train's recovery, a censored
+ * recovery as "≥" its lower bound, or a congestion episode's trains and duration from the first call.
+ */
+function perRun<T>(runs: T[][] | undefined, f: (x: T) => string | null): string {
+  return (runs ?? [])
+    .map(
+      (run) =>
+        '[' +
+        run
+          .map(f)
+          .filter((x) => x != null)
+          .join(',') +
+        ']',
+    )
+    .join('');
+}
+
 export function table(rows: Row[]): string {
   if (!rows.length) return '(no rows)';
   if ('Y' in rows[0]) {
@@ -21,6 +40,8 @@ export function table(rows: Row[]): string {
     ].join('\n');
   }
   const rail = 'scenario' in rows[0];
+  // Versions that correct KI-31 report each train (rows carry `trains` and `episodes` instead of `recovery`).
+  const censored = rail && 'trains' in rows[0];
   const cols = rail
     ? [
         'scenario',
@@ -35,7 +56,7 @@ export function table(rows: Row[]): string {
         'boxStops',
         'halts',
         'conflicts',
-        'recovery',
+        ...(censored ? ['recovered', 'interrupted', 'unrecovered', 'episodes'] : ['recovery']),
       ]
     : [
         'tag',
@@ -62,6 +83,16 @@ export function table(rows: Row[]): string {
         return d == null ? '-' : LOS_SIG(d);
       }
       if (c === 'recovery') return JSON.stringify(r.recovery);
+      if (c === 'recovered' || c === 'interrupted' || c === 'unrecovered') {
+        const want = c === 'recovered' ? null : c === 'interrupted' ? 'next-train' : 'end';
+        return perRun(r.trains as TrainRecovery[][], (x) =>
+          x.censored !== want ? null : want === null ? String(x.recovery) : '≥' + x.atLeast,
+        );
+      }
+      if (c === 'episodes')
+        return perRun(r.episodes as CongestionEpisode[][], (e) =>
+          e.censored ? `${e.trains} trains ≥${e.atLeast}` : `${e.trains} trains ${e.duration}`,
+        );
       return m(r[c]);
     }),
   );
