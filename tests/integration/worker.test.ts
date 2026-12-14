@@ -114,6 +114,10 @@ describe('API', () => {
     const rail = await body(await get('/api/study/results/rail?stage=4'));
     expect(rail.notice).toBe(RESULTS_NOTICE);
     expect((rail.rows as { stage: number }[]).every((r) => r.stage === 4)).toBe(true);
+    const expected = (DATASETS.rail.rows as { stage: number }[]).filter((r) => r.stage === 4);
+    expect(expected.length).toBeGreaterThan(0);
+    expect((rail.rows as unknown[]).length).toBe(expected.length);
+    expect(rail.rows).toEqual(expected);
     expect(rail.filters).toEqual({ stage: '4' });
   });
 
