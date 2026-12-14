@@ -27,13 +27,13 @@ Every value in `data/` that records its own provenance, with the file-level prov
 
 | Basis | Entries |
 | --- | ---: |
-| measured | 29 |
+| measured | 35 |
 | derived | 19 |
-| estimated | 71 |
+| estimated | 95 |
 | assumed | 73 |
 | reported | 6 |
 | model-output | 3 |
-| unresolved | 1 |
+| unresolved | 2 |
 
 ## Data files
 
@@ -45,13 +45,14 @@ Every value in `data/` that records its own provenance, with the file-level prov
 | `data/scenarios/rail-scenarios.json` | - | legacy-model | Railroad and failure scenarios of the study rail command, verbatim from the legacy study script (legacy/sweetwater-study.js). Event times are seconds after the warm-up. Every run gets its own copy of the events. The repeating block scenario is written out in full (24 cycles of 45 s blocked in every 150 s). | 0 |
 | `data/scenarios/train-observations.json` | train-observations@1.0.0 | requester-train-observations | Eight trains observed at crossing 726570V by the requester, in the order supplied. Each row is one observed train: its direction, speed, car count and total length together; the rows are never taken apart. No dates, times or headways were supplied, so the observations say nothing about how often trains come or when: arrival scheduling is a separate input. The car count is as reported: whether it includes locomotives, whether the length does, and whether an articulated multi-platform car (a five-unit intermodal well car is about 265 ft) was counted as one car, were not stated. Two of the trains (41 cars in 7,194 ft, 52 cars in 7,399 ft) are of the length per reported car that articulated intermodal equipment gives; all eight are plausible trains and none is altered. | 0 |
 | `data/site/buildings.json` | - | usgs-lidar-ga-central-2018, openstreetmap |  | 0 |
+| `data/site/equipment.json` | sweetwater-site-equipment@1.0.0 | usda-naip, usgs-lidar-ga-central-2018 | Roadside equipment near the crossing and the two junctions that could be located in the 2025 NAIP orthoimage (0.3 m; shadows) and in the 2020 lidar point cloud (objects standing above ground). Coordinates are those of the 2025 image, like data/site/roadway.json: add the usda-naip-2025 registration of data/site/frame.json (dx 0.59, dy -0.27) to bring them on to the lidar frame. An orthoimage shows posts end-on: most types below are inferred from position, height and shadow, as each note says. Nothing was placed by guess; see notFound. | 19 |
 | `data/site/frame.json` | sweetwater-site-frame@1.0.0 | usgs-lidar-ga-central-2018, usda-naip | The one coordinate frame of the site reconstruction, and the registration of each source to it. The frame is tied to the ground by the lidar, the source judged most accurate horizontally (data/site/registration.json). A source that was measured to sit displaced from the lidar is brought onto it by the measured displacement, recorded here; nothing is moved by eye. | 2 |
 | `data/site/ortho.json` | - | usda-naip |  | 0 |
 | `data/site/osm.json` | - | openstreetmap |  | 0 |
 | `data/site/pavement.json` | - | usgs-lidar-ga-central-2018, usda-naip, openstreetmap |  | 0 |
 | `data/site/railroad.json` | - | usgs-lidar-ga-central-2018 |  | 0 |
 | `data/site/registration.json` | - | usgs-lidar-ga-central-2018, usda-naip, openstreetmap |  | 0 |
-| `data/site/roadway.json` | sweetwater-site-roadway@1.1.0 | usda-naip, usgs-lidar-ga-central-2018 | Lane-level roadway of US 78 (Veterans Memorial Hwy) x Sweetwater Road x Temple Street and the Norfolk Southern grade crossing, Lithia Springs, Georgia, digitized from the USDA NAIP orthoimage of 2025-10-15 (0.3 m). Positions are as read off the orthoimage and carry its georeferencing: nothing was shifted. The NAIP specification is +/-6 m absolute; data/site/registration.json measures this image about 0.7 m west and 0.1-0.3 m north of the lidar. Relative positions (widths, lengths between features a few tens of metres apart) are good to about one image pixel (0.3 m) where the feature is visible; each lane says what it rests on. The lidar (2020) was used only as a cross-check and for pavement under tree canopy, where a note says so. Nothing here is simulated. | 33 |
+| `data/site/roadway.json` | sweetwater-site-roadway@1.2.0 | usda-naip, usgs-lidar-ga-central-2018, openstreetmap | Lane-level roadway of US 78 (Veterans Memorial Hwy) x Sweetwater Road x Temple Street and the Norfolk Southern grade crossing, Lithia Springs, Georgia, digitized from the USDA NAIP orthoimage of 2025-10-15 (0.3 m). Positions are as read off the orthoimage and carry its georeferencing: nothing was shifted. The NAIP specification is +/-6 m absolute; data/site/registration.json measures this image about 0.7 m west and 0.1-0.3 m north of the lidar. Relative positions (widths, lengths between features a few tens of metres apart) are good to about one image pixel (0.3 m) where the feature is visible; each lane says what it rests on. The lidar (2020) was used only as a cross-check and for pavement under tree canopy, where a note says so. Nothing here is simulated. | 44 |
 | `data/site/sources.json` | - | usgs-lidar-ga-central-2018, usda-naip, openstreetmap |  | 0 |
 | `data/site/terrain.json` | - | usgs-lidar-ga-central-2018 |  | 0 |
 | `data/site/vegetation.json` | - | usgs-lidar-ga-central-2018 |  | 0 |
@@ -182,6 +183,31 @@ Every value in `data/` that records its own provenance, with the file-level prov
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | (whole file) |  |  | existing | derived |  | usgs-lidar-ga-central-2018, openstreetmap |  |
 
+### `data/site/equipment.json`
+
+| Path | Value | Unit | Condition | Basis | Confidence | Sources | Description |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| (whole file) |  |  | existing | estimated |  | usda-naip, usgs-lidar-ga-central-2018 | Roadside equipment near the crossing and the two junctions that could be located in the 2025 NAIP orthoimage (0.3 m; shadows) and in the 2020 lidar point cloud (objects standing above ground). Coordinates are those of the 2025 image, like data/site/roadway.json: add the usda-naip-2025 registration of data/site/frame.json (dx 0.59, dy -0.27) to bring them on to the lidar frame. An orthoimage shows posts end-on: most types below are inferred from position, height and shadow, as each note says. Nothing was placed by guess; see notFound. |
+| signalSupport |  |  |  | unresolved |  | usda-naip, usgs-lidar-ga-central-2018 |  |
+| items[0].provenance |  |  |  | measured |  | usda-naip, usgs-lidar-ga-central-2018 |  |
+| items[1].provenance |  |  |  | measured |  | usda-naip, usgs-lidar-ga-central-2018 |  |
+| items[2].provenance |  |  |  | measured |  | usda-naip, usgs-lidar-ga-central-2018 |  |
+| items[3].provenance |  |  |  | measured |  | usda-naip, usgs-lidar-ga-central-2018 |  |
+| items[4].provenance |  |  |  | estimated |  | usgs-lidar-ga-central-2018 |  |
+| items[5].provenance |  |  |  | estimated |  | usgs-lidar-ga-central-2018 |  |
+| items[6].provenance |  |  |  | measured |  | usda-naip, usgs-lidar-ga-central-2018 |  |
+| items[7].provenance |  |  |  | estimated |  | usda-naip |  |
+| items[8].provenance |  |  |  | estimated |  | usda-naip |  |
+| items[9].provenance |  |  |  | estimated |  | usda-naip |  |
+| items[10].provenance |  |  |  | estimated |  | usda-naip |  |
+| items[11].provenance |  |  |  | estimated |  | usda-naip |  |
+| items[12].provenance |  |  |  | estimated |  | usda-naip |  |
+| items[13].provenance |  |  |  | measured |  | usda-naip, usgs-lidar-ga-central-2018 |  |
+| items[14].provenance |  |  |  | estimated |  | usgs-lidar-ga-central-2018 |  |
+| items[15].provenance |  |  |  | estimated |  | usgs-lidar-ga-central-2018 |  |
+| items[16].provenance |  |  |  | estimated |  | usgs-lidar-ga-central-2018 |  |
+| items[17].provenance |  |  |  | estimated |  | usda-naip, usgs-lidar-ga-central-2018 |  |
+
 ### `data/site/frame.json`
 
 | Path | Value | Unit | Condition | Basis | Confidence | Sources | Description |
@@ -223,7 +249,7 @@ Every value in `data/` that records its own provenance, with the file-level prov
 
 | Path | Value | Unit | Condition | Basis | Confidence | Sources | Description |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| (whole file) |  |  | existing | estimated |  | usda-naip, usgs-lidar-ga-central-2018 | Lane-level roadway of US 78 (Veterans Memorial Hwy) x Sweetwater Road x Temple Street and the Norfolk Southern grade crossing, Lithia Springs, Georgia, digitized from the USDA NAIP orthoimage of 2025-10-15 (0.3 m). Positions are as read off the orthoimage and carry its georeferencing: nothing was shifted. The NAIP specification is +/-6 m absolute; data/site/registration.json measures this image about 0.7 m west and 0.1-0.3 m north of the lidar. Relative positions (widths, lengths between features a few tens of metres apart) are good to about one image pixel (0.3 m) where the feature is visible; each lane says what it rests on. The lidar (2020) was used only as a cross-check and for pavement under tree canopy, where a note says so. Nothing here is simulated. |
+| (whole file) |  |  | existing | estimated |  | usda-naip, usgs-lidar-ga-central-2018, openstreetmap | Lane-level roadway of US 78 (Veterans Memorial Hwy) x Sweetwater Road x Temple Street and the Norfolk Southern grade crossing, Lithia Springs, Georgia, digitized from the USDA NAIP orthoimage of 2025-10-15 (0.3 m). Positions are as read off the orthoimage and carry its georeferencing: nothing was shifted. The NAIP specification is +/-6 m absolute; data/site/registration.json measures this image about 0.7 m west and 0.1-0.3 m north of the lidar. Relative positions (widths, lengths between features a few tens of metres apart) are good to about one image pixel (0.3 m) where the feature is visible; each lane says what it rests on. The lidar (2020) was used only as a cross-check and for pavement under tree canopy, where a note says so. Nothing here is simulated. |
 | alignments.us78.provenance |  |  |  | derived |  | usda-naip |  |
 | alignments.sweetwater.provenance |  |  |  | derived |  | usda-naip |  |
 | alignments.temple.provenance |  |  |  | derived |  | usda-naip, usgs-lidar-ga-central-2018 |  |
@@ -250,13 +276,24 @@ Every value in `data/` that records its own provenance, with the file-level prov
 | legs[3].lanes[4].provenance |  |  |  | estimated |  | usda-naip |  |
 | legs[4].lanes[0].provenance |  |  |  | estimated |  | usda-naip |  |
 | legs[4].lanes[1].provenance |  |  |  | measured |  | usda-naip |  |
-| legs[4].lanes[2].provenance |  |  |  | unresolved |  | usda-naip, usgs-lidar-ga-central-2018 |  |
+| legs[4].lanes[2].provenance |  |  |  | estimated |  | usda-naip, usgs-lidar-ga-central-2018, openstreetmap |  |
 | legs[4].lanes[3].provenance |  |  |  | measured |  | usda-naip |  |
 | legs[5].lanes[0].provenance |  |  |  | measured |  | usda-naip, usgs-lidar-ga-central-2018 |  |
 | legs[5].lanes[1].provenance |  |  |  | measured |  | usda-naip, usgs-lidar-ga-central-2018 |  |
 | junctions[0].provenance |  |  |  | estimated |  | usda-naip |  |
 | junctions[1].provenance |  |  |  | estimated |  | usda-naip |  |
 | surfaces[0].provenance |  |  |  | estimated |  | usda-naip, usgs-lidar-ga-central-2018 |  |
+| surfaces[1].provenance |  |  |  | estimated |  | usda-naip |  |
+| surfaces[2].provenance |  |  |  | estimated |  | usda-naip |  |
+| surfaces[3].provenance |  |  |  | estimated |  | usda-naip, usgs-lidar-ga-central-2018, openstreetmap |  |
+| surfaces[4].provenance |  |  |  | estimated |  | usda-naip, openstreetmap |  |
+| surfaces[5].provenance |  |  |  | estimated |  | usda-naip |  |
+| surfaces[6].provenance |  |  |  | estimated |  | usda-naip |  |
+| surfaces[7].provenance |  |  |  | estimated |  | usda-naip |  |
+| surfaces[8].provenance |  |  |  | estimated |  | usda-naip |  |
+| surfaces[9].provenance |  |  |  | estimated |  | usda-naip |  |
+| surfaces[10].provenance |  |  |  | unresolved |  | usda-naip |  |
+| surfaces[11].provenance |  |  |  | estimated |  | usda-naip |  |
 
 ### `data/site/terrain.json`
 

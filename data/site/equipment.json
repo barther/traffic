@@ -1,0 +1,328 @@
+{
+ "id": "sweetwater-site-equipment",
+ "version": "1.0.0",
+ "frame": "sweetwater-site/1",
+ "digitizedOn": "usda-naip-2025",
+ "sources": [
+  "usda-naip",
+  "usgs-lidar-ga-central-2018"
+ ],
+ "basis": "estimated",
+ "condition": "existing",
+ "description": "Roadside equipment near the crossing and the two junctions that could be located in the 2025 NAIP orthoimage (0.3 m; shadows) and in the 2020 lidar point cloud (objects standing above ground). Coordinates are those of the 2025 image, like data/site/roadway.json: add the usda-naip-2025 registration of data/site/frame.json (dx 0.59, dy -0.27) to bring them on to the lidar frame. An orthoimage shows posts end-on: most types below are inferred from position, height and shadow, as each note says. Nothing was placed by guess; see notFound.",
+ "coordinates": "[x east, y north] metres in the site frame as read on the 2025 image; heightM above ground; headingDegrees is the compass bearing the item faces",
+ "signalSupport": {
+  "basis": "unresolved",
+  "sources": [
+   "usda-naip",
+   "usgs-lidar-ga-central-2018"
+  ],
+  "note": "Whether the traffic signal hangs from span wire or mast arms cannot be told. Seen: two groups of objects 6.4-7.0 m above the pavement (entries of type traffic-signal-heads), a 14.8 m pole on the south-east corner in line with one of them, a 7.3 m pole in the north-west quadrant. No wire or arm gives a lidar return or a recognisable shadow, and no pole was found on the north-east or south-west corners. A ground photograph would resolve it."
+ },
+ "items": [
+  {
+   "type": "crossing-gate-mast",
+   "xy": [
+    -10.5,
+    1.9
+   ],
+   "heightM": 4.9,
+   "headingDegrees": 339,
+   "provenance": {
+    "basis": "measured",
+    "sources": [
+     "usda-naip",
+     "usgs-lidar-ga-central-2018"
+    ],
+    "note": "Railroad gate/flasher mast on the west side of Sweetwater Road, north of the track: for southbound traffic. Position and height from the 2020 lidar point cloud (returns standing above the ground TIN), moved into the coordinates of the 2025 image by the registration of data/site/frame.json (image = lidar - (0.59, -0.27)); +/-0.5 m in plan, height +/-0.2 m to the highest return (the lidar has about 2 points per square metre, so the true top can be higher). Ten returns between 2.1 and 4.9 m in a column; in the image a dark object with a shadow at the same place. Heading: assumed to face the traffic it controls (derived from the road bearing, not observed). The gate arm itself is not visible (raised, edge-on). Flashers and crossbuck are presumably on this mast: not resolved."
+   }
+  },
+  {
+   "type": "crossing-gate-mast",
+   "xy": [
+    6.75,
+    -1.45
+   ],
+   "heightM": 5.1,
+   "headingDegrees": 159,
+   "provenance": {
+    "basis": "measured",
+    "sources": [
+     "usda-naip",
+     "usgs-lidar-ga-central-2018"
+    ],
+    "note": "Railroad gate/flasher mast on the east side of Sweetwater Road, south of the track, on the nose of the island between the track and US 78: for northbound traffic (and the US 78 turns). Position and height from the 2020 lidar point cloud (returns standing above the ground TIN), moved into the coordinates of the 2025 image by the registration of data/site/frame.json (image = lidar - (0.59, -0.27)); +/-0.5 m in plan, height +/-0.2 m to the highest return (the lidar has about 2 points per square metre, so the true top can be higher). Eleven returns between 2.0 and 5.1 m; its shadow in the image is 6.2 m long. Heading assumed as above."
+   }
+  },
+  {
+   "type": "railroad-signal-cabinet",
+   "xy": [
+    11.5,
+    -3.1
+   ],
+   "heightM": 2.2,
+   "provenance": {
+    "basis": "measured",
+    "sources": [
+     "usda-naip",
+     "usgs-lidar-ga-central-2018"
+    ],
+    "note": "Equipment cabinet or small bungalow about 1.5 x 1 m, 5 m east of the south-east gate mast between the track and US 78. Position and height from the 2020 lidar point cloud (returns standing above the ground TIN), moved into the coordinates of the 2025 image by the registration of data/site/frame.json (image = lidar - (0.59, -0.27)); +/-0.5 m in plan, height +/-0.2 m to the highest return (the lidar has about 2 points per square metre, so the true top can be higher). Thirteen returns at 2.1-2.2 m (a flat top); a dark-and-white box in the image. That it belongs to the crossing is inferred from its position."
+   }
+  },
+  {
+   "type": "cabinet",
+   "xy": [
+    -14.5,
+    -13.0
+   ],
+   "heightM": 2.0,
+   "provenance": {
+    "basis": "measured",
+    "sources": [
+     "usda-naip",
+     "usgs-lidar-ga-central-2018"
+    ],
+    "note": "Cabinet about 1 m across in the grass north-west of the intersection, between the track and US 78. Position and height from the 2020 lidar point cloud (returns standing above the ground TIN), moved into the coordinates of the 2025 image by the registration of data/site/frame.json (image = lidar - (0.59, -0.27)); +/-0.5 m in plan, height +/-0.2 m to the highest return (the lidar has about 2 points per square metre, so the true top can be higher). Eight returns at 1.8-2.0 m; a white box with a shadow in the image. UNRESOLVED whether it is the traffic-signal controller cabinet or railroad/utility equipment."
+   }
+  },
+  {
+   "type": "traffic-signal-heads",
+   "xy": [
+    -5.35,
+    -15.7
+   ],
+   "heightM": 7.0,
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usgs-lidar-ga-central-2018"
+    ],
+    "note": "A compact object 7.0 m above the pavement over the north-west part of the intersection, with nothing below it: nine lidar returns at 6.9-7.0 m in 0.7 x 1.2 m. Read as signal heads (or a sign) hanging from a span wire or mast arm; what it is and which way it faces are not determinable. Position and height from the 2020 lidar point cloud (returns standing above the ground TIN), moved into the coordinates of the 2025 image by the registration of data/site/frame.json (image = lidar - (0.59, -0.27))."
+   }
+  },
+  {
+   "type": "traffic-signal-heads",
+   "xy": [
+    12.4,
+    -17.2
+   ],
+   "heightM": 6.4,
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usgs-lidar-ga-central-2018"
+    ],
+    "note": "Objects 6.1-6.5 m above the pavement just west of the westbound stop bar: six lidar returns in a row from (12.1, -16.5) to (13.0, -19.2), with nothing below. The row points at the tall pole on the south-east corner (8 to 12.6 m from it, bearing 325): consistent with heads on a mast arm or span from that pole. Facing not determinable. Position and height from the 2020 lidar point cloud (returns standing above the ground TIN), moved into the coordinates of the 2025 image by the registration of data/site/frame.json (image = lidar - (0.59, -0.27))."
+   }
+  },
+  {
+   "type": "pole",
+   "xy": [
+    19.5,
+    -27.2
+   ],
+   "heightM": 14.8,
+   "provenance": {
+    "basis": "measured",
+    "sources": [
+     "usda-naip",
+     "usgs-lidar-ga-central-2018"
+    ],
+    "note": "Tall pole on the south-east corner of the intersection. Position and height from the 2020 lidar point cloud (returns standing above the ground TIN), moved into the coordinates of the 2025 image by the registration of data/site/frame.json (image = lidar - (0.59, -0.27)); +/-0.5 m in plan, height +/-0.2 m to the highest return (the lidar has about 2 points per square metre, so the true top can be higher). Returns at 10.5, 14.5 and 14.8 m; its shadow, 17.5 m long, lies across the east side of the intersection in the image. UNRESOLVED whether it is a utility pole, a signal strain pole or both."
+   }
+  },
+  {
+   "type": "utility-pole",
+   "xy": [
+    -11.9,
+    -12.2
+   ],
+   "heightM": 7.3,
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Pole in the grass north-west of the intersection (2.5 m east of the cabinet). Position: the foot of a thin straight shadow in the 2025 image (shadows fall toward bearing 340, +/-0.5 m). Height from the shadow length times 0.82, a factor calibrated on the gate mast whose lidar height is 5.1 m and checked on the 14.8 m pole (+/-15 %). Shadow 8.9 m long. No lidar return on it. Could carry signal span wire: unresolved."
+   }
+  },
+  {
+   "type": "utility-pole",
+   "xy": [
+    19.3,
+    -0.9
+   ],
+   "heightM": 7.1,
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Pole between the track and US 78, 20 m east of Sweetwater Road. Position: the foot of a thin straight shadow in the 2025 image (shadows fall toward bearing 340, +/-0.5 m). Height from the shadow length times 0.82, a factor calibrated on the gate mast whose lidar height is 5.1 m and checked on the 14.8 m pole (+/-15 %). Shadow 8.7 m; one lidar return at 1.8 m at its foot."
+   }
+  },
+  {
+   "type": "utility-pole",
+   "xy": [
+    50.6,
+    -12.2
+   ],
+   "heightM": 10.9,
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Pole on the south side of US 78, 50 m east of Sweetwater Road. Position: the foot of a thin straight shadow in the 2025 image (shadows fall toward bearing 340, +/-0.5 m). Height from the shadow length times 0.82, a factor calibrated on the gate mast whose lidar height is 5.1 m and checked on the 14.8 m pole (+/-15 %). Shadow 13.3 m, lying across the road."
+   }
+  },
+  {
+   "type": "utility-pole",
+   "xy": [
+    -5.7,
+    30.7
+   ],
+   "heightM": 11.3,
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Pole on the north-east corner of Temple Street and Sweetwater Road. Position: the foot of a thin straight shadow in the 2025 image (shadows fall toward bearing 340, +/-0.5 m). Height from the shadow length times 0.82, a factor calibrated on the gate mast whose lidar height is 5.1 m and checked on the 14.8 m pole (+/-15 %). Shadow 13.8 m."
+   }
+  },
+  {
+   "type": "utility-pole",
+   "xy": [
+    -16.0,
+    55.7
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Pole on the east side of Sweetwater Road 30 m north of Temple Street: the foot of a thin shadow, +/-1 m; the shadow runs out of the crop that was examined, so no height is given."
+   }
+  },
+  {
+   "type": "utility-pole",
+   "xy": [
+    -26.0,
+    -45.5
+   ],
+   "heightM": 7.5,
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Pole on the south side of US 78 in front of the plaza, 30 m west of Sweetwater Road. Position: the foot of a thin straight shadow in the 2025 image (shadows fall toward bearing 340, +/-0.5 m). Height from the shadow length times 0.82, a factor calibrated on the gate mast whose lidar height is 5.1 m and checked on the 14.8 m pole (+/-15 %). Shadow 9.1 m."
+   }
+  },
+  {
+   "type": "utility-pole",
+   "xy": [
+    43.1,
+    52.6
+   ],
+   "heightM": 11.6,
+   "provenance": {
+    "basis": "measured",
+    "sources": [
+     "usda-naip",
+     "usgs-lidar-ga-central-2018"
+    ],
+    "note": "Pole north of Temple Street, 50 m east of Sweetwater Road. Position and height from the 2020 lidar point cloud (returns standing above the ground TIN), moved into the coordinates of the 2025 image by the registration of data/site/frame.json (image = lidar - (0.59, -0.27)); +/-0.5 m in plan, height +/-0.2 m to the highest return (the lidar has about 2 points per square metre, so the true top can be higher). Its shadow is in the image at the same place."
+   }
+  },
+  {
+   "type": "utility-pole",
+   "xy": [
+    97.7,
+    11.3
+   ],
+   "heightM": 13.1,
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usgs-lidar-ga-central-2018"
+    ],
+    "note": "Pole (with a second column 2 m away, 12.2 m: probably a pole with equipment) south of US 78, 100 m east of Sweetwater Road. Position and height from the 2020 lidar point cloud (returns standing above the ground TIN), moved into the coordinates of the 2025 image by the registration of data/site/frame.json (image = lidar - (0.59, -0.27)); +/-0.5 m in plan, height +/-0.2 m to the highest return (the lidar has about 2 points per square metre, so the true top can be higher). Not checked in the image."
+   }
+  },
+  {
+   "type": "utility-pole",
+   "xy": [
+    -12.8,
+    -80.6
+   ],
+   "heightM": 12.2,
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usgs-lidar-ga-central-2018"
+    ],
+    "note": "Pole behind the plaza, 60 m south of US 78 and 30 m west of Sweetwater Road. Position and height from the 2020 lidar point cloud (returns standing above the ground TIN), moved into the coordinates of the 2025 image by the registration of data/site/frame.json (image = lidar - (0.59, -0.27)); +/-0.5 m in plan, height +/-0.2 m to the highest return (the lidar has about 2 points per square metre, so the true top can be higher). Eighteen returns between 9.2 and 12.2 m. Not checked in the image."
+   }
+  },
+  {
+   "type": "utility-pole",
+   "xy": [
+    87.2,
+    77.8
+   ],
+   "heightM": 11.1,
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usgs-lidar-ga-central-2018"
+    ],
+    "note": "Pole north of Temple Street about 115 m from the crossing. Position and height from the 2020 lidar point cloud (returns standing above the ground TIN), moved into the coordinates of the 2025 image by the registration of data/site/frame.json (image = lidar - (0.59, -0.27)); +/-0.5 m in plan, height +/-0.2 m to the highest return (the lidar has about 2 points per square metre, so the true top can be higher). Returns 6.2-11.1 m. Not checked in the image."
+   }
+  },
+  {
+   "type": "sign-board",
+   "xy": [
+    2.4,
+    42.0
+   ],
+   "heightM": 3.2,
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip",
+     "usgs-lidar-ga-central-2018"
+    ],
+    "note": "A board or sign about 1 m long, 3.2 m high, in the open lot north of Temple Street (a dark rectangle in the image). Position and height from the 2020 lidar point cloud (returns standing above the ground TIN), moved into the coordinates of the 2025 image by the registration of data/site/frame.json (image = lidar - (0.59, -0.27)); +/-0.5 m in plan, height +/-0.2 m to the highest return (the lidar has about 2 points per square metre, so the true top can be higher). Not highway equipment as far as can be told."
+   }
+  }
+ ],
+ "notFound": [
+  {
+   "what": "stop sign at Temple Street",
+   "note": "Not found. No shadow or lidar return of a post beside the Temple Street stop bar (about (-2, 25)). The stop control is shown by the painted bar only."
+  },
+  {
+   "what": "crossbucks",
+   "note": "Not found as separate posts: only the two gate masts stand at the crossing, and crossbucks are presumably on them (not visible from above)."
+  },
+  {
+   "what": "separate flasher masts or cantilevers",
+   "note": "Not found: no other post taller than 2 m stands within 15 m of the crossing in the lidar except the two gate masts and the cabinet."
+  },
+  {
+   "what": "traffic signal poles on the north-east and south-west corners, span wires or mast arms",
+   "note": "Not found (see signalSupport)."
+  },
+  {
+   "what": "advance warning signs (W10-1) and other signs",
+   "note": "Not found with any confidence. One lidar return 3.0 m above ground at about (-9.8, 33.8), east side of Sweetwater Road north of Temple Street, may be a sign post; a white X-shaped object about 2 m across lies on the verge at about (-7, 29.5) beside the corner pole and is not identified. Neither is entered as an item."
+  },
+  {
+   "what": "tall thin lidar columns under tree crowns",
+   "note": "Returns at 8.8-9.0 m near (-36, 30) and (-35.4, 32.4), 10.0 m at (-67.3, 21.9) and 15.3 m at (-86.4, 12.0) may be poles or wires among trees west of Sweetwater Road: not entered."
+  }
+ ]
+}

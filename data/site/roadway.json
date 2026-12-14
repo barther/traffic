@@ -1,12 +1,13 @@
 {
  "id": "sweetwater-site-roadway",
- "version": "1.1.0",
+ "version": "1.2.0",
  "frame": "sweetwater-site/1",
  "digitizedOn": "usda-naip-2025",
  "description": "Lane-level roadway of US 78 (Veterans Memorial Hwy) x Sweetwater Road x Temple Street and the Norfolk Southern grade crossing, Lithia Springs, Georgia, digitized from the USDA NAIP orthoimage of 2025-10-15 (0.3 m). Positions are as read off the orthoimage and carry its georeferencing: nothing was shifted. The NAIP specification is +/-6 m absolute; data/site/registration.json measures this image about 0.7 m west and 0.1-0.3 m north of the lidar. Relative positions (widths, lengths between features a few tens of metres apart) are good to about one image pixel (0.3 m) where the feature is visible; each lane says what it rests on. The lidar (2020) was used only as a cross-check and for pavement under tree canopy, where a note says so. Nothing here is simulated.",
  "sources": [
   "usda-naip",
-  "usgs-lidar-ga-central-2018"
+  "usgs-lidar-ga-central-2018",
+  "openstreetmap"
  ],
  "basis": "estimated",
  "condition": "existing",
@@ -3992,12 +3993,32 @@
       ]
      ],
      "provenance": {
-      "basis": "unresolved",
+      "basis": "estimated",
       "sources": [
        "usda-naip",
-       "usgs-lidar-ga-central-2018"
+       "usgs-lidar-ga-central-2018",
+       "openstreetmap"
       ],
-      "note": "Southbound outer lane on the west side, added south of the side street (full width from its start at station 460, it does not taper open): 4.2 m between the solid white lane line, which is painted from station 459 to 413 only, and a faint joint 7.2 m from the centre; pale pavement continues about 0.9 m further to the grass (no edge line; +/-0.5 m). Right-turn arrows at stations 421 and 450. UNRESOLVED where it leads: south of station 400 its west side is under a tree crown (a vehicle stands at about station 397, offset 5-6), and by station 376 only a 2 m paved strip is left beside the through lane, which continues as a shoulder to the track. The lane therefore does NOT continue to US 78 as a lane; it presumably serves a driveway under the trees near stations 376-398. Its end is drawn as a straight narrowing from 400 to 376 (not observed). A leaf-off image or a site visit would resolve it."
+      "note": "Southbound right-turn lane into a PRIVATE DRIVEWAY, not into a public road and not on to US 78. It starts at the south return of Ben Hill Road (the public side street on the west, station 460-478), full width from its start: 4.2 m between the solid white lane line, painted from station 459 to 413 only, and a faint joint 7.2 m from the centre (pale pavement continues about 0.9 m further; no edge line; +/-0.5 m). Two arrows at stations 422 and 451 (offset +4.6) hook to the west, the right of southbound traffic (re-read on a 12 px/m crop: right-turn arrows, not merge arrows; shape resolved to about 0.5 m). What it serves: in the 2025 image the west side south of station 404 is under a tree crown (a car stands at station 399, offset 5), but the leaf-off 2020 lidar intensity shows asphalt leaving Sweetwater Road between about stations 391 and 410 around a small oval island, into the parking lot of the building at about (-70, 60); OpenStreetMap maps that as an unnamed service way (916347669) joining Sweetwater Road at (-25, 62), and tags the Sweetwater segment from Ben Hill Road to that point lanes=3 with a right-turn lane. South of the driveway only the 2 m paved strip sww-x-shoulder-west remains: there is no lane to US 78. The edges south of station 400 (a straight narrowing to 4.8 m at 376) are kept from version 1.0 and are not observed: the true edge there is the driveway mouth (surface driveway-west-lot)."
+     },
+     "serves": {
+      "what": "private parking-lot driveway on the west side of Sweetwater Road (not a public street)",
+      "mouthStations": [
+       391,
+       410
+      ],
+      "mouthXY": [
+       [
+        -27.63,
+        41.29
+       ],
+       [
+        -34.42,
+        59.07
+       ]
+      ],
+      "osmWay": 916347669,
+      "surface": "driveway-west-lot"
      }
     },
     {
@@ -4641,6 +4662,809 @@
     ],
     "note": "Dark crossing surface across the track, Sweetwater stations 339.0-347.5 (8.5 m along the road, +/-0.5 m), about 12 m wide; its material (rubber, asphalt or concrete panels) cannot be told from the image. The track centreline of data/site/railroad.json (lidar) crosses the alignment at station 342.94, inside the surface (its middle is 343.25)."
    }
+  },
+  {
+   "id": "us78-north-margin-west",
+   "kind": "shoulder",
+   "ring": [
+    [
+     -38.86,
+     -29.86
+    ],
+    [
+     -37.9,
+     -29.56
+    ],
+    [
+     -35.99,
+     -28.97
+    ],
+    [
+     -35.08,
+     -28.69
+    ],
+    [
+     -34.13,
+     -28.39
+    ],
+    [
+     -32.22,
+     -27.79
+    ],
+    [
+     -30.33,
+     -27.19
+    ],
+    [
+     -28.42,
+     -26.59
+    ],
+    [
+     -26.51,
+     -25.98
+    ],
+    [
+     -24.64,
+     -25.38
+    ],
+    [
+     -22.74,
+     -24.76
+    ],
+    [
+     -20.86,
+     -24.15
+    ],
+    [
+     -18.96,
+     -23.53
+    ],
+    [
+     -17.05,
+     -22.91
+    ],
+    [
+     -16.61,
+     -22.76
+    ],
+    [
+     -12.6,
+     -20.8
+    ],
+    [
+     -11.1,
+     -19.7
+    ],
+    [
+     -8.8,
+     -17.4
+    ],
+    [
+     -7.6,
+     -15.6
+    ],
+    [
+     -6.9,
+     -14.3
+    ],
+    [
+     -6.1,
+     -12.9
+    ],
+    [
+     -5.57,
+     -11.95
+    ],
+    [
+     -6.22,
+     -9.67
+    ],
+    [
+     -6.31,
+     -9.71
+    ],
+    [
+     -6.59,
+     -11.35
+    ],
+    [
+     -6.61,
+     -12.82
+    ],
+    [
+     -9.89,
+     -16.17
+    ],
+    [
+     -11.61,
+     -17.33
+    ],
+    [
+     -13.47,
+     -18.07
+    ],
+    [
+     -15.2,
+     -19.06
+    ],
+    [
+     -17.07,
+     -19.78
+    ],
+    [
+     -18.78,
+     -20.82
+    ],
+    [
+     -20.41,
+     -22.3
+    ],
+    [
+     -24.19,
+     -23.52
+    ],
+    [
+     -27.91,
+     -24.87
+    ],
+    [
+     -29.78,
+     -25.61
+    ],
+    [
+     -31.62,
+     -26.35
+    ],
+    [
+     -33.48,
+     -27.09
+    ],
+    [
+     -39.16,
+     -28.88
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Paved margin outside the painted north edge line of US 78 west of Sweetwater Road and outside the white line of the north-west return, out to the EDGE OF PAVEMENT. The outer edge is where the grey surface gives way to vegetation, found on cross profiles every 2 m (stations 285-317: 1.0 m beyond the edge-line centre at 285-291, 1.5-1.7 m at 297-305, widening round the return to 4.1 m at 317), +/-0.3 m. Asphalt and bare gravel are both grey in the image and cannot be told apart: where the margin is wider than about 1 m (the return) part of it may be gravel."
+   }
+  },
+  {
+   "id": "us78-north-margin-east",
+   "kind": "shoulder",
+   "ring": [
+    [
+     12.11,
+     -7.31
+    ],
+    [
+     13.08,
+     -7.07
+    ],
+    [
+     13.99,
+     -6.86
+    ],
+    [
+     14.95,
+     -6.57
+    ],
+    [
+     15.91,
+     -6.29
+    ],
+    [
+     16.87,
+     -5.99
+    ],
+    [
+     18.71,
+     -5.42
+    ],
+    [
+     20.62,
+     -4.81
+    ],
+    [
+     21.57,
+     -4.5
+    ],
+    [
+     22.5,
+     -4.12
+    ],
+    [
+     24.27,
+     -3.38
+    ],
+    [
+     25.19,
+     -2.99
+    ],
+    [
+     26.13,
+     -2.64
+    ],
+    [
+     27.95,
+     -1.95
+    ],
+    [
+     28.88,
+     -1.59
+    ],
+    [
+     29.83,
+     -1.27
+    ],
+    [
+     31.72,
+     -0.62
+    ],
+    [
+     32.57,
+     -0.33
+    ],
+    [
+     33.52,
+     -0.01
+    ],
+    [
+     35.42,
+     0.63
+    ],
+    [
+     36.37,
+     0.95
+    ],
+    [
+     37.27,
+     1.22
+    ],
+    [
+     39.18,
+     1.83
+    ],
+    [
+     40.14,
+     2.13
+    ],
+    [
+     41.11,
+     2.42
+    ],
+    [
+     42.95,
+     2.96
+    ],
+    [
+     43.91,
+     3.26
+    ],
+    [
+     44.88,
+     3.53
+    ],
+    [
+     45.86,
+     3.79
+    ],
+    [
+     46.79,
+     4.0
+    ],
+    [
+     47.78,
+     4.23
+    ],
+    [
+     48.75,
+     4.5
+    ],
+    [
+     49.72,
+     4.77
+    ],
+    [
+     50.71,
+     5.01
+    ],
+    [
+     51.63,
+     5.23
+    ],
+    [
+     51.36,
+     5.82
+    ],
+    [
+     50.45,
+     5.61
+    ],
+    [
+     49.46,
+     5.37
+    ],
+    [
+     48.49,
+     5.1
+    ],
+    [
+     47.51,
+     4.82
+    ],
+    [
+     46.52,
+     4.59
+    ],
+    [
+     45.6,
+     4.39
+    ],
+    [
+     44.62,
+     4.12
+    ],
+    [
+     43.65,
+     3.85
+    ],
+    [
+     42.68,
+     3.56
+    ],
+    [
+     40.85,
+     3.01
+    ],
+    [
+     39.89,
+     2.73
+    ],
+    [
+     38.93,
+     2.43
+    ],
+    [
+     37.02,
+     1.82
+    ],
+    [
+     36.12,
+     1.55
+    ],
+    [
+     35.17,
+     1.23
+    ],
+    [
+     33.27,
+     0.59
+    ],
+    [
+     32.32,
+     0.27
+    ],
+    [
+     31.48,
+     -0.02
+    ],
+    [
+     29.59,
+     -0.67
+    ],
+    [
+     28.64,
+     -0.99
+    ],
+    [
+     27.71,
+     -1.35
+    ],
+    [
+     25.89,
+     -2.03
+    ],
+    [
+     24.95,
+     -2.39
+    ],
+    [
+     24.03,
+     -2.77
+    ],
+    [
+     22.26,
+     -3.51
+    ],
+    [
+     21.34,
+     -3.89
+    ],
+    [
+     20.38,
+     -4.2
+    ],
+    [
+     18.48,
+     -4.81
+    ],
+    [
+     16.64,
+     -5.38
+    ],
+    [
+     15.71,
+     -5.75
+    ],
+    [
+     13.8,
+     -6.36
+    ],
+    [
+     11.77,
+     -6.42
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Paved margin outside the white edge line of the westbound right-turn lane, out to the edge of pavement: 0.55-0.7 m beyond the edge-line centre where it was found on cross profiles (stations 345-361, +/-0.2 m), 0.95 m at the corner (341); from 363 to 383 the same 0.65 m is assumed (the profile finder is disturbed by the edge line there). Round the north-east return the white kerb line of the junction outline is itself the edge of pavement to within about 0.3 m (grass beyond)."
+   }
+  },
+  {
+   "id": "driveway-west-lot",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -34.14,
+     59.18
+    ],
+    [
+     -30.57,
+     49.8
+    ],
+    [
+     -26.13,
+     41.86
+    ],
+    [
+     -36.6,
+     42.3
+    ],
+    [
+     -42.6,
+     43.3
+    ],
+    [
+     -50.6,
+     52.3
+    ],
+    [
+     -50.6,
+     60.3
+    ],
+    [
+     -38.6,
+     59.3
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip",
+     "usgs-lidar-ga-central-2018",
+     "openstreetmap"
+    ],
+    "note": "Mouth of the private parking-lot driveway on the west side of Sweetwater Road that the southbound right-turn lane serves (lot of the building at about (-70, 60); the lot also opens on Ben Hill Road). Outline read off the leaf-off 2020 lidar intensity image (+/-1.5 m) and moved into image coordinates; a small oval island at about (-36.5, 49.5) stands in the mouth and is NOT cut out of this outline. Under tree crowns in the 2025 image. OpenStreetMap service way 916347669."
+   },
+   "serves": "private parking lot, west side of Sweetwater Road, Sweetwater stations 391-410"
+  },
+  {
+   "id": "side-street-ben-hill-road",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -50.9,
+     104.24
+    ],
+    [
+     -50.5,
+     104.3
+    ],
+    [
+     -53.0,
+     106.0
+    ],
+    [
+     -58.0,
+     107.5
+    ],
+    [
+     -66.0,
+     106.3
+    ],
+    [
+     -76.0,
+     104.6
+    ],
+    [
+     -76.0,
+     110.8
+    ],
+    [
+     -68.0,
+     112.8
+    ],
+    [
+     -60.0,
+     115.5
+    ],
+    [
+     -55.0,
+     120.5
+    ],
+    [
+     -54.09,
+     125.45
+    ],
+    [
+     -51.0,
+     117.01
+    ],
+    [
+     -47.63,
+     107.58
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip",
+     "openstreetmap"
+    ],
+    "note": "Mouth of Ben Hill Road (public side street, named from OpenStreetMap way 9188541) on the west side of Sweetwater Road, Sweetwater stations 458-479, with its first 25 m. A white stop bar crosses its eastbound lane at about (-58, 111.5). Outline read off a 12 px/m crop, +/-1 m."
+   },
+   "serves": "Ben Hill Road (public street)"
+  },
+  {
+   "id": "driveway-temple-north-36",
+   "kind": "asphalt",
+   "ring": [
+    [
+     19.47,
+     36.11
+    ],
+    [
+     23.88,
+     38.59
+    ],
+    [
+     21.07,
+     43.78
+    ],
+    [
+     16.54,
+     41.23
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Narrow drive leaving the north side of Temple Street at stations 36-41 (a pale strip across the verge in the 14 px/m strip). Outline nominal beyond the edge line, +/-1 m; what it serves is not resolved (the open lot north of Temple Street)."
+   },
+   "serves": "lot north of Temple Street (unresolved)"
+  },
+  {
+   "id": "side-road-temple-north-82",
+   "kind": "asphalt",
+   "ring": [
+    [
+     59.26,
+     58.2
+    ],
+    [
+     76.38,
+     67.58
+    ],
+    [
+     70.92,
+     69.18
+    ],
+    [
+     61.44,
+     69.63
+    ],
+    [
+     52.72,
+     64.73
+    ],
+    [
+     53.43,
+     59.39
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Mouth of the road that joins the north side of Temple Street where the white edge line is interrupted, stations 81.5-101; it leaves to the north-west toward the church parking. Only the gap in the edge line is measured (+/-0.5 m); the rest of the outline is a rough reading of a 10 px/m strip, +/-2 m."
+   },
+   "serves": "road to the church parking north of Temple Street"
+  },
+  {
+   "id": "driveway-plaza-east",
+   "kind": "asphalt",
+   "ring": [
+    [
+     -107.01,
+     -53.49
+    ],
+    [
+     -88.13,
+     -50.58
+    ],
+    [
+     -83.82,
+     -51.42
+    ],
+    [
+     -89.2,
+     -60.67
+    ],
+    [
+     -102.43,
+     -63.0
+    ],
+    [
+     -107.49,
+     -57.2
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Shopping-plaza driveway on the south side of US 78, between the chevron island at the end of the plaza right-turn lane (station 212) and the kerb nose where the intersection right-turn lane starts (232-237). The opening along US 78 is measured (+/-0.5 m); its depth is nominal."
+   },
+   "serves": "shopping plaza south of US 78 (east driveway)"
+  },
+  {
+   "id": "apron-southeast-corner",
+   "kind": "asphalt",
+   "ring": [
+    [
+     17.05,
+     -20.63
+    ],
+    [
+     51.53,
+     -6.62
+    ],
+    [
+     53.79,
+     -11.67
+    ],
+    [
+     22.77,
+     -24.35
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Open paved apron in front of the building on the south-east corner: no kerb or edge line separates it from the eastbound lane between US 78 stations 341 and 378 (vehicles are parked on it). Depth to the building front about 5.5 m, +/-1.5 m (the building leans over its own front in the image)."
+   },
+   "serves": "frontage and parking of the south-east corner building"
+  },
+  {
+   "id": "frontage-sweetwater-southeast",
+   "kind": "asphalt",
+   "ring": [
+    [
+     37.01,
+     -84.86
+    ],
+    [
+     33.43,
+     -72.29
+    ],
+    [
+     28.18,
+     -57.13
+    ],
+    [
+     20.54,
+     -37.5
+    ],
+    [
+     24.52,
+     -35.88
+    ],
+    [
+     42.93,
+     -82.57
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Paved frontage with parked vehicles along the east side of Sweetwater Road south of US 78 (stations 250-300), open to the northbound lane along the white edge line; depth nominal (+/-1.5 m)."
+   },
+   "serves": "parking in front of the businesses on the east side of Sweetwater Road"
+  },
+  {
+   "id": "lot-sweetwater-southwest",
+   "kind": "asphalt",
+   "ring": [
+    [
+     49.13,
+     -138.09
+    ],
+    [
+     42.97,
+     -122.24
+    ],
+    [
+     36.72,
+     -124.66
+    ],
+    [
+     42.89,
+     -140.52
+    ]
+   ],
+   "provenance": {
+    "basis": "unresolved",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Parking area adjoining the west side of Sweetwater Road about stations 196-213 (vehicles parked 7 m from the centre line in a 10 px/m strip). Whether it opens on the road along this whole length or by a narrower driveway was not examined closely: outline nominal."
+   },
+   "serves": "parking lot, west side of Sweetwater Road south of US 78"
+  },
+  {
+   "id": "driveway-church-west",
+   "kind": "asphalt",
+   "ring": [
+    [
+     104.65,
+     22.0
+    ],
+    [
+     116.36,
+     29.77
+    ],
+    [
+     120.07,
+     23.96
+    ],
+    [
+     108.02,
+     16.44
+    ]
+   ],
+   "provenance": {
+    "basis": "estimated",
+    "sources": [
+     "usda-naip"
+    ],
+    "note": "Driveway on the south side of US 78 east of the intersection where the eastbound edge line is dotted (stations 425-450) and the paved strip us78e-shoulder-south begins; it serves the parking of the buildings at about (110, 10). Opening +/-2 m, depth nominal."
+   },
+   "serves": "parking south of US 78, 110 m east of Sweetwater Road"
   }
  ],
  "symbols": [
@@ -4809,20 +5633,48 @@
   {
    "type": "rxr",
    "xy": [
-    31.25,
-    -70.46
+    31.21,
+    -70.37
    ],
    "headingDegrees": 338.7,
-   "note": "northbound right lane, X at stations 262.5-268.7 between transverse bars at 257.5-258.25 and 272.8-273.55 (advance marking for the crossing north of US 78)"
+   "note": "northbound right lane. As painted: a transverse white line at Sweetwater stations 257.5-258.25, the X from 262.5 to 268.7 (6.2 m, centre 265.6, about 2.4 m wide), a transverse line at 272.8-273.55: 16.05 m overall, +/-0.3 m. xy is the centre of the X. The two R letters are not resolved at 0.3 m (a small white block at 260.6-262.5 may be part of one). Advance marking for the crossing north of US 78.",
+   "lengthM": 16.05,
+   "xLengthM": 6.2,
+   "transverseLines": true,
+   "transverseLineStations": [
+    [
+     257.5,
+     258.25
+    ],
+    [
+     272.8,
+     273.55
+    ]
+   ],
+   "lettersResolved": false
   },
   {
    "type": "rxr",
    "xy": [
-    -18.72,
-    34.53
+    -18.67,
+    34.66
    ],
    "headingDegrees": 159.1,
-   "note": "southbound inner lane, X at stations 379-384, just north of the bar at 374.7; partly in tree shadow"
+   "note": "southbound lane north of Temple Street. Visible in the 2025 image: the X from station 379.0 to 384.3 (its north end runs into tree shadow, so 5.3 m is a minimum), centre 381.6. xy is the centre of the X. Transverse lines: the south one is the bar at 373.85-374.7 (also the stop bar of this lane); the north one is NOT visible in 2025 (tree shadow 383-400) and is taken from the 2020 lidar intensity image, which shows a transverse line at about station 388 (+/-1.5 m, estimated): overall length about 14.5 m. The R letters are not resolved.",
+   "lengthM": 14.5,
+   "xLengthM": 5.3,
+   "transverseLines": true,
+   "transverseLineStations": [
+    [
+     373.85,
+     374.7
+    ],
+    [
+     387.5,
+     388.5
+    ]
+   ],
+   "lettersResolved": false
   },
   {
    "type": "arrow-right",
