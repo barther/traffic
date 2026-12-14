@@ -41,6 +41,7 @@ How the issues are tested:
 | KI-23 | The label column of the "Performance in this run" list collapses, so its labels wrap one word per line                                                                        | Preserved quirk     | `tests/browser/smoke.spec.ts`, `tests/browser/legacy-parity.spec.ts`  |
 | KI-24 | Under a lefts-prohibited plan at stage 4 the southbound and northbound left faces show flashing yellow arrows for lefts the engine removes or holds                           | Preserved defect    | `tests/regression/known-defects.test.ts`                              |
 | KI-25 | The overhead map and the 3D view draw the layout at literal coordinates copied from the legacy page, not from the geometry data                                               | Preserved quirk     | —                                                                     |
+| KI-26 | Stops in the track clearance zone are counted only under the unified signal; at stages 1 to 3 the published zone-stop fields are 0 by construction                            | Model limitation    | `tests/integration/worker.test.ts`                                    |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -289,6 +290,19 @@ in `data/geometry/model-geometry.json` (`tLine` 61.5, `rrLine` 82.8, `cN` 92.5, 
 `trackShift` options, changes what the engine simulates and not the picture. The page runs on the default
 data, where the two agree, so nothing it shows is affected today, and no simulated result depends on the drawing.
 Nothing tests the agreement. Drawing the layout from the data is a rendering change for its own commit.
+
+## KI-26: zone stops are counted only under the unified signal
+
+The engine counts a vehicle as standing in the clear zone (the unified signal's track clearance zone, from the Temple
+Street stop line to the far side of US 78) when it has stood still there for at least 1 s, and adds up the seconds,
+only at stage 4 (`moveVehicles` in `src/simulation/vehicles.ts`, the legacy rule). A stalled vehicle placed by a
+scenario is not counted. At stages 1 to 3 the published `zoneStops` and `zoneSec` are therefore 0 whatever happened:
+they are not evidence that the existing signal or the detection pilot keeps that area clear. The existing
+arrangements are judged on stops on the tracks (`trackStops`) and in the intersection (`boxStops`), which are counted
+at every stage. The findings reports show "n/a" for these cells; the API returns `stopsInZone: null` for stages 1 to 3
+in `/api/study/summary`, and the notice of every dataset whose rows carry the fields says so
+(`tests/integration/worker.test.ts`). The published rows are left as the runner wrote them. Counting zone stops at
+every stage would change simulated results and belongs in its own versioned change.
 
 ## Change log
 
