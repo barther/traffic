@@ -444,8 +444,11 @@ arrive.
 - Buildings are flat-roofed masses and trees are generic crowns sized from the lidar. The orthoimage shows through
   outside the roadway, with its own shadows and parked vehicles.
 - Signal heads, their supports and the Temple Street stop sign stand at estimated positions; the imagery does not
-  show a stop sign there at all, and whether the signal hangs from span wire or mast arms is unresolved. The gate
-  masts, the railroad cabinet and the poles stand where the lidar and the image show them.
+  show a stop sign there at all. The existing signal is drawn on span wire, as the requester reports it; no public
+  source shows the wires, so which poles they run between is a fit to the poles and the hanging objects the lidar and
+  the image do show. The proposed Temple Street signal drawn at stage 4 is a conceptual design assumption. The gate
+  masts, the railroad cabinet and the poles stand where the lidar and the image show them. See
+  [the signal equipment of the 3.0.1 scene](site-3.0.1-signals.md).
 - The models are generic: the tractor-trailer and the two single-unit stand-ins are drawn 0.6 to 1.1 m wider than
   the simulated vehicles, the boxcar and tank car are European in outline, and hoppers, gondolas, well cars and
   autoracks are drawn as one covered wagon. What each simulated type is drawn as, at what scale, is in
