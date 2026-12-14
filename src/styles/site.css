@@ -1,9 +1,9 @@
 /* The reconstructed site (src/site/viewer.ts), shown with ?simulation=3.0.0 while that version is in development. */
-body.site-mode .stages,
-body.site-mode .transport,
-body.site-mode .layout,
-body.site-mode .lower,
-body.site-mode .wrap > .panel {
+body.site-mode:not(.site-live) .stages,
+body.site-mode:not(.site-live) .transport,
+body.site-mode:not(.site-live) .layout,
+body.site-mode:not(.site-live) .lower,
+body.site-mode:not(.site-live) .wrap > .panel {
   display: none;
 }
 .mapbox.site {
@@ -68,4 +68,18 @@ body.site-mode .wrap > .panel {
 }
 #site-help {
   margin-bottom: 4px;
+}
+
+/* The 3.0.0 page with its simulation (src/site/app.ts) keeps the controls, the dashboard, the event log and the
+   performance table (the first panel after the event log). Hidden: the acceptance tests, which are not run on this
+   version; the detection overlays, which the site scene does not draw; and the published study findings and their
+   assumptions, which are results of the earlier versions on the model geometry and are not results of this one. */
+body.site-live .lower > .panel:first-child,
+body.site-live .transport .ovl,
+body.site-live .wrap > .panel ~ .panel,
+body.site-live .wrap > .assume {
+  display: none;
+}
+body.site-live .lower {
+  grid-template-columns: minmax(0, 1fr);
 }

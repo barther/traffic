@@ -1,12 +1,12 @@
-// The page for simulation 3.0.0 while it is in development: the reconstructed site, drawn from public data, in place
-// of the schematic scene. It is loaded only when the page is opened with ?simulation=3.0.0 (main.ts), so the default
-// page downloads none of it.
+// The scene of simulation 3.0.0: the reconstructed site, drawn from public data, in place of the schematic scene. It
+// is loaded only when the page is opened with ?simulation=3.0.0 (main.ts), so the default page downloads none of it.
 //
-// What it shows is the place: ground, roadway, track, buildings, vegetation, and the roadside equipment (signal
-// heads, crossing gates, a stop sign) at estimated positions, dark. It can draw vehicles, trains, signal indications
-// and gate movements from a SiteView (actors/types.ts), but the page gives it none: no simulation runs here yet, and
-// the page says so. connect() is where the engine's view will come in. The debug hook can hand it a scripted view for
-// tests and screenshots; the page then says that what it shows is a test fixture.
+// It draws the place (ground, roadway, track, buildings, vegetation, and the roadside equipment, some of it at
+// estimated positions) and whatever view it is given (a SiteView, actors/types.ts): vehicles, trains, signal
+// indications and gate movements. It reads no engine itself. The 3.0.0 page (app.ts) connects its simulation through
+// connect(), and the notice then says that what moves is simulated; opened with ?site=only the viewer is given no
+// view, the equipment stays dark and the notice says that no simulation runs. The debug hook can hand it a scripted
+// view for tests and screenshots; the page then says that what it shows is a test fixture.
 import * as THREE from 'three';
 import { Actors, type ActorStats } from './actors/actors.ts';
 import { fixtureView, type FixtureOptions } from './actors/fixture.ts';
@@ -105,10 +105,20 @@ export interface SiteViewer {
   state(): SiteViewerState;
   /**
    * Where the engine's view comes in: a function called once per frame that returns the view to draw (or null).
-   * Nothing calls this yet.
+   * src/site/app.ts connects the page's simulation here.
    */
   connect(source: (() => ActorView | null) | null): void;
+  /** The site's data and the station of the road crossing along the track, once the scene is built. */
+  loaded: Promise<{ data: SiteData; crossing: number }>;
   debug: SiteDebug;
+}
+
+export interface SiteViewerOptions {
+  /**
+   * The page runs a simulation and will connect it: the notice then says that what moves is simulated, in place of
+   * saying that nothing runs.
+   */
+  live?: boolean;
 }
 
 const LAYER_LABELS: Record<Layer, string> = {
@@ -138,10 +148,17 @@ const EQUIPMENT_NOTICE = {
   estimated:
     'Signal heads, crossing gates and the stop sign stand at estimated positions and are dark: no simulation drives them.',
 };
+const LIVE_NOTICE =
+  'Simulation 3.0.0, in development. The place is the reconstructed site, built from public lidar, public orthoimagery and agency drawings. The vehicles, the signal indications, the gates and the trains are simulated on that geometry: model output, not observations of the real intersection, and nothing here is a published or validated result. Trains are drawn from eight observed trains; when one comes is chosen on this page, not observed. The acceptance tests and the published study findings are not on this page: they belong to the earlier versions, which run on the schematic model geometry.';
+const LIVE_EQUIPMENT_NOTICE = {
+  located:
+    'The crossing gates and the poles stand where the lidar and the image show them; the signal heads, their supports and the stop sign stand at estimated positions.',
+  estimated: 'Signal heads, crossing gates and the stop sign stand at estimated positions.',
+};
 const FIXTURE_NOTICE =
   'Test fixture. The vehicles, the train, the signal indications and the gates now shown were placed by a script through the debug hook. No simulation is running; none of this is traffic or a result.';
 
-export function mountSiteViewer(root: HTMLElement): SiteViewer {
+export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = {}): SiteViewer {
   const doc = root.ownerDocument;
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] => {
     const e = doc.createElement(tag);
@@ -152,11 +169,14 @@ export function mountSiteViewer(root: HTMLElement): SiteViewer {
   doc.body.classList.add('site-mode');
   const box = root.querySelector<HTMLElement>('#mapbox');
   if (!box) throw new Error('Page markup missing (#mapbox)');
+  // The earlier page's canvas, labels and view buttons go; its "simulation stopped" box stays for a page that runs one.
+  const halt = box.querySelector('#halt');
   box.replaceChildren();
+  if (halt) box.append(halt);
   box.classList.add('site');
   const notice = el('p', 'site-notice');
   notice.id = 'site-notice';
-  notice.textContent = NOTICE;
+  notice.textContent = options.live ? LIVE_NOTICE : NOTICE;
   const fixtureNotice = el('p', 'site-notice site-fixture');
   fixtureNotice.id = 'site-fixture';
   fixtureNotice.textContent = FIXTURE_NOTICE;
@@ -291,7 +311,9 @@ export function mountSiteViewer(root: HTMLElement): SiteViewer {
   } catch {
     state.error = 'WebGL is not available';
     status.textContent = 'The reconstructed site needs WebGL, which this browser does not provide.';
-    return { state: () => state, connect: () => undefined, debug };
+    const failed = Promise.reject<{ data: SiteData; crossing: number }>(new Error(state.error));
+    failed.catch(() => undefined);
+    return { state: () => state, connect: () => undefined, loaded: failed, debug };
   }
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -432,7 +454,10 @@ export function mountSiteViewer(root: HTMLElement): SiteViewer {
     cam.attach(renderer.domElement);
     state.stats = { ...site.stats, equipment: stage.equipment.placements.length };
     state.dataset = data.label;
-    notice.textContent = `${NOTICE} ${EQUIPMENT_NOTICE[stage.equipment.located ? 'located' : 'estimated']}`;
+    const where = stage.equipment.located ? 'located' : 'estimated';
+    notice.textContent = options.live
+      ? `${LIVE_NOTICE} ${LIVE_EQUIPMENT_NOTICE[where]}`
+      : `${NOTICE} ${EQUIPMENT_NOTICE[where]}`;
     status.textContent = `${data.credits} Signals, gates and signs: ${stage.equipment.source}.`;
     describe();
     const resize = (): void => {
@@ -513,15 +538,25 @@ export function mountSiteViewer(root: HTMLElement): SiteViewer {
     requestAnimationFrame(frame);
   }
 
-  loadSiteData().then(start, (e: unknown) => {
-    state.error = e instanceof Error ? e.message : String(e);
-    status.textContent = `The site could not be loaded: ${state.error}`;
-  });
+  const loaded = loadSiteData().then(
+    (data) => {
+      start(data);
+      return { data, crossing: actors!.track.crossing };
+    },
+    (e: unknown) => {
+      state.error = e instanceof Error ? e.message : String(e);
+      status.textContent = `The site could not be loaded: ${state.error}`;
+      throw e;
+    },
+  );
+  // A page that does not wait for the site still must not leave a rejection unhandled; the status line reports it.
+  loaded.catch(() => undefined);
   return {
     state: () => ({ ...state, view: camera?.view ?? state.view }),
     connect(fn) {
       source = fn;
     },
+    loaded,
     debug,
   };
 }

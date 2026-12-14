@@ -1,0 +1,98 @@
+// The engine's state as the 3.0.0 scene draws it (src/site/live.ts): every vehicle on the line of its path, at the
+// distance the engine has it; no vehicle jumps, not even where it passes from one path to another; trains drawn from
+// the engine's own trains; signals and gates passed through from signals/display.ts.
+import { describe, expect, it } from 'vitest';
+import { loadSite } from '../../scripts/geometry/site-geometry.ts';
+import { displayedIndications, flasherPhase, gateArmTarget } from '../../src/signals/display.ts';
+import { createSim } from '../../src/simulation/engine.ts';
+import { TRAIN_OBSERVATIONS, FT } from '../../src/simulation/train-observations.ts';
+import { createLiveView, sitePaths } from '../../src/site/live.ts';
+import { pose, project } from '../../src/site/paths.ts';
+
+const site = loadSite();
+const paths = sitePaths(site.roadway);
+const centre = paths.SB.rails.find((r) => r.which === 'centre')!;
+const cumulative = site.track.centreline.reduce<number[]>(
+  (d, p, i, a) => (i ? [...d, d[i - 1] + Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1])] : [0]),
+  [],
+);
+const crossing = project(site.track.centreline as [number, number][], cumulative, centre.xy).at;
+
+describe('the live view of the 3.0.0 engine on the site', () => {
+  it('builds the same sixteen paths the engine geometry was derived from', () => {
+    expect(Object.keys(paths).sort()).toEqual(Object.keys(site.paths).sort());
+    for (const id of Object.keys(paths)) expect(paths[id].length).toBeCloseTo(site.paths[id].length, 9);
+  });
+
+  for (const stage of [1, 4]) {
+    it(`stage ${stage}: vehicles stay on their paths and never jump, through every change of path`, () => {
+      const sim = createSim({ version: '3.0.0' });
+      sim.setStage(stage);
+      sim.S.flags.traffic = 3;
+      sim.S.profile = '2023PM';
+      const live = createLiveView(sim, paths, crossing);
+      const before = new Map<number, { x: number; y: number }>();
+      const used = new Set<string>();
+      let worst = { jump: 0, id: -1, path: '', t: 0 };
+      const steps = Math.round(900 / sim.K.dt);
+      for (let i = 0; i < steps; i++) {
+        if (i === Math.round(300 / sim.K.dt)) sim.addTrain(1);
+        sim.step();
+        const view = live.view();
+        expect(view.vehicles.length).toBe(sim.S.veh.length);
+        for (const d of view.vehicles) {
+          const v = sim.S.veh.find((o) => o.id === d.id)!;
+          used.add(v.path);
+          const was = before.get(d.id);
+          if (was) {
+            const jump = Math.hypot(d.position.x - was.x, d.position.y - was.y) - v.v * sim.K.dt * 1.5;
+            if (jump > worst.jump) worst = { jump, id: d.id, path: v.path, t: sim.S.t };
+          }
+          before.set(d.id, { x: d.position.x, y: d.position.y });
+        }
+      }
+      // Every path carried traffic in the hour's mix except the two the profile sends nobody down at this stage.
+      expect(used.size).toBeGreaterThanOrEqual(14);
+      // Beyond its own travel in a step, no vehicle is drawn more than a hand's breadth from where it was.
+      expect(worst.jump, JSON.stringify(worst)).toBeLessThan(0.25);
+      // Where one path hands over to another the two lines meet to within a lane's width; the view eases the rest.
+      expect(live.worstJoin!.gap, JSON.stringify(live.worstJoin)).toBeLessThan(3.5);
+    }, 120_000);
+  }
+
+  it('a vehicle is drawn at the centre of its length on the line of its path, heading along it', () => {
+    const sim = createSim({ version: '3.0.0' });
+    sim.setStage(1);
+    const v = sim.add('SB', 'car')!;
+    sim.advance(12);
+    const live = createLiveView(sim, paths, crossing);
+    const d = live.view().vehicles.find((o) => o.id === v.id)!;
+    const p = pose(paths[v.path], v.x - v.len / 2);
+    expect([d.position.x, d.position.y]).toEqual([p.x, p.y]);
+    expect(d.length).toBe(v.len);
+    // Southbound: heading south, a quarter turn clockwise from east.
+    expect(Math.sin(d.heading)).toBeLessThan(-0.9);
+  });
+
+  it("draws the engine's trains: the observed train, its head at the crossing when the engine says it arrives", () => {
+    const sim = createSim({ version: '3.0.0' });
+    sim.setStage(1);
+    sim.addTrain(-1);
+    const tr = sim.S.trains[0];
+    const o = TRAIN_OBSERVATIONS.find((x) => x.id === tr.obs)!;
+    const live = createLiveView(sim, paths, crossing);
+    while (sim.S.t < tr.arriveAt) sim.step();
+    const view = live.view();
+    const t = view.trains[0];
+    expect(t.direction).toBe(-1);
+    expect(t.speed).toBe(tr.speed);
+    // Westbound: the head comes from the east (higher stations) and is at the near edge of the crossing on arrival.
+    expect(t.head - crossing).toBeGreaterThan(3.5 - tr.speed * sim.K.dt);
+    expect(t.head - crossing).toBeLessThanOrEqual(4 + 1e-9);
+    expect(t.units.reduce((s, u) => s + u.length, 0)).toBeCloseTo(o.lengthFt * FT, 6);
+    expect(t.units.filter((u) => u.type !== 'locomotive').length).toBe(o.cars);
+    // Signals and gates are the display functions' output, unchanged.
+    expect(view.signals).toEqual(displayedIndications(sim.S));
+    expect(view.gates).toEqual({ armTarget: gateArmTarget(sim.S), flasher: flasherPhase(sim.S) });
+  });
+});

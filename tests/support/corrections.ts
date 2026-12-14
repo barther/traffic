@@ -11,10 +11,11 @@ import {
 export const VERSIONS = Object.keys(SIMULATION_VERSIONS) as SimulationVersion[];
 
 /**
- * The versions whose page runs the simulation: every version that is not in development. The page of a version in
- * development (3.0.0, the geographic reconstruction) shows the reconstructed site and starts no simulation
- * (src/main.ts), so the criteria on the page's controls and scorecard have nothing to judge there. They apply to it
- * again, with no change here, the moment it leaves IN_DEVELOPMENT.
+ * The versions whose page has the scorecard: every version that is not in development. The page of a version in
+ * development (3.0.0, the geographic reconstruction) runs its simulation in the reconstructed scene but runs no
+ * acceptance tests, whose scripts are timed for the model geometry (src/site/app.ts), so the criteria on the
+ * scorecard and on the controls it locks have nothing to judge there. They apply to it again, with no change here,
+ * the moment it leaves IN_DEVELOPMENT.
  */
 export const PAGE_VERSIONS = VERSIONS.filter((v) => !IN_DEVELOPMENT.includes(v));
 

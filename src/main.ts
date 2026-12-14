@@ -26,14 +26,20 @@ if (!root) throw new Error('Page markup missing (.wrap)');
 const asked = new URLSearchParams(location.search).get('simulation');
 if (asked !== null && !isSimulationVersion(asked))
   console.warn(`Unknown simulation version '${asked}': running the default, ${SIMULATION_VERSION}.`);
-// ?simulation=3.0.0 opens the version in development: the geographic reconstruction of the site
-// (docs/engineering/site-reconstruction.md). Until traffic runs on that geometry the page shows the reconstructed
-// place only and starts no simulation, so that nothing drawn on it can be taken for a result.
+// ?simulation=3.0.0 opens the version in development: the simulation on the geographic reconstruction of the site
+// (docs/engineering/site-reconstruction.md), drawn in the reconstructed scene. The page says that the version is in
+// development and that what moves on it is simulated. ?site=only shows the place alone and starts no simulation.
 if (isSimulationVersion(asked) && IN_DEVELOPMENT.includes(asked)) {
-  void import('./site/viewer.ts').then((m) => {
-    const viewer = m.mountSiteViewer(root);
-    Object.assign(globalThis, { sweetwaterSite: viewer });
-  });
+  const version = asked;
+  if (new URLSearchParams(location.search).get('site') === 'only')
+    void import('./site/viewer.ts').then((m) => {
+      Object.assign(globalThis, { sweetwaterSite: m.mountSiteViewer(root) });
+    });
+  else
+    void import('./site/app.ts').then((m) => {
+      const app = m.createSiteApp(root, version);
+      Object.assign(globalThis, { sweetwater: { sim: app.sim, app }, sweetwaterSite: app.viewer });
+    });
 } else {
   startPage(root);
 }

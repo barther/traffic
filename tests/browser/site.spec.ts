@@ -103,8 +103,8 @@ const site = (page: Page): Promise<SiteState | undefined> => page.evaluate(() =>
 /** Software WebGL draws this scene at about a frame a second: everything waits on frames, generously. */
 const SLOW = 240_000;
 
-async function open(page: Page): Promise<void> {
-  await page.goto('/?simulation=3.0.0');
+async function open(page: Page, query = '?simulation=3.0.0&site=only'): Promise<void> {
+  await page.goto('/' + query);
   await page.waitForFunction(
     () => {
       const s = globalThis.sweetwaterSite?.state();
@@ -134,7 +134,72 @@ test('the default page downloads nothing of the site', async ({ page }) => {
   expect(await site(page)).toBeUndefined();
 });
 
-test('the 3.0.0 page shows the reconstructed site, says it runs no simulation, and loads under the CSP', async ({
+test('the 3.0.0 page runs its simulation on the site and draws the engine, saying that it is simulated', async ({
+  page,
+  baseURL,
+}) => {
+  test.setTimeout(900_000);
+  const problems = await watch(page, baseURL!);
+  await open(page, '?simulation=3.0.0');
+  // The engine is 3.0.0 on the site geometry set, warmed up, and the page says what it shows.
+  const engine = await page.evaluate(() => {
+    const sim = globalThis.sweetwater!.sim as unknown as {
+      version: string;
+      behavior: { geometry: string };
+      S: { t: number; veh: unknown[] };
+    };
+    return { version: sim.version, geometry: sim.behavior.geometry, t: sim.S.t, vehicles: sim.S.veh.length };
+  });
+  expect(engine).toMatchObject({ version: '3.0.0', geometry: 'site' });
+  expect(engine.t).toBeGreaterThanOrEqual(120);
+  expect(engine.vehicles).toBeGreaterThan(10);
+  await expect(page.locator('#site-notice')).toContainText('in development');
+  await expect(page.locator('#site-notice')).toContainText('model output, not observations');
+  await expect(page.locator('#site-notice')).toContainText('nothing here is a published or validated result');
+  // The controls and the dashboard of the simulation are there; the acceptance tests and the earlier versions'
+  // published findings are not.
+  await expect(page.locator('.stages')).toBeVisible();
+  await expect(page.locator('#pause')).toBeVisible();
+  await expect(page.locator('#perf')).toBeVisible();
+  await expect(page.locator('#score')).toBeHidden();
+  await expect(page.locator('.wrap > .panel').nth(1)).toBeHidden();
+  // What is drawn is the engine: the same vehicles, one for one, each on the pavement of the site; signal faces lit.
+  await page.evaluate(() => globalThis.sweetwater!.app.setPaused(true));
+  let s = await settle(page, 4);
+  expect(s.source).toBe('connected');
+  await expect(page.locator('#site-fixture')).toBeHidden();
+  const drawn = await page.evaluate(() => ({
+    engine: (globalThis.sweetwater!.sim.S.veh as { id: number }[]).map((v) => v.id).sort((a, b) => a - b),
+    scene: globalThis
+      .sweetwaterSite!.debug.snapshot()!
+      .vehicles.map((v) => v.id)
+      .sort((a, b) => a - b),
+    heads: Object.values(globalThis.sweetwaterSite!.debug.equipment().heads).filter((x) => x !== '').length,
+  }));
+  expect(drawn.scene).toEqual(drawn.engine);
+  expect(s.actors!.vehicles).toBe(drawn.engine.length);
+  expect(drawn.heads).toBeGreaterThanOrEqual(6);
+  // A train sent with the page's button is the engine's train: an observed one, drawn unit by unit, gates called.
+  await page.locator('#send-train').click({ force: true, timeout: SLOW });
+  const train = await page.evaluate(() => {
+    const sim = globalThis.sweetwater!.sim as unknown as {
+      S: { t: number; trains: { obs?: string; arriveAt: number }[] };
+      advance(s: number): void;
+    };
+    const tr = sim.S.trains[0];
+    sim.advance(tr.arriveAt - sim.S.t + 20);
+    return tr.obs;
+  });
+  expect(train).toMatch(/^T[1-8]$/);
+  s = await settle(page, 4);
+  expect(s.actors!.trainUnits).toBeGreaterThan(40);
+  expect(s.actors!.trainUnitsDrawn).toBeGreaterThan(3);
+  const gates = await page.evaluate(() => globalThis.sweetwaterSite!.debug.equipment());
+  expect(gates.flasher).toBeGreaterThanOrEqual(0);
+  expect(problems).toEqual({ errors: [], outside: [], failed: [] });
+});
+
+test('with ?site=only the page shows the reconstructed site, says it runs no simulation, and loads under the CSP', async ({
   page,
   baseURL,
 }) => {
