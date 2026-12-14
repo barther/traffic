@@ -23,10 +23,21 @@ these reports.
 
 The limits that apply to every figure are listed in [known issues](../engineering/known-issues.md).
 
+## Simulation 2.0.0
+
+The studies re-run on simulation 2.0.0, which corrects KI-19 and KI-27 to KI-33, are a separate corrected result set
+in `study/results/corrected/2.0.0/`; the published datasets and these reports are unchanged.
+[2.0.0-discrepancy-report.md](2.0.0-discrepancy-report.md) says what changed and whether any published conclusion
+does, and [2.0.0-discrepancies.md](2.0.0-discrepancies.md) (generated) lists every row and field. In short: of 178
+rows, 172 are identical, 4 rail rows differ only in how recovery after a train is reported (KI-31), and 2 rail rows
+changed, both detector failure under the unified signal (KI-28). No conclusion is reversed; the detector-failure
+figures below change.
+
 ## Figures in these reports affected by issues found since
 
 The reports are kept as written. These of their figures are affected by known issues recorded after they were
-published; the published datasets carry the same values, because they reproduce the same model exactly.
+published; the published datasets carry the same values, because they reproduce the same model exactly. Both are
+corrected in 2.0.0; the discrepancy report gives the corrected figures.
 
 - **Recovery after a train, "two trains, 5 min apart"** (both reports' rail tables: "90 to 365 s" for the existing
   signal, "100 to 390 s" for the unified signal). When the second train is called before the queue has recovered

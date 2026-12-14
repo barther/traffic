@@ -1,0 +1,17 @@
+{
+ "capturedWith": "scripts/regression/capture-version-baselines.ts",
+ "engine": "migrated TypeScript engine (src/simulation)",
+ "simulationVersion": "2.0.0",
+ "corrections": [
+  "KI-19",
+  "KI-27",
+  "KI-28",
+  "KI-29",
+  "KI-30",
+  "KI-31",
+  "KI-32",
+  "KI-33"
+ ],
+ "cases": "the runs, sets and scorecard of tests/regression/baselines/legacy, on this version",
+ "note": "Results are deterministic; no timestamp or commit is recorded, so a re-capture of an unchanged version is byte-identical."
+}

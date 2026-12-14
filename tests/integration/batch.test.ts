@@ -23,7 +23,7 @@ import { readCheckpoint, readCheckpointLines } from '../../study/runner/output.t
 import { publish } from '../../study/runner/publish.ts';
 import { runSet } from '../../study/runner/run.ts';
 import type { StudyConfig } from '../../study/runner/config.ts';
-import { SIMULATION_VERSION } from '../../src/simulation/version.ts';
+import { IN_DEVELOPMENT, SIMULATION_VERSION } from '../../src/simulation/version.ts';
 import { ROOT } from '../support/legacy.ts';
 
 const tmp = mkdtempSync(join(tmpdir(), 'sweetwater-batch-'));
@@ -334,6 +334,33 @@ describe('publish provenance', () => {
       ['webster', 'Webster formula (study/analysis/stats.ts)', false, false],
     ]);
   });
+
+  it('--corrected publishes into the corrected result set of the batch version, and refuses a 1.0.0 batch', () => {
+    const dir = join(tmp, 'corrected');
+    cpSync(join(tmp, 'a'), dir, { recursive: true });
+    clean(dir);
+    const pub = join(tmp, 'pub-corrected');
+    expect(manifestOf(dir).simulationVersion).toBe(SIMULATION_VERSION);
+    const file = publish(dir, { publishedDir: pub, corrected: true });
+    expect(file).toBe(join(pub, SIMULATION_VERSION, 'tiny.json'));
+    const ds = JSON.parse(readFileSync(file, 'utf8')) as { provenance: Record<string, unknown> };
+    expect(ds.provenance).toMatchObject({ simulationVersion: SIMULATION_VERSION, allowDirty: false });
+    const index = JSON.parse(readFileSync(join(pub, SIMULATION_VERSION, 'index.json'), 'utf8')) as {
+      description: string;
+      datasets: Record<string, unknown>[];
+    };
+    expect(index.description).toMatch(/^Corrected result set.*Not served by the site/);
+    expect(index.datasets.map((d) => d.id)).toEqual(['tiny']);
+    // Nothing is written beside the version's directory: the published results are not touched.
+    expect(existsSync(join(pub, 'tiny.json'))).toBe(false);
+    // Results of the legacy version are the published ones: a corrected result set of 1.0.0 is refused.
+    editManifest(dir, (m) => (m.simulationVersion = '1.0.0'));
+    for (const allowDirty of [false, true])
+      expect(() =>
+        publish(dir, { publishedDir: join(tmp, 'pub-corrected-legacy'), corrected: true, allowDirty }),
+      ).toThrow(/ran on simulation version 1\.0\.0: a corrected result set is for a later version/);
+    expect(existsSync(join(tmp, 'pub-corrected-legacy'))).toBe(false);
+  });
 });
 
 describe('publish refuses rows that are not the batch output, and reserved ids', () => {
@@ -383,6 +410,20 @@ describe('publish refuses rows that are not the batch output, and reserved ids',
         );
     }
     expect(existsSync(pub)).toBe(false);
+  });
+
+  it('a batch on a simulation version still in development is refused, even with --allow-dirty', () => {
+    // No version is in development once 2.0.0 is released (tests/unit/version.test.ts); the check runs again for the
+    // next version that is.
+    for (const v of IN_DEVELOPMENT) {
+      const dir = copyOfA(`dev-${v}`);
+      editManifest(dir, (m) => (m.simulationVersion = v));
+      for (const allowDirty of [false, true])
+        expect(() => publish(dir, { publishedDir: join(tmp, 'pub-dev'), allowDirty })).toThrow(
+          new RegExp(`simulation version ${v.replace(/\./g, '\\.')}, which is still in development`),
+        );
+    }
+    expect(existsSync(join(tmp, 'pub-dev'))).toBe(false);
   });
 
   it('a results.json with rows removed is refused for its row count', () => {

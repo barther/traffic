@@ -31,12 +31,15 @@ function avg(a: number[]): number {
 export class Dashboard {
   private readonly $: Lookup;
   private readonly sim: Simulation;
+  /** Whether the scenario controls are locked for a watched test (KI-33; always false on versions without it). */
+  private readonly locked: () => boolean;
   /** Readout count; the performance table is rebuilt on every fifth. */
   private perfN = 0;
 
-  constructor($: Lookup, sim: Simulation) {
+  constructor($: Lookup, sim: Simulation, locked: () => boolean = () => false) {
     this.$ = $;
     this.sim = sim;
+    this.locked = locked;
   }
 
   private setHead(id: string, s: string, on: boolean): void {
@@ -113,7 +116,8 @@ export class Dashboard {
     if (S.halt) $('halt-text').textContent = S.halt;
     $<HTMLInputElement>('block').checked = S.flags.blocked;
     $<HTMLInputElement>('fault').checked = S.flags.fault;
-    $<HTMLButtonElement>('send-train').disabled = $<HTMLButtonElement>('send-train-w').disabled = !!S.pre;
+    $<HTMLButtonElement>('send-train').disabled = $<HTMLButtonElement>('send-train-w').disabled =
+      !!S.pre || this.locked();
   }
 
   /** The performance table and the figures beside it (legacy renderPerf). */

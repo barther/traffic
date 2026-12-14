@@ -80,8 +80,13 @@ export function startTest(sim: Sim, id: string): void {
     S.flags.blocked = false;
     log(sim, 'Exit past US 78 has cleared.', 'ok');
   };
+  // KI-33 (versions that correct it): a test keeps the vehicle it sent (T.v) and judges that one, not S.tracked, which
+  // any vehicle the page sends meanwhile replaces.
+  const own = (v: Vehicle | null): void => {
+    if (sim.B.has('KI-33')) T.v = v;
+  };
   if (id.indexOf('lone') === 0) {
-    addV('SB', type, { cautious: true, tracked: true });
+    own(addV('SB', type, { cautious: true, tracked: true }));
   } else if (id === 'blocked') {
     for (i = 0; i < 34; i++) {
       const n = i;
@@ -96,7 +101,7 @@ export function startTest(sim: Sim, id: string): void {
     at(sim, 20, blockExit);
     at(sim, 140, clearExit);
   } else if (id === 'train') {
-    addV('SB', 'car', { cautious: true, tracked: true });
+    own(addV('SB', 'car', { cautious: true, tracked: true }));
     at(sim, 1, () => {
       addTrain(sim, -1);
     });
@@ -104,7 +109,7 @@ export function startTest(sim: Sim, id: string): void {
     S.flags.fault = true;
     log(sim, 'Upstream detection has failed.', 'warn');
     at(sim, 8, () => {
-      addV('SB', 'car', { cautious: true, tracked: true });
+      own(addV('SB', 'car', { cautious: true, tracked: true }));
     });
   } else if (id === 'temple') {
     at(sim, 0.5, () => {
@@ -254,7 +259,7 @@ export function checkTest(sim: Sim): void {
   const T = S.test!;
   const t = S.t;
   const el = t - T.t0;
-  const v = S.tracked;
+  const v = sim.B.has('KI-33') ? (T.v ?? null) : S.tracked;
   const C = S.counters;
   const H = S.heads;
   const P = S.perf;
@@ -490,7 +495,9 @@ export function checkTest(sim: Sim): void {
       if (H.M.s === 'G') T.main = true;
     } else if (T.freed != null && !inside) {
       if (!T.held) finish(sim, 'fail', 'The standing vehicle was never reported.');
-      else if (T.vA && T.vA.done)
+      // KI-30 (versions that correct it): both vehicles that waited behind the stall must have been served, the
+      // southbound one and the Temple Street left turn; the legacy test checked only the southbound one.
+      else if (T.vA && T.vA.done && (!sim.B.has('KI-30') || (T.vT && T.vT.done)))
         finish(
           sim,
           T.main ? 'pass' : 'fail',

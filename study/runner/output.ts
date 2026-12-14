@@ -13,7 +13,7 @@ import studyPlans from '../../data/timing/study-plans.json' with { type: 'json' 
 import bestPlans from '../../data/timing/best-plans.json' with { type: 'json' };
 import { canonical } from './config.ts';
 import { DATA_VERSIONS } from '../../src/simulation/parameters.ts';
-import { LEGACY_CORE_SHA256, SIMULATION_VERSION } from '../../src/simulation/version.ts';
+import { behaviorOf, LEGACY_CORE_SHA256, type SimulationVersion } from '../../src/simulation/version.ts';
 
 export const REPO_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 export const RUNS_DIR = resolve(REPO_ROOT, 'study/results/runs');
@@ -71,9 +71,15 @@ export function gitInfo(exclude: string[] = [], root = REPO_ROOT): { commit: str
   }
 }
 
-export function engineInfo(): Record<string, unknown> {
+/**
+ * The engine a batch runs on: its behaviour version (the one the batch names, or the default) with the corrections that
+ * version applies, the legacy core it derives from, and the Node.js runtime and platform.
+ */
+export function engineInfo(version?: SimulationVersion): Record<string, unknown> {
+  const B = behaviorOf(version);
   return {
-    simulationVersion: SIMULATION_VERSION,
+    simulationVersion: B.version,
+    corrections: [...B.corrections],
     legacyCoreSha256: LEGACY_CORE_SHA256,
     node: process.version,
     platform: `${process.platform}-${process.arch}`,

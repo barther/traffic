@@ -3,7 +3,9 @@
 // data files: no DOM, no Three.js, no timers, no Node or Cloudflare APIs.
 //
 // createSim() returns the same interface the legacy engine returned (S, K, TYPES, SWITCH, step, advance, ...), so the
-// migrated page, study and tests drive it exactly as the original page drove the original engine.
+// migrated page, study and tests drive it exactly as the original page drove the original engine. It runs one behaviour
+// version (src/simulation/version.ts): 1.0.0 reproduces the legacy engine, defects included; later versions apply the
+// corrections they list. The version is fixed when the engine is created.
 import { gateOn as gateOnFn, trainClearAt } from '../signals/crossing.ts';
 import { ctl13, ctl4 } from '../signals/controller.ts';
 import { updateArrows, updateHeads } from '../signals/indications.ts';
@@ -28,6 +30,7 @@ import type {
   VehicleType,
   VehicleTypeName,
 } from './types.ts';
+import { behaviorOf, type Behavior, type SimulationVersion } from './version.ts';
 
 /** Version of the simulation engine's behaviour. Bump it whenever a change can alter any simulated result. */
 export { SIMULATION_VERSION } from './version.ts';
@@ -61,6 +64,10 @@ export function advance(sim: Sim, sec: number): void {
 
 /** The engine interface (the legacy createSim() return value, plus the context and turn table). */
 export interface Simulation {
+  /** The behaviour version this engine runs. */
+  readonly version: SimulationVersion;
+  /** Its corrections (empty for 1.0.0). */
+  readonly behavior: Behavior;
   readonly S: SimState;
   readonly K: SimConstants;
   readonly TYPES: Record<VehicleTypeName, VehicleType>;
@@ -83,9 +90,16 @@ export interface Simulation {
   waitMax(): number;
 }
 
+export interface CreateSimOptions {
+  /** Behaviour version (default SIMULATION_VERSION). Unknown versions are refused. */
+  version?: SimulationVersion;
+}
+
 /** Creates an independent engine with default parameters, stage 1, no traffic. */
-export function createSim(): Simulation {
+export function createSim(opts: CreateSimOptions = {}): Simulation {
+  const B = behaviorOf(opts.version);
   const sim: Sim = {
+    B,
     S: createInitialState(),
     K: buildConstants(),
     TYPES: buildVehicleTypes(),
@@ -95,6 +109,8 @@ export function createSim(): Simulation {
   };
   resetFn(sim);
   return {
+    version: B.version,
+    behavior: B,
     S: sim.S,
     K: sim.K,
     TYPES: sim.TYPES,

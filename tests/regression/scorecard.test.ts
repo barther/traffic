@@ -2,7 +2,7 @@
 // legacy engine. This is regression parity: failing scorecard cells must stay failing. Whether a result is acceptable
 // in engineering terms is a separate question (tests/safety).
 import { describe, expect, it } from 'vitest';
-import { runOne as runCell } from '../../src/simulation/matrix.ts';
+import { runMatrixCell as runCell } from './support/pinned.ts';
 import { baseline, identical, type Loose } from '../support/legacy.ts';
 
 const m = baseline<{

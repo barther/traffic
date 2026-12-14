@@ -3,8 +3,17 @@
 // interlocks. (Legacy mainDone, setPh, ctl13, go, leaveMain, ctl4.)
 import { clearFor } from './clearance.ts';
 import { log } from '../simulation/state.ts';
-import { occ, sbWaiting, standing, whereOf, zoneMoving, zoneOcc, zoneSouthBusy } from '../simulation/occupancy.ts';
-import type { Calls, Sim, Wants } from '../simulation/types.ts';
+import {
+  occ,
+  sbWaiting,
+  standing,
+  standingNorthbound,
+  whereOf,
+  zoneMoving,
+  zoneOcc,
+  zoneSouthBusy,
+} from '../simulation/occupancy.ts';
+import type { Calls, Sim, Vehicle, Wants } from '../simulation/types.ts';
 
 /** US 78 keeps its green from the minimum up to the maximum for as long as vehicles keep arriving over its stop-line detectors. */
 export function mainDone(sim: Sim): boolean {
@@ -114,6 +123,20 @@ export function leaveMain(sim: Sim, noCount?: boolean): void {
   S.sw0 = noCount ? -1 : S.counters.served + S.counters.nbServed;
 }
 
+/** Reports a vehicle standing in the zone and locks out Sweetwater and Temple until the zone is empty. */
+function raiseZoneHold(sim: Sim, who: Vehicle): void {
+  const S = sim.S;
+  S.zoneHold = { where: whereOf(sim, who), since: S.t };
+  S.zoneAlarm = true;
+  log(
+    sim,
+    'ALARM: a vehicle is standing ' +
+      whereOf(sim, who) +
+      '. Sweetwater and Temple are locked out until the zone is empty.',
+    'bad',
+  );
+}
+
 /**
  * Stage 4: the unified signal. One controller runs Sweetwater from north of Temple through US 78 as a single clear
  * zone, with Temple Street as its own phase, a zone watch that reports a standing vehicle, and fixed-time clearance
@@ -145,6 +168,14 @@ export function ctl4(sim: Sim, c: Calls): Wants {
     S.zoneAlarm = false;
     log(sim, 'The clear zone is empty again. Sweetwater and Temple are back in service.', 'ok');
   }
+  // KI-29 (versions that correct it): a northbound vehicle standing in the zone raises the alarm at once. The legacy
+  // controller looks for a standing vehicle only in the clearance state when the next movement's path is not clear. A
+  // southbound vehicle blocks US 78's clearance and ends its green when it waits, so it reaches that check; a
+  // northbound one blocks only Temple's, so unless Temple is next it went unreported, even standing on the tracks.
+  if (sim.B.has('KI-29') && !S.zoneHold) {
+    const who = standingNorthbound(sim);
+    if (who) raiseZoneHold(sim, who);
+  }
   const hz = S.zoneHold;
   switch (S.st4) {
     case 'MAIN':
@@ -171,7 +202,10 @@ export function ctl4(sim: Sim, c: Calls): Wants {
         } else if (sw) {
           leaveMain(sim);
           const f1 = K.split && !sb ? 'SWN' : 'SW';
-          go(sim, clearFor(sim, f1, false) ? f1 : 'CLR', f1);
+          // KI-28 (versions that correct it): with the upstream detection failed, the path cannot be verified, so every
+          // release of Sweetwater goes through the timed, counted clearance (CLR).
+          const verifiable = !(sim.B.has('KI-28') && S.flags.fault);
+          go(sim, verifiable && clearFor(sim, f1, false) ? f1 : 'CLR', f1);
         } else if (left) {
           leaveMain(sim, true);
           S.lastL = t;
@@ -250,17 +284,8 @@ export function ctl4(sim: Sim, c: Calls): Wants {
           }
           go(sim, nx);
         } else if ((who = standing(sim))) {
-          if (!hz) {
-            S.zoneHold = { where: whereOf(sim, who), since: t };
-            S.zoneAlarm = true;
-            log(
-              sim,
-              'ALARM: a vehicle is standing ' +
-                whereOf(sim, who) +
-                '. Sweetwater and Temple are locked out until the zone is empty.',
-              'bad',
-            );
-          } else hz.where = whereOf(sim, who);
+          if (!hz) raiseZoneHold(sim, who);
+          else hz.where = whereOf(sim, who);
           if (!zoneSouthBusy(sim)) go(sim, 'MAIN');
         }
       }

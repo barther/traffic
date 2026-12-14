@@ -35,6 +35,7 @@ import { runOne, runSet } from './runner/run.ts';
 import { publish } from './runner/publish.ts';
 import bestPlans from '../data/timing/best-plans.json' with { type: 'json' };
 import type { RunOptions, SetResult } from './runner/types.ts';
+import type { SimulationVersion } from '../src/simulation/version.ts';
 
 const CONFIG_COMMANDS = [
   'validate',
@@ -76,9 +77,11 @@ Other commands:
                              against the archived December 2026 final.jsonl. A result set is a result
                              directory, a JSON array or JSON-lines file of rows, or a published dataset
   list                       configurations with their row and run counts
-  publish <dir> [--as <id>] [--title <t>] [--compare <file,...>] [--replace] [--allow-dirty]
+  publish <dir> [--as <id>] [--title <t>] [--compare <file,...>] [--replace] [--allow-dirty] [--corrected]
                              promote a complete batch to study/results/published/ (served by the site); its
-                             results.json must still hash to the manifest's resultsSha256. The id 'index' is reserved
+                             results.json must still hash to the manifest's resultsSha256. The id 'index' is reserved.
+                             --corrected: into study/results/corrected/<version>/ instead, the batch's version's
+                             corrected result set (not served; refused for 1.0.0)
 
 Options of the study commands and run --config (all takes them too, except --out, --resume and
 --allow-commit-change):
@@ -89,14 +92,17 @@ Options of the study commands and run --config (all takes them too, except --out
   --profiles <a,b>     only these design hours (each must exist)
   --loads <x,y>        demand multipliers, above 0 (sets only)
   --best <file>        best plans to use for best:P/S/C (a ranking.json or data/timing/best-plans.json format)
+  --simulation <v>     behaviour version of the engine (default: the engine's current version). 1.0.0 reproduces the
+                       legacy engine and the results published before the correctness release; recorded in the
+                       manifest with the corrections the version applies
   --out <dir>          result directory (must not exist; default study/results/runs/<command>/<time>-<hash>)
   --resume <dir>       continue an incomplete batch from its checkpoint, with the configuration and options saved in
-                       it (so --config, --seeds, --dur, --warm, --profiles, --loads, --best and --out are refused).
-                       A study command continues only a batch it started (run --resume continues any batch).
-                       The engine and data versions must match the batch's; so must the git commit and whether the
-                       working tree is clean, unless --allow-commit-change is given. Only that clean/dirty flag is
-                       compared: edits made to an already dirty tree are not detected (a batch on a dirty tree can
-                       only be published with --allow-dirty)
+                       it (so --config, --seeds, --dur, --warm, --profiles, --loads, --best, --simulation and --out
+                       are refused). A study command continues only a batch it started (run --resume continues any
+                       batch). The engine and data versions must match the batch's; so must the git commit and
+                       whether the working tree is clean, unless --allow-commit-change is given. Only that
+                       clean/dirty flag is compared: edits made to an already dirty tree are not detected (a batch
+                       on a dirty tree can only be published with --allow-dirty)
   --allow-commit-change  resume at another commit, or with a clean tree where the batch had a dirty one or the
                        reverse (recorded in the manifest before any run starts, so also if the invocation is
                        interrupted; publish then needs --allow-dirty)
@@ -149,6 +155,7 @@ function overridesFrom(flags: Flags): Overrides {
       asUsage(() => checkNumber(n, `--loads value '${x}'`, 0));
       return n;
     });
+  if (typeof flags.simulation === 'string') o.simulation = flags.simulation as SimulationVersion;
   asUsage(() => validateOverrides(o));
   if (typeof flags.best === 'string') o.bestPlans = loadBest(flags.best);
   return o;
@@ -371,6 +378,7 @@ async function main(): Promise<number> {
       compareWith: typeof flags.compare === 'string' ? flags.compare.split(',') : [],
       replace: !!flags.replace,
       allowDirty: !!flags['allow-dirty'],
+      corrected: !!flags.corrected,
     });
     console.error(`published -> ${file.replace(REPO_ROOT + '/', '')}`);
     return 0;

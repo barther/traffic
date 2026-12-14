@@ -13,6 +13,7 @@ import {
   PROFILES,
   SEEDS,
 } from './plans.ts';
+import { isSimulationVersion, SIMULATION_VERSIONS, type SimulationVersion } from '../../src/simulation/version.ts';
 import { RAIL_SCENARIOS, scenarioEvents } from './scenarios.ts';
 import type { Plan, RunOptions, StudyEvent } from './types.ts';
 
@@ -75,12 +76,15 @@ export interface Overrides {
   profiles?: string[];
   loads?: number[];
   bestPlans?: BestPlans;
+  /** Behaviour version every run of the batch uses (default SIMULATION_VERSION); see RunOptions.simulation. */
+  simulation?: SimulationVersion;
 }
 
 export type Unit =
   | { id: string; type: 'run'; options: RunOptions }
-  /** A whole replicated set run in one thread: used when the set has scripted events, because the legacy runSet
-   * marks events done on objects shared by its seeds (known issue KI-19) and that has to be reproduced exactly. */
+  /** A whole replicated set run in one thread: used when the set has scripted events, because on 1.0.0 the legacy
+   * runSet marks events done on objects shared by its seeds (known issue KI-19) and that has to be reproduced
+   * exactly. Versions that correct KI-19 run the same unit with a copy of the events for each seed. */
   | { id: string; type: 'set'; options: RunOptions };
 
 export type Job =
@@ -315,7 +319,16 @@ function checkLoads(loads: unknown, where: string): void {
  * Validates command-line (or API) overrides: replications 1 to SEEDS.length, known profiles, loads above 0, a
  * duration above 0 and a warm-up of at least 0. Bad values are refused rather than silently turned into other runs.
  */
+/** Throws unless `v` is absent or a behaviour version the engine can run. */
+export function checkSimulationVersion(v: unknown, what: string): void {
+  if (v !== undefined && !isSimulationVersion(v))
+    throw new Error(
+      `${what} must be a simulation version of the engine (${Object.keys(SIMULATION_VERSIONS).join(', ')}), got ${JSON.stringify(v)}`,
+    );
+}
+
 export function validateOverrides(o: Overrides): void {
+  checkSimulationVersion(o.simulation, 'simulation');
   checkReplications(o.seeds, 'seeds');
   checkTiming(o, 'override');
   if (o.profiles !== undefined) {
@@ -349,6 +362,7 @@ export function validateRunOptions(o: RunOptions): void {
     throw new Error(`seed must be a whole number (got ${JSON.stringify(o.seed)})`);
   checkScenario(o, 'run', false);
   checkEvents(o.events, 'run');
+  checkSimulationVersion(o.simulation, 'simulation');
 }
 
 /** A set group's stage and plan pairs, in run order, after checking every stage and plan reference in them. */
@@ -479,6 +493,7 @@ function expandJobs(cfg: StudyConfig, hash: Hasher, o: Overrides): Job[] {
             const warm = o.warm ?? r.warm ?? d.warm;
             if (dur != null) opt.dur = dur;
             if (warm != null) opt.warm = warm;
+            if (o.simulation) opt.simulation = o.simulation;
             units.push({ id: hash(canonical({ type: 'run', opt })), type: 'run', options: opt });
           }
           jobs.push({
@@ -525,6 +540,7 @@ function expandJobs(cfg: StudyConfig, hash: Hasher, o: Overrides): Job[] {
                   if (s.ntor === false) opt.ntor = false;
                   if (s.trainEvery) opt.trainEvery = s.trainEvery;
                   if (s.events) opt.events = s.events.map((e) => Object.assign({}, e));
+                  if (o.simulation) opt.simulation = o.simulation;
                   const key = canonical({ ...opt, events: opt.events?.length });
                   jobs.push({ key, kind: 'set', options: opt, units: setUnits(opt, hash) });
                 }

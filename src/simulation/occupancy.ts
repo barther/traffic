@@ -121,6 +121,23 @@ export function standing(sim: Sim): Vehicle | null {
   return best;
 }
 
+/**
+ * The northbound-direction vehicle (`nbDir`) that has stood longest inside the zone, if the detection can see it and
+ * it has stood long enough to be reported (KI-29, 2.0.0 and later). A northbound vehicle there has passed its last
+ * signal, so standing is never waiting for a green; and it blocks only Temple's clearance, so the clearance-state check
+ * (`standing` in `CLR`) reaches it only when Temple is next.
+ */
+export function standingNorthbound(sim: Sim): Vehicle | null {
+  const K = sim.K;
+  const veh = sim.S.veh;
+  let best: Vehicle | null = null;
+  for (let i = 0; i < veh.length; i++) {
+    const o = veh[i];
+    if (nbDir(sim, o) && seen(sim, o) && o.st >= K.zoneStill && (!best || o.st > best.st)) best = o;
+  }
+  return best;
+}
+
 /** Plain-language location of a vehicle in the zone. */
 export function whereOf(sim: Sim, o: Positioned): string {
   const K = sim.K;

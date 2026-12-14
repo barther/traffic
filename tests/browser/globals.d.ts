@@ -4,8 +4,8 @@ export {};
 declare global {
   var sweetwater:
     | {
-        sim: { S: { t: number; stage: number; veh: unknown[] } };
-        app: { renderer: 'webgl' | 'canvas' };
+        sim: { version: string; S: { t: number; stage: number; veh: unknown[] } };
+        app: { renderer: 'webgl' | 'canvas'; scorecard: { idle: boolean; watch: unknown } };
       }
     | undefined;
 }

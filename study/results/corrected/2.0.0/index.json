@@ -1,0 +1,149 @@
+{
+ "description": "Corrected result set: the studies re-run on a later simulation version, kept apart from the published results (study/results/published, simulation version 1.0.0). Not served by the site. Each dataset records how it was produced and its comparison with the published dataset.",
+ "datasets": [
+  {
+   "id": "baseline",
+   "title": "Baseline: existing signal, detection pilot and unified signal, every design hour",
+   "file": "study/results/corrected/2.0.0/baseline.json",
+   "rows": 38,
+   "executed": true,
+   "engine": "migrated TypeScript engine (src/simulation)",
+   "simulationVersion": "2.0.0",
+   "gitCommit": "7c0182362d487992b415929b83d66aaaaedea10f",
+   "gitDirty": false,
+   "allowDirty": false,
+   "completedAt": "2026-12-14T06:57:46.822Z",
+   "comparisons": [
+    {
+     "with": "study/results/published/baseline.json",
+     "matched": 38,
+     "identical": 0,
+     "identicalExceptAddedFields": 0,
+     "differing": 38,
+     "onlyHere": 0,
+     "onlyThere": 0
+    }
+   ]
+  },
+  {
+   "id": "capacity",
+   "title": "Capacity: demand multiplier 0.5 to 1.5",
+   "file": "study/results/corrected/2.0.0/capacity.json",
+   "rows": 60,
+   "executed": true,
+   "engine": "migrated TypeScript engine (src/simulation)",
+   "simulationVersion": "2.0.0",
+   "gitCommit": "7c0182362d487992b415929b83d66aaaaedea10f",
+   "gitDirty": false,
+   "allowDirty": false,
+   "completedAt": "2026-12-14T07:03:28.194Z",
+   "comparisons": [
+    {
+     "with": "study/results/published/capacity.json",
+     "matched": 60,
+     "identical": 0,
+     "identicalExceptAddedFields": 0,
+     "differing": 60,
+     "onlyHere": 0,
+     "onlyThere": 0
+    }
+   ]
+  },
+  {
+   "id": "followup",
+   "title": "Follow-up timing questions",
+   "file": "study/results/corrected/2.0.0/followup.json",
+   "rows": 20,
+   "executed": true,
+   "engine": "migrated TypeScript engine (src/simulation)",
+   "simulationVersion": "2.0.0",
+   "gitCommit": "7c0182362d487992b415929b83d66aaaaedea10f",
+   "gitDirty": false,
+   "allowDirty": false,
+   "completedAt": "2026-12-14T06:50:17.624Z",
+   "comparisons": [
+    {
+     "with": "study/results/published/followup.json",
+     "matched": 20,
+     "identical": 0,
+     "identicalExceptAddedFields": 0,
+     "differing": 20,
+     "onlyHere": 0,
+     "onlyThere": 0
+    }
+   ]
+  },
+  {
+   "id": "geometry",
+   "title": "Geometry sensitivity: westbound left bay and track position",
+   "file": "study/results/corrected/2.0.0/geometry.json",
+   "rows": 22,
+   "executed": true,
+   "engine": "migrated TypeScript engine (src/simulation)",
+   "simulationVersion": "2.0.0",
+   "gitCommit": "7c0182362d487992b415929b83d66aaaaedea10f",
+   "gitDirty": false,
+   "allowDirty": false,
+   "completedAt": "2026-12-14T06:47:19.011Z",
+   "comparisons": [
+    {
+     "with": "study/results/published/geometry.json",
+     "matched": 22,
+     "identical": 0,
+     "identicalExceptAddedFields": 0,
+     "differing": 22,
+     "onlyHere": 0,
+     "onlyThere": 0
+    }
+   ]
+  },
+  {
+   "id": "rail",
+   "title": "Railroad and failure scenarios, 2023 PM",
+   "file": "study/results/corrected/2.0.0/rail.json",
+   "rows": 18,
+   "executed": true,
+   "engine": "migrated TypeScript engine (src/simulation)",
+   "simulationVersion": "2.0.0",
+   "gitCommit": "7c0182362d487992b415929b83d66aaaaedea10f",
+   "gitDirty": false,
+   "allowDirty": false,
+   "completedAt": "2026-12-14T06:43:30.853Z",
+   "comparisons": [
+    {
+     "with": "study/results/published/rail.json",
+     "matched": 18,
+     "identical": 0,
+     "identicalExceptAddedFields": 0,
+     "differing": 18,
+     "onlyHere": 0,
+     "onlyThere": 0
+    }
+   ]
+  },
+  {
+   "id": "webster",
+   "title": "Webster's optimum cycle and splits",
+   "file": "study/results/corrected/2.0.0/webster.json",
+   "rows": 20,
+   "executed": true,
+   "engine": "Webster formula (study/analysis/stats.ts)",
+   "simulationVersion": "2.0.0",
+   "gitCommit": "7c0182362d487992b415929b83d66aaaaedea10f",
+   "gitDirty": false,
+   "allowDirty": false,
+   "completedAt": "2026-12-14T06:42:02.479Z",
+   "comparisons": [
+    {
+     "with": "study/results/published/webster.json",
+     "matched": 20,
+     "identical": 20,
+     "identicalExceptAddedFields": 0,
+     "differing": 0,
+     "onlyHere": 0,
+     "onlyThere": 0
+    }
+   ]
+  }
+ ]
+}

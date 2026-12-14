@@ -3,7 +3,7 @@
 The migration of the single-file Sweetwater Road signal demo and its study script into this repository. It is a
 behaviour-preserving refactor: no signal timing, geometry, demand, vehicle behaviour or known defect was changed.
 
-Last updated: 2026-12-14, branch `claude/inspiring-turing-2z6k4x`.
+Last updated: 2026-12-14, branch `claude/correctness-2-0-1797221219` (simulation 2.0.0, below).
 
 ## Phases
 
@@ -100,12 +100,45 @@ and, where it concerned behaviour, against the engine before anything was change
   script refuses a bad `--jobs` or `--only` and writes nothing if a job is missing; the 3D view frees each vehicle's
   own geometry when it leaves; the deploy docs say to keep the Cloudflare credentials as environment secrets of the
   protected environments, not repository secrets.
-- **Recorded as known issues, not fixed** (each fix changes simulated results or a scorecard verdict): KI-27 to KI-33.
-  KI-28 and KI-31 affect figures in the archived reports; `docs/findings/README.md` lists them.
+- **Recorded as known issues, not fixed in the migration** (each fix changes simulated results or a scorecard verdict):
+  KI-27 to KI-33. KI-28 and KI-31 affect figures in the archived reports; `docs/findings/README.md` lists them. All
+  are corrected in simulation 2.0.0 (below).
 - **Already recorded:** scripted events in a replicated set (KI-19).
 - **The owner's decision:** which Cloudflare deployment path is authoritative (Workers Builds deploys the default
   configuration as `traffic`; the repository's workflow targets `preview` and `production`); see
   `docs/architecture/cloudflare.md`.
+
+## Simulation 2.0.0 (correctness release)
+
+After the behaviour-preserving phase, the owner authorized corrections of confirmed defects. Simulation 2.0.0 corrects
+KI-19 and KI-27 to KI-33 and is the default; 1.0.0 stays selectable and reproduces the legacy engine and the published
+results (`--simulation 1.0.0`, `?simulation=1.0.0`). Each correction is a separate switch, was preceded by a failing
+criterion on every version, and has its measured effect in its known-issue entry. The regression suite holds 1.0.0 to
+the legacy engine and 2.0.0 to its own baselines, captured at the release (`tests/regression/baselines/2.0.0/`).
+
+The six studies were re-run on 2.0.0 from a clean commit and published as a separate corrected result set,
+`study/results/corrected/2.0.0/`. The published 1.0.0 datasets, the archive and the legacy files are unchanged, and the
+site still serves the 1.0.0 datasets; serving the corrected set is the owner's decision. The discrepancy report,
+[docs/findings/2.0.0-discrepancy-report.md](docs/findings/2.0.0-discrepancy-report.md), compares every corrected
+result with the published one. Of 178 rows, 172 are identical, 4 rail rows differ only in how recovery after a
+train is reported (KI-31), and 2 rail rows changed, both detector failure under the unified signal (KI-28: in the whole hour 209 timed
+clearances instead of 181 and 225 s of delay instead of 193 s; with a train, one of three runs recovering instead of
+none). No published conclusion is reversed.
+
+| Correction | What changed                                                                                         | Study rows changed                           |
+| ---------- | ---------------------------------------------------------------------------------------------------- | -------------------------------------------- |
+| KI-19      | Scripted events copied for each seed of a replicated set                                             | None (no published configuration has events) |
+| KI-27      | Tracks checked at every step while a train passes; the 0.4 s before arrival counted as `trackMargin` | None (`trackMargin` 0 everywhere)            |
+| KI-28      | Every release under detector failure goes through the timed, counted clearance                       | 2 rail rows                                  |
+| KI-29      | Zone alarm for a northbound vehicle standing in the zone                                             | None                                         |
+| KI-30      | The stalled-vehicle test requires both waiting vehicles served                                       | None (scorecard only)                        |
+| KI-31      | Interrupted recoveries censored; successive-train episodes reported separately                       | 4 rail rows, reporting only                  |
+| KI-32      | The recall slider re-runs stage 2 without dropping other stages' scorecard tests                     | None (page only)                             |
+| KI-33      | The scenario controls are locked while a test is watched                                             | None (page only)                             |
+
+Deployment was prepared on its own branch (`claude/deploy-pipeline-179723068110288`): a preview Worker after CI and a
+manual, approved promotion to the production Worker `traffic`, both inert until the owner enables them. The production
+cutover has not been performed.
 
 ## Page
 

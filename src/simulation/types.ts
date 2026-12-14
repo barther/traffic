@@ -4,6 +4,7 @@
 // and the regression suite compares the full state object field by field with the original engine, so renaming
 // internal fields is deliberately left for a later, separately reviewed change. See docs/architecture/state.md for a
 // glossary of every field.
+import type { Behavior } from './version.ts';
 
 /** Signal head state. 'F' (flashing yellow arrow) is used only by the northbound left arrow head NLA. */
 export type SignalState = 'G' | 'Y' | 'R' | 'F';
@@ -245,7 +246,10 @@ export interface Train {
   arriveAt: number;
   len: number;
   speed: number;
+  /** The tracks have been checked as the train arrived (1.0.0: the single sample 0.4 s before arrival). */
   checked: boolean;
+  /** A vehicle was on the tracks in the 0.4 s before arrival (versions that correct KI-27). */
+  margin?: boolean;
 }
 
 export interface Preempt {
@@ -291,6 +295,11 @@ export interface Counters {
   protBad: number;
   unverified: number;
   falseClear: number;
+  /**
+   * Trains with a vehicle on the tracks in the last 0.4 s before they arrived, which had left the tracks when the train
+   * reached the crossing (versions that correct KI-27; absent in 1.0.0, where such a vehicle stops the run).
+   */
+  trackMargin?: number;
 }
 
 export interface LogEntry {
@@ -362,6 +371,8 @@ export interface TestRun {
   status: TestStatus | null;
   note: string;
   tr: Vehicle[];
+  /** The vehicle a single-vehicle, train or detector-failure test sent and judges (KI-33, 2.0.0 and later). */
+  v?: Vehicle | null;
   vL?: Vehicle | null;
   vR?: Vehicle | null;
   vA?: Vehicle | null;
@@ -440,6 +451,8 @@ export interface SimState {
 
 /** The engine context passed to every core function: state, constants, per-instance tables and random streams. */
 export interface Sim {
+  /** The behaviour version this engine runs and the corrections it applies (src/simulation/version.ts). */
+  B: Behavior;
   S: SimState;
   K: SimConstants;
   TYPES: Record<VehicleTypeName, VehicleType>;

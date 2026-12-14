@@ -1,20 +1,27 @@
 // One headless run and one replicated set (legacy sweetwater-study.js runOne and runSet), on the migrated engine.
 // No rendering and no wall-clock dependence: the engine advances in fixed 0.05 s steps from seeded random streams.
 // Output fields, rounding and order are the legacy script's, so results compare exactly with the archived study.
-import { createSim as defaultCreateSim, type Simulation } from '../../src/simulation/engine.ts';
+import { createSim as defaultCreateSim, type CreateSimOptions, type Simulation } from '../../src/simulation/engine.ts';
 import { buildSwitches, buildTurns, FIXED } from '../../src/simulation/parameters.ts';
 import type { Vehicle } from '../../src/simulation/types.ts';
+import { behaviorOf } from '../../src/simulation/version.ts';
 import { stat } from '../analysis/stats.ts';
 import { canonical } from './config.ts';
 import { PLANS, SEEDS } from './plans.ts';
-import type { Plan, RunOptions, RunResult, SetResult, StudyEvent } from './types.ts';
+import type { CongestionEpisode, Plan, RunOptions, RunResult, SetResult, StudyEvent, TrainRecovery } from './types.ts';
 
 /** Approaches reported by the study. */
 export const APPS = ['EB', 'WB', 'NB', 'SB', 'Temple'] as const;
 
-/** Anything with a legacy-compatible createSim (the migrated engine, or the frozen legacy engine in tests). */
+/**
+ * Anything with a legacy-compatible createSim (the migrated engine, or the frozen legacy engine in tests). runOne passes
+ * the behaviour version only when the options name one; the frozen legacy engine has none and takes no argument.
+ */
 export interface EngineFactory {
-  createSim(): Pick<Simulation, 'S' | 'K' | 'SWITCH' | 'step' | 'setStage' | 'addTrain' | 'headMax' | 'waitMax'>;
+  createSim(
+    opts?: CreateSimOptions,
+  ): Pick<Simulation, 'S' | 'K' | 'SWITCH' | 'step' | 'setStage' | 'addTrain' | 'headMax' | 'waitMax'> &
+    Partial<Pick<Simulation, 'behavior'>>;
 }
 
 export const migratedEngine: EngineFactory = { createSim: defaultCreateSim };
@@ -43,11 +50,12 @@ const PEND_APP: Record<string, string> = { EB0: 'EB', ER: 'EB', WB0: 'WB', NB: '
 
 /**
  * Applies a plan and the run options to a fresh engine and runs it: warm-up, then the measured duration. Note: events
- * are marked done on the option objects themselves, exactly as the legacy script did (so runSet with events applies
- * them to the first seed only; see docs/engineering/known-issues.md).
+ * are marked done on the option objects themselves, exactly as the legacy script did (so on 1.0.0 runSet with events
+ * applies them to the first seed only; versions that correct KI-19 give each seed its own copy; see
+ * docs/engineering/known-issues.md).
  */
 export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunResult {
-  const sim = mod.createSim();
+  const sim = o.simulation ? mod.createSim({ version: o.simulation }) : mod.createSim();
   const S = sim.S;
   const K = sim.K;
   const dt = K.dt;
@@ -106,6 +114,18 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
   let preWas = false;
   let preEnd: number | null = null;
   let qAtPre = 0;
+  // KI-31 (versions that correct it): a record per train and per congestion episode, on the same samples (every 5 s)
+  // and with the same baseline rule (the waiting count at the first sample showing the train) as the legacy measurement
+  // above, so a train that no other train follows reports the legacy value. A train whose recovery the next train's call
+  // cuts short is censored ('next-train'): it took at least `atLeast` s, and nothing more is observed. Trains whose
+  // recoveries overlap form one episode, from the first call back to the waiting count at that call after the last
+  // train's gates rose. Times are seconds after the warm-up.
+  // The engine that ran decides the report, so a run of the frozen legacy engine (no behaviour) reports as 1.0.0.
+  const censoring = !!sim.behavior?.has('KI-31');
+  const trains: TrainRecovery[] = [];
+  const episodes: CongestionEpisode[] = [];
+  let open: TrainRecovery | null = null;
+  let episode: CongestionEpisode | null = null;
   let stalls = 0;
   let holdSec = 0;
   const stalled: { v: Vehicle; for: number; at: number | null; end?: boolean }[] = [];
@@ -190,10 +210,59 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
         recov.push(S.t - preEnd);
         preEnd = null;
       }
+      if (censoring) {
+        const n = tot(q);
+        const ts = S.t - warm;
+        if (!S.pre && preWas) {
+          if (open) open.cleared = ts;
+          if (episode) episode.cleared = ts;
+        }
+        // Recoveries first, each against its own baseline: a train or an episode back to its baseline at the sample
+        // where the next train is called has recovered (the legacy measurement reports the same value). An episode can
+        // recover only while none of its trains is at the crossing.
+        if (open && open.cleared != null && n <= open.queueAtCall + 2) {
+          open.recovery = ts - open.cleared;
+          open = null;
+        }
+        if (episode && !(S.pre && preWas) && episode.cleared != null && n <= episode.queueAtCall + 2) {
+          episode.recovery = ts - episode.cleared;
+          episode.duration = ts - episode.called;
+          episode = null;
+        }
+        if (S.pre && !preWas) {
+          if (open) {
+            open.censored = 'next-train';
+            open.atLeast = open.cleared == null ? 0 : ts - open.cleared;
+          }
+          open = { called: ts, cleared: null, queueAtCall: n, recovery: null, censored: null };
+          trains.push(open);
+          if (episode) episode.trains++;
+          else {
+            episode = {
+              trains: 1,
+              called: ts,
+              cleared: null,
+              queueAtCall: n,
+              recovery: null,
+              duration: null,
+              censored: null,
+            };
+            episodes.push(episode);
+          }
+        }
+      }
       preWas = !!S.pre;
     }
   }
   if (preEnd != null) recov.push(-1); // never recovered within the run
+  if (open) {
+    open.censored = 'end';
+    open.atLeast = open.cleared == null ? 0 : S.t - warm - open.cleared;
+  }
+  if (episode) {
+    episode.censored = 'end';
+    episode.atLeast = S.t - warm - episode.called;
+  }
   const C = S.counters as unknown as Record<string, number>;
   const b: Record<string, number> = base || {};
   const P = S.perf;
@@ -269,20 +338,39 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
   r.protBad = +(C.protBad - (b.protBad || 0)).toFixed(1);
   r.unverified = C.unverified - (b.unverified || 0);
   r.falseClear = C.falseClear - (b.falseClear || 0);
+  // Versions that correct KI-27: vehicles on the tracks only in the advance margin before a train (absent in 1.0.0).
+  if (C.trackMargin !== undefined) r.trackMargin = C.trackMargin - (b.trackMargin || 0);
   r.hard = C.hard - (b.hard || 0);
   r.empty = C.empty - (b.empty || 0);
-  r.recovery = recov;
+  if (censoring) {
+    r.trains = trains.map(roundTimes);
+    r.episodes = episodes.filter((e) => e.trains >= 2).map(roundTimes);
+  } else r.recovery = recov;
   r.cycles = P.ph.SW.n;
   r.stalls = stalls;
   r.holdSec = +holdSec.toFixed(1);
   return r;
 }
 
+/** A train or episode record with its times rounded to 0.1 s (counts are whole numbers already). */
+function roundTimes<T extends TrainRecovery | CongestionEpisode>(x: T): T {
+  const out = { ...x } as unknown as Record<string, unknown>;
+  for (const k of ['called', 'cleared', 'recovery', 'duration', 'atLeast'])
+    if (typeof out[k] === 'number') out[k] = +(out[k] as number).toFixed(1);
+  return out as unknown as T;
+}
+
 /** One configuration over several seeds: the same seed gives every alternative the same arrivals. */
 export function runSet(o: RunOptions, mod: EngineFactory = migratedEngine): SetResult {
   const n = o.seeds || 5;
+  // KI-19 (versions that correct it): every seed gets its own copy of the scripted events. The legacy runSet passed
+  // the same event objects to every seed, and runOne marks them done, so only the first seed saw them.
+  const ownEvents = behaviorOf(o.simulation).has('KI-19') && !!o.events;
   const rs: RunResult[] = [];
-  for (let i = 0; i < n; i++) rs.push(runOne(Object.assign({}, o, { seed: SEEDS[i] }), mod));
+  for (let i = 0; i < n; i++) {
+    const seed = { seed: SEEDS[i], ...(ownEvents ? { events: o.events!.map((e) => ({ ...e })) } : {}) };
+    rs.push(runOne(Object.assign({}, o, seed), mod));
+  }
   return aggregateSet(o, rs);
 }
 
@@ -353,9 +441,13 @@ export function aggregateSet(o: RunOptions, rs: RunResult[]): SetResult {
     'hard',
   ] as const;
   for (const k of sums) out[k] = +rs.reduce((a, r) => a + r[k], 0).toFixed(1);
+  if (rs.some((r) => r.trackMargin !== undefined)) out.trackMargin = rs.reduce((a, r) => a + (r.trackMargin ?? 0), 0);
   out.halts = rs.filter((r) => r.halt).length;
   out.conflicts = rs.filter((r) => r.conflict).length;
   out.growth = rs[0].growth.map((_, j) => +(rs.reduce((a, r) => a + (r.growth[j] || 0), 0) / n).toFixed(0));
-  out.recovery = rs.map((r) => r.recovery);
+  if (rs.some((r) => r.trains)) {
+    out.trains = rs.map((r) => r.trains ?? []);
+    out.episodes = rs.map((r) => r.episodes ?? []);
+  } else out.recovery = rs.map((r) => r.recovery as number[]);
   return out;
 }

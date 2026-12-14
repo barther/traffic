@@ -15,6 +15,7 @@ export const BOOLEAN_FLAGS = [
   'expect-identical',
   'allow-added-fields',
   'replace',
+  'corrected',
   'allow-commit-change',
   'allow-dirty',
 ] as const;
@@ -37,6 +38,7 @@ export const VALUED_FLAGS = [
   'as',
   'title',
   'compare',
+  'simulation',
 ] as const;
 
 export type Flags = Record<string, string | true>;
@@ -101,10 +103,11 @@ const BATCH = [
   'allow-commit-change',
   'dry-run',
   'quiet',
+  'simulation',
 ];
 
 /** Options of the batch commands that choose what runs; a resumed batch takes these from its directory instead. */
-export const RESUME_CONFLICTS = ['config', 'seeds', 'dur', 'warm', 'profiles', 'loads', 'best', 'out'];
+export const RESUME_CONFLICTS = ['config', 'seeds', 'dur', 'warm', 'profiles', 'loads', 'best', 'out', 'simulation'];
 
 export interface CommandSpec {
   /** Options the command uses (besides --help). */
@@ -129,7 +132,7 @@ export function commandSpec(cmd: string, studyCommands: readonly string[]): Comm
     case 'compare':
       return { flags: ['expect-identical', 'allow-added-fields'], maxArgs: 2 };
     case 'publish':
-      return { flags: ['as', 'title', 'compare', 'replace', 'allow-dirty'], maxArgs: 1 };
+      return { flags: ['as', 'title', 'compare', 'replace', 'allow-dirty', 'corrected'], maxArgs: 1 };
     case 'list':
       return { flags: [], maxArgs: 0 };
     case 'help':

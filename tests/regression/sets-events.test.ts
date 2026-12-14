@@ -9,6 +9,7 @@ import { describe, expect, it } from 'vitest';
 import { SEEDS } from '../../study/runner/plans.ts';
 import { aggregateSet, runOne, runSet } from '../../study/runner/run.ts';
 import type { RunOptions, SetResult, StudyEvent } from '../../study/runner/types.ts';
+import { pinned } from './support/pinned.ts';
 import { identical, legacyCore, legacyStudy, type Loose } from '../support/legacy.ts';
 
 const legacyEngine = { createSim: legacyCore.createSim };
@@ -60,7 +61,7 @@ describe('KI-19: replicated sets with scripted events', () => {
     it(`${label(o)}: the migrated runner gives the legacy study script's result exactly`, () => {
       const migrated = structuredClone(o);
       const legacy = structuredClone(o);
-      const a = runSet(migrated);
+      const a = runSet(pinned(migrated));
       const b = legacyStudy.runSet(legacyEngine, legacy);
       expect(legacyStudy.SEEDS.slice(0, o.seeds)).toEqual(SEEDS.slice(0, o.seeds));
       expect(identical(legacyFields(a), b).diff).toEqual([]);
@@ -71,10 +72,10 @@ describe('KI-19: replicated sets with scripted events', () => {
     });
 
     it(`${label(o)}: the events reach the first seed only`, () => {
-      const set = runSet(structuredClone(o));
+      const set = runSet(pinned(structuredClone(o)));
       const seeds = SEEDS.slice(0, o.seeds);
       const run = (seed: number, withEvents: boolean): ReturnType<typeof runOne> =>
-        runOne({ ...structuredClone(o), seed, events: withEvents ? structuredClone(o.events) : undefined });
+        runOne(pinned({ ...structuredClone(o), seed, events: withEvents ? structuredClone(o.events) : undefined }));
       // The set is the first seed with its events and every other seed without them...
       const firstOnly = aggregateSet(
         structuredClone(o),

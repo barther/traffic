@@ -5,11 +5,14 @@
 //   KI-20: a watched test runs on the page's engine, which keeps the chosen plan and the demand multiplier S.load
 //          (reset() does not touch it), while the scorecard runs each test in a fresh engine.
 // These tests pass while the behaviour is preserved; changing it makes them fail, which is intended.
+// KI-33 (the page's controls stay live during a watched test) is a criterion run on every behaviour version
+// (tests/support/versions.ts): `it.fails` on a version that does not correct it.
 import { describe, expect, it } from 'vitest';
 import { createSim } from '../../src/simulation/engine.ts';
 import { applyPlan, PLAN_LIST } from '../../src/ui/controls.ts';
 import { runOne as runStudy, type EngineFactory } from '../../study/runner/run.ts';
 import { legacyCore, type Loose } from '../support/legacy.ts';
+import { criterion } from '../support/versions.ts';
 
 describe('KI-17: the page and the study apply timing plans differently', () => {
   it('the page sets K.swMax to max(28, plan Sweetwater max), discarding a raised value', () => {
@@ -90,17 +93,28 @@ describe('KI-20: a watched test keeps the demand multiplier the scorecard does n
 });
 
 describe('KI-33: the page stays live while a test is watched', () => {
-  it.fails('a watched test judges the vehicle it started with, whatever the page sends meanwhile', () => {
-    const sim = createSim();
-    sim.setStage(4);
-    sim.startTest('lone-car');
-    for (let i = 0; i < 20 * 5 && !sim.S.tracked; i++) sim.step();
-    const judged = sim.S.tracked;
-    expect(judged).toBeTruthy();
-    // The page's "send a car" button, pressed 10 s into the test, once the entry is free (src/ui/controls.ts send()).
-    for (let i = 0; i < 20 * 10; i++) sim.step();
-    expect(sim.S.test!.done).toBe(false);
-    expect(sim.add('SB', 'car', { cautious: true, tracked: true })).toBeTruthy();
-    expect(sim.S.tracked).toBe(judged);
-  });
+  criterion(
+    'KI-33',
+    'a watched test judges the vehicle it started with, whatever the page sends meanwhile',
+    (version) => {
+      const sim = createSim({ version });
+      sim.setStage(4);
+      sim.startTest('lone-car');
+      for (let i = 0; i < 20 * 5 && !sim.S.tracked; i++) sim.step();
+      const own = sim.S.tracked;
+      expect(own).toBeTruthy();
+      // The page's "send a car" button, pressed 10 s into the test, once the entry is free (src/ui/controls.ts send()).
+      for (let i = 0; i < 20 * 10; i++) sim.step();
+      expect(sim.S.test!.done).toBe(false);
+      const sent = sim.add('SB', 'car', { cautious: true, tracked: true });
+      expect(sent).toBeTruthy();
+      // The car sent meanwhile breaks down where it is and is never served.
+      sent!.stall = { x: sent!.x, until: 1e9 };
+      for (let i = 0; i < 20 * 600 && !sim.S.test!.done; i++) sim.step();
+      // The test is about the vehicle it sent: that vehicle was served, so the test passes.
+      expect(own!.done).toBe(true);
+      expect(sim.S.test!.done).toBe(true);
+      expect(sim.S.test!.status).toBe('pass');
+    },
+  );
 });

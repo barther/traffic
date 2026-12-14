@@ -1,27 +1,34 @@
 // Engineering criteria for the model's own safety checks and measurements, run on the engine rather than read from a
-// published dataset. Each states what the check should do; the model does not do it, so each is `it.fails` with its
-// known issue (docs/engineering/known-issues.md). A criterion is never relaxed to make it pass.
-import { describe, expect, it } from 'vitest';
+// published dataset. Each states what the check should do and runs on every behaviour version: `it.fails` with its
+// known issue (docs/engineering/known-issues.md) on a version that does not correct it, an ordinary test on one that
+// does (tests/support/versions.ts). A criterion is never relaxed to make it pass.
+import { describe, expect } from 'vitest';
 import { createSim } from '../../src/simulation/engine.ts';
+import type { SimulationVersion } from '../../src/simulation/version.ts';
 import { expandConfig } from '../../study/runner/config.ts';
 import { shortHash } from '../../study/runner/output.ts';
-import { migratedEngine, runOne, type EngineFactory } from '../../study/runner/run.ts';
-import type { RunOptions } from '../../study/runner/types.ts';
+import { SEEDS } from '../../study/runner/plans.ts';
+import { aggregateSet, migratedEngine, runOne, runSet, type EngineFactory } from '../../study/runner/run.ts';
+import type { RunOptions, RunResult } from '../../study/runner/types.ts';
 import rail from '../../study/configs/rail.json' with { type: 'json' };
 import type { Loose } from '../support/legacy.ts';
+import { criterion } from '../support/versions.ts';
 
-/** The published rail study's run of one scenario at one stage and seed (its options exactly, from the config). */
-function railRun(scenario: string, stage: number, rep: number): RunOptions {
+/**
+ * The published rail study's run of one scenario at one stage and seed (its options exactly, from the config), on the
+ * given behaviour version.
+ */
+function railRun(scenario: string, stage: number, rep: number, version: SimulationVersion): RunOptions {
   const job = expandConfig(rail as never, shortHash).find(
     (j) => j.kind === 'rail' && j.scenario === scenario && j.stage === stage,
   )!;
-  return structuredClone(job.units[rep].options);
+  return { ...structuredClone(job.units[rep].options), simulation: version };
 }
 
 /** An engine factory that calls `after(sim)` after every step, to watch a study run from outside. */
 const watching = (after: (sim: Loose, before: Loose) => void): EngineFactory => ({
-  createSim() {
-    const sim = migratedEngine.createSim() as Loose;
+  createSim(opts) {
+    const sim = migratedEngine.createSim(opts) as Loose;
     const step = sim.step.bind(sim);
     sim.step = () => {
       const before = { st4: sim.S.st4, pre: !!sim.S.pre };
@@ -33,29 +40,55 @@ const watching = (after: (sim: Loose, before: Loose) => void): EngineFactory => 
 });
 
 describe('the train arrival check', () => {
-  it.fails('a vehicle on the tracks while a train is at the crossing stops the run (KI-27)', () => {
-    const sim = createSim() as Loose;
+  criterion('KI-27', 'a vehicle on the tracks while a train is at the crossing stops the run', (version) => {
+    const sim = createSim({ version }) as Loose;
     sim.setStage(1);
     sim.addTrain(1);
     const tr = sim.S.trains[0];
-    while (!tr.checked) sim.step();
-    // The check has run (0.4 s before arrival) and found the tracks empty. Now a vehicle stands on them.
+    while (sim.S.t < tr.arriveAt) sim.step();
+    // The train has reached the crossing; the tracks were empty until now. Now a vehicle stands on them.
+    expect(sim.S.halt).toBeNull();
     const K = sim.K;
     const v = sim.add('SB', 'car');
     v.x = (K.trkN + K.trkS) / 2 + v.len / 2;
     v.v = 0;
     v.stall = { x: v.x, until: 1e9 };
-    while (sim.S.t < sim.trainClearAt(tr)) sim.step();
+    // A run that has stopped does not advance its clock.
+    while (sim.S.t < sim.trainClearAt(tr) && !sim.S.halt) sim.step();
     expect(v.x > K.trkN && v.x - v.len < K.trkS).toBe(true);
     expect(sim.S.halt).toBeTruthy();
   });
+
+  criterion(
+    'KI-27',
+    'a vehicle that has left the tracks when the train arrives is no train strike; it is counted against the advance margin',
+    (version) => {
+      const sim = createSim({ version }) as Loose;
+      sim.setStage(1);
+      sim.addTrain(1);
+      const tr = sim.S.trains[0];
+      const K = sim.K;
+      while (sim.S.t < tr.arriveAt - 1) sim.step();
+      // A vehicle stands on the tracks from 1 s before the train arrives and is gone 0.2 s before it does.
+      const v = sim.add('SB', 'car');
+      v.x = (K.trkN + K.trkS) / 2 + v.len / 2;
+      v.v = 0;
+      v.stall = { x: v.x, until: 1e9 };
+      while (sim.S.t < tr.arriveAt - 0.2 && !sim.S.halt) sim.step();
+      sim.S.veh.splice(sim.S.veh.indexOf(v), 1);
+      while (sim.S.t < sim.trainClearAt(tr) && !sim.S.halt) sim.step();
+      expect(sim.S.halt).toBeNull();
+      expect(sim.S.counters.trackMargin).toBe(1);
+    },
+  );
 });
 
 describe('detector failure at stage 4', () => {
-  it.fails(
-    'every release of Sweetwater with the upstream detection failed is a timed clearance, counted as unverified (KI-28)',
-    () => {
-      const o = { ...railRun('detector failure, whole hour', 4, 1), dur: 1200 };
+  criterion(
+    'KI-28',
+    'every release of Sweetwater with the upstream detection failed is a timed clearance, counted as unverified',
+    (version) => {
+      const o = { ...railRun('detector failure, whole hour', 4, 1, version), dur: 1200 };
       let direct = 0;
       const r = runOne(
         o,
@@ -70,8 +103,8 @@ describe('detector failure at stage 4', () => {
 });
 
 describe('the zone alarm at stage 4', () => {
-  it.fails('a northbound vehicle standing on the tracks raises the zone alarm (KI-29)', () => {
-    const o = { ...railRun('eastbound train', 4, 0), events: [], dur: 800 };
+  criterion('KI-29', 'a northbound vehicle standing on the tracks raises the zone alarm', (version) => {
+    const o = { ...railRun('eastbound train', 4, 0, version), events: [], dur: 800 };
     let stalled: Loose | null = null;
     let stood = 0;
     let alarm = false;
@@ -97,8 +130,8 @@ describe('the zone alarm at stage 4', () => {
 });
 
 describe('the stalled-vehicle scorecard test', () => {
-  it.fails('passes only once both vehicles that waited behind the stall have been served (KI-30)', () => {
-    const sim = createSim() as Loose;
+  criterion('KI-30', 'passes only once both vehicles that waited behind the stall have been served', (version) => {
+    const sim = createSim({ version }) as Loose;
     sim.setStage(4);
     sim.startTest('zone-stall');
     const S = sim.S;
@@ -110,14 +143,79 @@ describe('the stalled-vehicle scorecard test', () => {
 });
 
 describe('recovery after a train (study measurement)', () => {
-  it.fails(
-    "a train's recovery is the same whether or not another train follows before the queue has recovered (KI-31)",
-    () => {
-      // Existing signal, first seed: the first (eastbound) train is identical in both runs until the second is called.
-      const one = runOne({ ...railRun('eastbound train', 1, 0), dur: 1500 });
-      const two = runOne({ ...railRun('two trains, 5 min apart', 1, 0), dur: 1500 });
-      expect(one.recovery[0]).toBeGreaterThan(400);
-      expect(two.recovery[0]).toBeCloseTo(one.recovery[0], 0);
+  /** A train's recovery as a run reports it: a record per train (corrected reporting) or the legacy list. */
+  interface Observed {
+    recovery: number | null;
+    censored: string | null;
+    atLeast?: number;
+    queueAtCall?: number;
+  }
+  const trainsOf = (r: RunResult): Observed[] =>
+    r.trains ??
+    (r.recovery ?? []).map((x) => (x < 0 ? { recovery: null, censored: 'end' } : { recovery: x, censored: null }));
+
+  // Existing signal, first seed: the first (eastbound) train is identical in both runs until the second is called.
+  const pair = (version: SimulationVersion): { one: RunResult; two: RunResult } => ({
+    one: runOne({ ...railRun('eastbound train', 1, 0, version), dur: 1500 }),
+    two: runOne({ ...railRun('two trains, 5 min apart', 1, 0, version), dur: 1500 }),
+  });
+
+  criterion(
+    'KI-31',
+    "a train's recovery is the same whether or not another train follows, or is reported as interrupted by it",
+    (version) => {
+      const { one, two } = pair(version);
+      const alone = trainsOf(one)[0];
+      const first = trainsOf(two)[0];
+      expect(alone.censored).toBeNull();
+      expect(alone.recovery).toBeGreaterThan(400);
+      if (first.censored === null) expect(first.recovery).toBeCloseTo(alone.recovery!, 0);
+      else {
+        // An interrupted recovery is a censored observation: it took at least this long, and no more is known.
+        expect(first.censored).toBe('next-train');
+        expect(first.recovery).toBeNull();
+        expect(first.atLeast).toBeGreaterThan(0);
+        expect(first.atLeast).toBeLessThanOrEqual(alone.recovery!);
+      }
     },
   );
+
+  criterion(
+    'KI-31',
+    'trains whose recoveries overlap form one congestion episode, measured back to the queue before the first train',
+    (version) => {
+      const { two } = pair(version);
+      const trains = trainsOf(two);
+      expect(trains).toHaveLength(2);
+      expect(two.episodes).toHaveLength(1);
+      const e = two.episodes![0];
+      expect(e.trains).toBe(2);
+      expect(e.queueAtCall).toBe(trains[0].queueAtCall);
+      // The episode lasts at least until the second train's gates have risen.
+      expect(e.cleared).toBeGreaterThan(e.called);
+      if (e.censored === null) expect(e.duration).toBeGreaterThanOrEqual(e.cleared! - e.called);
+      else expect(e.censored).toBe('end');
+    },
+  );
+});
+
+describe('replicated sets with scripted events', () => {
+  criterion('KI-19', 'every seed of a set gets the scripted events', (version) => {
+    const o: RunOptions = {
+      stage: 1,
+      profile: '2023PM',
+      seeds: 3,
+      warm: 120,
+      dur: 600,
+      events: [{ type: 'train', at: 60, dir: 1 }],
+      simulation: version,
+    };
+    const set = runSet(structuredClone(o));
+    // Each seed run on its own, with its own copy of the events.
+    const each = aggregateSet(
+      structuredClone(o),
+      SEEDS.slice(0, 3).map((seed) => runOne({ ...structuredClone(o), seed })),
+    );
+    expect(set).toEqual(each);
+  });
 });

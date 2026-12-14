@@ -22,7 +22,16 @@ import {
 } from '../../study/runner/run.ts';
 import { cost, rankGrid, violations } from '../../study/optimizer/rank.ts';
 import { compareRows, isIdentical, rowKey } from '../../study/analysis/compare.ts';
-import type { Plan, RunOptions, RunResult, SetResult } from '../../study/runner/types.ts';
+import type {
+  CongestionEpisode,
+  Plan,
+  RunOptions,
+  RunResult,
+  SetResult,
+  TrainRecovery,
+} from '../../study/runner/types.ts';
+import { railAggregate } from '../../study/runner/scenarios.ts';
+import { table } from '../../study/analysis/report.ts';
 import geometry from '../../data/geometry/model-geometry.json' with { type: 'json' };
 import bestPlansData from '../../data/timing/best-plans.json' with { type: 'json' };
 import { readFileSync } from 'node:fs';
@@ -648,5 +657,45 @@ describe('scenario options and events are validated before anything runs', () =>
     expect(() =>
       expandConfig(cfg({ wlBay: [30, 60], events: [{ type: 'fault', at: 0, on: true }] }), shortHash),
     ).not.toThrow();
+  });
+});
+
+describe('recovery reporting (KI-31)', () => {
+  const train = (o: Partial<TrainRecovery>): TrainRecovery => ({
+    called: 0,
+    cleared: 60,
+    queueAtCall: 10,
+    recovery: null,
+    censored: null,
+    ...o,
+  });
+  const runs = [
+    {
+      ...fakeRun(1, 10),
+      recovery: undefined,
+      trains: [train({ recovery: 165 }), train({ censored: 'next-train', atLeast: 140 }), train({ recovery: 300 })],
+      episodes: [
+        { trains: 2, called: 0, cleared: 420, queueAtCall: 10, recovery: 300, duration: 720, censored: null },
+      ] as CongestionEpisode[],
+    },
+    { ...fakeRun(2, 12), recovery: undefined, trains: [train({ censored: 'end', atLeast: 95 })], episodes: [] },
+  ];
+
+  it('a set row carries each run’s trains and episodes, and no legacy recovery list', () => {
+    const row = aggregateSet({ stage: 1, profile: '2023PM', plan: 'existing', seeds: 2, dur: 60 }, runs);
+    expect(row.recovery).toBeUndefined();
+    expect(row.trains).toEqual([runs[0].trains, runs[1].trains]);
+    expect(row.episodes).toEqual([runs[0].episodes, []]);
+  });
+
+  it('the rail table reports recovered, interrupted and unrecovered trains and episodes in separate columns', () => {
+    const row = { ...railAggregate('two trains', 1, '2023PM', 'existing', runs) } as Record<string, unknown>;
+    const [head, line] = table([row]).split('\n');
+    expect(head.trim().split(/\s+/).slice(-4)).toEqual(['recovered', 'interrupted', 'unrecovered', 'episodes']);
+    expect(head).not.toContain('recovery');
+    expect(line).toContain('[165,300][]');
+    expect(line).toContain('[≥140][]');
+    expect(line).toContain('[][≥95]');
+    expect(line).toContain('[2 trains 720][]');
   });
 });

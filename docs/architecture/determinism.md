@@ -34,7 +34,9 @@ number of threads, at any playback speed and after any interruption.
 ## What can change results
 
 Only a change to the engine, to `data/`, or to a study configuration. Engine changes require a new
-`SIMULATION_VERSION`; data files carry their own versions and the study manifests record content hashes of the
+behaviour version (`src/simulation/version.ts`), and the earlier versions stay selectable: an engine created with
+version 1.0.0 (`createSim({ version: '1.0.0' })`, `--simulation 1.0.0`, `?simulation=1.0.0`) still reproduces the
+legacy engine; data files carry their own versions and the study manifests record content hashes of the
 geometry, demand (design-hour volumes and demand mix) and rail scenario data. The study runner reads the turn-bay
 positions and the stall point from `data/geometry/model-geometry.json` through the engine's parameters (the position
 from which a stalled vehicle counts as stopped in the zone is derived from the stall point, 0.3 m short of it), so a

@@ -79,6 +79,11 @@ export interface Controls {
 
 const SPEEDS = [1, 4, 12];
 
+/** Whether a scorecard test is running on the map with its scenario controls locked (KI-33, 2.0.0 and later). */
+export function scenarioLocked(sim: Simulation, scorecard: Pick<Scorecard, 'watch'>): boolean {
+  return sim.behavior.has('KI-33') && scorecard.watch != null;
+}
+
 export function createControls(o: ControlsOptions): Controls {
   const { $, sim, driver, scorecard, view } = o;
   const S = sim.S;
@@ -94,13 +99,22 @@ export function createControls(o: ControlsOptions): Controls {
     driver.paused = paused;
     $('pause').textContent = paused ? 'Play' : 'Pause';
   }
+  // KI-33 (versions that correct it): while a scorecard test runs on the map, the controls that would change its
+  // scenario are disabled (scenarioLocked), so the verdict written into the cell is about the test the scorecard
+  // defines. The view, speed, pause, stage and restart controls stay live; a stage change or restart ends the test.
+  // The dashboard keeps the train buttons disabled by the same rule (src/ui/dashboard.ts).
+  const SCENARIO = ['send-car', 'send-moto', 'send-bus', 'send-nb', 'send-train', 'send-train-w'];
+  const SETTINGS = ['traffic', 'load', 'plan', 'block', 'recall'];
   function syncControls(): void {
     const st = S.stage;
+    const locked = scenarioLocked(sim, scorecard);
     for (let i = 1; i <= 4; i++) $('stage-' + i).setAttribute('aria-pressed', i === st ? 'true' : 'false');
-    $<HTMLButtonElement>('send-tl').disabled = st !== 4;
-    $<HTMLButtonElement>('send-tr').disabled = st !== 4;
-    $<HTMLInputElement>('fault').disabled = st < 3;
+    $<HTMLButtonElement>('send-tl').disabled = st !== 4 || locked;
+    $<HTMLButtonElement>('send-tr').disabled = st !== 4 || locked;
+    $<HTMLInputElement>('fault').disabled = st < 3 || locked;
     $('lbl-fault').classList.toggle('off', st < 3);
+    for (const id of SCENARIO) $<HTMLButtonElement>(id).disabled = locked;
+    for (const id of SETTINGS) $<HTMLInputElement | HTMLSelectElement>(id).disabled = locked;
     $<HTMLSelectElement>('traffic').value = S.flags.traffic === 3 ? 'p:' + S.profile : String(S.flags.traffic);
     $<HTMLSelectElement>('load').value = String(S.load || 1);
   }
