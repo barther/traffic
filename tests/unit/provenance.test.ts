@@ -27,11 +27,20 @@ const FILE_LEVEL_ONLY = [
   'data/timing/best-plans.json',
   'data/timing/page-plans.json',
   'data/timing/study-plans.json',
-  'data/traffic/gdot-design-hour-volumes.json',
   'data/traffic/gdot-truck-percentages.json',
   'data/traffic/synthetic-streams.json',
   'data/traffic/vehicle-types.json',
 ];
+
+const VOLUMES_FILE = 'data/traffic/gdot-design-hour-volumes.json';
+/** The year of the concept report's existing-condition volumes; every later year in the report is a forecast. */
+const EXISTING_YEAR = '2023';
+
+/**
+ * Engine input files that record their provenance per entry on objects without a `value` key, so that the values the
+ * engine reads keep their shape. Each has its own completeness test below. Adding a file here is a reviewed decision.
+ */
+const PER_ENTRY = [VOLUMES_FILE];
 
 describe('source provenance of data/', () => {
   it('finds the recorded provenance', () => expect(entries.length).toBeGreaterThan(100));
@@ -107,11 +116,33 @@ describe('source provenance of data/', () => {
     expect(bad).toEqual([]);
   });
 
+  it('every design-hour profile records its unit, condition, basis, confidence and sources', () => {
+    // The provenance sits beside the volumes (profileProvenance), not inside them, so the engine reads the same
+    // profiles. The 2023 hours describe the existing condition; every later year is a forecast.
+    const volumes = files.find((f) => f.file === VOLUMES_FILE)!.json as {
+      profiles: Record<string, number[]>;
+      profileProvenance?: Record<string, unknown>;
+    };
+    expect(Object.keys(volumes.profileProvenance ?? {})).toEqual(Object.keys(volumes.profiles));
+    const bad = Object.keys(volumes.profiles)
+      .map((id) => ({ id, e: entries.find((x) => x.file === VOLUMES_FILE && x.path === `profileProvenance.${id}`) }))
+      .filter(
+        ({ id, e }) =>
+          !e ||
+          e.unit !== 'veh/h' ||
+          !e.confidence ||
+          e.sources.length === 0 ||
+          e.condition !== (id.startsWith(EXISTING_YEAR) ? 'existing' : 'forecast'),
+      )
+      .map(({ id, e }) => `${id}: ${e ? `${e.unit} ${e.condition} ${e.basis} ${e.confidence}` : 'no provenance'}`);
+    expect(bad).toEqual([]);
+  });
+
   it('only the listed engine input files rely on file-level provenance alone', () => {
-    const holders = new Set(valueHolders(files).map((v) => v.file));
+    const recorded = new Set([...valueHolders(files).map((v) => v.file), ...PER_ENTRY]);
     const fileLevelOnly = files
       .map((f) => f.file)
-      .filter((f) => /^data\/(geometry|timing|traffic)\//.test(f) && !holders.has(f));
+      .filter((f) => /^data\/(geometry|timing|traffic)\//.test(f) && !recorded.has(f));
     expect(fileLevelOnly).toEqual(FILE_LEVEL_ONLY);
   });
 

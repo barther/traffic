@@ -157,7 +157,9 @@ export function buildRegister(files: DataFile[] = dataFiles()): string {
     'Every value in `data/` that records its own provenance, with the file-level provenance of each data file. ' +
       'A data file whose values record no provenance of their own (0 in the last column of the data files table) is ' +
       'covered only by its file-level provenance: its sources, and its basis where it states one (a "(whole file)" ' +
-      'row). For turns and switch points the value shown is the position they hold (`stop`, `at`). Nothing here has ' +
+      'row). For turns and switch points the value shown is the position they hold (`stop`, `at`). The design-hour ' +
+      'volumes record their provenance per profile beside the volumes (`profileProvenance`), so those rows show no ' +
+      'value; the volumes are in the file under `profiles`. Nothing here has ' +
       'been surveyed or measured in the field: "measured" means read from a document or drawing. See ' +
       '[the assumptions overview](README.md) for how to read and change these values.',
   );

@@ -24,9 +24,10 @@ together with the headless engineering study that compares the existing signals 
   precomputed study results. Nothing is simulated on the server.
 - **Typed data with provenance** (`data/`), kept apart from the code. Every geometry entry (parameters, arcs, turns,
   switch points, fixed points) records its unit, condition, basis, confidence and sources; every controller default its
-  basis, confidence and sources; every railroad, driver and demand-mix value its basis and sources. Demand volumes,
-  truck percentages, vehicle types, synthetic streams, timing plans and rail scenarios record their sources once for
-  the whole file. The [assumption register](docs/assumptions/register.md) lists all of it.
+  basis, confidence and sources; every railroad, driver and demand-mix value its basis and sources; every design-hour
+  volume profile its unit, condition (existing for 2023, forecast later), basis, confidence and sources. Truck
+  percentages, vehicle types, synthetic streams, timing plans and rail scenarios record their sources once for the
+  whole file. The [assumption register](docs/assumptions/register.md) lists all of it.
 - **The legacy originals** (`legacy/`), byte for byte with checksums, and a regression suite that proves the migrated
   engine reproduces the original engine exactly, known defects included.
 

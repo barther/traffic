@@ -24,14 +24,16 @@ What these mean in practice here:
   model-output) and sources. Beyond that the files differ: every geometry entry also records its unit, condition
   (existing, proposed, model) and confidence; every controller default a confidence, a unit where the value has one,
   and a condition only for the time step and the detection-pilot and unified-signal parameters; railroad, driver and
-  demand-mix values a unit where the value has one and neither a condition nor a confidence. Timing plans, volumes,
-  truck percentages, vehicle types, synthetic streams and rail scenarios state their sources once for the whole file.
-  `docs/assumptions/README.md` says exactly what each file records. `tests/unit/provenance.test.ts` checks the basis
-  and sources of every value or position, the extra geometry fields, a confidence on every controller default, the
-  units of the demand mix, the vocabularies, the rules for `measured`, `reported` and `model-output`, and that the
-  register is current. The vocabularies and the source registry are in `data/reference/sources.json`. Changing a value
-  is a reviewed change with a note in the commit message, a new data `version`, a refreshed register
-  (`node scripts/docs/assumptions-register.ts`) and updated docs where it matters.
+  demand-mix values a unit where the value has one and neither a condition nor a confidence. The design-hour volumes
+  record a unit, condition (existing for 2023, forecast for later years), basis, confidence and sources for each
+  profile, beside the volumes. Timing plans, truck percentages, vehicle types, synthetic streams and rail scenarios
+  state their sources once for the whole file. `docs/assumptions/README.md` says exactly what each file records.
+  `tests/unit/provenance.test.ts` checks the basis and sources of every value or position, the extra geometry fields, a
+  confidence on every controller default, the units of the demand mix, the provenance of every design-hour profile,
+  the vocabularies, the rules for `measured`, `reported` and `model-output`, and that the register is current. The
+  vocabularies and the source registry are in `data/reference/sources.json`. Changing a value is a reviewed change with
+  a note in the commit message, a new data `version`, a refreshed register (`node scripts/docs/assumptions-register.ts`)
+  and updated docs where it matters.
 - **Unserved vehicles stay in the results.** Pending arrivals queue off the edge of the model and are counted as
   unserved; `tests/validation/model-integrity.test.ts` checks every vehicle is accounted for. Do not filter, cap or
   drop them to improve delay figures.
