@@ -27,6 +27,20 @@ export interface VehicleMesh {
   /** Speed at the previous frame, for the pitch. */
   pv: number;
   pitch: number;
+  /**
+   * Geometries built for this vehicle alone: its head and tail lamps, its shadow and its headlight pool. Everything
+   * else it is drawn with (car bodies, wheels, the unit box, the materials) is shared with other vehicles.
+   */
+  own: THREE.BufferGeometry[];
+}
+
+/**
+ * Frees the GPU buffers of a vehicle mesh that has been taken out of the scene. Only its own geometries are disposed;
+ * the shared geometries and materials stay in use by the other vehicles. Rendering only: nothing simulated changes.
+ */
+export function disposeVehicle(o: VehicleMesh): void {
+  for (const geo of o.own) geo.dispose();
+  o.own.length = 0;
 }
 
 export type VehicleMaterials = Pick<
@@ -223,7 +237,7 @@ export function vehicleBuilder(kit: Kit, m: VehicleMaterials): (v: VehicleLike, 
       if (G0.bed) add(G0.bed, m.dark);
       if (kind !== 'sedan') hy = 0.86;
     }
-    add(lamps2(L / 2 + 0.01, hy, hz), m.hl);
+    const head = add(lamps2(L / 2 + 0.01, hy, hz), m.hl);
     const tl = add(lamps2(-L / 2 - 0.01, hy + 0.06, hz), m.tl);
     const blob = new THREE.Mesh(new THREE.PlaneGeometry(L + 1.3, w + 1.1), m.blob);
     blob.rotation.x = -Math.PI / 2;
@@ -234,6 +248,7 @@ export function vehicleBuilder(kit: Kit, m: VehicleMaterials): (v: VehicleLike, 
     pool.position.set(L / 2 + 5.2, 0.07, 0);
     g.add(pool);
     g.add(inner);
-    return { g: g, inner: inner, tl: tl, pool: pool, tracked: !!v.tracked, pv: v.v || 0, pitch: 0 };
+    const own = [head.geometry, tl.geometry, blob.geometry, pool.geometry];
+    return { g: g, inner: inner, tl: tl, pool: pool, tracked: !!v.tracked, pv: v.v || 0, pitch: 0, own };
   };
 }

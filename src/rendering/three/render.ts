@@ -16,7 +16,7 @@ import { CameraRig, type ViewName } from './camera.ts';
 import { lin, PAL } from './materials.ts';
 import type { TrainMesh } from './railroad.ts';
 import { buildScene, type SceneHost, type SceneParts } from './scene.ts';
-import type { VehicleMesh } from './vehicles.ts';
+import { disposeVehicle, type VehicleMesh } from './vehicles.ts';
 
 /** One daylight scene; the page no longer follows a dark theme (legacy isDark() always returned false). */
 const DARK = false;
@@ -226,7 +226,10 @@ export class ThreeView {
       const v = S.veh[i];
       let o = this.vmap.get(v);
       if (!o || o.tracked !== !!v.tracked) {
-        if (o) G.vehG.remove(o.g);
+        if (o) {
+          G.vehG.remove(o.g);
+          disposeVehicle(o);
+        }
         o = G.mkVehicle(v);
         this.vmap.set(v, o);
         G.vehG.add(o.g);
@@ -252,6 +255,7 @@ export class ThreeView {
     this.vmap.forEach((ob, key) => {
       if (!alive.has(key)) {
         G.vehG.remove(ob.g);
+        disposeVehicle(ob);
         this.vmap.delete(key);
       }
     });
