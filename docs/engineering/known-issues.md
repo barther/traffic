@@ -68,7 +68,7 @@ How the issues are tested:
 | KI-30 | The stalled-vehicle scorecard test passes without checking that the waiting Temple Street vehicle was served                                                                  | Preserved defect    | `tests/safety/model-checks.test.ts`                                         |
 | KI-31 | When a second train is called before the queue has recovered from the first, the first train's recovery is reported as ending at that call                                    | Study gap           | `tests/safety/model-checks.test.ts`                                         |
 | KI-32 | Moving the recall slider while the scorecard is still running leaves the other stages' cells pending                                                                          | Preserved quirk     | `tests/browser/scorecard-queue.spec.ts`                                     |
-| KI-33 | The page's controls stay live during a watched test; a vehicle sent meanwhile becomes the one the test judges                                                                 | Preserved quirk     | `tests/unit/page-controls.test.ts`                                          |
+| KI-33 | The page's controls stay live during a watched test; a vehicle sent meanwhile becomes the one the test judges                                                                 | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/browser/watch-controls.spec.ts`  |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -481,7 +481,10 @@ the exit blockage and the detector-failure switch can be changed during a test i
 its verdict is written into the cell, so the cell can show the result of a different scenario from the one the
 scorecard ran. `tests/unit/page-controls.test.ts` demonstrates it on the engine: a car sent 10 s into the lone-car
 test, which then breaks down, becomes the vehicle the test judges, and the test fails although its own vehicle was
-served. Disabling the scenario controls during a watched test is a page change for its own reviewed commit.
+served. `tests/browser/watch-controls.spec.ts` states the page's criterion: while a watched test runs, the controls
+that change its scenario (sending vehicles and trains, traffic, demand, plan, exit blockage, detector failure, recall)
+are disabled, and they are enabled again when it ends. Disabling the scenario controls during a watched test is a
+page change for its own reviewed commit.
 
 ## Change log
 
