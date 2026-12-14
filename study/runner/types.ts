@@ -100,10 +100,65 @@ export interface RunResult {
   falseClear: number;
   hard: number;
   empty: number;
-  recovery: number[];
+  /**
+   * Version 1.0.0 (the legacy measurement, KI-31): seconds from the gates rising until the waiting count is back within
+   * 2 of the count when the train was called, one per recovery observed, -1 for one still open when the run ended. A
+   * recovery cut short by the next train is reported as recovered at that train's call. Absent from runs on a version
+   * that corrects KI-31, which report `trains` and `episodes` instead.
+   */
+  recovery?: number[];
+  /** Each train's recovery, in order, with interrupted ones censored (versions that correct KI-31). */
+  trains?: TrainRecovery[];
+  /** Congestion episodes of two or more trains whose recoveries overlapped (versions that correct KI-31). */
+  episodes?: CongestionEpisode[];
   cycles: number;
   stalls: number;
   holdSec: number;
+}
+
+/**
+ * One train's recovery (versions that correct KI-31). Times are seconds after the warm-up; the waiting count is
+ * sampled every 5 s, as in the legacy measurement.
+ */
+export interface TrainRecovery {
+  /** When the train was called (preemption started). */
+  called: number;
+  /** When the gates rose (preemption ended); null when the run ended first. */
+  cleared: number | null;
+  /** Vehicles waiting (on the network and pending at its edges) when the train was called. */
+  queueAtCall: number;
+  /** Seconds from the gates rising until the waiting count was back within 2 of queueAtCall; null when censored. */
+  recovery: number | null;
+  /**
+   * Why the recovery was not observed: 'next-train', another train was called first; 'end', the run ended first. A
+   * censored recovery took at least `atLeast` seconds; nothing more is known about it.
+   */
+  censored: null | 'next-train' | 'end';
+  /** For a censored recovery: seconds from the gates rising (0 if they had not risen) until the observation ended. */
+  atLeast?: number;
+}
+
+/**
+ * Successive trains whose recoveries overlapped: from the first train's call until the waiting count is back within 2
+ * of the count at that call, after the last train's gates have risen (versions that correct KI-31).
+ */
+export interface CongestionEpisode {
+  /** Trains in the episode (2 or more). */
+  trains: number;
+  /** When the first train was called. */
+  called: number;
+  /** When the last train's gates rose; null when the run ended first. */
+  cleared: number | null;
+  /** Vehicles waiting when the first train was called. */
+  queueAtCall: number;
+  /** Seconds from the last train's gates rising until the episode recovered; null when censored. */
+  recovery: number | null;
+  /** Seconds from the first call until the episode recovered; null when censored. */
+  duration: number | null;
+  /** 'end': the run ended before the episode recovered. */
+  censored: null | 'end';
+  /** For a censored episode: seconds from the first call until the run ended. */
+  atLeast?: number;
 }
 
 /** Result of a replicated set, field for field as the legacy study script produced it. */
@@ -148,5 +203,9 @@ export interface SetResult {
   halts: number;
   conflicts: number;
   growth: number[];
-  recovery: number[][];
+  /** Per run (version 1.0.0; see RunResult.recovery). */
+  recovery?: number[][];
+  /** Per run (versions that correct KI-31). */
+  trains?: TrainRecovery[][];
+  episodes?: CongestionEpisode[][];
 }

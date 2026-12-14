@@ -361,6 +361,6 @@ export function aggregateSet(o: RunOptions, rs: RunResult[]): SetResult {
   out.halts = rs.filter((r) => r.halt).length;
   out.conflicts = rs.filter((r) => r.conflict).length;
   out.growth = rs[0].growth.map((_, j) => +(rs.reduce((a, r) => a + (r.growth[j] || 0), 0) / n).toFixed(0));
-  out.recovery = rs.map((r) => r.recovery);
+  out.recovery = rs.map((r) => r.recovery as number[]);
   return out;
 }

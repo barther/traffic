@@ -137,6 +137,11 @@ export class Scorecard {
       }, 40);
   }
 
+  /** No test is running or queued in the background (read by the browser tests; changes nothing). */
+  get idle(): boolean {
+    return !this.cur && !this.queue.length;
+  }
+
   /** Marks every applicable test of the given stages pending and queues them (legacy schedule). */
   schedule(stages: number[]): void {
     const S = this.sim.S;

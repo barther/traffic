@@ -5,7 +5,7 @@ declare global {
   var sweetwater:
     | {
         sim: { version: string; S: { t: number; stage: number; veh: unknown[] } };
-        app: { renderer: 'webgl' | 'canvas' };
+        app: { renderer: 'webgl' | 'canvas'; scorecard: { idle: boolean } };
       }
     | undefined;
 }

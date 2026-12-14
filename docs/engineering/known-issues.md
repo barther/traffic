@@ -28,42 +28,47 @@ How the issues are tested:
 - **Corrected issues** keep both: the demonstration of the defect runs on version 1.0.0 and still passes, and the
   criterion runs on the version that corrects it as an ordinary passing test. A criterion becomes an ordinary test only
   when the corrected engine meets it unchanged.
+- **The issues of the correctness release** (KI-19, KI-27 to KI-33) each have a criterion that runs on every version
+  (`criterion()` in `tests/support/versions.ts`, and `tests/browser/scorecard-queue.spec.ts` for KI-32): `it.fails` (or
+  Playwright's `test.fail`) on a version whose list of corrections does not include the issue, an ordinary test on one
+  that does. The criteria were written, and shown to fail on their final assertion on both versions, before any
+  correction.
 
-| ID    | Issue                                                                                                                                                                         | Kind                | Tests                                                                 |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | --------------------------------------------------------------------- |
-| KI-01 | Eastbound US 78 left shows a flashing yellow arrow during railroad preemption and during a stage-4 zone hold while the engine prohibits it                                    | Preserved defect    | `tests/regression/known-defects.test.ts`                              |
-| KI-02 | Displayed indications are inconsistent with internal movement permissions during railroad preemption and during a stage-4 zone hold (westbound right held under a green ball) | Preserved defect    | `tests/regression/known-defects.test.ts`                              |
-| KI-03 | Incomplete stalled-vehicle and blockage recovery                                                                                                                              | Engineering failure | `tests/safety/rail-scenarios.test.ts`                                 |
-| KI-04 | Detector-failure fallback limitations                                                                                                                                         | Engineering failure | `tests/safety/rail-scenarios.test.ts`                                 |
-| KI-05 | Prohibited movements are removed from demand instead of rerouted                                                                                                              | Model limitation    | `tests/validation/model-integrity.test.ts`                            |
-| KI-06 | Physical geometry is unverified                                                                                                                                               | Unverified input    | —                                                                     |
-| KI-07 | Westbound left-turn storage length is unverified                                                                                                                              | Unverified input    | geometry sensitivity study                                            |
-| KI-08 | Railroad timing assumptions are unverified                                                                                                                                    | Unverified input    | —                                                                     |
-| KI-09 | Existing-condition results do not match the GDOT capacity table                                                                                                               | Calibration         | `tests/validation/gdot-comparison.test.ts`                            |
-| KI-10 | The 90-second lead-vehicle waiting criterion is not met                                                                                                                       | Engineering failure | `tests/safety/*`                                                      |
-| KI-11 | Geometry and timing were optimized separately, not jointly                                                                                                                    | Study gap           | —                                                                     |
-| KI-12 | Split phasing with longer turn bays has not been evaluated                                                                                                                    | Study gap           | —                                                                     |
-| KI-13 | No independent validation against observed traffic                                                                                                                            | Validation gap      | —                                                                     |
-| KI-14 | Pedestrians and accessibility are not modelled                                                                                                                                | Scope gap           | —                                                                     |
-| KI-15 | No independent implementation (for example SUMO) to cross-check the model                                                                                                     | Validation gap      | —                                                                     |
-| KI-16 | Geometry options do not move positions the legacy engine wrote as literals                                                                                                    | Preserved quirk     | `tests/regression` (runs with `wlBay`, `trackShift`)                  |
-| KI-17 | The page and the study apply timing plans with different `swMax` rules; the page does not reset `nbMax`                                                                       | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/regression/traces.test.ts` |
-| KI-18 | The best plans come from a timing search run before later model corrections                                                                                                   | Study gap           | `tests/regression/study-calculations.test.ts`                         |
-| KI-19 | A replicated set with scripted events applies the events to its first seed only                                                                                               | Preserved quirk     | `tests/regression/sets-events.test.ts`                                |
-| KI-20 | The scorecard and a watched test can disagree after a timing plan is chosen                                                                                                   | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/regression/traces.test.ts` |
-| KI-21 | The unified signal as proposed (southbound lefts allowed) does not keep its track clearance zone clear                                                                        | Engineering failure | `tests/safety/baseline.test.ts`                                       |
-| KI-22 | The drawn crossing gate arms come down 2 s after the engine counts the gates as down                                                                                          | Preserved defect    | `tests/regression/known-defects.test.ts`                              |
-| KI-23 | The label column of the "Performance in this run" list collapses, so its labels wrap one word per line                                                                        | Preserved quirk     | `tests/browser/smoke.spec.ts`, `tests/browser/legacy-parity.spec.ts`  |
-| KI-24 | Under a lefts-prohibited plan at stage 4 the southbound and northbound left faces show flashing yellow arrows for lefts the engine removes or holds                           | Preserved defect    | `tests/regression/known-defects.test.ts`                              |
-| KI-25 | The overhead map and the 3D view draw the layout at literal coordinates copied from the legacy page, not from the geometry data                                               | Preserved quirk     | —                                                                     |
-| KI-26 | Stops in the track clearance zone are counted only under the unified signal; at stages 1 to 3 the published zone-stop fields are 0 by construction                            | Model limitation    | `tests/integration/worker.test.ts`                                    |
-| KI-27 | The check for a vehicle on the tracks when a train arrives is a single sample, 0.4 s before arrival                                                                           | Model limitation    | `tests/safety/model-checks.test.ts`                                   |
-| KI-28 | Under detector failure the unified signal can release Sweetwater straight from US 78, without the timed clearance and without counting it                                     | Engineering failure | `tests/safety/model-checks.test.ts`                                   |
-| KI-29 | The zone alarm does not see a northbound vehicle standing on the tracks                                                                                                       | Engineering failure | `tests/safety/model-checks.test.ts`                                   |
-| KI-30 | The stalled-vehicle scorecard test passes without checking that the waiting Temple Street vehicle was served                                                                  | Preserved defect    | `tests/safety/model-checks.test.ts`                                   |
-| KI-31 | When a second train is called before the queue has recovered from the first, the first train's recovery is reported as ending at that call                                    | Study gap           | `tests/safety/model-checks.test.ts`                                   |
-| KI-32 | Moving the recall slider while the scorecard is still running leaves the other stages' cells pending                                                                          | Preserved quirk     | none (page only; see the entry)                                       |
-| KI-33 | The page's controls stay live during a watched test; a vehicle sent meanwhile becomes the one the test judges                                                                 | Preserved quirk     | `tests/unit/page-controls.test.ts`                                    |
+| ID    | Issue                                                                                                                                                                         | Kind                | Tests                                                                       |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | --------------------------------------------------------------------------- |
+| KI-01 | Eastbound US 78 left shows a flashing yellow arrow during railroad preemption and during a stage-4 zone hold while the engine prohibits it                                    | Preserved defect    | `tests/regression/known-defects.test.ts`                                    |
+| KI-02 | Displayed indications are inconsistent with internal movement permissions during railroad preemption and during a stage-4 zone hold (westbound right held under a green ball) | Preserved defect    | `tests/regression/known-defects.test.ts`                                    |
+| KI-03 | Incomplete stalled-vehicle and blockage recovery                                                                                                                              | Engineering failure | `tests/safety/rail-scenarios.test.ts`                                       |
+| KI-04 | Detector-failure fallback limitations                                                                                                                                         | Engineering failure | `tests/safety/rail-scenarios.test.ts`                                       |
+| KI-05 | Prohibited movements are removed from demand instead of rerouted                                                                                                              | Model limitation    | `tests/validation/model-integrity.test.ts`                                  |
+| KI-06 | Physical geometry is unverified                                                                                                                                               | Unverified input    | —                                                                           |
+| KI-07 | Westbound left-turn storage length is unverified                                                                                                                              | Unverified input    | geometry sensitivity study                                                  |
+| KI-08 | Railroad timing assumptions are unverified                                                                                                                                    | Unverified input    | —                                                                           |
+| KI-09 | Existing-condition results do not match the GDOT capacity table                                                                                                               | Calibration         | `tests/validation/gdot-comparison.test.ts`                                  |
+| KI-10 | The 90-second lead-vehicle waiting criterion is not met                                                                                                                       | Engineering failure | `tests/safety/*`                                                            |
+| KI-11 | Geometry and timing were optimized separately, not jointly                                                                                                                    | Study gap           | —                                                                           |
+| KI-12 | Split phasing with longer turn bays has not been evaluated                                                                                                                    | Study gap           | —                                                                           |
+| KI-13 | No independent validation against observed traffic                                                                                                                            | Validation gap      | —                                                                           |
+| KI-14 | Pedestrians and accessibility are not modelled                                                                                                                                | Scope gap           | —                                                                           |
+| KI-15 | No independent implementation (for example SUMO) to cross-check the model                                                                                                     | Validation gap      | —                                                                           |
+| KI-16 | Geometry options do not move positions the legacy engine wrote as literals                                                                                                    | Preserved quirk     | `tests/regression` (runs with `wlBay`, `trackShift`)                        |
+| KI-17 | The page and the study apply timing plans with different `swMax` rules; the page does not reset `nbMax`                                                                       | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/regression/traces.test.ts`       |
+| KI-18 | The best plans come from a timing search run before later model corrections                                                                                                   | Study gap           | `tests/regression/study-calculations.test.ts`                               |
+| KI-19 | A replicated set with scripted events applies the events to its first seed only                                                                                               | Preserved quirk     | `tests/regression/sets-events.test.ts`, `tests/safety/model-checks.test.ts` |
+| KI-20 | The scorecard and a watched test can disagree after a timing plan is chosen                                                                                                   | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/regression/traces.test.ts`       |
+| KI-21 | The unified signal as proposed (southbound lefts allowed) does not keep its track clearance zone clear                                                                        | Engineering failure | `tests/safety/baseline.test.ts`                                             |
+| KI-22 | The drawn crossing gate arms come down 2 s after the engine counts the gates as down                                                                                          | Preserved defect    | `tests/regression/known-defects.test.ts`                                    |
+| KI-23 | The label column of the "Performance in this run" list collapses, so its labels wrap one word per line                                                                        | Preserved quirk     | `tests/browser/smoke.spec.ts`, `tests/browser/legacy-parity.spec.ts`        |
+| KI-24 | Under a lefts-prohibited plan at stage 4 the southbound and northbound left faces show flashing yellow arrows for lefts the engine removes or holds                           | Preserved defect    | `tests/regression/known-defects.test.ts`                                    |
+| KI-25 | The overhead map and the 3D view draw the layout at literal coordinates copied from the legacy page, not from the geometry data                                               | Preserved quirk     | —                                                                           |
+| KI-26 | Stops in the track clearance zone are counted only under the unified signal; at stages 1 to 3 the published zone-stop fields are 0 by construction                            | Model limitation    | `tests/integration/worker.test.ts`                                          |
+| KI-27 | The check for a vehicle on the tracks when a train arrives is a single sample, 0.4 s before arrival                                                                           | Model limitation    | `tests/safety/model-checks.test.ts`                                         |
+| KI-28 | Under detector failure the unified signal can release Sweetwater straight from US 78, without the timed clearance and without counting it                                     | Engineering failure | `tests/safety/model-checks.test.ts`                                         |
+| KI-29 | The zone alarm does not see a northbound vehicle standing on the tracks                                                                                                       | Engineering failure | `tests/safety/model-checks.test.ts`                                         |
+| KI-30 | The stalled-vehicle scorecard test passes without checking that the waiting Temple Street vehicle was served                                                                  | Preserved defect    | `tests/safety/model-checks.test.ts`                                         |
+| KI-31 | When a second train is called before the queue has recovered from the first, the first train's recovery is reported as ending at that call                                    | Study gap           | `tests/safety/model-checks.test.ts`                                         |
+| KI-32 | Moving the recall slider while the scorecard is still running leaves the other stages' cells pending                                                                          | Preserved quirk     | `tests/browser/scorecard-queue.spec.ts`                                     |
+| KI-33 | The page's controls stay live during a watched test; a vehicle sent meanwhile becomes the one the test judges                                                                 | Preserved quirk     | `tests/unit/page-controls.test.ts`                                          |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -237,6 +242,8 @@ only the first seed of a set saw its events. The study runner keeps this for exa
 runs as a single unit (`study/runner/config.ts`). The rail scenarios are unaffected (each run gets its own copy), and
 no configuration in `study/configs/` uses events in a set. `tests/regression/sets-events.test.ts` runs sets with
 events on the migrated runner and the legacy study script, requires identical results, and demonstrates the quirk.
+The criterion, every seed of a set gets the scripted events (a set equals its seeds run one by one, each with its own
+copy of the events), is in `tests/safety/model-checks.test.ts`.
 
 ## KI-20: scorecard and watched test can disagree
 
@@ -335,7 +342,8 @@ The engine checks the tracks for a vehicle once per train, 0.4 s before the trai
 `src/signals/preemption.ts`, the legacy rule). A vehicle found there stops the run (`S.halt`). Nothing checks the
 tracks again while the train is passing, so a vehicle that reached them after that sample would not be reported; and a
 vehicle still on the tracks at the sample counts as a train strike even if it would have cleared in the last 0.4 s.
-`tests/safety/model-checks.test.ts` places a vehicle on the tracks after the check and shows that the run goes on.
+`tests/safety/model-checks.test.ts` places a vehicle on the tracks once the train has reached the crossing and shows
+that the run goes on.
 
 In the published rail scenarios nothing was missed: in all 54 runs (18 rows, three seeds each), no vehicle was on the
 tracks at any step from a train's arrival until it had cleared, at either stage. Checking occupancy throughout each
@@ -386,8 +394,14 @@ from the gates rising to the second train's call, where the same train alone too
 the third seed, 160 s where the train alone took 730 s. The second train's recovery is then measured against the queue
 at its own call, not against the queue before the first train. The published ranges for that scenario ("90 to 365 s"
 and "100 to 390 s" in the findings) understate it. The other scenarios' trains are far enough apart that no recovery
-was cut short. `tests/safety/model-checks.test.ts` demonstrates it. Measuring each train's recovery separately, or
-marking an interrupted one as such, changes published results and belongs in its own versioned change.
+was cut short. `tests/safety/model-checks.test.ts` demonstrates it with two criteria. First, a train's recovery is the
+same whether or not another train follows, or, where the next train is called before it is complete, it is reported
+as interrupted: a censored observation that took at least the time until that call (no longer than the same train's
+recovery alone), and no more is known about it. The criterion first stated only the equality; a recovery that the
+next train cuts short cannot be observed, so the honest report of it is a censored one, and that is the only
+alternative the criterion admits. Second, trains whose recoveries overlap form one congestion episode, measured from
+the first train's call back to the queue before it. Measuring each train's recovery separately, or marking an
+interrupted one as such, changes published results and belongs in its own versioned change.
 
 ## KI-32: the recall slider and a running scorecard
 
@@ -395,9 +409,10 @@ The page runs the scorecard's tests one after another in a Web Worker. Moving th
 stage 2 column: `schedule([2])` starts a new generation and empties the queue (`src/ui/scorecard.ts`, the legacy
 `schedule`, identical in both legacy pages). If the first full scorecard is still running, the queued tests of stages
 1, 3 and 4 are dropped, and the result of the test in progress is discarded; their cells stay "still running" until the
-page is reloaded or the stage is changed. It affects only the page's display, never a simulated result. It is
-established from the code; there is no automated test, because the scorecard class needs the page. Keeping the other
-stages' queued tests is a page change for its own reviewed commit.
+page is reloaded or the stage is changed. It affects only the page's display, never a simulated result.
+`tests/browser/scorecard-queue.spec.ts` moves the slider while the first scorecard runs and waits until the worker is
+idle: 32 cells are still "still running". Keeping the other stages' queued tests is a page change for its own
+reviewed commit.
 
 ## KI-33: the controls stay live during a watched test
 
@@ -406,8 +421,9 @@ while it runs. The single-vehicle and detector-failure tests judge `S.tracked`, 
 vehicle; sending a car, motorcycle or bus meanwhile replaces it, and the test then judges the new vehicle. Trains,
 the exit blockage and the detector-failure switch can be changed during a test in the same way. When the test ends,
 its verdict is written into the cell, so the cell can show the result of a different scenario from the one the
-scorecard ran. `tests/unit/page-controls.test.ts` demonstrates it on the engine. Disabling the scenario controls
-during a watched test is a page change for its own reviewed commit.
+scorecard ran. `tests/unit/page-controls.test.ts` demonstrates it on the engine: a car sent 10 s into the lone-car
+test, which then breaks down, becomes the vehicle the test judges, and the test fails although its own vehicle was
+served. Disabling the scenario controls during a watched test is a page change for its own reviewed commit.
 
 ## Change log
 

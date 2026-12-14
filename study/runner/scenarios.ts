@@ -74,6 +74,6 @@ export function railAggregate(
     delayAll: stat(rs.map((r) => r.delayAll)),
     left: stat(rs.map((r) => r.left)),
     lead: Math.max(...rs.map((r) => r.lead)),
-    recovery: rs.map((r) => r.recovery),
+    recovery: rs.map((r) => r.recovery as number[]),
   };
 }
