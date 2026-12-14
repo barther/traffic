@@ -41,3 +41,31 @@ body.site-mode .wrap > .panel {
 .site-bar .check input {
   margin-top: 0;
 }
+.site-notice.site-fixture {
+  border-left-color: #b3541e;
+  background: #fff6e8;
+  color: #3a2408;
+}
+.site-notice[hidden] {
+  display: none;
+}
+.mapbox.site canvas:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+}
+.site-bar select {
+  font: inherit;
+  font-size: 14px;
+  padding: 6px 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: inherit;
+  max-width: 100%;
+}
+.site-bar select[hidden] {
+  display: none;
+}
+#site-help {
+  margin-bottom: 4px;
+}

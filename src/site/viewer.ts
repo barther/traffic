@@ -2,32 +2,122 @@
 // of the schematic scene. It is loaded only when the page is opened with ?simulation=3.0.0 (main.ts), so the default
 // page downloads none of it.
 //
-// What it shows is the place: ground, roadway, track, buildings, vegetation. Traffic does not run on this geometry
-// yet, and the page says so; nothing here is a simulated result.
+// What it shows is the place: ground, roadway, track, buildings, vegetation, and the roadside equipment (signal
+// heads, crossing gates, a stop sign) at estimated positions, dark. It can draw vehicles, trains, signal indications
+// and gate movements from a SiteView (actors/types.ts), but the page gives it none: no simulation runs here yet, and
+// the page says so. connect() is where the engine's view will come in. The debug hook can hand it a scripted view for
+// tests and screenshots; the page then says that what it shows is a test fixture.
 import * as THREE from 'three';
-import { SITE_VIEWS, SiteCamera, type SiteView } from './camera.ts';
+import { Actors, type ActorStats } from './actors/actors.ts';
+import { fixtureView, type FixtureOptions } from './actors/fixture.ts';
+import { fleetTable, type FleetRow } from './actors/fleet.ts';
+import { ROAD_LIFT, type Line } from './actors/ground.ts';
+import type { SiteView as ActorView, VehicleTypeName } from './actors/types.ts';
+import { LOD } from './actors/vehicles.ts';
+import { SITE_VIEWS, SiteCamera, type SiteView, type Subject } from './camera.ts';
 import { loadSiteData, type SiteData } from './data.ts';
+import { RIDES, rideLine, type RideSpec } from './rides.ts';
 import { buildSiteScene, type SiteLayer, type SiteScene } from './scene.ts';
-import { heightAt } from './terrain.ts';
+import vehicleTypes from '../../data/traffic/vehicle-types.json' with { type: 'json' };
 import '../styles/site.css';
+
+type Layer = SiteLayer | 'equipment';
 
 export interface SiteViewerState {
   ready: boolean;
   error?: string;
   view: SiteView;
-  layers: Record<SiteLayer, boolean>;
+  layers: Record<Layer, boolean>;
   stats: Record<string, number>;
   frames: number;
   /** What the data says about itself: sources and versions shown in the panel. */
   dataset: string;
+  /** Whether a view is being drawn, and whether it is the debug hook's scripted fixture. */
+  source: 'none' | 'connected' | 'fixture';
+  /** The selected vehicle, and the ride the driver's view takes when none is selected. */
+  selected: number | null;
+  ride: string;
+  actors: ActorStats | null;
+  /** renderer.info after the last frame. */
+  info: { geometries: number; textures: number; programs: number; calls: number; triangles: number };
+  /** Mean time between the last frames, milliseconds. */
+  frameMs: number;
+  /** Where the camera is, site metres (z above the scene's base height), for tests. */
+  camera: { x: number; y: number; z: number };
 }
 
-const LAYER_LABELS: Record<SiteLayer, string> = {
+/** For tests and screenshots only. Nothing here is used by the page itself. */
+export interface SiteDebug {
+  /** A scripted view (actors/fixture.ts) at a time: nothing is drawn by calling this. */
+  fixture(options?: FixtureOptions): ActorView;
+  /** Draws a view from now on, or (null) stops and releases every vehicle and train model. */
+  setSnapshot(view: ActorView | null): void;
+  /** Draws the scripted fixture with its time running, or (null) stops. */
+  playScript(options: FixtureOptions | null): void;
+  /** The view being drawn. */
+  snapshot(): ActorView | null;
+  vehicles(): {
+    id: number;
+    type: string;
+    model: string;
+    colour: string;
+    drawnAs: string;
+    x: number;
+    y: number;
+    z: number;
+    scale: number;
+    length: number;
+    roll: number;
+    steer: number;
+    trailer: number;
+    braking: boolean;
+  }[];
+  units(): {
+    unit: number;
+    body: number;
+    type: string;
+    model: string;
+    standIn: boolean;
+    station: number;
+    x: number;
+    y: number;
+    z: number;
+    length: number;
+    drawnAs: string;
+  }[];
+  equipment(): ReturnType<Actors['equipment']['shown']> & { source: string; placements: number };
+  /** The vehicle and rail models loaded now: draw calls, triangles and moving parts of each. */
+  models(): ReturnType<Actors['models']>;
+  /** Model against simulated dimensions (actors/fleet.ts). */
+  fleetTable(): Promise<FleetRow[]>;
+  /** Puts the gate arms where the view's target has them, without the seconds they take to move. */
+  settleGates(): void;
+  /** Puts the free camera at a distance from a site point. */
+  lookAt(x: number, y: number, range: number, bearing?: number, elevation?: number): void;
+  select(id: number | null): void;
+  /** Puts the driver's-view ride on an approach at a distance along it, and holds it there (or lets it run). */
+  ride(id: string, distance: number, hold?: boolean): { length: number };
+  track(): { length: number; crossing: number };
+  lod: typeof LOD;
+}
+
+export interface SiteViewer {
+  state(): SiteViewerState;
+  /**
+   * Where the engine's view comes in: a function called once per frame that returns the view to draw (or null).
+   * Nothing calls this yet.
+   */
+  connect(source: (() => ActorView | null) | null): void;
+  debug: SiteDebug;
+}
+
+const LAYER_LABELS: Record<Layer, string> = {
   ortho: 'Orthoimage on the ground',
   roadway: 'Reconstructed roadway and markings',
   rail: 'Railroad track',
   buildings: 'Buildings',
   vegetation: 'Trees',
+  equipment: 'Signals, gates and signs (positions estimated)',
 };
 
 const VIEW_LABELS: Record<SiteView, string> = {
@@ -35,9 +125,23 @@ const VIEW_LABELS: Record<SiteView, string> = {
   oblique: 'Oblique',
   crossing: 'Crossing',
   free: 'Free',
+  driver: 'Driver',
+  follow: 'Follow',
 };
 
-export function mountSiteViewer(root: HTMLElement): { state(): SiteViewerState } {
+const NOTICE =
+  'Simulation 3.0.0, in development. This is the reconstructed site, built from public lidar, public orthoimagery and agency drawings. Traffic and signals do not run on this geometry yet; nothing shown here is a simulated result.';
+/** What the notice adds about the roadside equipment, by where its positions came from. */
+const EQUIPMENT_NOTICE = {
+  located:
+    'The crossing gates and the poles stand where the lidar and the image show them; the signal heads, their supports and the stop sign stand at estimated positions. All are dark: no simulation drives them.',
+  estimated:
+    'Signal heads, crossing gates and the stop sign stand at estimated positions and are dark: no simulation drives them.',
+};
+const FIXTURE_NOTICE =
+  'Test fixture. The vehicles, the train, the signal indications and the gates now shown were placed by a script through the debug hook. No simulation is running; none of this is traffic or a result.';
+
+export function mountSiteViewer(root: HTMLElement): SiteViewer {
   const doc = root.ownerDocument;
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string, text?: string): HTMLElementTagNameMap[K] => {
     const e = doc.createElement(tag);
@@ -52,25 +156,134 @@ export function mountSiteViewer(root: HTMLElement): { state(): SiteViewerState }
   box.classList.add('site');
   const notice = el('p', 'site-notice');
   notice.id = 'site-notice';
-  notice.textContent =
-    'Simulation 3.0.0, in development. This is the reconstructed site, built from public lidar, public orthoimagery and agency drawings. Traffic and signals do not run on this geometry yet; nothing shown here is a simulated result.';
+  notice.textContent = NOTICE;
+  const fixtureNotice = el('p', 'site-notice site-fixture');
+  fixtureNotice.id = 'site-fixture';
+  fixtureNotice.textContent = FIXTURE_NOTICE;
+  fixtureNotice.hidden = true;
   const bar = el('div', 'site-bar');
   const status = el('p', 'hint');
   status.id = 'site-status';
   status.textContent = 'Loading the site…';
+  const help = el('p', 'hint');
+  help.id = 'site-help';
   const viewport = root.querySelector('.viewport');
   if (!viewport) throw new Error('Page markup missing (.viewport)');
-  viewport.before(notice);
-  box.after(bar, status);
+  viewport.before(notice, fixtureNotice);
+  box.after(bar, help, status);
 
   const state: SiteViewerState = {
     ready: false,
     view: 'oblique',
-    layers: { ortho: true, roadway: true, rail: true, buildings: true, vegetation: true },
+    layers: { ortho: true, roadway: true, rail: true, buildings: true, vegetation: true, equipment: true },
     stats: {},
     frames: 0,
     dataset: '',
+    source: 'none',
+    selected: null,
+    ride: RIDES[0].id,
+    actors: null,
+    info: { geometries: 0, textures: 0, programs: 0, calls: 0, triangles: 0 },
+    frameMs: 0,
+    camera: { x: 0, y: 0, z: 0 },
   };
+
+  // What is drawn: the debug hook's view when there is one, otherwise the connected source's.
+  let source: (() => ActorView | null) | null = null;
+  let fixed: ActorView | null = null;
+  let script: { options: FixtureOptions; t0: number } | null = null;
+  let current: ActorView | null = null;
+  let actors: Actors | null = null;
+  let camera: SiteCamera | null = null;
+  let site: SiteScene | null = null;
+  let pendingLook: [number, number, number, number, number] | null = null;
+  let settle = false;
+  let clock = 0;
+
+  const never = (): never => {
+    throw new Error('The site has not loaded');
+  };
+  const debug: SiteDebug = {
+    fixture: (options) => (actors ? fixtureView(dataRef!.roadway, actors.track.crossing, options) : never()),
+    setSnapshot(view) {
+      fixed = view;
+      script = null;
+    },
+    playScript(options) {
+      script = options ? { options, t0: clock - (options.time ?? 0) } : null;
+      fixed = null;
+    },
+    snapshot: () => current,
+    vehicles: () =>
+      (actors?.drawnVehicles() ?? []).map((v) => ({
+        id: v.id,
+        type: v.type,
+        model: v.model,
+        colour: v.colour,
+        drawnAs: v.drawnAs,
+        x: v.position.x,
+        y: -v.position.z,
+        z: v.position.y + (actors?.ground.baseZ ?? 0),
+        scale: v.scale,
+        length: v.length,
+        roll: v.roll,
+        steer: v.steer,
+        trailer: v.trailer,
+        braking: v.braking,
+      })),
+    units: () =>
+      (actors?.drawnUnits() ?? []).map((u) => ({
+        unit: u.unit,
+        body: u.body,
+        type: u.type,
+        model: u.model,
+        standIn: u.standIn,
+        station: u.station,
+        x: u.position.x,
+        y: -u.position.z,
+        z: u.position.y + (actors?.ground.baseZ ?? 0),
+        length: u.length,
+        drawnAs: u.drawnAs,
+      })),
+    equipment: () =>
+      actors
+        ? {
+            ...actors.equipment.shown(),
+            source: actors.equipment.source,
+            placements: actors.equipment.placements.length,
+          }
+        : never(),
+    models: () => actors?.models() ?? [],
+    async fleetTable() {
+      const response = await fetch('/models/manifest.json');
+      return fleetTable(
+        (await response.json()) as Parameters<typeof fleetTable>[0],
+        vehicleTypes.types as Record<VehicleTypeName, { len: number; w: number }>,
+      );
+    },
+    settleGates() {
+      settle = true;
+    },
+    lookAt(x, y, range, bearing = 325, elevation = 30) {
+      if (camera) camera.place(x, y, range, bearing, elevation);
+      else pendingLook = [x, y, range, bearing, elevation];
+    },
+    select: (id) => select(id),
+    ride(id, distance, hold = true) {
+      if (!dataRef) return never();
+      ride.spec = RIDES.find((r) => r.id === id) ?? RIDES[0];
+      ride.line = rideLine(dataRef.roadway, ride.spec);
+      ride.s = distance;
+      ride.hold = hold;
+      state.ride = ride.spec.id;
+      if (rideSelect) rideSelect.value = ride.spec.id;
+      describe();
+      return { length: ride.line.length };
+    },
+    track: () => (actors ? { length: actors.track.length, crossing: actors.track.crossing } : never()),
+    lod: LOD,
+  };
+  let dataRef: SiteData | null = null;
 
   let renderer: THREE.WebGLRenderer;
   try {
@@ -78,7 +291,7 @@ export function mountSiteViewer(root: HTMLElement): { state(): SiteViewerState }
   } catch {
     state.error = 'WebGL is not available';
     status.textContent = 'The reconstructed site needs WebGL, which this browser does not provide.';
-    return { state: () => state };
+    return { state: () => state, connect: () => undefined, debug };
   }
   renderer.outputEncoding = THREE.sRGBEncoding;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -93,22 +306,77 @@ export function mountSiteViewer(root: HTMLElement): { state(): SiteViewerState }
   );
   box.append(renderer.domElement);
 
-  let site: SiteScene | null = null;
-  let camera: SiteCamera | null = null;
   const viewButtons = new Map<SiteView, HTMLButtonElement>();
+  let ring: THREE.Mesh | null = null;
+  let rideSelect: HTMLSelectElement | null = null;
+  const ride: { spec: RideSpec; line: Line; s: number; hold: boolean } = {
+    spec: RIDES[0],
+    line: null as unknown as Line,
+    s: 0,
+    hold: false,
+  };
+  const rideSubject: Subject = {
+    position: new THREE.Vector3(),
+    forward: new THREE.Vector3(1, 0, 0),
+    up: new THREE.Vector3(0, 1, 0),
+    left: new THREE.Vector3(0, 0, -1),
+    length: 4.6,
+    height: 1.5,
+  };
+
+  function select(id: number | null): void {
+    state.selected = id;
+    if (id === null && ring) {
+      site?.scene.remove(ring);
+      ring.geometry.dispose();
+      (ring.material as THREE.Material).dispose();
+      ring = null;
+    }
+    describe();
+  }
+
+  /** The line under the view: what the camera is attached to and how to move. */
+  function describe(): void {
+    const v = camera?.view ?? state.view;
+    const picked = state.selected !== null ? `vehicle ${state.selected}` : null;
+    help.textContent =
+      v === 'driver'
+        ? picked
+          ? `Driver's view from ${picked} (eye 1.2 m above the road). Drag to look around.`
+          : `Driver's view riding ${ride.spec.label} along the lane centreline at ${(ride.spec.speed / 0.44704).toFixed(0)} mph: ${ride.spec.speedBasis}. A camera ride, not a simulated vehicle. Drag to look around.`
+        : v === 'follow'
+          ? picked
+            ? `Following ${picked}. Drag to orbit, wheel to change the distance.`
+            : 'Follow: click a vehicle to follow it. There are no vehicles until a simulation is connected.'
+          : v === 'free'
+            ? 'Free camera: drag to orbit, shift-drag or right-drag to pan, wheel to zoom; W A S D or the arrow keys move, Q and E turn, R and F raise and lower (click the view first).'
+            : 'Drag to orbit, shift-drag to pan, wheel to zoom. Click a vehicle to select it.';
+    if (rideSelect) rideSelect.hidden = v !== 'driver' || picked !== null;
+  }
 
   function start(data: SiteData): void {
+    dataRef = data;
     site = buildSiteScene(data, renderer);
+    const stage = new Actors(site.scene, data, site.baseZ);
+    actors = stage;
+    ride.line = rideLine(data.roadway, ride.spec);
     const cam = new SiteCamera(
-      (x, y) => heightAt(data.terrain, x, y) - site!.baseZ,
+      (x, y) => stage.ground.y(x, y),
       (view) => {
         state.view = view;
         // Looking straight down from far above, haze would only wash the plan out.
         site!.scene.fog = view === 'overhead' ? null : site!.fog;
         for (const [v, b] of viewButtons) b.setAttribute('aria-pressed', v === view ? 'true' : 'false');
+        describe();
       },
     );
     camera = cam;
+    if (pendingLook) cam.place(...pendingLook);
+    const raycaster = new THREE.Raycaster();
+    cam.onClick = (x, y) => {
+      raycaster.setFromCamera({ x, y }, cam.active);
+      select(stage.pick(raycaster.ray));
+    };
     const views = el('div', 'seg');
     views.setAttribute('role', 'group');
     views.setAttribute('aria-label', 'Camera view');
@@ -130,8 +398,24 @@ export function mountSiteViewer(root: HTMLElement): { state(): SiteViewerState }
     zout.setAttribute('aria-label', 'Zoom out');
     zout.addEventListener('click', () => cam.zoom(1.25));
     zoom.append(zin, zout);
-    bar.append(views, zoom);
-    for (const id of Object.keys(LAYER_LABELS) as SiteLayer[]) {
+    rideSelect = el('select');
+    rideSelect.id = 'site-ride';
+    rideSelect.setAttribute('aria-label', "Approach the driver's view rides");
+    for (const r of RIDES) {
+      const o = el('option', '', r.label);
+      o.value = r.id;
+      rideSelect.append(o);
+    }
+    rideSelect.addEventListener('change', () => {
+      ride.spec = RIDES.find((r) => r.id === rideSelect!.value) ?? RIDES[0];
+      ride.line = rideLine(data.roadway, ride.spec);
+      ride.s = 0;
+      ride.hold = false;
+      state.ride = ride.spec.id;
+      describe();
+    });
+    bar.append(views, zoom, rideSelect);
+    for (const id of Object.keys(LAYER_LABELS) as Layer[]) {
       const label = el('label', 'check');
       const input = el('input');
       input.type = 'checkbox';
@@ -139,15 +423,18 @@ export function mountSiteViewer(root: HTMLElement): { state(): SiteViewerState }
       input.checked = true;
       input.addEventListener('change', () => {
         state.layers[id] = input.checked;
-        site!.layers[id].visible = input.checked;
+        if (id === 'equipment') stage.equipment.visible = input.checked;
+        else site!.layers[id].visible = input.checked;
       });
       label.append(input, el('span', '', LAYER_LABELS[id]));
       bar.append(label);
     }
     cam.attach(renderer.domElement);
-    state.stats = site.stats;
+    state.stats = { ...site.stats, equipment: stage.equipment.placements.length };
     state.dataset = data.label;
-    status.textContent = data.credits;
+    notice.textContent = `${NOTICE} ${EQUIPMENT_NOTICE[stage.equipment.located ? 'located' : 'estimated']}`;
+    status.textContent = `${data.credits} Signals, gates and signs: ${stage.equipment.source}.`;
+    describe();
     const resize = (): void => {
       const w = box!.clientWidth || 800;
       const h = box!.clientHeight || 450;
@@ -157,10 +444,69 @@ export function mountSiteViewer(root: HTMLElement): { state(): SiteViewerState }
     };
     resize();
     window.addEventListener('resize', resize);
-    const frame = (): void => {
+    let last: number | null = null;
+    const frame = (now: number): void => {
+      const dt = last === null ? 0 : Math.min(0.25, (now - last) / 1000);
+      if (last !== null) state.frameMs += (now - last - state.frameMs) * (state.frameMs ? 0.1 : 1);
+      last = now;
+      clock += dt;
       if (box!.clientWidth !== renderer.domElement.clientWidth) resize();
+
+      current = script
+        ? fixtureView(data.roadway, stage.track.crossing, { ...script.options, time: clock - script.t0 })
+        : (fixed ?? source?.() ?? null);
+      state.source = script || fixed ? 'fixture' : current ? 'connected' : 'none';
+      fixtureNotice.hidden = state.source !== 'fixture';
+      if (settle) stage.equipment.settle(current);
+      settle = false;
+      stage.hide = cam.view === 'driver' ? state.selected : null;
+      stage.update(current, dt, cam.active);
+
+      // What the driver and follow views ride with: the selected vehicle, or (driver only) a ride along a lane.
+      let subject: Subject | null = null;
+      const picked = state.selected === null ? null : stage.vehicle(state.selected);
+      if (state.selected !== null && !picked) select(null);
+      if (picked) subject = picked;
+      else if (cam.view === 'driver') {
+        if (!ride.hold) ride.s = (ride.s + ride.spec.speed * dt) % ride.line.length;
+        const at = ride.line.at(ride.s);
+        const g = stage.ground;
+        const rise = g.terrain(at.x + at.tx * 2, at.y + at.ty * 2) - g.terrain(at.x - at.tx * 2, at.y - at.ty * 2);
+        const pitch = Math.atan2(rise, 4);
+        g.place(at.x, at.y, ROAD_LIFT, rideSubject.position);
+        rideSubject.forward.set(at.tx * Math.cos(pitch), Math.sin(pitch), -at.ty * Math.cos(pitch));
+        rideSubject.left.set(-at.ty, 0, -at.tx);
+        rideSubject.up.crossVectors(rideSubject.forward, rideSubject.left).normalize();
+        subject = rideSubject;
+      }
+      cam.update(dt, subject);
+      if (picked && cam.view !== 'driver') {
+        if (!ring) {
+          ring = new THREE.Mesh(
+            new THREE.RingGeometry(0.92, 1, 48).rotateX(-Math.PI / 2),
+            new THREE.MeshBasicMaterial({ color: 0xffd23a, transparent: true, opacity: 0.9, depthWrite: false }),
+          );
+          ring.renderOrder = 3;
+          site!.scene.add(ring);
+        }
+        ring.visible = true;
+        ring.position.copy(picked.position).addScaledVector(picked.up, 0.06);
+        ring.scale.setScalar(picked.length / 2 + 1.2);
+      } else if (ring) ring.visible = false;
+
       renderer.render(site!.scene, cam.active);
       state.frames++;
+      state.actors = stage.stats();
+      const info = renderer.info;
+      state.info = {
+        geometries: info.memory.geometries,
+        textures: info.memory.textures,
+        programs: info.programs?.length ?? 0,
+        calls: info.render.calls,
+        triangles: info.render.triangles,
+      };
+      const eye = cam.active.position;
+      state.camera = { x: eye.x, y: -eye.z, z: eye.y };
       state.ready = true;
       requestAnimationFrame(frame);
     };
@@ -171,5 +517,11 @@ export function mountSiteViewer(root: HTMLElement): { state(): SiteViewerState }
     state.error = e instanceof Error ? e.message : String(e);
     status.textContent = `The site could not be loaded: ${state.error}`;
   });
-  return { state: () => ({ ...state, view: camera?.view ?? state.view }) };
+  return {
+    state: () => ({ ...state, view: camera?.view ?? state.view }),
+    connect(fn) {
+      source = fn;
+    },
+    debug,
+  };
 }

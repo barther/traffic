@@ -1,10 +1,12 @@
 // Builds the 3D scene of the reconstructed site from its data (data.ts): the lidar ground surface with the public
 // orthoimage on it, the roadway surface painted from the vector roadway geometry and laid on the same ground, the
 // railroad track, buildings and vegetation. Everything is placed in the site frame at true scale: X east, Y up
-// (metres NAVD88 less the scene's base height), Z south.
+// (metres NAVD88 less the scene's base height), Z south. What moves or stands at the roadside (vehicles, trains,
+// signals, gates) is drawn by actors/ on the same surface.
 //
 // Nothing here is simulation: this module draws the place. It has no engine imports.
 import * as THREE from 'three';
+import { Ground, insideRing, RAIL_TOP } from './actors/ground.ts';
 import type { SiteData, Polygon, Polyline } from './data.ts';
 import { gradientAt, heightAt, type TerrainGrid } from './terrain.ts';
 
@@ -38,6 +40,12 @@ function groundSheet(
   box: { x0: number; y0: number; x1: number; y1: number },
   step: number,
   lift: number,
+  o: {
+    /** Which cells (column, row from the south-west) to make; all when absent. */
+    keep?: (i: number, j: number) => boolean;
+    /** The height to use in place of the terrain's at a point, or undefined for the terrain's. */
+    height?: (x: number, y: number) => number | undefined;
+  } = {},
 ): THREE.BufferGeometry {
   const nx = Math.round((box.x1 - box.x0) / step) + 1;
   const ny = Math.round((box.y1 - box.y0) / step) + 1;
@@ -50,7 +58,7 @@ function groundSheet(
       const y = box.y0 + j * step;
       const k = j * nx + i;
       pos[k * 3] = x;
-      pos[k * 3 + 1] = heightAt(t, x, y) - baseZ + lift;
+      pos[k * 3 + 1] = (o.height?.(x, y) ?? heightAt(t, x, y)) - baseZ + lift;
       pos[k * 3 + 2] = -y;
       const [gx, gy] = gradientAt(t, x, y);
       const len = Math.hypot(gx, gy, 1);
@@ -60,10 +68,11 @@ function groundSheet(
       uv[k * 2] = i / (nx - 1);
       uv[k * 2 + 1] = j / (ny - 1);
     }
-  const idx = new Uint32Array((nx - 1) * (ny - 1) * 6);
+  let idx = new Uint32Array((nx - 1) * (ny - 1) * 6);
   let q = 0;
   for (let j = 0; j < ny - 1; j++)
     for (let i = 0; i < nx - 1; i++) {
+      if (o.keep && !o.keep(i, j)) continue;
       const a = j * nx + i;
       const b = a + 1;
       const c = a + nx;
@@ -76,6 +85,7 @@ function groundSheet(
       idx[q++] = d;
       idx[q++] = c;
     }
+  if (q < idx.length) idx = idx.slice(0, q);
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
   g.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
@@ -241,8 +251,39 @@ function roadwayLayer(data: SiteData, baseZ: number, maxAnisotropy: number): THR
       const tex = new THREE.CanvasTexture(paintRoadway(data, box, core ? 20 : 7));
       tex.encoding = THREE.sRGBEncoding;
       tex.anisotropy = maxAnisotropy;
+      // The sheet is made only where there is something painted on it: a mask of the paved polygons, one pixel a
+      // cell, and every cell that has pavement in it or in a cell beside it.
+      const step = core ? 0.5 : 1;
+      const mw = Math.round((box.x1 - box.x0) / step);
+      const mh = Math.round((box.y1 - box.y0) / step);
+      const mask = document.createElement('canvas');
+      mask.width = mw;
+      mask.height = mh;
+      const mctx = mask.getContext('2d');
+      let paved: Uint8ClampedArray | null = null;
+      if (mctx) {
+        mctx.setTransform(1 / step, 0, 0, -1 / step, -box.x0 / step, box.y1 / step);
+        mctx.beginPath();
+        for (const poly of [...R.pavement, ...R.shoulders, ...R.concrete])
+          for (const ring of poly) {
+            ring.forEach((p, i) => (i ? mctx.lineTo(p[0], p[1]) : mctx.moveTo(p[0], p[1])));
+            mctx.closePath();
+          }
+        mctx.fill('nonzero');
+        paved = mctx.getImageData(0, 0, mw, mh).data;
+      }
+      const keep = (i: number, j: number): boolean => {
+        if (!paved) return true;
+        for (let dj = -1; dj <= 1; dj++)
+          for (let di = -1; di <= 1; di++) {
+            const x = i + di;
+            const y = mh - 1 - (j + dj);
+            if (x >= 0 && y >= 0 && x < mw && y < mh && paved[(y * mw + x) * 4 + 3] > 0) return true;
+          }
+        return false;
+      };
       const mesh = new THREE.Mesh(
-        groundSheet(core && fine ? fine : data.terrain, baseZ, box, core ? 0.5 : 1, 0.02),
+        groundSheet(core && fine ? fine : data.terrain, baseZ, box, step, 0.02, { keep }),
         new THREE.MeshStandardMaterial({ map: tex, transparent: true, roughness: 0.93, metalness: 0, alphaTest: 0.02 }),
       );
       mesh.receiveShadow = true;
@@ -252,49 +293,42 @@ function roadwayLayer(data: SiteData, baseZ: number, maxAnisotropy: number): THR
   return group;
 }
 
-/** Whether a point is inside a ring (even-odd rule). */
-function insideRing(ring: Polyline, x: number, y: number): boolean {
-  let inside = false;
-  for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-    const a = ring[i];
-    const b = ring[j];
-    if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) inside = !inside;
-  }
-  return inside;
-}
-
-/** The two rails and the ties of a track, along its centreline, standing on the terrain. */
-function trackLayer(data: SiteData, t: TerrainGrid, baseZ: number): THREE.Group {
+/**
+ * The two rails and the ties of a track, along its centreline, standing on the terrain. Where the track lies in
+ * pavement (the crossing) the rails are let into the road surface, flush with it, as at a real crossing.
+ */
+function trackLayer(data: SiteData, ground: Ground, baseZ: number): THREE.Group {
   const group = new THREE.Group();
   const GAUGE = 1.435;
   const railMat = new THREE.MeshStandardMaterial({ color: srgb('#6b6660'), roughness: 0.45, metalness: 0.7 });
   const tieMat = new THREE.MeshStandardMaterial({ color: srgb('#4a4037'), roughness: 1 });
-  const paved = [...data.roadway.spec.junctions.map((j) => j.ring), ...data.roadway.spec.surfaces.map((x) => x.ring)];
   for (const track of data.tracks) {
     const line = track.centreline;
-    // Resample every 2 m with heights and tangents.
-    const pts: { x: number; y: number; z: number; tx: number; ty: number }[] = [];
+    // Resample every metre with heights and tangents.
+    const pts: { x: number; y: number; z: number; tx: number; ty: number; top: number }[] = [];
     for (let i = 1; i < line.length; i++) {
       const a = line[i - 1];
       const b = line[i];
       const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      const n = Math.max(1, Math.round(len / 2));
+      const n = Math.max(1, Math.round(len));
       for (let k = i === 1 ? 0 : 1; k <= n; k++) {
         const x = a[0] + ((b[0] - a[0]) * k) / n;
         const y = a[1] + ((b[1] - a[1]) * k) / n;
-        pts.push({ x, y, z: heightAt(t, x, y), tx: (b[0] - a[0]) / len, ty: (b[1] - a[1]) / len });
+        const tx = (b[0] - a[0]) / len;
+        const ty = (b[1] - a[1]) / len;
+        pts.push({ x, y, z: ground.terrain(x, y), tx, ty, top: ground.railTop(x, y, tx, ty) });
       }
     }
     for (const side of [-1, 1]) {
       const pos: number[] = [];
       const idx: number[] = [];
       const W = 0.07;
-      const H = 0.17;
+      const H = RAIL_TOP - 0.02;
       pts.forEach((p, i) => {
         // Left of travel is (-ty, tx).
         const cx = p.x + (-p.ty * side * GAUGE) / 2;
         const cy = p.y + (p.tx * side * GAUGE) / 2;
-        const base = p.z - baseZ + 0.02;
+        const base = p.z - baseZ + p.top - H;
         for (const [o, h] of [
           [-W / 2, 0],
           [W / 2, 0],
@@ -321,129 +355,294 @@ function trackLayer(data: SiteData, t: TerrainGrid, baseZ: number): THREE.Group 
     }
     // Ties every 0.5 m, as one instanced mesh.
     const total = pts.length;
-    const ties = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 0.12, 0.22), tieMat, (total - 1) * 4);
+    const ties = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 0.12, 0.22), tieMat, (total - 1) * 2);
     const M = new THREE.Matrix4();
     const Q = new THREE.Quaternion();
     const UP = new THREE.Vector3(0, 1, 0);
     let n = 0;
     for (let i = 1; i < total; i++)
-      for (let k = 0; k < 4; k++) {
+      for (let k = 0; k < 2; k++) {
         const a = pts[i - 1];
         const b = pts[i];
-        const f = k / 4;
+        const f = k / 2;
         const x = a.x + (b.x - a.x) * f;
         const y = a.y + (b.y - a.y) * f;
         // Where the road crosses, the ties are under the crossing surface.
-        if (paved.some((ring) => insideRing(ring, x, y))) continue;
+        if (ground.inPavement(x, y)) continue;
         // The tie's long axis (local X) lies across the track.
         // Rotating about Y by q takes local X to (cos q, 0, -sin q); across the track is (-ty, tx) in the site
         // frame, which is (-ty, 0, -tx) in the scene.
         Q.setFromAxisAngle(UP, Math.atan2(a.tx, -a.ty));
-        M.compose(new THREE.Vector3(x, heightAt(t, x, y) - baseZ + 0.0, -y), Q, new THREE.Vector3(1, 1, 1));
+        M.compose(new THREE.Vector3(x, ground.terrain(x, y) - baseZ, -y), Q, new THREE.Vector3(1, 1, 1));
         ties.setMatrixAt(n++, M);
       }
     ties.count = n;
     ties.receiveShadow = true;
+    // Instances lie all along the track: the mesh's own bounds (one tie at the origin) say nothing about them.
+    ties.frustumCulled = false;
     group.add(ties);
   }
   return group;
 }
 
-/** Buildings as extruded footprints with flat roofs at their lidar heights. */
+/** What data/site/buildings.json gives for a building beyond what data.ts types. */
+interface BuildingRecord {
+  footprint: Polyline;
+  groundZ: number;
+  height: number;
+  eaveHeight?: number;
+  ridgeHeight?: number;
+  centre?: number[];
+  rectangle?: { length: number; width: number; bearingDegrees: number; fillRatio: number };
+}
+
+/** Wall colours: common ones, muted. Which building takes which is arbitrary (walls are not seen from above). */
+const WALLS = ['#b9b2a3', '#a79a8a', '#8f7566', '#c5c2ba', '#9a9d9c', '#cfc8b7', '#7e6a5c', '#aaa093'];
+
+/** The part of a polygon on one side of a line through p with normal n (Sutherland-Hodgman against a half-plane). */
+function clipHalf(ring: Polyline, p: number[], n: number[], keepPositive: boolean): Polyline {
+  const side = (q: number[]): number => ((q[0] - p[0]) * n[0] + (q[1] - p[1]) * n[1]) * (keepPositive ? 1 : -1);
+  const out: Polyline = [];
+  for (let i = 0; i < ring.length; i++) {
+    const a = ring[i];
+    const b = ring[(i + 1) % ring.length];
+    const da = side(a);
+    const db = side(b);
+    if (da >= 0) out.push(a);
+    if (da >= 0 !== db >= 0) {
+      const t = da / (da - db);
+      out.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]);
+    }
+  }
+  return out;
+}
+
+/**
+ * Buildings as masses on their lidar footprints. A roof is flat at the building's median roof height unless the
+ * lidar shows relief that a simple pitched roof explains: at least 1.5 m between its eave (5th percentile) and its
+ * ridge (98th), on a footprint that fills most of a rectangle no wider than 24 m, at a pitch between 1 in 7 and 1 in
+ * 1. Such a building is given a gable roof with its ridge along the middle of the rectangle's long side, from the
+ * eave height to the ridge height. That form is an assumption: the lidar heights are measured, the shape is not.
+ */
 function buildingLayer(
   data: SiteData,
   baseZ: number,
   roofColor: (x: number, y: number) => THREE.Color | null,
-): THREE.Group {
+): { group: THREE.Group; pitched: number } {
   const group = new THREE.Group();
-  for (const b of data.buildings) {
+  let pitched = 0;
+  // One geometry for all walls and one for all roofs, coloured by vertex: two draw calls for every building.
+  const wallPos: number[] = [];
+  const wallCol: number[] = [];
+  const roofPos: number[] = [];
+  const roofCol: number[] = [];
+  const quad = (out: number[], col: number[], c: THREE.Color, p: number[][]): void => {
+    for (const k of [0, 1, 2, 0, 2, 3]) {
+      out.push(p[k][0], p[k][2], -p[k][1]);
+      col.push(c.r, c.g, c.b);
+    }
+  };
+  (data.buildings as BuildingRecord[]).forEach((b, index) => {
     const ring = b.footprint;
-    if (ring.length < 3) continue;
-    const shape = new THREE.Shape(ring.map((p) => new THREE.Vector2(p[0], p[1])));
-    const g = new THREE.ExtrudeGeometry(shape, { depth: Math.max(2.4, b.height), bevelEnabled: false });
-    // Extruded along +Z in shape space (x, y, z): turn it to scene axes (x, z up, -y).
-    g.rotateX(-Math.PI / 2);
+    if (ring.length < 3) return;
     const cx = ring.reduce((s, p) => s + p[0], 0) / ring.length;
     const cy = ring.reduce((s, p) => s + p[1], 0) / ring.length;
     const roof = roofColor(cx, cy) ?? srgb('#8f8d88');
-    const wall = roof.clone().lerp(srgb('#b8b2a6'), 0.65);
-    const mesh = new THREE.Mesh(g, [
-      new THREE.MeshStandardMaterial({ color: roof, roughness: 0.9 }),
-      new THREE.MeshStandardMaterial({ color: wall, roughness: 0.95 }),
-    ]);
-    mesh.position.y = b.groundZ - baseZ;
+    const wall = srgb(WALLS[Math.floor(hash(index, 77) * WALLS.length)]).lerp(roof, 0.15);
+    const z0 = b.groundZ - baseZ - 0.3;
+    const flat = b.groundZ - baseZ + Math.max(2.4, b.height);
+    const r = b.rectangle;
+    const eave = b.eaveHeight ?? b.height;
+    const ridge = b.ridgeHeight ?? b.height;
+    const pitch = r ? (ridge - eave) / (r.width / 2) : 0;
+    const gable =
+      !!r && !!b.centre && ridge - eave >= 1.5 && r.width <= 24 && r.fillRatio >= 0.6 && pitch >= 0.14 && pitch <= 1;
+    // Height of the roof at a point: flat, or falling from the ridge line to the eaves either side of it.
+    let top = (_p: number[]): number => flat;
+    let halves: Polyline[] = [ring];
+    if (gable && r && b.centre) {
+      pitched++;
+      // The ridge runs along the footprint's longer direction: taken from the footprint itself.
+      let ax = 0;
+      let ay = 0;
+      let longest = 0;
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i];
+        const c = ring[(i + 1) % ring.length];
+        const len = Math.hypot(c[0] - a[0], c[1] - a[1]);
+        if (len > longest) {
+          longest = len;
+          ax = (c[0] - a[0]) / len;
+          ay = (c[1] - a[1]) / len;
+        }
+      }
+      const n = [-ay, ax];
+      const centre = b.centre;
+      const half = Math.max(...ring.map((p) => Math.abs((p[0] - centre[0]) * n[0] + (p[1] - centre[1]) * n[1])));
+      const e = b.groundZ - baseZ + Math.max(2.2, eave);
+      const rise = Math.max(ridge, eave + 1) - Math.max(2.2, eave);
+      top = (p) => e + rise * (1 - Math.abs((p[0] - centre[0]) * n[0] + (p[1] - centre[1]) * n[1]) / half);
+      halves = [clipHalf(ring, centre, n, true), clipHalf(ring, centre, n, false)].filter((h) => h.length >= 3);
+    }
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i];
+      const c = ring[(i + 1) % ring.length];
+      // Footprints run counter-clockwise: this winding faces outward.
+      quad(wallPos, wallCol, wall, [
+        [a[0], a[1], z0],
+        [c[0], c[1], z0],
+        [c[0], c[1], top(c)],
+        [a[0], a[1], top(a)],
+      ]);
+    }
+    if (gable && b.centre) {
+      // The two gable triangles: where the ridge line leaves the footprint, the wall rises to the ridge.
+      for (const h of halves)
+        for (let i = 0; i < h.length; i++) {
+          const a = h[i];
+          const c = h[(i + 1) % h.length];
+          const m = [(a[0] + c[0]) / 2, (a[1] + c[1]) / 2];
+          // An edge of the half that the footprint does not have is the cut along the ridge: no wall there.
+          const onOutline = ring.some((p, k) => {
+            const q = ring[(k + 1) % ring.length];
+            const len = Math.hypot(q[0] - p[0], q[1] - p[1]) || 1;
+            const d = Math.abs((m[0] - p[0]) * (q[1] - p[1]) - (m[1] - p[1]) * (q[0] - p[0])) / len;
+            const t = ((m[0] - p[0]) * (q[0] - p[0]) + (m[1] - p[1]) * (q[1] - p[1])) / (len * len);
+            return d < 0.01 && t > -0.001 && t < 1.001;
+          });
+          if (!onOutline) continue;
+          quad(wallPos, wallCol, wall, [
+            [a[0], a[1], z0],
+            [c[0], c[1], z0],
+            [c[0], c[1], top(c)],
+            [a[0], a[1], top(a)],
+          ]);
+        }
+    }
+    for (const h of halves) {
+      const pts = h.map((p) => new THREE.Vector2(p[0], p[1]));
+      for (const tri of THREE.ShapeUtils.triangulateShape(pts, [])) {
+        // Counter-clockwise seen from above.
+        const [i0, i1, i2] = THREE.ShapeUtils.isClockWise(pts) ? [tri[0], tri[2], tri[1]] : tri;
+        for (const k of [i0, i1, i2]) {
+          roofPos.push(h[k][0], top(h[k]), -h[k][1]);
+          roofCol.push(roof.r, roof.g, roof.b);
+        }
+      }
+    }
+  });
+  for (const [pos, col, roughness] of [
+    [wallPos, wallCol, 0.95],
+    [roofPos, roofCol, 0.9],
+  ] as const) {
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+    g.computeVertexNormals();
+    const mesh = new THREE.Mesh(
+      g,
+      new THREE.MeshStandardMaterial({ vertexColors: true, roughness, side: THREE.DoubleSide }),
+    );
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     group.add(mesh);
   }
-  return group;
+  return { group, pitched };
 }
 
-/** Trees as irregular rounded crowns on trunks, instanced; sizes from the lidar canopy. */
+/** Trees within this distance of the crossing have full crowns; farther ones a single plainer crown. */
+const NEAR_TREES = 190;
+
+/**
+ * Trees as irregular rounded crowns on trunks, instanced; sizes from the lidar canopy. A crown the lidar segmentation
+ * centred on the pavement is left out (a canopy over a road has its trunk beside the road, not in it), and a crown
+ * that reaches over the pavement starts no lower than 5.2 m, so that it clears a truck.
+ */
 function vegetationLayer(
   data: SiteData,
-  t: TerrainGrid,
+  ground: Ground,
   baseZ: number,
   leafColor: (x: number, y: number) => THREE.Color | null,
-): THREE.Group {
+): { group: THREE.Group; dropped: number } {
   const group = new THREE.Group();
-  const trees = data.trees;
-  if (!trees.length) return group;
-  // A crown is a smooth, slightly irregular ellipsoid; a tree is two or three of them overlapping, so that a canopy
-  // reads as foliage and not as a ball on a stick.
-  const crownGeo = new THREE.SphereGeometry(1, 10, 7);
-  const p = crownGeo.attributes.position as THREE.BufferAttribute;
-  for (let i = 0; i < p.count; i++) {
-    const s = 0.88 + 0.24 * hash(Math.round(p.getX(i) * 9 + 11), Math.round(p.getY(i) * 13 + p.getZ(i) * 5));
-    p.setXYZ(i, p.getX(i) * s, p.getY(i) * s, p.getZ(i) * s);
-  }
-  crownGeo.computeVertexNormals();
+  const paved = [...data.roadway.pavement, ...data.roadway.concrete].map((poly) => poly[0]);
+  const onRoad = (x: number, y: number): boolean => paved.some((ring) => insideRing(ring, x, y));
+  const trees = data.trees.filter((tr) => !onRoad(tr.x, tr.y));
+  const dropped = data.trees.length - trees.length;
+  if (!trees.length) return { group, dropped };
+  // A crown is a smooth, slightly irregular ellipsoid; a near tree is three of them overlapping, so that a canopy
+  // reads as foliage and not as a ball on a stick; a far tree is one, with fewer faces.
+  const lumpy = (g: THREE.BufferGeometry): THREE.BufferGeometry => {
+    const p = g.attributes.position as THREE.BufferAttribute;
+    for (let i = 0; i < p.count; i++) {
+      const s = 0.88 + 0.24 * hash(Math.round(p.getX(i) * 9 + 11), Math.round(p.getY(i) * 13 + p.getZ(i) * 5));
+      p.setXYZ(i, p.getX(i) * s, p.getY(i) * s, p.getZ(i) * s);
+    }
+    g.computeVertexNormals();
+    return g;
+  };
   const LOBES = 3;
-  const crowns = new THREE.InstancedMesh(
-    crownGeo,
-    new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 }),
-    trees.length * LOBES,
-  );
+  const near = trees.filter((tr) => Math.hypot(tr.x, tr.y) <= NEAR_TREES);
+  const far = trees.filter((tr) => Math.hypot(tr.x, tr.y) > NEAR_TREES);
+  const material = new THREE.MeshStandardMaterial({ roughness: 1, metalness: 0 });
+  const crowns = new THREE.InstancedMesh(lumpy(new THREE.SphereGeometry(1, 10, 7)), material, near.length * LOBES);
+  const plain = new THREE.InstancedMesh(lumpy(new THREE.SphereGeometry(1, 7, 5)), material, Math.max(1, far.length));
+  plain.count = far.length;
   const trunks = new THREE.InstancedMesh(
-    new THREE.CylinderGeometry(0.5, 0.7, 1, 7),
+    new THREE.CylinderGeometry(0.5, 0.7, 1, 6, 1, true),
     new THREE.MeshStandardMaterial({ color: srgb('#4b4034'), roughness: 1 }),
     trees.length,
   );
   const M = new THREE.Matrix4();
   const Q = new THREE.Quaternion();
   const UP = new THREE.Vector3(0, 1, 0);
-  trees.forEach((tr, i) => {
-    const ground = heightAt(t, tr.x, tr.y) - baseZ;
+  let n = 0;
+  const place = (tr: (typeof trees)[number], i: number, full: boolean, at: number): void => {
+    const base = ground.terrain(tr.x, tr.y) - baseZ;
     const r = Math.max(1.5, tr.radius);
     // Foliage from about a third of the height (lower for a wide crown) to the top.
-    const clear = Math.min(tr.height * 0.42, Math.max(1.2, tr.height - 2.2 * r));
+    let clear = Math.min(tr.height * 0.42, Math.max(1.2, tr.height - 2.2 * r));
+    let over = false;
+    for (let k = 0; k < 8 && !over; k++)
+      over = onRoad(tr.x + Math.cos((k * Math.PI) / 4) * r * 0.9, tr.y + Math.sin((k * Math.PI) / 4) * r * 0.9);
+    if (over) clear = Math.max(clear, Math.min(5.2, tr.height - 2));
     const crownH = tr.height - clear;
-    const base = (leafColor(tr.x, tr.y) ?? srgb('#55613f')).lerp(srgb('#4f5a3c'), 0.55);
-    for (let k = 0; k < LOBES; k++) {
+    const tone = (leafColor(tr.x, tr.y) ?? srgb('#55613f')).lerp(srgb('#4f5a3c'), 0.55);
+    for (let k = 0; k < (full ? LOBES : 1); k++) {
       const a = hash(i, 11 + k) * Math.PI * 2;
       const off = k === 0 ? 0 : r * 0.38;
-      const scale = k === 0 ? 1 : 0.72 + 0.16 * hash(i, 23 + k);
-      const cy = ground + clear + crownH * (k === 0 ? 0.52 : 0.38 + 0.2 * hash(i, 31 + k));
+      const scale = k === 0 ? (full ? 1 : 1.08) : 0.72 + 0.16 * hash(i, 23 + k);
+      const cy = base + clear + crownH * (k === 0 ? 0.52 : 0.38 + 0.2 * hash(i, 31 + k));
       Q.setFromAxisAngle(UP, a);
       M.compose(
         new THREE.Vector3(tr.x + Math.cos(a) * off, cy, -(tr.y + Math.sin(a) * off)),
         Q,
         new THREE.Vector3(r * scale, (crownH / 2) * scale, r * scale),
       );
-      crowns.setMatrixAt(i * LOBES + k, M);
-      crowns.setColorAt(i * LOBES + k, base.clone().multiplyScalar(0.8 + 0.3 * hash(i, 3 + k)));
+      const mesh = full ? crowns : plain;
+      const slot = full ? at * LOBES + k : at;
+      mesh.setMatrixAt(slot, M);
+      mesh.setColorAt(slot, tone.clone().multiplyScalar(0.8 + 0.3 * hash(i, 3 + k)));
     }
     const trunkH = clear + crownH * 0.35;
     const tw = Math.min(0.55, 0.12 + tr.height * 0.016);
     Q.setFromAxisAngle(UP, 0);
-    M.compose(new THREE.Vector3(tr.x, ground + trunkH / 2, -tr.y), Q, new THREE.Vector3(tw, trunkH, tw));
-    trunks.setMatrixAt(i, M);
-  });
-  crowns.castShadow = true;
+    M.compose(new THREE.Vector3(tr.x, base + trunkH / 2, -tr.y), Q, new THREE.Vector3(tw, trunkH, tw));
+    trunks.setMatrixAt(n++, M);
+  };
+  near.forEach((tr, i) => place(tr, i, true, i));
+  far.forEach((tr, i) => place(tr, near.length + i, false, i));
+  for (const mesh of [crowns, plain, trunks]) {
+    mesh.castShadow = true;
+    // Instances are spread over the whole site: the mesh's own bounds (one crown at the origin) say nothing.
+    mesh.frustumCulled = false;
+  }
   crowns.receiveShadow = true;
-  trunks.castShadow = true;
-  group.add(crowns, trunks);
-  return group;
+  plain.receiveShadow = true;
+  // Far trees are beyond the shadow map: they cast nothing into it.
+  plain.castShadow = false;
+  group.add(crowns, plain, trunks);
+  return { group, dropped };
 }
 
 export function buildSiteScene(data: SiteData, renderer: THREE.WebGLRenderer): SiteScene {
@@ -459,12 +658,14 @@ export function buildSiteScene(data: SiteData, renderer: THREE.WebGLRenderer): S
   sun.position.set(-220, 380, 190);
   sun.target.position.set(0, 0, 0);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(4096, 4096);
+  // Shadows are computed for the middle of the site, where the roads are: 180 m either side of the crossing at
+  // 0.18 m a texel. Beyond that things are lit but cast no shadow.
+  sun.shadow.mapSize.set(2048, 2048);
   const sc = sun.shadow.camera;
-  sc.left = -230;
-  sc.right = 230;
-  sc.top = 230;
-  sc.bottom = -230;
+  sc.left = -180;
+  sc.right = 180;
+  sc.top = 180;
+  sc.bottom = -180;
   sc.near = 50;
   sc.far = 1100;
   sun.shadow.bias = -0.0004;
@@ -483,17 +684,67 @@ export function buildSiteScene(data: SiteData, renderer: THREE.WebGLRenderer): S
     x1: Math.min(ex.x1, t.x0 + (t.nx - 1) * t.cell),
     y1: Math.min(ex.y1, t.y0 + (t.ny - 1) * t.cell),
   };
-  const ground = new THREE.Mesh(
-    groundSheet(t, baseZ, groundBox, Math.max(1, t.cell), 0),
-    new THREE.MeshStandardMaterial({ map: orthoTex, roughness: 1, metalness: 0 }),
-  );
-  ground.receiveShadow = true;
-  // The orthoimage's own UVs: the sheet spans groundBox, the image spans its extent.
-  const uv = ground.geometry.attributes.uv as THREE.BufferAttribute;
-  for (let i = 0; i < uv.count; i++) {
-    const x = groundBox.x0 + uv.getX(i) * (groundBox.x1 - groundBox.x0);
-    const y = groundBox.y0 + uv.getY(i) * (groundBox.y1 - groundBox.y0);
-    uv.setXY(i, (x - ex.x0) / (ex.x1 - ex.x0), (y - ex.y0) / (ex.y1 - ex.y0));
+  // The ground: the terrain grid at full density (1 m) over the middle of the site, where the roads are, and every
+  // fourth node beyond it. The two sheets meet without a gap: the outer one's cells end on the inner one's edge, and
+  // the inner one's edge takes the heights the outer one's straight edges have there.
+  const COARSE = 4;
+  const HALF = 160;
+  const cells = (from: number, to: number): number => Math.round((to - from) / COARSE);
+  const outer = {
+    x0: groundBox.x0,
+    y0: groundBox.y0,
+    x1: groundBox.x0 + Math.ceil((groundBox.x1 - groundBox.x0) / COARSE) * COARSE,
+    y1: groundBox.y0 + Math.ceil((groundBox.y1 - groundBox.y0) / COARSE) * COARSE,
+  };
+  const inner = {
+    x0: outer.x0 + cells(outer.x0, -HALF) * COARSE,
+    y0: outer.y0 + cells(outer.y0, -HALF) * COARSE,
+    x1: outer.x0 + cells(outer.x0, HALF) * COARSE,
+    y1: outer.y0 + cells(outer.y0, HALF) * COARSE,
+  };
+  const along = (v: number, from: number): [number, number] => {
+    const k = Math.floor((v - from) / COARSE + 1e-9);
+    return [from + k * COARSE, (v - from) / COARSE - k];
+  };
+  const edge = (x: number, y: number): number | undefined => {
+    const onX = Math.abs(x - inner.x0) < 1e-6 || Math.abs(x - inner.x1) < 1e-6;
+    const onY = Math.abs(y - inner.y0) < 1e-6 || Math.abs(y - inner.y1) < 1e-6;
+    if (onX) {
+      const [ya, f] = along(y, inner.y0);
+      return f < 1e-9 ? undefined : heightAt(t, x, ya) * (1 - f) + heightAt(t, x, ya + COARSE) * f;
+    }
+    if (onY) {
+      const [xa, f] = along(x, inner.x0);
+      return f < 1e-9 ? undefined : heightAt(t, xa, y) * (1 - f) + heightAt(t, xa + COARSE, y) * f;
+    }
+    return undefined;
+  };
+  const groundMaterial = new THREE.MeshStandardMaterial({ map: orthoTex, roughness: 1, metalness: 0 });
+  const ground = new THREE.Group();
+  for (const [box, step, o] of [
+    [inner, Math.max(1, t.cell), { height: edge }],
+    [
+      outer,
+      COARSE,
+      {
+        keep: (i: number, j: number): boolean => {
+          const x = outer.x0 + i * COARSE + COARSE / 2;
+          const y = outer.y0 + j * COARSE + COARSE / 2;
+          return !(x > inner.x0 && x < inner.x1 && y > inner.y0 && y < inner.y1);
+        },
+      },
+    ],
+  ] as const) {
+    const sheet = new THREE.Mesh(groundSheet(t, baseZ, box, step, 0, o), groundMaterial);
+    sheet.receiveShadow = true;
+    // The orthoimage's own UVs: the sheet spans its box, the image spans its extent.
+    const uv = sheet.geometry.attributes.uv as THREE.BufferAttribute;
+    for (let i = 0; i < uv.count; i++) {
+      const x = box.x0 + uv.getX(i) * (box.x1 - box.x0);
+      const y = box.y0 + uv.getY(i) * (box.y1 - box.y0);
+      uv.setXY(i, (x - ex.x0) / (ex.x1 - ex.x0), (y - ex.y0) / (ex.y1 - ex.y0));
+    }
+    ground.add(sheet);
   }
   // A plain apron beyond the data, so the horizon is not the edge of a tile.
   const apron = new THREE.Mesh(
@@ -534,12 +785,15 @@ export function buildSiteScene(data: SiteData, renderer: THREE.WebGLRenderer): S
     return n ? new THREE.Color(R / n / 255, G / n / 255, B / n / 255).convertSRGBToLinear() : null;
   };
 
+  const surface = new Ground(data, baseZ);
+  const buildings = buildingLayer(data, baseZ, (x, y) => sample(x, y, 2));
+  const vegetation = vegetationLayer(data, surface, baseZ, (x, y) => sample(x, y, 1));
   const layers: Record<SiteLayer, THREE.Object3D> = {
     ortho: ground,
     roadway: roadwayLayer(data, baseZ, maxAniso),
-    rail: trackLayer(data, data.terrainFine ?? t, baseZ),
-    buildings: buildingLayer(data, baseZ, (x, y) => sample(x, y, 2)),
-    vegetation: vegetationLayer(data, t, baseZ, (x, y) => sample(x, y, 1)),
+    rail: trackLayer(data, surface, baseZ),
+    buildings: buildings.group,
+    vegetation: vegetation.group,
   };
   for (const l of Object.values(layers)) scene.add(l);
   return {
@@ -553,6 +807,8 @@ export function buildSiteScene(data: SiteData, renderer: THREE.WebGLRenderer): S
       terrainCells: t.nx * t.ny,
       buildings: data.buildings.length,
       trees: data.trees.length,
+      treesOnPavementLeftOut: vegetation.dropped,
+      pitchedRoofs: buildings.pitched,
       tracks: data.tracks.length,
       lanes: data.roadway.lanes.length,
       markings: data.roadway.markings.length,
