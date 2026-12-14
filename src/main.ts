@@ -35,3 +35,10 @@ const app = createApp(root, {
   overlay: overlay || undefined,
 });
 globalThis.sweetwater = { sim: app.sim, app };
+// ?models=check loads every converted visualization model, draws a frame of each and releases it again
+// (docs/engineering/model-assets.md). A test and review aid, downloaded only when asked for: the simulation does not
+// use the models and the page's vehicles are still built from boxes.
+if (new URLSearchParams(location.search).get('models') === 'check')
+  void import('./ui/model-check.ts').then(async (m) =>
+    Object.assign(globalThis.sweetwater!, { modelCheck: await m.runModelCheck(root) }),
+  );
