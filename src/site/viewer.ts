@@ -482,6 +482,9 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
         : (fixed ?? source?.() ?? null);
       state.source = script || fixed ? 'fixture' : current ? 'connected' : 'none';
       fixtureNotice.hidden = state.source !== 'fixture';
+      // The place as it is at the view's plan stage: the stop bars the unified signal removes (scene.ts).
+      const arranged = site!.setStage(current?.stage);
+      if (arranged) state.stats = { ...state.stats, ...arranged };
       if (settle) stage.equipment.settle(current);
       settle = false;
       stage.hide = cam.view === 'driver' ? state.selected : null;
