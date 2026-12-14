@@ -8,7 +8,7 @@ import '@fontsource/overpass-mono/600.css';
 import './styles/app.css';
 import { createApp, type App } from './app.ts';
 import type { Simulation } from './simulation/engine.ts';
-import { isSimulationVersion, SIMULATION_VERSION } from './simulation/version.ts';
+import { IN_DEVELOPMENT, isSimulationVersion, SIMULATION_VERSION } from './simulation/version.ts';
 
 declare global {
   /**
@@ -26,19 +26,33 @@ if (!root) throw new Error('Page markup missing (.wrap)');
 const asked = new URLSearchParams(location.search).get('simulation');
 if (asked !== null && !isSimulationVersion(asked))
   console.warn(`Unknown simulation version '${asked}': running the default, ${SIMULATION_VERSION}.`);
-// ?overlay=<dataset> draws a reference dataset over the 3D view: the id of one shipped with the page, or "local" to
-// choose a file on this computer (docs/engineering/reference-geometry.md). It is a review aid; the simulation reads no
-// reference dataset.
-const overlay = new URLSearchParams(location.search).get('overlay');
-const app = createApp(root, {
-  version: isSimulationVersion(asked) ? asked : undefined,
-  overlay: overlay || undefined,
-});
-globalThis.sweetwater = { sim: app.sim, app };
-// ?models=check loads every converted visualization model, draws a frame of each and releases it again
-// (docs/engineering/model-assets.md). A test and review aid, downloaded only when asked for: the simulation does not
-// use the models and the page's vehicles are still built from boxes.
-if (new URLSearchParams(location.search).get('models') === 'check')
-  void import('./ui/model-check.ts').then(async (m) =>
-    Object.assign(globalThis.sweetwater!, { modelCheck: await m.runModelCheck(root) }),
-  );
+// ?simulation=3.0.0 opens the version in development: the geographic reconstruction of the site
+// (docs/engineering/site-reconstruction.md). Until traffic runs on that geometry the page shows the reconstructed
+// place only and starts no simulation, so that nothing drawn on it can be taken for a result.
+if (isSimulationVersion(asked) && IN_DEVELOPMENT.includes(asked)) {
+  void import('./site/viewer.ts').then((m) => {
+    const viewer = m.mountSiteViewer(root);
+    Object.assign(globalThis, { sweetwaterSite: viewer });
+  });
+} else {
+  startPage(root);
+}
+
+function startPage(root: HTMLElement): void {
+  // ?overlay=<dataset> draws a reference dataset over the 3D view: the id of one shipped with the page, or "local" to
+  // choose a file on this computer (docs/engineering/reference-geometry.md). It is a review aid; the simulation reads no
+  // reference dataset.
+  const overlay = new URLSearchParams(location.search).get('overlay');
+  const app = createApp(root, {
+    version: isSimulationVersion(asked) ? asked : undefined,
+    overlay: overlay || undefined,
+  });
+  globalThis.sweetwater = { sim: app.sim, app };
+  // ?models=check loads every converted visualization model, draws a frame of each and releases it again
+  // (docs/engineering/model-assets.md). A test and review aid, downloaded only when asked for: the simulation does not
+  // use the models and the page's vehicles are still built from boxes.
+  if (new URLSearchParams(location.search).get('models') === 'check')
+    void import('./ui/model-check.ts').then(async (m) =>
+      Object.assign(globalThis.sweetwater!, { modelCheck: await m.runModelCheck(root) }),
+    );
+}

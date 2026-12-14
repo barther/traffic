@@ -5,6 +5,10 @@
 //          included. Kept selectable for good: it reproduces the legacy engine and every result published under it.
 //   2.0.0  The correctness release, the default: 1.0.0 plus the corrections below, each tied to its known issue
 //          (docs/engineering/known-issues.md).
+//   3.0.0  In development: the geographic reconstruction (docs/engineering/site-reconstruction.md). It is here so that
+//          the page can be opened on it and work on it can be told apart from released results. So far it changes
+//          what the page draws, not what the engine computes: the engine runs 2.0.0's rules on the model geometry
+//          until the site geometry is connected to it, each step as its own switch. Nothing run on it is published.
 //
 // Every correction is a separate switch, so its effect can be measured on its own; a version is a fixed set of them.
 
@@ -34,6 +38,7 @@ export type CorrectionId = keyof typeof CORRECTIONS;
 export const SIMULATION_VERSIONS = {
   '1.0.0': [] as CorrectionId[],
   '2.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33'] as CorrectionId[],
+  '3.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33'] as CorrectionId[],
 } as const;
 
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;
@@ -45,7 +50,7 @@ export const SIMULATION_VERSION: SimulationVersion = '2.0.0';
  * Versions still in development: their set of corrections can still change, so nothing run on them is published
  * (study/runner/publish.ts refuses it). A version leaves this list in the change that releases it.
  */
-export const IN_DEVELOPMENT: readonly SimulationVersion[] = [];
+export const IN_DEVELOPMENT: readonly SimulationVersion[] = ['3.0.0'];
 
 /** The version that reproduces the legacy engine and the results published before the correctness release. */
 export const LEGACY_SIMULATION_VERSION: SimulationVersion = '1.0.0';

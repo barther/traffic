@@ -34,7 +34,9 @@ describe('behaviour versions', () => {
 
   it('2.0.0 is released and the default, with every correction of the correctness release', () => {
     expect(SIMULATION_VERSION).toBe('2.0.0');
-    expect(IN_DEVELOPMENT).toEqual([]);
+    // 3.0.0, the geographic reconstruction, is in development: selectable, never the default, never published.
+    expect(IN_DEVELOPMENT).toEqual(['3.0.0']);
+    expect([...behaviorOf('3.0.0').corrections]).toEqual([...behaviorOf('2.0.0').corrections]);
     expect([...behaviorOf('2.0.0').corrections].sort()).toEqual(
       ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33'].sort(),
     );
