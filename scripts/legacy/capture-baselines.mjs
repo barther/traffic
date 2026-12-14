@@ -61,9 +61,14 @@ function execute(job) {
 async function main() {
   const args = process.argv.slice(2);
   const ji = args.indexOf('--jobs');
-  const n = ji >= 0 ? +args[ji + 1] : Math.max(1, Math.min(os.cpus().length, 8));
+  const n = ji >= 0 ? Number(args[ji + 1]) : Math.max(1, Math.min(os.cpus().length, 8));
+  // A worker count that is not a whole number of at least 1 would start no worker and write empty baselines.
+  if (!Number.isInteger(n) || n < 1) throw new Error(`--jobs must be a whole number of at least 1 (got ${args[ji + 1]})`);
   const oi = args.indexOf('--only');
-  const only = oi >= 0 ? args[oi + 1].split(',') : null;
+  const KINDS = ['matrix', 'runs', 'sets', 'traces', 'webster'];
+  const only = oi >= 0 ? String(args[oi + 1] ?? '').split(',') : null;
+  if (only && (!only.length || only.some((k) => !KINDS.includes(k))))
+    throw new Error(`--only takes a comma-separated list of ${KINDS.join(', ')} (got ${args[oi + 1]})`);
   const suite = buildSuite();
   const list = jobs(suite, only);
   // Longest jobs first, dealt to the least-loaded worker.
@@ -96,6 +101,10 @@ async function main() {
       }),
     ),
   );
+  // Every scheduled job must have returned its result before any reference file is written over.
+  const missing = results.reduce((a, r, i) => (r ? a : [...a, list[i].id ?? `${list[i].kind} ${list[i].stage}`]), []);
+  if (results.length !== list.length || missing.length)
+    throw new Error(`${missing.length} of ${list.length} jobs returned no result (${missing.slice(0, 5).join(', ')}); no baseline was written`);
   mkdirSync(outDir, { recursive: true });
   const { core, study } = legacy();
   const write = (name, data) => writeFileSync(resolve(outDir, name), JSON.stringify(data, null, 1) + '\n');
