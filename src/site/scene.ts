@@ -8,6 +8,7 @@
 import * as THREE from 'three';
 import { Ground, insideRing, RAIL_TOP } from './actors/ground.ts';
 import type { SiteData, Polygon, Polyline } from './data.ts';
+import { locate, stationOf, type PavementSymbol } from './roadway.ts';
 import { gradientAt, heightAt, type TerrainGrid } from './terrain.ts';
 
 /** Scene Y of a site height: the scene is lowered so that the crossing is near Y = 0 (keeps depth precision). */
@@ -192,14 +193,17 @@ function paintRoadway(
       head(side * 0.6, 0.7, side < 0 ? Math.PI / 2 : -Math.PI / 2);
     };
     if (sym.type === 'rxr') {
-      // The railroad crossing symbol: an X the length of a car with an R either side of it, elongated along the
-      // lane so that it reads from a driver's eye, and a transverse line before and after.
+      // The railroad crossing symbol: an X with an R either side of it, elongated along the lane so that it reads
+      // from a driver's eye, and a transverse line before and after. The X's length and the two lines are the ones
+      // measured on the image where the data gives them; the letters, which the image does not resolve, and anything
+      // not measured are at the standard size and place.
+      const half = (sym.xLengthM ?? 6.1) / 2;
       ctx.lineWidth = 0.4;
       ctx.beginPath();
-      ctx.moveTo(-1.2, -3.05);
-      ctx.lineTo(1.2, 3.05);
-      ctx.moveTo(1.2, -3.05);
-      ctx.lineTo(-1.2, 3.05);
+      ctx.moveTo(-1.2, -half);
+      ctx.lineTo(1.2, half);
+      ctx.moveTo(1.2, -half);
+      ctx.lineTo(-1.2, half);
       ctx.stroke();
       ctx.lineWidth = 0.16;
       ctx.lineJoin = 'round';
@@ -216,8 +220,11 @@ function paintRoadway(
         ctx.lineTo(x0 + 0.5, -0.9);
         ctx.stroke();
       }
-      ctx.fillRect(-1.3, -4.6, 2.6, 0.6);
-      ctx.fillRect(-1.3, 4.0, 2.6, 0.6);
+      const lines = transverseLines(R, sym) ?? [
+        [-half - 1.55, -half - 0.95],
+        [half + 0.95, half + 1.55],
+      ];
+      for (const [y0, y1] of lines) ctx.fillRect(-1.3, Math.min(y0, y1), 2.6, Math.abs(y1 - y0));
     } else if (sym.type.startsWith('arrow')) {
       if (sym.type.includes('through')) {
         shaft();
@@ -229,6 +236,27 @@ function paintRoadway(
     ctx.restore();
   }
   return cv;
+}
+
+/**
+ * The transverse lines of a railroad crossing symbol in the symbol's own frame (distance along the direction of
+ * travel from its centre, metres), from the stations the data records for them; null when it records none.
+ */
+function transverseLines(R: SiteData['roadway'], sym: PavementSymbol): number[][] | null {
+  if (!sym.transverseLineStations?.length) return null;
+  // The alignment the symbol lies on is the one it is nearest to.
+  let best: { s: number; offset: number; id: string } | null = null;
+  for (const [id, al] of Object.entries(R.alignments)) {
+    const at = stationOf(al, sym.xy);
+    if (!best || Math.abs(at.offset) < Math.abs(best.offset)) best = { ...at, id };
+  }
+  if (!best) return null;
+  const dir = locate(R.alignments[best.id], best.s).dir;
+  const b = (sym.headingDegrees * Math.PI) / 180;
+  // +1 when the symbol's direction of travel is that of increasing station.
+  const sign = dir[0] * Math.sin(b) + dir[1] * Math.cos(b) >= 0 ? 1 : -1;
+  const centre = best.s;
+  return sym.transverseLineStations.map(([s0, s1]) => [sign * (s0 - centre), sign * (s1 - centre)]);
 }
 
 function roadwayLayer(data: SiteData, baseZ: number, maxAnisotropy: number): THREE.Group {

@@ -90,6 +90,15 @@ export interface PavementSymbol {
   xy: XY;
   /** Compass bearing of the direction of travel the symbol is painted for, degrees. */
   headingDegrees: number;
+  /**
+   * A railroad crossing symbol as measured on the image: the length of its X along the lane, and the stations (along
+   * the alignment it lies on) of the transverse line before and after it, each as [from, to]. `lettersResolved` says
+   * whether its two R letters can be made out at the image's resolution; where they cannot they are drawn at the
+   * standard size and place.
+   */
+  xLengthM?: number;
+  transverseLineStations?: number[][];
+  lettersResolved?: boolean;
   note?: string;
 }
 
