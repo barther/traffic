@@ -9,6 +9,7 @@ import {
   mkdtempSync,
   readFileSync,
   rmSync,
+  unlinkSync,
   utimesSync,
   writeFileSync,
 } from 'node:fs';
@@ -500,6 +501,33 @@ describe('invocations on record, interruption and the lock', () => {
     await runBatch(CFG, { command: 'tiny', resume: dir, threads: 1, maxRuns: 1, log: quiet });
     expect(manifestOf(dir).invocations[3].tookOverLock).toEqual({ unreadable: true });
     expect(existsSync(lockOf(dir))).toBe(false);
+  });
+
+  it('removes a stale lock only under the takeover file, and leaves a takeover file left behind to a person', async () => {
+    await partial('takeover');
+    const dir = join(tmp, 'takeover');
+    const ended = spawnSync(process.execPath, ['-e', '']).pid;
+    const dead = { pid: ended, hostname: hostname(), startedAt: '2026-01-01T00:00:00.000Z' };
+    const live = { pid: process.pid, hostname: hostname(), startedAt: '2026-01-03T00:00:00.000Z' };
+    const takeover = `${lockOf(dir)}.takeover`;
+    // While a running process holds the takeover file, another invocation gives way.
+    writeFileSync(lockOf(dir), JSON.stringify(dead));
+    writeFileSync(takeover, JSON.stringify(live));
+    await expect(runBatch(CFG, { command: 'tiny', resume: dir, log: quiet })).rejects.toThrow(
+      /in use by another invocation \(its lock is being written or taken over\)/,
+    );
+    // One left by a process that has ended is reported for a person to check; nothing is taken over or recorded.
+    writeFileSync(takeover, JSON.stringify(dead));
+    await expect(runBatch(CFG, { command: 'tiny', resume: dir, log: quiet })).rejects.toThrow(
+      /batch\.lock\.takeover was left by an invocation that stopped while it was taking over a stale lock/,
+    );
+    expect(JSON.parse(readFileSync(lockOf(dir), 'utf8'))).toEqual(dead);
+    expect(manifestOf(dir).invocations).toHaveLength(1);
+    unlinkSync(takeover);
+    await runBatch(CFG, { command: 'tiny', resume: dir, threads: 1, maxRuns: 1, log: quiet });
+    expect(manifestOf(dir).invocations[1].tookOverLock).toEqual(dead);
+    expect(existsSync(lockOf(dir))).toBe(false);
+    expect(existsSync(takeover)).toBe(false);
   });
 
   it('keeps a killed invocation on record; the next counts its runs, and the results are the same', async () => {
