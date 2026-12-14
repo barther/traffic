@@ -232,6 +232,73 @@ export function checkInteger(v: unknown, what: string, min: number): void {
     throw new Error(`${what} must be a whole number of at least ${min} (got ${String(v)})`);
 }
 
+const EVENT_FIELDS: Record<string, { required: string[]; optional: string[] }> = {
+  train: { required: ['at'], optional: ['dir'] },
+  block: { required: ['at', 'on'], optional: [] },
+  fault: { required: ['at', 'on'], optional: [] },
+  stall: { required: ['at'], optional: ['for'] },
+};
+
+/**
+ * Checks scripted events: a known type, a start time of at least 0 s, the fields that type needs with values of the
+ * right kind, and no other field (a misspelt field would otherwise be ignored, and `done` would skip the event).
+ */
+export function checkEvents(events: unknown, where: string): void {
+  if (events === undefined) return;
+  if (!Array.isArray(events)) throw new Error(`${where} events must be a list`);
+  events.forEach((e: unknown, i) => {
+    const w = `${where} event ${i + 1}`;
+    if (!e || typeof e !== 'object' || Array.isArray(e)) throw new Error(`${w} must be an object`);
+    const ev = e as Record<string, unknown>;
+    const spec = typeof ev.type === 'string' && Object.hasOwn(EVENT_FIELDS, ev.type) ? EVENT_FIELDS[ev.type] : null;
+    if (!spec)
+      throw new Error(
+        `${w} type must be one of ${Object.keys(EVENT_FIELDS).join(', ')} (got ${JSON.stringify(ev.type)})`,
+      );
+    for (const k of Object.keys(ev))
+      if (k !== 'type' && !spec.required.includes(k) && !spec.optional.includes(k))
+        throw new Error(`${w} (${String(ev.type)}) has an unknown field '${k}'`);
+    for (const k of spec.required) if (ev[k] === undefined) throw new Error(`${w} (${String(ev.type)}) needs '${k}'`);
+    checkNumber(ev.at, `${w} at`, 0, true);
+    if (ev.on !== undefined && typeof ev.on !== 'boolean') throw new Error(`${w} on must be true or false`);
+    if (ev.dir !== undefined && ev.dir !== 1 && ev.dir !== -1)
+      throw new Error(`${w} dir must be 1 (eastbound) or -1 (westbound) (got ${JSON.stringify(ev.dir)})`);
+    checkNumber(ev.for, `${w} for`, 0);
+  });
+}
+
+/** Throws unless every value of `list` (when given) is a finite number of at least `min`. */
+function checkNumberList(list: unknown, what: string, min: number): void {
+  if (list === undefined) return;
+  if (!Array.isArray(list) || !list.length) throw new Error(`${what} must be a non-empty list of numbers`);
+  for (const v of list) checkNumber(v, what, min, true);
+}
+
+/**
+ * Checks the scenario options of a run or a set group: the geometry overrides (bay lengths in metres, 0 meaning the
+ * model's bay; a track shift in metres), the train interval, right on red, the tag, a single run's seed and the
+ * events. Each is used as a number or a flag in the engine, so a wrong kind of value (a string track shift would be
+ * concatenated onto the track positions) is refused before anything runs.
+ */
+function checkScenario(
+  o: { wlBay?: unknown; elBay?: unknown; trackShift?: unknown; trainEvery?: unknown; ntor?: unknown; tag?: unknown },
+  where: string,
+  lists: boolean,
+): void {
+  if (lists) {
+    checkNumberList(o.wlBay, `${where} wlBay`, 0);
+    checkNumberList(o.elBay, `${where} elBay`, 0);
+    checkNumberList(o.trackShift, `${where} trackShift`, -Infinity);
+  } else {
+    checkNumber(o.wlBay, `${where} wlBay`, 0, true);
+    checkNumber(o.elBay, `${where} elBay`, 0, true);
+    checkNumber(o.trackShift, `${where} trackShift`, -Infinity);
+  }
+  checkNumber(o.trainEvery, `${where} trainEvery`, 0);
+  if (o.ntor !== undefined && typeof o.ntor !== 'boolean') throw new Error(`${where} ntor must be true or false`);
+  if (o.tag !== undefined && typeof o.tag !== 'string') throw new Error(`${where} tag must be a string`);
+}
+
 /** Checks the run length options shared by configs, groups, overrides and single runs. */
 function checkTiming(x: { dur?: unknown; warm?: unknown }, where: string): void {
   checkNumber(x.dur, `${where} dur`, 0);
@@ -278,6 +345,10 @@ export function validateRunOptions(o: RunOptions): void {
   checkReplications(o.seeds, 'seeds');
   checkNumber(o.load, 'load', 0);
   checkTiming(o, 'run');
+  if (o.seed !== undefined && (typeof o.seed !== 'number' || !Number.isSafeInteger(o.seed)))
+    throw new Error(`seed must be a whole number (got ${JSON.stringify(o.seed)})`);
+  checkScenario(o, 'run', false);
+  checkEvents(o.events, 'run');
 }
 
 /** A set group's stage and plan pairs, in run order, after checking every stage and plan reference in them. */
@@ -426,6 +497,8 @@ function expandJobs(cfg: StudyConfig, hash: Hasher, o: Overrides): Job[] {
     const s = g as SetGroup;
     checkReplications(s.seeds, `${where} seeds`);
     checkLoads(s.loads, where);
+    checkScenario(s, where, true);
+    checkEvents(s.events, where);
     const alternatives = alternativesOf(s, where);
     for (const profile of profilesOf(s.profiles, o))
       for (const load of o.loads ?? s.loads ?? [1])

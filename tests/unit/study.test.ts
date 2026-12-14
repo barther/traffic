@@ -592,3 +592,61 @@ describe('ranking a timing search', () => {
     );
   });
 });
+
+describe('scenario options and events are validated before anything runs', () => {
+  const run = (extra: Record<string, unknown>) => () =>
+    validateRunOptions({ stage: 4, profile: '2023PM', ...extra } as RunOptions);
+
+  it('refuses geometry overrides, intervals, flags and seeds of the wrong kind', () => {
+    expect(run({ trackShift: '2.1' })).toThrow(/run trackShift must be a finite number/);
+    expect(run({ wlBay: -5 })).toThrow(/run wlBay must be a finite number of at least 0/);
+    expect(run({ elBay: Number.NaN })).toThrow(/run elBay/);
+    expect(run({ trainEvery: 0 })).toThrow(/run trainEvery must be a finite number above 0/);
+    expect(run({ ntor: 'false' })).toThrow(/ntor must be true or false/);
+    expect(run({ tag: 3 })).toThrow(/tag must be a string/);
+    expect(run({ seed: 1.5 })).toThrow(/seed must be a whole number/);
+    expect(
+      run({ trackShift: 2.1, wlBay: 0, elBay: 60, trainEvery: 1200, ntor: false, tag: 'x', seed: 7 }),
+    ).not.toThrow();
+  });
+
+  it('refuses events of an unknown type, with missing, unknown or wrongly typed fields, or already done', () => {
+    expect(run({ events: [{ type: 'derail', at: 10 }] })).toThrow(
+      /event 1 type must be one of train, block, fault, stall/,
+    );
+    expect(run({ events: [{ type: 'block', at: 10 }] })).toThrow(/event 1 \(block\) needs 'on'/);
+    expect(run({ events: [{ type: 'block', at: 10, on: 'yes' }] })).toThrow(/on must be true or false/);
+    expect(run({ events: [{ type: 'train', at: -1 }] })).toThrow(/event 1 at must be a finite number of at least 0/);
+    expect(run({ events: [{ type: 'train', at: 5, dir: 2 }] })).toThrow(/dir must be 1 \(eastbound\) or -1/);
+    expect(run({ events: [{ type: 'train', at: 5, done: true }] })).toThrow(/unknown field 'done'/);
+    expect(run({ events: [{ type: 'stall', at: 5, for: 0 }] })).toThrow(/for must be a finite number above 0/);
+    expect(run({ events: 'train' })).toThrow(/events must be a list/);
+    expect(
+      run({
+        events: [
+          { type: 'train', at: 5, dir: -1 },
+          { type: 'block', at: 6, on: true },
+          { type: 'fault', at: 0, on: false },
+          { type: 'stall', at: 9, for: 60 },
+        ],
+      }),
+    ).not.toThrow();
+  });
+
+  it('refuses the same in a set group of a configuration', () => {
+    const cfg = (g: Record<string, unknown>): StudyConfig =>
+      ({
+        name: 'checks',
+        type: 'sets',
+        groups: [{ profiles: ['2023PM'], stages: [4], plans: ['nolefts'], ...g }],
+      }) as unknown as StudyConfig;
+    expect(() => expandConfig(cfg({ trackShift: ['2.1'] }), shortHash)).toThrow(
+      /group 1 trackShift must be a finite number/,
+    );
+    expect(() => expandConfig(cfg({ wlBay: 30 }), shortHash)).toThrow(/wlBay must be a non-empty list of numbers/);
+    expect(() => expandConfig(cfg({ events: [{ type: 'fault', at: 0 }] }), shortHash)).toThrow(/needs 'on'/);
+    expect(() =>
+      expandConfig(cfg({ wlBay: [30, 60], events: [{ type: 'fault', at: 0, on: true }] }), shortHash),
+    ).not.toThrow();
+  });
+});
