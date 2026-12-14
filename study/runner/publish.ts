@@ -7,7 +7,8 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { compareRows, readRows } from '../analysis/compare.ts';
-import { readCheckpointLines, REPO_ROOT, resultsHash, type CheckpointLine } from './output.ts';
+import { canonical } from './config.ts';
+import { readCheckpointLines, REPO_ROOT, resultsHash, sha256, type CheckpointLine } from './output.ts';
 
 export const PUBLISHED_DIR = resolve(REPO_ROOT, 'study/results/published');
 
@@ -152,6 +153,14 @@ export function publish(runDir: string, o: PublishOptions = {}): string {
     config: { name: string; description?: string; type?: string };
     jobs?: { units: { id: string }[] }[];
   };
+  // The configuration must be the one the batch ran: config.json has to hash to the configHash the manifest recorded
+  // when the batch started. A config.json edited or replaced since (its description, its type, which decides whether
+  // the rows are labelled simulated or calculated, or its jobs) is refused, whatever --allow-dirty says.
+  const savedHash = sha256(canonical(saved));
+  if (savedHash !== manifest.configHash)
+    throw new Error(
+      `${rel(resolve(dir, 'config.json'))} does not match the batch: it hashes to ${savedHash.slice(0, 12)}, the manifest records ${String(manifest.configHash).slice(0, 12)}. Only the configuration a batch ran can be published with its results; run the batch again.`,
+    );
   const config = saved.config;
   const id = o.id || config.name;
   checkDatasetId(id);
