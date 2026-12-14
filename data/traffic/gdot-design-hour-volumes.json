@@ -1,0 +1,119 @@
+{
+  "id": "gdot-design-hour-volumes",
+  "version": "1.1.0",
+  "description": "Design-hour turning-movement volumes, vehicles per hour, digitized from GDOT PI 0013563 Concept Report, Attachment 5 (drawings 10-0004, -0008, -0012, -0016, -0020). Values copied exactly from the legacy engine. profileProvenance records the provenance of each profile: the 2023 hours describe the existing condition, the later years are forecasts. Version 1.1.0 added profileProvenance; no volume changed.",
+  "sources": ["gdot-concept-report"],
+  "movements": [
+    "EB left at US 78",
+    "EB through at US 78",
+    "EB right at US 78",
+    "WB left at US 78",
+    "WB through at US 78",
+    "WB right at US 78",
+    "NB left at US 78",
+    "NB through at US 78",
+    "NB right at US 78",
+    "SB left at US 78",
+    "SB through at US 78",
+    "SB right at US 78",
+    "Southbound entering north of Temple",
+    "Of those, left into Temple",
+    "Northbound right into Temple",
+    "Temple left",
+    "Temple right"
+  ],
+  "profiles": {
+    "2023AM": [50, 505, 165, 105, 245, 10, 55, 155, 105, 20, 160, 55, 195, 10, 115, 50, 10],
+    "2023PM": [100, 345, 110, 185, 510, 45, 50, 260, 30, 0, 175, 55, 170, 5, 120, 65, 25],
+    "2031AM": [55, 555, 180, 120, 270, 10, 60, 170, 115, 20, 175, 60, 215, 10, 125, 50, 10],
+    "2031PM": [110, 380, 120, 200, 560, 50, 55, 285, 35, 0, 195, 60, 185, 5, 130, 75, 30],
+    "2033AM": [55, 570, 185, 120, 275, 10, 60, 175, 120, 25, 180, 60, 220, 10, 130, 55, 10],
+    "2033PM": [115, 390, 125, 205, 575, 50, 55, 295, 35, 0, 195, 60, 185, 5, 135, 75, 30],
+    "2051AM": [70, 705, 230, 145, 340, 15, 75, 215, 145, 30, 225, 75, 275, 15, 160, 70, 15],
+    "2051PM": [140, 480, 155, 255, 710, 65, 70, 365, 40, 0, 245, 75, 235, 5, 170, 90, 35],
+    "2053AM": [70, 720, 235, 145, 350, 15, 75, 220, 150, 30, 230, 80, 280, 15, 160, 75, 15],
+    "2053PM": [145, 495, 155, 260, 730, 65, 70, 370, 45, 0, 250, 80, 240, 5, 170, 95, 35]
+  },
+  "profileProvenance": {
+    "2023AM": {
+      "unit": "veh/h",
+      "condition": "existing",
+      "basis": "measured",
+      "confidence": "medium",
+      "sources": ["gdot-concept-report"],
+      "description": "Design-hour volumes of the 2023 AM peak (profiles.2023AM), taken as the existing condition. According to the legacy study (docs/findings/2026-12-signal-demo-report.md) the 2023 figures come from field counts; that was not re-checked against the report during the migration."
+    },
+    "2023PM": {
+      "unit": "veh/h",
+      "condition": "existing",
+      "basis": "measured",
+      "confidence": "medium",
+      "sources": ["gdot-concept-report"],
+      "description": "Design-hour volumes of the 2023 PM peak (profiles.2023PM), taken as the existing condition. According to the legacy study (docs/findings/2026-12-signal-demo-report.md) the 2023 figures come from field counts; that was not re-checked against the report during the migration."
+    },
+    "2031AM": {
+      "unit": "veh/h",
+      "condition": "forecast",
+      "basis": "measured",
+      "confidence": "medium",
+      "sources": ["gdot-concept-report"],
+      "description": "Design-hour volumes of the 2031 AM peak (profiles.2031AM), a forecast. According to the legacy study (docs/findings/2026-12-signal-demo-report.md) the years after 2023 are the consultant's projections, approved by the GDOT Office of Planning on 3/14/2024; that was not re-checked against the report during the migration."
+    },
+    "2031PM": {
+      "unit": "veh/h",
+      "condition": "forecast",
+      "basis": "measured",
+      "confidence": "medium",
+      "sources": ["gdot-concept-report"],
+      "description": "Design-hour volumes of the 2031 PM peak (profiles.2031PM), a forecast. According to the legacy study (docs/findings/2026-12-signal-demo-report.md) the years after 2023 are the consultant's projections, approved by the GDOT Office of Planning on 3/14/2024; that was not re-checked against the report during the migration."
+    },
+    "2033AM": {
+      "unit": "veh/h",
+      "condition": "forecast",
+      "basis": "measured",
+      "confidence": "medium",
+      "sources": ["gdot-concept-report"],
+      "description": "Design-hour volumes of the 2033 AM peak (profiles.2033AM), a forecast. According to the legacy study (docs/findings/2026-12-signal-demo-report.md) the years after 2023 are the consultant's projections, approved by the GDOT Office of Planning on 3/14/2024; that was not re-checked against the report during the migration."
+    },
+    "2033PM": {
+      "unit": "veh/h",
+      "condition": "forecast",
+      "basis": "measured",
+      "confidence": "medium",
+      "sources": ["gdot-concept-report"],
+      "description": "Design-hour volumes of the 2033 PM peak (profiles.2033PM), a forecast. According to the legacy study (docs/findings/2026-12-signal-demo-report.md) the years after 2023 are the consultant's projections, approved by the GDOT Office of Planning on 3/14/2024; that was not re-checked against the report during the migration."
+    },
+    "2051AM": {
+      "unit": "veh/h",
+      "condition": "forecast",
+      "basis": "measured",
+      "confidence": "medium",
+      "sources": ["gdot-concept-report"],
+      "description": "Design-hour volumes of the 2051 AM peak (profiles.2051AM), a forecast. According to the legacy study (docs/findings/2026-12-signal-demo-report.md) the years after 2023 are the consultant's projections, approved by the GDOT Office of Planning on 3/14/2024; that was not re-checked against the report during the migration."
+    },
+    "2051PM": {
+      "unit": "veh/h",
+      "condition": "forecast",
+      "basis": "measured",
+      "confidence": "medium",
+      "sources": ["gdot-concept-report"],
+      "description": "Design-hour volumes of the 2051 PM peak (profiles.2051PM), a forecast. According to the legacy study (docs/findings/2026-12-signal-demo-report.md) the years after 2023 are the consultant's projections, approved by the GDOT Office of Planning on 3/14/2024; that was not re-checked against the report during the migration."
+    },
+    "2053AM": {
+      "unit": "veh/h",
+      "condition": "forecast",
+      "basis": "measured",
+      "confidence": "medium",
+      "sources": ["gdot-concept-report"],
+      "description": "Design-hour volumes of the 2053 AM peak (profiles.2053AM), a forecast. According to the legacy study (docs/findings/2026-12-signal-demo-report.md) the years after 2023 are the consultant's projections, approved by the GDOT Office of Planning on 3/14/2024; that was not re-checked against the report during the migration."
+    },
+    "2053PM": {
+      "unit": "veh/h",
+      "condition": "forecast",
+      "basis": "measured",
+      "confidence": "medium",
+      "sources": ["gdot-concept-report"],
+      "description": "Design-hour volumes of the 2053 PM peak (profiles.2053PM), a forecast. According to the legacy study (docs/findings/2026-12-signal-demo-report.md) the years after 2023 are the consultant's projections, approved by the GDOT Office of Planning on 3/14/2024; that was not re-checked against the report during the migration."
+    }
+  }
+}

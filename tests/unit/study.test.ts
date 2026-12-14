@@ -1,0 +1,529 @@
+// Study runner building blocks: statistics, plan references, config expansion and its validation, the plans study
+// against the legacy plans command, set rows, CSV, row comparison, ranking cost.
+import { describe, expect, it } from 'vitest';
+import { LOS_SIG, LOS_STOP, stat } from '../../study/analysis/stats.ts';
+import {
+  bestPlansFromRanking,
+  canonical,
+  expandConfig,
+  resolvePlanRef,
+  validateRunOptions,
+  type Job,
+  type StudyConfig,
+} from '../../study/runner/config.ts';
+import { shortHash, toCsv } from '../../study/runner/output.ts';
+import {
+  aggregateSet,
+  DEFAULT_EL_BAY,
+  DEFAULT_WL_BAY,
+  eventsSignature,
+  STALL_STOPPED_X,
+  STALL_X,
+} from '../../study/runner/run.ts';
+import { cost, violations } from '../../study/optimizer/rank.ts';
+import { compareRows, isIdentical, rowKey } from '../../study/analysis/compare.ts';
+import type { Plan, RunOptions, RunResult } from '../../study/runner/types.ts';
+import geometry from '../../data/geometry/model-geometry.json' with { type: 'json' };
+import bestPlansData from '../../data/timing/best-plans.json' with { type: 'json' };
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { legacyStudy, ROOT } from '../support/legacy.ts';
+import { PLANS, PROFILES as PROFILES_ALL, SEEDS } from '../../study/runner/plans.ts';
+
+const config = (name: string): StudyConfig =>
+  JSON.parse(readFileSync(resolve(ROOT, 'study/configs', `${name}.json`), 'utf8')) as StudyConfig;
+
+describe('stat', () => {
+  it('ignores nulls and gives a Student-t 95 % half-width', () => {
+    expect(stat([])).toEqual({ mean: null, ci: null, n: 0 });
+    expect(stat([5, null])).toEqual({ mean: 5, ci: null, n: 1 });
+    expect(stat([10, 20])).toEqual({ mean: 15, ci: +((12.71 * Math.sqrt(50)) / Math.sqrt(2)).toFixed(1), n: 2 });
+  });
+  it('level of service boundaries (HCM)', () => {
+    expect([10, 10.1, 20, 35, 55, 80, 80.1].map(LOS_SIG).join('')).toBe('ABBCDEF');
+    expect([10, 15, 25, 35, 50, 50.1].map(LOS_STOP).join('')).toBe('ABCDEF');
+  });
+});
+
+describe('plan references', () => {
+  it('resolve existing, best, grid names and follow-ups', () => {
+    expect(resolvePlanRef('existing', '2053PM')).toEqual([
+      { plan: { max: [76, 41, 6, 9, 12], split: false }, planName: 'webster' },
+    ]);
+    expect(resolvePlanRef('best:P', '2031AM')[0].planName).toBe('P45/24/8/8/16');
+    expect(resolvePlanRef('S90/24/24/8/22', '2023AM')[0].plan).toEqual({
+      max: [90, 24, 24, 8, 22],
+      split: true,
+      noSBL: false,
+    });
+    expect(resolvePlanRef('X-noUS78', '2023PM')[0].plan).toMatchObject({
+      max: [90, 24, 8, 8, 12],
+      noSL: true,
+      nlProt: true,
+    });
+    expect(resolvePlanRef('grid', '2023AM')).toHaveLength(84);
+    expect(() => resolvePlanRef('Q1/2/3/4/5', '2023AM')).toThrow();
+  });
+});
+
+describe('config expansion', () => {
+  it.each([
+    ['validate', 8, 40],
+    ['baseline', 38, 190],
+    ['capacity', 60, 180],
+    ['rail', 18, 54],
+    ['geometry', 22, 110],
+    ['followup', 20, 100],
+    ['webster', 20, 0],
+    ['grid', 336, 672],
+    ['plans', 30, 150],
+  ])('%s: %i rows, %i runs', (name, rows, runs) => {
+    const jobs = expandConfig(config(name), shortHash);
+    expect(jobs).toHaveLength(rows);
+    expect(new Set(jobs.flatMap((j) => j.units.map((u) => u.id))).size).toBe(runs);
+  });
+  it('unit ids are deterministic and change with any option', () => {
+    const a = expandConfig(config('validate'), shortHash);
+    const b = expandConfig(config('validate'), shortHash);
+    expect(a.map((j) => j.units.map((u) => u.id))).toEqual(b.map((j) => j.units.map((u) => u.id)));
+    const c = expandConfig(config('validate'), shortHash, { dur: 1800 });
+    expect(c[0].units[0].id).not.toBe(a[0].units[0].id);
+  });
+  it('overrides narrow profiles and change seeds', () => {
+    const jobs = expandConfig(config('baseline'), shortHash, { profiles: ['2023PM'], seeds: 2 });
+    expect(jobs.map((j) => j.key.includes('2023PM'))).not.toContain(false);
+    expect(jobs.every((j) => j.units.length === 2)).toBe(true);
+  });
+  it('a set with scripted events runs as one unit (preserving the legacy shared-event behaviour)', () => {
+    const cfg: StudyConfig = {
+      name: 't',
+      type: 'sets',
+      groups: [
+        { profiles: ['2023PM'], stages: [4], plans: ['split'], seeds: 3, events: [{ type: 'train', dir: 1, at: 60 }] },
+      ],
+    };
+    const [job] = expandConfig(cfg, shortHash);
+    expect(job.units).toHaveLength(1);
+    expect(job.units[0].type).toBe('set');
+  });
+  it('canonical JSON ignores key order', () =>
+    expect(canonical({ b: 1, a: [1, { d: 2, c: 3 }] })).toBe(canonical({ a: [1, { c: 3, d: 2 }], b: 1 })));
+});
+
+describe('config validation', () => {
+  const sets = (group: Record<string, unknown>, defaults?: Record<string, unknown>): StudyConfig =>
+    ({
+      name: 't',
+      type: 'sets',
+      defaults,
+      groups: [{ profiles: ['2023PM'], stages: [4], plans: ['split'], ...group }],
+    }) as StudyConfig;
+  const rail = (reps: number, profile = '2023PM'): StudyConfig => ({
+    name: 'r',
+    type: 'rail',
+    groups: [{ profile, stages: [1], plans: { '1': 'existing' }, scenarios: 'all', reps }],
+  });
+  /** The one-rep rail configuration with its group changed (to any values, for the refusals). */
+  const railWith = (change: Record<string, unknown>): StudyConfig =>
+    ({ ...rail(1), groups: [{ ...rail(1).groups![0], ...change }] }) as StudyConfig;
+
+  it('refuses replications the study has no seeds for, in configs and overrides', () => {
+    expect(() => expandConfig(sets({ seeds: 11 }), shortHash)).toThrow(/seeds must be a whole number from 1 to 10/);
+    expect(() => expandConfig(sets({ seeds: 0 }), shortHash)).toThrow(/seeds/);
+    expect(() => expandConfig(sets({ seeds: 2.5 }), shortHash)).toThrow(/seeds/);
+    expect(() => expandConfig(sets({}, { seeds: 12 }), shortHash)).toThrow(/defaults.seeds/);
+    expect(() => expandConfig(rail(12), shortHash)).toThrow(/reps must be a whole number from 1 to 10/);
+    expect(() => expandConfig(sets({}), shortHash, { seeds: 11 })).toThrow(/seeds/);
+    expect(expandConfig(sets({ seeds: 10 }), shortHash)[0].units).toHaveLength(10);
+  });
+  it('every run of a set has a seed and its own id', () => {
+    for (const job of [...expandConfig(sets({ seeds: 10 }), shortHash), ...expandConfig(rail(10), shortHash)]) {
+      expect(job.units.every((u) => typeof u.options.seed === 'number')).toBe(true);
+      expect(new Set(job.units.map((u) => u.id)).size).toBe(job.units.length);
+    }
+  });
+  it('refuses unknown profiles, in configs and overrides', () => {
+    expect(() => expandConfig(sets({ profiles: ['2023pm'] }), shortHash)).toThrow(/Unknown profile '2023pm'/);
+    expect(() => expandConfig(rail(1, '2023pm'), shortHash)).toThrow(/Unknown profile '2023pm'/);
+    expect(() => expandConfig(config('validate'), shortHash, { profiles: ['2023pm'] })).toThrow(/Unknown profile/);
+    expect(() => expandConfig(config('webster'), shortHash, { profiles: ['2023pm'] })).toThrow(/Unknown profile/);
+  });
+  it('refuses loads, durations and warm-ups that are not positive numbers', () => {
+    expect(() => expandConfig(sets({ loads: [0] }), shortHash)).toThrow(/load must be a finite number above 0/);
+    expect(() => expandConfig(sets({}), shortHash, { loads: [NaN] })).toThrow(/load/);
+    expect(() => expandConfig(sets({}), shortHash, { loads: [-1] })).toThrow(/load/);
+    expect(() => expandConfig(sets({ dur: 0 }), shortHash)).toThrow(/dur must be a finite number above 0/);
+    expect(() => expandConfig(sets({}, { dur: Infinity }), shortHash)).toThrow(/dur/);
+    expect(() => expandConfig(sets({}), shortHash, { dur: 0 })).toThrow(/dur/);
+    expect(() => expandConfig(sets({ warm: -1 }), shortHash)).toThrow(/warm must be a finite number of at least 0/);
+    expect(expandConfig(sets({ warm: 0 }), shortHash)[0].units[0].options.warm).toBe(0);
+  });
+  it('a batch that would run nothing is an error, except a Webster calculation', () => {
+    // A profile filter that matches no rail group used to give an empty batch marked complete.
+    expect(() => expandConfig(config('rail'), shortHash, { profiles: ['2053AM'] })).toThrow(/no rows/);
+    expect(() => expandConfig({ name: 'e', type: 'sets', groups: [] }, shortHash)).toThrow(/no rows/);
+    expect(() => expandConfig({ ...rail(1), groups: [{ ...rail(1).groups![0], scenarios: [] }] }, shortHash)).toThrow(
+      /no rows/,
+    );
+    const w = expandConfig(config('webster'), shortHash, { profiles: ['2023PM'] });
+    expect(w).toHaveLength(2);
+    expect(w.every((j) => j.units.length === 0)).toBe(true);
+  });
+  it('single runs given directly are checked too', () => {
+    expect(() => validateRunOptions({ stage: 4, profile: '2023PM', seeds: 11 })).toThrow(/seeds/);
+    expect(() => validateRunOptions({ stage: 4, profile: 'x' })).toThrow(/Unknown profile/);
+    expect(() => validateRunOptions({ stage: 4, profile: '2023PM', load: 0 })).toThrow(/load/);
+    expect(() => validateRunOptions({ stage: 4, profile: '2023PM', dur: 0 })).toThrow(/dur/);
+    expect(() => validateRunOptions({ stage: 4, profile: '2023PM', seed: 71, dur: 60 })).not.toThrow();
+  });
+
+  // The engine tests the stage with === 4: the string "4" or 7 ran the stage 1 to 3 controller under the label asked.
+  const badStages: unknown[] = ['4', 7, 0, 1.5, -1, null, NaN];
+
+  it('refuses stages other than the whole numbers 1 to 4, in single runs', () => {
+    for (const stage of badStages)
+      expect(() => validateRunOptions({ stage, profile: '2023PM', seed: 71 } as unknown as RunOptions)).toThrow(
+        /stage must be a whole number from 1 to 4/,
+      );
+    expect(() => validateRunOptions({ profile: '2023PM', seed: 71 } as unknown as RunOptions)).toThrow(/stage/);
+    for (const stage of [1, 2, 3, 4]) expect(() => validateRunOptions({ stage, profile: '2023PM' })).not.toThrow();
+  });
+
+  it('refuses stages other than 1 to 4 in set stages, alternatives and rail groups, whatever profiles are selected', () => {
+    for (const stage of badStages) {
+      expect(() => expandConfig(sets({ stages: [stage] }), shortHash)).toThrow(/group 1 stage must be a whole number/);
+      expect(() =>
+        expandConfig(
+          sets({ stages: undefined, plans: undefined, alternatives: [{ stage, plan: 'split' }] }),
+          shortHash,
+        ),
+      ).toThrow(/group 1 alternative 1 stage must be a whole number/);
+      const g = { stages: [stage], plans: { [String(stage)]: 'existing' } };
+      expect(() => expandConfig(railWith(g), shortHash)).toThrow(/rail group 1 stage must be a whole number/);
+    }
+    // A group the profile filter leaves out is still checked.
+    expect(() => expandConfig(sets({ stages: [7] }), shortHash, { profiles: ['2023AM'] })).toThrow(/stage/);
+    expect(() => expandConfig(sets({ stages: '4' }), shortHash)).toThrow(/stages must be a non-empty list/);
+  });
+
+  it('refuses unknown plan references in run options and configurations', () => {
+    for (const plan of ['nonexistent', 'constructor', '__proto__', 'toString', ''])
+      expect(() => validateRunOptions({ stage: 4, profile: '2023PM', plan, seed: 71 })).toThrow(/Unknown plan/);
+    // Single runs resolve plan names in the plan table only, as the legacy run command did.
+    expect(() => validateRunOptions({ stage: 4, profile: '2023PM', plan: 'best:P' })).toThrow(/Unknown plan/);
+    const bad = { stage: 4, profile: '2023PM', plan: 5 } as unknown as RunOptions;
+    expect(() => validateRunOptions(bad)).toThrow(/plan must be a plan object/);
+    expect(() => validateRunOptions({ stage: 4, profile: '2023PM', plan: { max: [30, 24, 14] } })).toThrow(/five/);
+    expect(() =>
+      validateRunOptions({ stage: 4, profile: '2023PM', plan: { max: [30, 24, 14, 14, 12], nosbl: true } as Plan }),
+    ).toThrow(/unknown field\(s\) nosbl/);
+    for (const plan of ['placeholder', 'split', 'nolefts', { max: [30, 24, 14, 14, 12], split: true }])
+      expect(() => validateRunOptions({ stage: 4, profile: '2023PM', plan })).not.toThrow();
+    for (const plan of ['nonexistent', 'constructor', 'best:Q', 'X-unknown', 'X-description', 'Q1/2/3/4/5', 7])
+      expect(() => expandConfig(sets({ plans: [plan] }), shortHash)).toThrow(/group 1 plan: unknown plan/);
+    expect(() => expandConfig(sets({ plans: [{ max: [30, 24, 14, 14, 12] }] }), shortHash)).toThrow(/needs a name/);
+    expect(() =>
+      expandConfig(
+        sets({ stages: undefined, plans: undefined, alternatives: [{ stage: 4, plan: 'nope' }] }),
+        shortHash,
+      ),
+    ).toThrow(/alternative 1 plan: unknown plan "nope"/);
+    expect(() => expandConfig(railWith({ plans: { '1': 'nope' } }), shortHash)).toThrow(
+      /rail group 1 plan for stage 1: unknown plan/,
+    );
+    expect(() => expandConfig(railWith({ plans: { '1': 'grid' } }), shortHash)).toThrow(/runs one plan, not grid/);
+    expect(() => expandConfig(sets({ plans: ['nope'] }), shortHash, { profiles: ['2023AM'] })).toThrow(/unknown plan/);
+    // Every documented form is accepted.
+    const forms = ['placeholder', 'existing', 'best:P', 'best:S', 'best:C', 'P45/24/8/8/16', 'X-noUS78', 'grid'];
+    expect(
+      expandConfig(sets({ plans: [...forms, { name: 'mine', max: [30, 24, 14, 14, 12] }] }), shortHash),
+    ).toHaveLength(forms.length - 1 + 84 + 1);
+  });
+});
+
+describe('the plans study', () => {
+  // The legacy script's plans command and its defaults, read from the script itself (legacy/sweetwater-study.js,
+  // preserved byte for byte): the profile list, the default replications and the command's line.
+  const legacy = readFileSync(resolve(ROOT, 'legacy/sweetwater-study.js'), 'utf8');
+  const profs = JSON.parse(legacy.match(/const profs=(\[[^\]]*\]);/)![1].replace(/'/g, '"')) as string[];
+  const seeds = Number(legacy.match(/const seeds=\+\(process\.env\.SEEDS\|\|(\d+)\);/)![1]);
+
+  /** The options of a set row (every job of the plans study is one). */
+  const optionsOf = (j: Job): RunOptions => {
+    if (j.kind !== 'set') throw new Error(`${j.key} is not a set`);
+    return j.options;
+  };
+
+  /** What runOne and runSet read from a set's options, with their defaults applied (legacy runOne / runSet). */
+  const effective = (o: RunOptions, plans: Record<string, Plan>): Record<string, unknown> => ({
+    stage: o.stage,
+    profile: o.profile,
+    load: o.load || 1,
+    plan: typeof o.plan === 'string' ? plans[o.plan] : o.plan || plans.placeholder,
+    label: o.planName || o.plan || 'placeholder',
+    variant: o.stage === 4 && o.planName && 'CSP'.includes(o.planName[0]) ? o.planName[0] : null,
+    seeds: SEEDS.slice(0, o.seeds || 5),
+    warm: o.warm == null ? 300 : o.warm,
+    dur: o.dur || 3600,
+    other: [o.tag, o.wlBay, o.elBay, o.trackShift, o.ntor, o.trainEvery, o.events, o.seed],
+  });
+
+  it('the legacy command is the one reproduced: every PLANS entry at stage 4 for every profile, SEEDS=5', () => {
+    expect(legacy).toContain(
+      "else if(cmd==='plans'){ const P=JSON.parse(process.env.PLANLIST||'null')||PLANS; for(const profile of (process.env.PROFILES?process.env.PROFILES.split(','):profs)) for(const name in P) emit(runSet(mod,{stage:4,profile,plan:P[name],planName:name,seeds})); }",
+    );
+    expect(profs).toEqual([...PROFILES_ALL]);
+    expect(seeds).toBe(5);
+    // The plan table and the seeds are the legacy ones.
+    expect(PLANS).toEqual(legacyStudy.PLANS);
+    expect(Object.keys(PLANS)).toEqual(Object.keys(legacyStudy.PLANS));
+    expect(SEEDS).toEqual(legacyStudy.SEEDS);
+  });
+
+  it('expands to the runs the legacy plans command makes with its defaults, in its order', () => {
+    const legacyJobs: RunOptions[] = [];
+    for (const profile of profs)
+      for (const name in legacyStudy.PLANS)
+        legacyJobs.push({ stage: 4, profile, plan: legacyStudy.PLANS[name] as Plan, planName: name, seeds });
+    const jobs = expandConfig(config('plans'), shortHash);
+    expect(jobs.map((j) => effective(optionsOf(j), PLANS))).toEqual(
+      legacyJobs.map((o) => effective(o, legacyStudy.PLANS as Record<string, Plan>)),
+    );
+    // Each row's runs use the seeds the legacy runSet uses, one run per seed.
+    for (const j of jobs) expect(j.units.map((u) => u.options.seed)).toEqual(legacyStudy.SEEDS.slice(0, seeds));
+    // The configuration names every plan of the table, so it runs every PLANS entry as the legacy command did.
+    expect(config('plans').groups![0]).toMatchObject({ profiles: 'all', stages: [4], plans: Object.keys(PLANS) });
+  });
+
+  it('--profiles and --seeds narrow it as PROFILES and SEEDS did', () => {
+    const jobs = expandConfig(config('plans'), shortHash, { profiles: ['2023PM'], seeds: 1 });
+    expect(jobs.map((j) => [optionsOf(j).profile, optionsOf(j).plan, j.units.length])).toEqual([
+      ['2023PM', 'placeholder', 1],
+      ['2023PM', 'split', 1],
+      ['2023PM', 'nolefts', 1],
+    ]);
+  });
+});
+
+describe('turn-bay geometry of the study runner', () => {
+  it('comes from the model geometry data, not literals', () => {
+    expect(DEFAULT_WL_BAY).toBe(geometry.turns.WL.stop - geometry.switches.WL.at);
+    expect(DEFAULT_EL_BAY).toBe(geometry.turns.EL.stop - geometry.switches.EL.at);
+    // The values the legacy script wrote as literals (94 - 31.5 and 54 - 30): results stay bit-identical.
+    expect([DEFAULT_WL_BAY, DEFAULT_EL_BAY]).toEqual([31.5, 30]);
+  });
+
+  it('takes the stall point, and the position from which a stall counts as stopped, from the data', () => {
+    expect(STALL_X).toBe(geometry.fixedPoints.zoneStallPoint.value);
+    expect(STALL_STOPPED_X).toBe(STALL_X - 0.3);
+    // The legacy script's literals 78 and 77.7, bit for bit: results stay identical.
+    expect([STALL_X, STALL_STOPPED_X]).toEqual([78, 77.7]);
+  });
+});
+
+/** A run result with the fields aggregateSet reads. */
+function fakeRun(seed: number, delayAll: number): RunResult {
+  const by = (v: number): Record<string, number> => ({ EB: v, WB: v, NB: v, SB: v, Temple: v });
+  return {
+    stage: 4,
+    profile: '2023PM',
+    load: 1,
+    plan: 'split',
+    seed,
+    halt: false,
+    conflict: false,
+    delay: by(delayAll),
+    served: by(10),
+    delayInt: delayAll,
+    delayAll,
+    servedAll: 50,
+    trip: by(30),
+    tripAll: 30,
+    tripN: 50,
+    left: 1,
+    leftBy: {},
+    qMax: by(2),
+    qMean: by(1),
+    growth: [1, 2],
+    lead: 5,
+    leadGrp: 'EB',
+    longest: 9,
+    p95: 8,
+    zoneStops: 0,
+    zoneSec: 0,
+    boxStops: 0,
+    trackStops: 0,
+    protBad: 0,
+    unverified: 0,
+    falseClear: 0,
+    hard: 0,
+    empty: 0,
+    recovery: [],
+    cycles: 3,
+    stalls: 0,
+    holdSec: 0,
+  };
+}
+
+describe('set rows', () => {
+  const base: RunOptions = { stage: 4, profile: '2023PM', load: 1, plan: 'split', seeds: 2, dur: 60 };
+  const runs = [fakeRun(1, 10), fakeRun(2, 12)];
+  const legacyKeys = ['tag', 'wlBay', 'trackShift', 'stage', 'profile', 'load', 'plan', 'reps', 'dur', 'variant'];
+
+  it('rows without the extra options keep the legacy fields and order', () => {
+    expect(Object.keys(aggregateSet(base, runs)).slice(0, legacyKeys.length)).toEqual(legacyKeys);
+    expect(aggregateSet({ ...base, ntor: true, elBay: 0, events: [] }, runs)).toEqual(aggregateSet(base, runs));
+  });
+
+  it('carry elBay, ntor, trainEvery and events after trackShift when set', () => {
+    const events = [{ type: 'train' as const, dir: 1, at: 60 }];
+    const row = aggregateSet({ ...base, elBay: 45, ntor: false, trainEvery: 600, events }, runs);
+    expect(Object.keys(row).slice(0, 8)).toEqual([
+      'tag',
+      'wlBay',
+      'trackShift',
+      'elBay',
+      'ntor',
+      'trainEvery',
+      'events',
+      'stage',
+    ]);
+    expect(row).toMatchObject({
+      elBay: 45,
+      ntor: false,
+      trainEvery: 600,
+      events: '[{"at":60,"dir":1,"type":"train"}]',
+    });
+  });
+
+  it('the events signature ignores the done marks runs leave on shared events', () => {
+    expect(eventsSignature([{ type: 'train', dir: -1, at: 60, done: true }])).toBe(
+      eventsSignature([{ at: 60, dir: -1, type: 'train' }]),
+    );
+    expect(eventsSignature([{ type: 'train', at: 60 }])).not.toBe(eventsSignature([{ type: 'train', at: 90 }]));
+  });
+
+  it('rows that differ only in these options get different row keys', () => {
+    const rows = [
+      aggregateSet(base, runs),
+      aggregateSet({ ...base, elBay: 45 }, runs),
+      aggregateSet({ ...base, elBay: 60 }, runs),
+      aggregateSet({ ...base, ntor: false }, runs),
+      aggregateSet({ ...base, trainEvery: 600 }, runs),
+      aggregateSet({ ...base, events: [{ type: 'train', at: 60 }] }, runs),
+      aggregateSet({ ...base, events: [{ type: 'train', at: 90 }] }, runs),
+    ] as unknown as Record<string, unknown>[];
+    expect(new Set(rows.map(rowKey)).size).toBe(rows.length);
+    expect(compareRows(rows, rows).identical).toBe(rows.length);
+  });
+
+  it('a group varying elBay gives distinguishable rows', () => {
+    const cfg: StudyConfig = {
+      name: 'e',
+      type: 'sets',
+      groups: [{ profiles: ['2023PM'], stages: [4], plans: ['split'], seeds: 1, elBay: [30, 60], ntor: false }],
+    };
+    const rows = expandConfig(cfg, shortHash).map((j) => aggregateSet(j.units[0].options, [fakeRun(1, 10)]));
+    expect(rows.map((r) => [r.elBay, r.ntor])).toEqual([
+      [30, false],
+      [60, false],
+    ]);
+    expect(rowKey(rows[0] as unknown as Record<string, unknown>)).not.toBe(
+      rowKey(rows[1] as unknown as Record<string, unknown>),
+    );
+  });
+});
+
+describe('outputs and analysis', () => {
+  it('CSV flattens nested fields and quotes where needed', () => {
+    const csv = toCsv([{ a: 1, d: { EB: { mean: 2 } }, g: [1, 2], s: 'x,"y"' }]);
+    expect(csv).toBe('a,d.EB.mean,g,s\n1,2,"[1,2]","x,""y"""\n');
+  });
+  it('ranking cost counts unserved vehicles as waiting half the run', () => {
+    const r = {
+      profile: 'p',
+      plan: 'P',
+      dur: 1800,
+      delayAll: { mean: 29.3, ci: 0, n: 2 },
+      servedAll: { mean: 811, ci: 0, n: 2 },
+      left: { mean: 21, ci: 0, n: 2 },
+      lead: 0,
+      zoneStops: 44,
+      trackStops: 12,
+      boxStops: 1,
+      protBad: 0,
+    };
+    expect(cost(r)).toBe(51.3);
+    expect(violations(r)).toBe(57);
+  });
+  it('compareRows matches rows by identity, not position', () => {
+    const a = [{ stage: 1, profile: 'x', load: 1, plan: 'p', reps: 1, dur: 1, delayAll: { mean: 1 } }];
+    const b = [{ stage: 2, profile: 'x', load: 1, plan: 'p', reps: 1, dur: 1 }, { ...a[0] }];
+    const c = compareRows(a, b);
+    expect(c).toMatchObject({ matched: 1, identical: 1, onlyB: [rowKey(b[0])] });
+  });
+});
+
+describe('compareRows: added and missing fields', () => {
+  const ref = { stage: 1, profile: 'x', load: 1, plan: 'p', reps: 1, dur: 1, left: { mean: 3 }, halts: 0 };
+
+  it('a field in A (new) and not in B (reference) is an added field', () => {
+    const c = compareRows([{ ...ref, leadGrp: 'EB' }], [ref]);
+    expect(c).toMatchObject({ matched: 1, identical: 0, identicalExceptAddedFields: 1, differing: [] });
+    expect(isIdentical(c)).toBe(false);
+    expect(isIdentical(c, true)).toBe(true);
+  });
+
+  it('a field in B and missing from A is a difference, never an added field', () => {
+    const { left: _left, halts: _halts, ...lost } = ref;
+    const c = compareRows([lost], [ref]);
+    expect(c.identicalExceptAddedFields).toBe(0);
+    expect(c.differing).toHaveLength(1);
+    expect(c.differing[0].fields.map((f) => f.path)).toEqual(['left', 'halts']);
+    expect(isIdentical(c, true)).toBe(false);
+  });
+
+  it('a nested field lost from A is a difference too', () => {
+    const c = compareRows([{ ...ref, left: {} }], [ref]);
+    expect(c.differing[0].fields).toEqual([{ path: 'left.mean', a: undefined, b: 3 }]);
+  });
+
+  it('identical rows pass; a row only in A fails', () => {
+    expect(isIdentical(compareRows([ref], [ref]))).toBe(true);
+    expect(isIdentical(compareRows([ref, { ...ref, stage: 2 }], [ref]))).toBe(false);
+    expect(isIdentical(compareRows([ref], [ref, { ...ref, stage: 2 }]))).toBe(true);
+  });
+});
+
+describe('best plans from a timing-search ranking (--best)', () => {
+  const planOf = (jobs: Job[], profile: string): unknown =>
+    jobs.map((j) => (j.kind === 'set' ? j.options : null)).find((o) => o?.profile === profile)?.planName;
+  const cfg: StudyConfig = {
+    name: 'best-check',
+    type: 'sets',
+    defaults: { seeds: 1, dur: 60, warm: 0 },
+    groups: [{ profiles: ['2023AM', '2031AM', '2033AM'], stages: [4], plans: ['best:P'] }],
+  };
+
+  it('an hour the ranking searched uses its own plan; an hour it did not search keeps the archived alias', () => {
+    const best = bestPlansFromRanking({
+      '2023AM': { P: { name: 'P45/24/8/8/16' } },
+      '2031AM': { P: { name: 'P30/20/8/8/10' } },
+    });
+    expect(best.profileMap).toMatchObject({ '2023AM': '2023AM', '2031AM': '2031AM', '2033AM': '2023AM' });
+    const jobs = expandConfig(cfg, shortHash, { bestPlans: best });
+    expect([planOf(jobs, '2023AM'), planOf(jobs, '2031AM'), planOf(jobs, '2033AM')]).toEqual([
+      'P45/24/8/8/16',
+      'P30/20/8/8/10',
+      'P45/24/8/8/16',
+    ]);
+  });
+
+  it('the archived ranking gives exactly the archived best plans, so earlier --best runs are unchanged', () => {
+    const archived = JSON.parse(
+      readFileSync(resolve(ROOT, 'study/results/archive/2026-12-december-study/best.json'), 'utf8'),
+    ) as { byProfile: Record<string, Record<string, { name: string }>> };
+    const best = bestPlansFromRanking(archived.byProfile);
+    expect(best).toEqual({ searched: bestPlansData.searched, profileMap: bestPlansData.profileMap });
+  });
+});

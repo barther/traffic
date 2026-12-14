@@ -1,0 +1,787 @@
+{
+  "id": "sweetwater-model-geometry",
+  "version": "1.0.1",
+  "description": "Model geometry of the Sweetwater Road / Temple Street / Norfolk Southern / US 78 intersection, as used by the legacy simulation. Values are copied exactly from the legacy engine; nothing has been corrected. Every value is a model value: none has been surveyed. Every parameter, turn, switch point and fixed point records its own condition, basis, confidence and sources; those of the turns, switch points and fixed points were recorded during the migration from each position's role in the legacy code and the legacy assumptions list (version 1.0.1, metadata only).",
+  "sources": ["legacy-model", "google-maps-capture", "gdot-drawing-13-0007"],
+  "coordinateSystem": {
+    "unit": "m",
+    "paths": {
+      "SB": "Southbound Sweetwater Road, measured from the north edge of the model (0) to the south edge (L)",
+      "NB": "Northbound Sweetwater Road, measured from the south edge of the model (0) to the north edge (L)",
+      "EB0": "Eastbound US 78, measured from the west edge of the model (0) to the east edge (W)",
+      "WB0": "Westbound US 78, measured from the east edge of the model (0) to the west edge (W)",
+      "TL": "Temple Street turning left (stages 1 to 3: any Temple vehicle), measured along Temple Street to the stop line and then along the turn onto southbound Sweetwater",
+      "TR": "Temple Street turning right onto northbound Sweetwater",
+      "TE": "Leaving eastward along Temple Street from northbound Sweetwater, measured from the turn",
+      "TW": "Leaving westward along Temple Street from southbound Sweetwater, measured from the turn",
+      "EL/WL/ER/WR/NL/NR/SR/SL": "Turning paths at US 78, measured along the approach and then along the turn (see turns)"
+    }
+  },
+  "parameters": {
+    "tLine": {
+      "value": 61.5,
+      "unit": "m",
+      "path": "SB",
+      "condition": "proposed",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "google-maps-capture"],
+      "description": "Unified signal: southbound stop line north of Temple Street"
+    },
+    "rrLine": {
+      "value": 82.8,
+      "unit": "m",
+      "path": "SB",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "google-maps-capture"],
+      "description": "Southbound stop line before the railroad (stages 1 to 3)"
+    },
+    "trkN": {
+      "value": 85.1,
+      "unit": "m",
+      "path": "SB",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "medium",
+      "sources": ["legacy-model", "gdot-drawing-13-0007"],
+      "description": "North edge of the track clearance zone on the southbound path (rail plus 7.5 ft)"
+    },
+    "trkS": {
+      "value": 91.1,
+      "unit": "m",
+      "path": "SB",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "medium",
+      "sources": ["legacy-model", "gdot-drawing-13-0007"],
+      "description": "South edge of the track clearance zone on the southbound path (33.1 ft from the US 78 intersection edge in the model; see legacy/sweetwater-geometry.json)"
+    },
+    "cN": {
+      "value": 92.5,
+      "unit": "m",
+      "path": "SB",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "North end of the southbound stop-bar detection at US 78 (the only loops at the existing signal are past the tracks)"
+    },
+    "xLine": {
+      "value": 101,
+      "unit": "m",
+      "path": "SB",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "google-maps-capture"],
+      "description": "Southbound stop line at US 78"
+    },
+    "boxN": {
+      "value": 101.2,
+      "unit": "m",
+      "path": "SB",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "North edge of the US 78 intersection on the southbound path"
+    },
+    "boxS": {
+      "value": 118.6,
+      "unit": "m",
+      "path": "SB",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "gdot-drawing-13-0007"],
+      "description": "South edge of the US 78 intersection on the southbound path"
+    },
+    "blockAt": {
+      "value": 153.6,
+      "unit": "m",
+      "path": "SB",
+      "condition": "model",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Where a blocked exit stops southbound traffic south of US 78 (blocked-exit scenario)"
+    },
+    "bN": {
+      "value": 76.3,
+      "unit": "m",
+      "path": "SB",
+      "condition": "proposed",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Stage 3 and 4 advance detector 'b' north of the railroad: north end"
+    },
+    "bS": {
+      "value": 83.3,
+      "unit": "m",
+      "path": "SB",
+      "condition": "proposed",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Advance detector 'b': south end"
+    },
+    "aN": {
+      "value": 47,
+      "unit": "m",
+      "path": "SB",
+      "condition": "proposed",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Stage 4 detector 'a' north of the Temple stop line: north end"
+    },
+    "aS": {
+      "value": 62,
+      "unit": "m",
+      "path": "SB",
+      "condition": "proposed",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Detector 'a': south end"
+    },
+    "nbLoop": {
+      "value": 66,
+      "unit": "m",
+      "path": "NB",
+      "condition": "existing",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "North-bound stop-bar detection at US 78: south end (also the northbound-left detector)"
+    },
+    "nbLine": {
+      "value": 79.9,
+      "unit": "m",
+      "path": "NB",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "google-maps-capture"],
+      "description": "Northbound stop line at US 78"
+    },
+    "nbBoxEnd": {
+      "value": 98.8,
+      "unit": "m",
+      "path": "NB",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "North edge of the US 78 intersection on the northbound path"
+    },
+    "nbRR": {
+      "value": 106.6,
+      "unit": "m",
+      "path": "NB",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "Northbound stop point before the railroad"
+    },
+    "nbTrkA": {
+      "value": 108.9,
+      "unit": "m",
+      "path": "NB",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "medium",
+      "sources": ["legacy-model", "gdot-drawing-13-0007"],
+      "description": "South edge of the track clearance zone on the northbound path"
+    },
+    "nbTrkB": {
+      "value": 114.9,
+      "unit": "m",
+      "path": "NB",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "medium",
+      "sources": ["legacy-model", "gdot-drawing-13-0007"],
+      "description": "North edge of the track clearance zone on the northbound path"
+    },
+    "nbTLine": {
+      "value": 134,
+      "unit": "m",
+      "path": "NB",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "Northbound position abreast of the Temple Street stop line (kept for completeness; not read by the legacy engine)"
+    },
+    "nbClear": {
+      "value": 137,
+      "unit": "m",
+      "path": "NB",
+      "condition": "proposed",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "Unified signal: north end of the clear zone on the northbound path"
+    },
+    "tStop": {
+      "value": 97.5,
+      "unit": "m",
+      "path": "TL/TR",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "google-maps-capture"],
+      "description": "Temple Street stop line"
+    },
+    "tlMerge": {
+      "value": 75,
+      "unit": "m",
+      "path": "SB",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "Where a Temple left turn joins the southbound path"
+    },
+    "trMerge": {
+      "value": 138.2,
+      "unit": "m",
+      "path": "NB",
+      "condition": "proposed",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "Where a Temple right turn joins the northbound path under the unified signal (stages 1 to 3 use fixedPoints.trMergeExisting)"
+    },
+    "xEB": {
+      "value": 54,
+      "unit": "m",
+      "path": "EB0",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "google-maps-capture"],
+      "description": "Eastbound US 78 stop line"
+    },
+    "xWB": {
+      "value": 94,
+      "unit": "m",
+      "path": "WB0",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "google-maps-capture"],
+      "description": "Westbound US 78 stop line"
+    },
+    "boxW": {
+      "value": 14.5,
+      "unit": "m",
+      "path": "EB0/WB0",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "gdot-drawing-13-0007"],
+      "description": "Length of the intersection along US 78 from each stop line"
+    },
+    "W": {
+      "value": 162.5,
+      "unit": "m",
+      "path": "EB0/WB0",
+      "condition": "model",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Length of the US 78 paths in the model"
+    },
+    "L": {
+      "value": 200,
+      "unit": "m",
+      "path": "SB/NB",
+      "condition": "model",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Length of the Sweetwater paths in the model"
+    }
+  },
+  "arcs": {
+    "description": "Derived path lengths. end = start + angle * radius, evaluated exactly as the legacy engine did (angle 'pi' is Math.PI*radius, 'halfPi' is Math.PI/2*radius). Confidence is low because the start (the Temple stop line, tStop) is estimated and the radius is a model value.",
+    "tlEnd": {
+      "start": 97.5,
+      "angle": "halfPi",
+      "radius": 6.6,
+      "unit": "m",
+      "path": "TL",
+      "condition": "existing",
+      "basis": "derived",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "End of the Temple left-turn curve on the TL path (starts at the Temple stop line)"
+    },
+    "trEnd": {
+      "start": 97.5,
+      "angle": "halfPi",
+      "radius": 3.4,
+      "unit": "m",
+      "path": "TR",
+      "condition": "existing",
+      "basis": "derived",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "End of the Temple right-turn curve on the TR path"
+    }
+  },
+  "turns": {
+    "description": "Turning movements at US 78. stop: stop line on the turning path; end: end of the turn (start + arc); head: signal head that controls it; to: receiving path; at: position on the receiving path where the vehicle joins; lane: exit leg (S south Sweetwater, N north Sweetwater, W west US 78, E east US 78); rr: turns toward the railroad (held during preemption and zone hold); perm: permissive left on the through green; rtor: right turn on red allowed; yieldSB: yields to southbound traffic. Provenance of each turn: stop is the approach's stop line (the same value as the stop-line parameter, traced from the map capture); the arc and the joining position (at) are model placements whose origin the legacy code does not document; rr, perm, rtor and yieldSB are model rules, not positions.",
+    "EL": {
+      "stop": 54,
+      "arc": { "start": 55.6, "angle": "pi", "radius": 3 },
+      "head": "ML",
+      "to": "NB",
+      "at": 98.25,
+      "lane": "N",
+      "rr": 1,
+      "perm": 1,
+      "unit": "m",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "google-maps-capture"],
+      "description": "Eastbound US 78 left onto northbound Sweetwater"
+    },
+    "WL": {
+      "stop": 94,
+      "arc": { "start": 97.1, "angle": "pi", "radius": 3.5 },
+      "head": "ML",
+      "to": "SB",
+      "at": 116.65,
+      "lane": "S",
+      "perm": 1,
+      "unit": "m",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "google-maps-capture"],
+      "description": "Westbound US 78 left onto southbound Sweetwater"
+    },
+    "ER": {
+      "stop": 54,
+      "arc": { "start": 55.2, "angle": "pi", "radius": 1.6 },
+      "head": "M",
+      "to": "SB",
+      "at": 118,
+      "lane": "S",
+      "rtor": 1,
+      "unit": "m",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "google-maps-capture"],
+      "description": "Eastbound US 78 right onto southbound Sweetwater"
+    },
+    "WR": {
+      "stop": 94,
+      "arc": { "start": 97.7, "angle": "pi", "radius": 1.6 },
+      "head": "M",
+      "to": "NB",
+      "at": 100.45,
+      "lane": "N",
+      "rr": 1,
+      "rtor": 1,
+      "unit": "m",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "google-maps-capture"],
+      "description": "Westbound US 78 right onto northbound Sweetwater"
+    },
+    "NL": {
+      "stop": 79.9,
+      "arc": { "start": 86.6, "angle": "pi", "radius": 4.5 },
+      "head": "XN",
+      "to": "WB0",
+      "at": 109.8,
+      "lane": "W",
+      "yieldSB": 1,
+      "unit": "m",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "google-maps-capture"],
+      "description": "Northbound Sweetwater left onto westbound US 78"
+    },
+    "NR": {
+      "stop": 79.9,
+      "arc": { "start": 80.2, "angle": "halfPi", "radius": 6.6 },
+      "head": "XN",
+      "to": "EB0",
+      "at": 71.75,
+      "lane": "E",
+      "unit": "m",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "google-maps-capture"],
+      "description": "Northbound Sweetwater right onto eastbound US 78"
+    },
+    "SR": {
+      "stop": 101,
+      "arc": { "start": 101.3, "angle": "halfPi", "radius": 3.1 },
+      "head": "XS",
+      "to": "WB0",
+      "at": 107.2,
+      "lane": "W",
+      "unit": "m",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "google-maps-capture"],
+      "description": "Southbound Sweetwater right onto westbound US 78"
+    },
+    "SL": {
+      "stop": 101,
+      "arc": { "start": 101.3, "angle": "halfPi", "radius": 11.9 },
+      "head": "XS",
+      "to": "EB0",
+      "at": 70.3,
+      "lane": "E",
+      "unit": "m",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "google-maps-capture"],
+      "description": "Southbound Sweetwater left onto eastbound US 78"
+    }
+  },
+  "switches": {
+    "description": "Where a vehicle leaves a through path for a turn or for Temple Street: from (path) and at (position on that path). The study's turn-bay options (wlBay, elBay) move WL.at and EL.at; see study/runner/run.ts.",
+    "EL": {
+      "from": "EB0",
+      "at": 24,
+      "unit": "m",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "google-maps-capture"],
+      "description": "Start of the eastbound left-turn bay (bay length 30 m to the stop line at 54). Traced from the map capture (legacy geometry table: US 78 turn-bay lengths about 100 ft, confidence low; not on drawing 13-0007)"
+    },
+    "WL": {
+      "from": "WB0",
+      "at": 62.5,
+      "unit": "m",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "google-maps-capture"],
+      "description": "Start of the westbound left-turn bay (31.5 m to the stop line at 94). Traced from an aerial image and not on drawing 13-0007; storage length unverified, see docs/engineering/known-issues.md (KI-07)"
+    },
+    "WR": {
+      "from": "WB0",
+      "at": 58.5,
+      "unit": "m",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "Where a westbound right turn leaves the through path (a model placement; the legacy code does not document its origin)"
+    },
+    "NR": {
+      "from": "NB",
+      "at": 80.21,
+      "unit": "m",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "Where a northbound right turn leaves the through path (0.31 m past the northbound stop line)"
+    },
+    "SR": {
+      "from": "SB",
+      "at": 101.31,
+      "unit": "m",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "Where a southbound right turn leaves the through path (0.31 m past the southbound stop line)"
+    },
+    "SL": {
+      "from": "SB",
+      "at": 101.31,
+      "unit": "m",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "Where a southbound left turn leaves the through path (0.31 m past the southbound stop line)"
+    },
+    "TE": {
+      "from": "NB",
+      "at": 125.4,
+      "unit": "m",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "Where a northbound right into Temple Street leaves northbound Sweetwater (a model placement; the legacy code does not document its origin)"
+    },
+    "TW": {
+      "from": "SB",
+      "at": 65.4,
+      "unit": "m",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "Where a southbound left into Temple Street leaves southbound Sweetwater (a model placement; the legacy code does not document its origin)"
+    }
+  },
+  "fixedPoints": {
+    "description": "Positions the legacy engine wrote as literals inside its rules rather than in its constants. They are kept here so they have names, but they are NOT moved by the study's geometry overrides (track shift, turn bays), exactly as in the legacy engine. See docs/engineering/known-issues.md. Provenance, recorded during the migration from each point's role in the legacy code: a position with a physical counterpart (a merge, turn, wait or conflict point, a stop position) is 'estimated' (condition existing, confidence low); a threshold of a model rule, the extent of a model path or a test scenario position is 'assumed' (condition model, confidence n/a); the left-turn detectors follow parameters.nbLoop (existing, assumed, n/a).",
+    "trMergeExisting": {
+      "value": 135,
+      "unit": "m",
+      "path": "NB",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "Where a Temple right turn joins northbound Sweetwater under stop control (stages 1 to 3)"
+    },
+    "templeExit": {
+      "value": 100,
+      "unit": "m",
+      "path": "TE/TW",
+      "condition": "model",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Length of the Temple Street exit paths"
+    },
+    "twTurnPoint": {
+      "value": 65.4,
+      "unit": "m",
+      "path": "SB",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "Southbound left into Temple: where the turn begins (same value as switches.TW.at)"
+    },
+    "twWaitPoint": {
+      "value": 65.3,
+      "unit": "m",
+      "path": "SB",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "Southbound left into Temple: where the driver waits for a northbound gap"
+    },
+    "twReach": {
+      "value": 65.5,
+      "unit": "m",
+      "path": "SB",
+      "condition": "model",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Stages 1 to 3: a southbound vehicle at or before this point may stop to keep Temple Street clear"
+    },
+    "keepClearTemple": {
+      "value": 73.8,
+      "unit": "m",
+      "path": "SB",
+      "condition": "model",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Stages 1 to 3: a southbound queue whose end would reach past this point leaves Temple Street clear"
+    },
+    "templeConflictSB": {
+      "value": 66.3,
+      "unit": "m",
+      "path": "SB",
+      "condition": "model",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Stop-controlled Temple left: southbound vehicles past this point block the turn"
+    },
+    "templeQueueSB": {
+      "value": 65.6,
+      "unit": "m",
+      "path": "SB",
+      "condition": "model",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Stop-controlled Temple left, courtesy check: moving southbound vehicles past this point block the turn"
+    },
+    "nbTempleReach": {
+      "value": 133,
+      "unit": "m",
+      "path": "NB",
+      "condition": "model",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Northbound vehicles whose rear is short of this point matter to a southbound left into Temple"
+    },
+    "nbTempleConflict": {
+      "value": 126,
+      "unit": "m",
+      "path": "NB",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "Conflict point of a southbound left into Temple with northbound traffic"
+    },
+    "wbOpposingReach": {
+      "value": 106.5,
+      "unit": "m",
+      "path": "WB0",
+      "condition": "model",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Westbound through vehicles short of this point are checked by a permissive eastbound left"
+    },
+    "wbConflictForEL": {
+      "value": 95.6,
+      "unit": "m",
+      "path": "WB0",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "Conflict point of an eastbound left with westbound through traffic"
+    },
+    "ebOpposingReach": {
+      "value": 67.6,
+      "unit": "m",
+      "path": "EB0",
+      "condition": "model",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Eastbound through vehicles short of this point are checked by a permissive westbound left"
+    },
+    "ebConflictForWL": {
+      "value": 56.75,
+      "unit": "m",
+      "path": "EB0",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model"],
+      "description": "Conflict point of a westbound left with eastbound through traffic"
+    },
+    "wrStop": {
+      "value": 94,
+      "unit": "m",
+      "path": "WR",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "google-maps-capture"],
+      "description": "Westbound right stop position as written in the opposing-traffic check (same value as turns.WR.stop)"
+    },
+    "erStop": {
+      "value": 54,
+      "unit": "m",
+      "path": "ER",
+      "condition": "existing",
+      "basis": "estimated",
+      "confidence": "low",
+      "sources": ["legacy-model", "google-maps-capture"],
+      "description": "Eastbound right stop position as written in the opposing-traffic check (same value as turns.ER.stop)"
+    },
+    "ebRightOnRedReach": {
+      "value": 76,
+      "unit": "m",
+      "path": "EB0",
+      "condition": "model",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Northbound right on red: eastbound vehicles short of this point are checked"
+    },
+    "wlPastStop": {
+      "value": 94.3,
+      "unit": "m",
+      "path": "WL",
+      "condition": "model",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Eastbound right on red: a westbound left past this point blocks it"
+    },
+    "wlApproach": {
+      "value": 78,
+      "unit": "m",
+      "path": "WL",
+      "condition": "model",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Eastbound right on red: a westbound left past this point blocks it while the arrow is not red"
+    },
+    "elPastStop": {
+      "value": 54.3,
+      "unit": "m",
+      "path": "EL",
+      "condition": "model",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Westbound right on red: an eastbound left past this point blocks it"
+    },
+    "elApproach": {
+      "value": 38,
+      "unit": "m",
+      "path": "EL",
+      "condition": "model",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Westbound right on red: an eastbound left past this point blocks it while the arrow is not red"
+    },
+    "elLoop": {
+      "value": [40, 54.5],
+      "unit": "m",
+      "path": "EL",
+      "condition": "existing",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Eastbound left-turn detector"
+    },
+    "wlLoop": {
+      "value": [80, 94.5],
+      "unit": "m",
+      "path": "WL",
+      "condition": "existing",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Westbound left-turn detector"
+    },
+    "zoneStallPoint": {
+      "value": 78,
+      "unit": "m",
+      "path": "SB",
+      "condition": "model",
+      "basis": "assumed",
+      "confidence": "n/a",
+      "sources": ["legacy-model"],
+      "description": "Scorecard test 'zone-stall': where the stalled vehicle stops"
+    }
+  }
+}

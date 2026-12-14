@@ -1,0 +1,361 @@
+// One headless run and one replicated set (legacy sweetwater-study.js runOne and runSet), on the migrated engine.
+// No rendering and no wall-clock dependence: the engine advances in fixed 0.05 s steps from seeded random streams.
+// Output fields, rounding and order are the legacy script's, so results compare exactly with the archived study.
+import { createSim as defaultCreateSim, type Simulation } from '../../src/simulation/engine.ts';
+import { buildSwitches, buildTurns, FIXED } from '../../src/simulation/parameters.ts';
+import type { Vehicle } from '../../src/simulation/types.ts';
+import { stat } from '../analysis/stats.ts';
+import { canonical } from './config.ts';
+import { PLANS, SEEDS } from './plans.ts';
+import type { Plan, RunOptions, RunResult, SetResult, StudyEvent } from './types.ts';
+
+/** Approaches reported by the study. */
+export const APPS = ['EB', 'WB', 'NB', 'SB', 'Temple'] as const;
+
+/** Anything with a legacy-compatible createSim (the migrated engine, or the frozen legacy engine in tests). */
+export interface EngineFactory {
+  createSim(): Pick<Simulation, 'S' | 'K' | 'SWITCH' | 'step' | 'setStage' | 'addTrain' | 'headMax' | 'waitMax'>;
+}
+
+export const migratedEngine: EngineFactory = { createSim: defaultCreateSim };
+
+// Turn-bay geometry, from data/geometry/model-geometry.json through the engine's parameter builders: a bay runs from
+// where its vehicles leave the through path (switches.WL.at / EL.at) to the turn's stop line (turns.WL.stop /
+// EL.stop). The wlBay / elBay options move the start of the bay; without them the engine keeps the data's positions.
+const TURNS = buildTurns();
+const SWITCHES = buildSwitches();
+/** Stop lines the turn-bay options are measured back from, m (the legacy script's literals 94 and 54). */
+const WB_LEFT_STOP = TURNS.WL!.stop;
+const EB_LEFT_STOP = TURNS.EL!.stop;
+/** Model bay lengths, m (31.5 and 30 in the data). */
+export const DEFAULT_WL_BAY = WB_LEFT_STOP - SWITCHES.WL!.at;
+export const DEFAULT_EL_BAY = EB_LEFT_STOP - SWITCHES.EL!.at;
+/** Where the 'stall' event stops its vehicle: the scorecard zone-stall test's position (fixedPoints.zoneStallPoint). */
+export const STALL_X = FIXED.zoneStallPoint;
+/**
+ * A stalled vehicle counts as stopped in the zone from this position, 0.3 m short of the stall point, so it follows a
+ * reviewed change of the stall point. With the data's 78 m it is the legacy script's literal 77.7 (78 - 0.3 === 77.7 in
+ * double precision; tests/unit/study.test.ts checks it).
+ */
+export const STALL_STOPPED_X = STALL_X - 0.3;
+
+const PEND_APP: Record<string, string> = { EB0: 'EB', ER: 'EB', WB0: 'WB', NB: 'NB', NL: 'NB', SB: 'SB', TP: 'Temple' };
+
+/**
+ * Applies a plan and the run options to a fresh engine and runs it: warm-up, then the measured duration. Note: events
+ * are marked done on the option objects themselves, exactly as the legacy script did (so runSet with events applies
+ * them to the first seed only; see docs/engineering/known-issues.md).
+ */
+export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunResult {
+  const sim = mod.createSim();
+  const S = sim.S;
+  const K = sim.K;
+  const dt = K.dt;
+  const plan = (typeof o.plan === 'string' ? PLANS[o.plan] : o.plan || PLANS.placeholder) as Plan;
+  S.seed = o.seed as number;
+  S.load = o.load || 1;
+  S.profile = o.profile;
+  S.recallMin = 5;
+  sim.setStage(o.stage);
+  if (plan.max) {
+    K.mainMax = plan.max[0];
+    K.entryMax = plan.max[1];
+    K.swMax = Math.max(K.swMax, plan.max[1]);
+    if (plan.split) K.nbMax = plan.max[2];
+    else K.nlMax = plan.max[2];
+    K.templeMax = plan.max[3];
+    K.leftMax = plan.max[4];
+  }
+  K.split = !!plan.split;
+  K.noSBL = !!plan.noSBL;
+  K.noTW = !!plan.noTW;
+  K.noSL = !!plan.noSL;
+  K.twHold = !!plan.twHold;
+  K.nlProt = !!(plan.noSBL || plan.nlProt);
+  // Sensitivity options. wlBay / elBay: length in metres of the westbound / eastbound left-turn bay on US 78 (the
+  // model has 31.5 and 30). trackShift: metres to move the track toward US 78 (2.1 puts the south rail 33 ft from the
+  // US 78 edge; the model has 40.6 ft). Positions the legacy engine wrote as literals do not move (known issue).
+  // Without a bay option the engine keeps the bay start from the data (the legacy script wrote 94 - 31.5 and 54 - 30,
+  // the same positions); 0, like a missing option, means the model's bay, as in the legacy script.
+  if (sim.SWITCH) {
+    if (o.wlBay) sim.SWITCH.WL!.at = WB_LEFT_STOP - o.wlBay;
+    if (o.elBay) sim.SWITCH.EL!.at = EB_LEFT_STOP - o.elBay;
+  }
+  if (o.trackShift) {
+    const d = o.trackShift;
+    K.trkN += d;
+    K.trkS += d;
+    K.rrLine += d;
+    K.nbTrkA -= d;
+    K.nbTrkB -= d;
+    K.nbRR -= d;
+  }
+  if (plan.ntor === false || o.ntor === false) K.ntor = false;
+  if (plan.mainMin) K.mainMin = plan.mainMin;
+  S.flags.traffic = o.profile === 'heavy' ? 2 : 3;
+  const warm = o.warm == null ? 300 : o.warm;
+  const dur = o.dur || 3600;
+  const total = warm + dur;
+  const ev: StudyEvent[] = o.events || [];
+  let base: Record<string, number> | null = null;
+  const qMax: Record<string, number> = {};
+  const qSum: Record<string, number> = {};
+  let qN = 0;
+  const growth: number[] = [];
+  const recov: number[] = [];
+  let preWas = false;
+  let preEnd: number | null = null;
+  let qAtPre = 0;
+  let stalls = 0;
+  let holdSec = 0;
+  const stalled: { v: Vehicle; for: number; at: number | null; end?: boolean }[] = [];
+  const unserved = (): Record<string, number> => {
+    const q: Record<string, number> = {};
+    for (const v of S.veh)
+      if (!v.out) {
+        q[v.app] = (q[v.app] || 0) + 1;
+      }
+    for (const e of S.pend) {
+      const a = PEND_APP[e.path];
+      q[a] = (q[a] || 0) + 1;
+    }
+    return q;
+  };
+  const tot = (q: Record<string, number>): number => Object.values(q).reduce((a, b) => a + b, 0);
+  const steps = Math.round(total / dt);
+  for (let i = 0; i < steps; i++) {
+    const t = S.t;
+    for (const e of ev)
+      if (!e.done && t >= warm + e.at) {
+        e.done = true;
+        if (e.type === 'train') sim.addTrain(e.dir);
+        else if (e.type === 'block') S.flags.blocked = e.on;
+        else if (e.type === 'fault') S.flags.fault = e.on;
+        else if (e.type === 'stall') {
+          const c = S.veh
+            .filter((v) => v.path === 'SB' && v.origin === 'SB' && v.x < 50 && !v.turn)
+            .sort((a, b) => b.x - a.x)[0];
+          if (c) {
+            c.stall = { x: STALL_X, until: 1e9 };
+            stalled.push({ v: c, for: e.for || 60, at: null });
+          } else e.done = false; // no southbound through vehicle upstream yet: try again next step
+        }
+      }
+    if (
+      o.trainEvery &&
+      t >= warm &&
+      Math.floor((t - warm) / o.trainEvery) !== Math.floor((t - dt - warm) / o.trainEvery)
+    )
+      sim.addTrain();
+    sim.step();
+    if (S.halt) break;
+    if (S.zoneHold) holdSec += dt;
+    for (const q of stalled) {
+      // the stall time starts when the vehicle has actually stopped in the zone
+      if (q.at === null && q.v.x >= STALL_STOPPED_X && q.v.v < 0.1) {
+        q.at = S.t;
+        stalls++;
+      }
+      if (q.at !== null && !q.end && S.t >= q.at + q.for) {
+        q.v.stall!.until = S.t;
+        q.end = true;
+      }
+    }
+    if (base === null && S.t >= warm) {
+      base = Object.assign({}, S.counters) as unknown as Record<string, number>;
+      S.perf.delay = {};
+      S.perf.trip = {};
+      S.perf.wait = {};
+      S.perf.head = {};
+    }
+    if (base && i % 100 === 0) {
+      const q = unserved();
+      qN++;
+      for (const a of APPS) {
+        const n = q[a] || 0;
+        qSum[a] = (qSum[a] || 0) + n;
+        if (!(qMax[a] >= n)) qMax[a] = n;
+      }
+      const m = (S.t - warm) / 900;
+      if (m >= growth.length + 1) growth.push(tot(q));
+      // recovery after a train: time from the gates rising until the unserved count is back to what it was when the
+      // train was called
+      if (S.pre && !preWas) {
+        qAtPre = tot(q);
+      }
+      if (!S.pre && preWas) {
+        preEnd = S.t;
+      }
+      if (preEnd != null && tot(q) <= qAtPre + 2) {
+        recov.push(S.t - preEnd);
+        preEnd = null;
+      }
+      preWas = !!S.pre;
+    }
+  }
+  if (preEnd != null) recov.push(-1); // never recovered within the run
+  const C = S.counters as unknown as Record<string, number>;
+  const b: Record<string, number> = base || {};
+  const P = S.perf;
+  const r = {
+    stage: o.stage,
+    profile: o.profile,
+    load: o.load || 1,
+    plan: o.planName || (typeof o.plan === 'string' ? o.plan : 'custom'),
+    seed: o.seed,
+    halt: !!S.halt,
+    conflict: !!S.conflict,
+  } as RunResult;
+  r.delay = {};
+  r.served = {};
+  let ds = 0;
+  let dn = 0;
+  for (const a of APPS) {
+    const d = P.delay[a];
+    r.delay[a] = d && d.n ? +(d.s / d.n).toFixed(1) : null;
+    r.served[a] = d ? d.n : 0;
+    if (d && a !== 'Temple') {
+      ds += d.s;
+      dn += d.n;
+    }
+  }
+  r.delayInt = dn ? +(ds / dn).toFixed(1) : null; // all vehicles through the US 78 signal
+  let as = 0;
+  let an = 0;
+  for (const a of APPS) {
+    const d = P.delay[a];
+    if (d) {
+      as += d.s;
+      an += d.n;
+    }
+  }
+  r.delayAll = an ? +(as / an).toFixed(1) : null;
+  r.servedAll = an;
+  r.trip = {};
+  {
+    let ts = 0;
+    let tn = 0;
+    for (const a of APPS) {
+      const d = (P.trip || {})[a];
+      r.trip[a] = d && d.n ? +(d.s / d.n).toFixed(1) : null;
+      if (d) {
+        ts += d.s;
+        tn += d.n;
+      }
+    }
+    r.tripAll = tn ? +(ts / tn).toFixed(1) : null;
+    r.tripN = tn;
+  }
+  const q = unserved();
+  r.left = tot(q);
+  r.leftBy = q;
+  r.qMax = qMax;
+  r.qMean = {};
+  for (const a of APPS) r.qMean[a] = +((qSum[a] || 0) / Math.max(1, qN)).toFixed(1);
+  r.growth = growth;
+  r.lead = +sim.headMax().s.toFixed(0);
+  r.leadGrp = sim.headMax().g;
+  r.longest = +sim.waitMax().toFixed(0);
+  const w: number[] = [];
+  for (const g in P.wait) for (const x of P.wait[g]) w.push(x);
+  for (const v of S.veh) if (!v.out) w.push(v.w);
+  for (const e of S.pend) w.push(S.t - e.t);
+  w.sort((x, y) => x - y);
+  r.p95 = w.length ? +w[Math.min(w.length - 1, Math.ceil(w.length * 0.95) - 1)].toFixed(0) : 0;
+  r.zoneStops = C.stood - (b.stood || 0);
+  r.zoneSec = +(C.zoneSec - (b.zoneSec || 0)).toFixed(1);
+  r.boxStops = C.boxStood - (b.boxStood || 0);
+  r.trackStops = C.blockages - (b.blockages || 0);
+  r.protBad = +(C.protBad - (b.protBad || 0)).toFixed(1);
+  r.unverified = C.unverified - (b.unverified || 0);
+  r.falseClear = C.falseClear - (b.falseClear || 0);
+  r.hard = C.hard - (b.hard || 0);
+  r.empty = C.empty - (b.empty || 0);
+  r.recovery = recov;
+  r.cycles = P.ph.SW.n;
+  r.stalls = stalls;
+  r.holdSec = +holdSec.toFixed(1);
+  return r;
+}
+
+/** One configuration over several seeds: the same seed gives every alternative the same arrivals. */
+export function runSet(o: RunOptions, mod: EngineFactory = migratedEngine): SetResult {
+  const n = o.seeds || 5;
+  const rs: RunResult[] = [];
+  for (let i = 0; i < n; i++) rs.push(runOne(Object.assign({}, o, { seed: SEEDS[i] }), mod));
+  return aggregateSet(o, rs);
+}
+
+/**
+ * Signature of a set's scripted events for its row: canonical JSON of the events as configured (without the `done`
+ * marks runs leave on them), so two sets that differ only in their events never share a row identity.
+ */
+export function eventsSignature(events: readonly StudyEvent[]): string {
+  return canonical(events.map(({ done: _done, ...e }) => e));
+}
+
+/**
+ * Identifying options a set row carries only when they are set (they are not in the legacy row, so rows without
+ * them stay field for field the legacy rows): elBay, ntor (false), trainEvery and an events signature.
+ */
+function setIdentity(o: RunOptions): Partial<Pick<SetResult, 'elBay' | 'ntor' | 'trainEvery' | 'events'>> {
+  const id: Partial<Pick<SetResult, 'elBay' | 'ntor' | 'trainEvery' | 'events'>> = {};
+  if (o.elBay) id.elBay = o.elBay;
+  if (o.ntor === false) id.ntor = false;
+  if (o.trainEvery) id.trainEvery = o.trainEvery;
+  if (o.events && o.events.length) id.events = eventsSignature(o.events);
+  return id;
+}
+
+/** Aggregates the runs of a set (separated from runSet so a parallel runner can aggregate runs from several threads). */
+export function aggregateSet(o: RunOptions, rs: RunResult[]): SetResult {
+  const n = rs.length;
+  const out = {
+    tag: o.tag || null,
+    wlBay: o.wlBay || null,
+    trackShift: o.trackShift || null,
+    ...setIdentity(o),
+    stage: o.stage,
+    profile: o.profile,
+    load: o.load || 1,
+    plan: o.planName || o.plan || 'placeholder',
+    reps: n,
+    dur: o.dur || 3600,
+    variant: o.stage === 4 && o.planName && 'CSP'.includes(o.planName[0]) ? o.planName[0] : null,
+    delay: {},
+    served: {},
+    qMax: {},
+  } as SetResult;
+  for (const a of APPS) {
+    out.delay[a] = stat(rs.map((r) => r.delay[a]));
+    out.served[a] = stat(rs.map((r) => r.served[a])).mean;
+    out.qMax[a] = Math.max(...rs.map((r) => r.qMax[a] || 0));
+  }
+  out.trip = {};
+  for (const a of APPS) out.trip[a] = stat(rs.map((r) => r.trip[a]));
+  out.tripAll = stat(rs.map((r) => r.tripAll));
+  out.delayInt = stat(rs.map((r) => r.delayInt));
+  out.delayAll = stat(rs.map((r) => r.delayAll));
+  out.servedAll = stat(rs.map((r) => r.servedAll));
+  out.left = stat(rs.map((r) => r.left));
+  out.p95 = stat(rs.map((r) => r.p95));
+  out.lead = Math.max(...rs.map((r) => r.lead));
+  out.longest = Math.max(...rs.map((r) => r.longest));
+  out.leadGrp = rs.slice().sort((x, y) => y.lead - x.lead)[0].leadGrp;
+  const sums = [
+    'zoneStops',
+    'zoneSec',
+    'boxStops',
+    'trackStops',
+    'protBad',
+    'unverified',
+    'falseClear',
+    'hard',
+  ] as const;
+  for (const k of sums) out[k] = +rs.reduce((a, r) => a + r[k], 0).toFixed(1);
+  out.halts = rs.filter((r) => r.halt).length;
+  out.conflicts = rs.filter((r) => r.conflict).length;
+  out.growth = rs[0].growth.map((_, j) => +(rs.reduce((a, r) => a + (r.growth[j] || 0), 0) / n).toFixed(0));
+  out.recovery = rs.map((r) => r.recovery);
+  return out;
+}

@@ -1,0 +1,26 @@
+{
+  "name": "baseline",
+  "description": "The December 2026 study's main comparison (archive final.jsonl): the existing signal and the detection pilot on Webster maximum greens, and the unified signal with each hour's best plan from the timing search (C as proposed, S split, P southbound lefts prohibited). 2031 and 2033 use the 2023 plans, 2051 the 2053 plans. Five one-hour runs after a five-minute warm-up.",
+  "type": "sets",
+  "defaults": { "seeds": 5, "dur": 3600, "warm": 300 },
+  "groups": [
+    {
+      "profiles": ["2023AM", "2023PM", "2053AM", "2053PM"],
+      "alternatives": [
+        { "stage": 1, "plan": "existing" },
+        { "stage": 3, "plan": "existing" },
+        { "stage": 4, "plan": "best:C" },
+        { "stage": 4, "plan": "best:S" },
+        { "stage": 4, "plan": "best:P" }
+      ]
+    },
+    {
+      "profiles": ["2031AM", "2031PM", "2033AM", "2033PM", "2051AM", "2051PM"],
+      "alternatives": [
+        { "stage": 3, "plan": "existing" },
+        { "stage": 4, "plan": "best:S" },
+        { "stage": 4, "plan": "best:P" }
+      ]
+    }
+  ]
+}

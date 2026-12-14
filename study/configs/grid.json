@@ -1,0 +1,7 @@
+{
+  "name": "grid",
+  "description": "The timing search (legacy study grid command): 84 maximum-green plans per hour (36 lefts prohibited, 36 split, 12 as proposed; data/timing/study-plans.json) for the 2023 and 2053 hours, two 30-minute runs after a five-minute warm-up. The batch ranks the results (study/optimizer/rank.ts) into ranking.json. A grid search over listed values, not a global optimum.",
+  "type": "sets",
+  "defaults": { "seeds": 2, "dur": 1800, "warm": 300 },
+  "groups": [{ "profiles": ["2023AM", "2023PM", "2053AM", "2053PM"], "stages": [4], "plans": ["grid"] }]
+}

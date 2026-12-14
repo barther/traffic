@@ -1,0 +1,26 @@
+{
+  "name": "geometry",
+  "description": "Geometry sensitivity (archive x.jsonl, tags bay and shift): the westbound US 78 left-turn bay lengthened to 45.7, 61 and 91.4 m (150, 200, 300 ft; the model has 31.5 m), and the track moved 2.1 m toward US 78. Positions the legacy engine wrote as literals do not move with these options (known issue). Five one-hour runs after a five-minute warm-up.",
+  "type": "sets",
+  "defaults": { "seeds": 5, "dur": 3600, "warm": 300 },
+  "groups": [
+    {
+      "tag": "bay",
+      "profiles": ["2023PM", "2033PM", "2053PM"],
+      "wlBay": [45.7, 61, 91.4],
+      "alternatives": [
+        { "stage": 3, "plan": "existing" },
+        { "stage": 4, "plan": "best:P" }
+      ]
+    },
+    {
+      "tag": "shift",
+      "profiles": ["2023AM", "2023PM"],
+      "trackShift": [2.1],
+      "alternatives": [
+        { "stage": 3, "plan": "existing" },
+        { "stage": 4, "plan": "best:P" }
+      ]
+    }
+  ]
+}

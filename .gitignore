@@ -1,0 +1,20 @@
+node_modules/
+dist/
+coverage/
+test-results/
+playwright-report/
+blob-report/
+.wrangler/
+# Output of `npx wrangler types` (at the root by default). Not used: worker/types.ts declares Env and
+# @cloudflare/workers-types supplies the runtime types (worker/tsconfig.json).
+worker-configuration.d.ts
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+*.log
+.DS_Store
+# Study output is written under study/results/runs/ and is not committed by default;
+# curated results are promoted to study/results/published/ deliberately.
+study/results/runs/
+study/results/checkpoints/

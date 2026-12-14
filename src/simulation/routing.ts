@@ -1,0 +1,175 @@
+// Paths, movements and how vehicles pass from one path to another (legacy GRP, APP, LEG, PHASE_OF, SERVED,
+// leaderOf, nearest, lineOf, turnStep, trMergeU).
+import { FIXED } from './parameters.ts';
+import type { HeadKey, Leader, Sim, Vehicle } from './types.ts';
+
+/** Reporting group of each path (performance panel). */
+export const GRP: Readonly<Record<string, string>> = {
+  SB: 'Southbound',
+  NB: 'Northbound',
+  TL: 'Temple',
+  TR: 'Temple',
+  ER: 'US 78 right',
+  WR: 'US 78 right',
+  EL: 'US 78 left',
+  WL: 'US 78 left',
+  NL: 'Northbound left',
+  EB0: 'US 78 through',
+  WB0: 'US 78 through',
+  NR: 'Northbound',
+  SR: 'Southbound',
+  SL: 'Southbound',
+};
+
+/** Approach of each entry path (delay and trip time). */
+export const APP: Readonly<Record<string, string>> = {
+  SB: 'SB',
+  TL: 'Temple',
+  TR: 'Temple',
+  NB: 'NB',
+  NL: 'NB',
+  EB0: 'EB',
+  ER: 'EB',
+  EL: 'EB',
+  WB0: 'WB',
+  WL: 'WB',
+  WR: 'WB',
+};
+
+/** Leg each arrival stream enters on (truck percentages). */
+export const LEG: Readonly<Record<string, 'W' | 'E' | 'S' | 'N'>> = {
+  EB0: 'W',
+  ER: 'W',
+  WB0: 'E',
+  NB: 'S',
+  NL: 'S',
+  SB: 'N',
+  TP: 'N',
+};
+
+export type PhaseKey = 'SW' | 'TEMPLE' | 'ML';
+
+/** Phase that serves each path (vehicles per phase, unused green). */
+export const PHASE_OF: Readonly<Record<string, PhaseKey | undefined>> = {
+  SB: 'SW',
+  NB: 'SW',
+  NL: 'SW',
+  NR: 'SW',
+  SR: 'SW',
+  SL: 'SW',
+  TL: 'TEMPLE',
+  TR: 'TEMPLE',
+  EL: 'ML',
+  WL: 'ML',
+};
+
+/** Signal head that serves each turning path. */
+export const SERVED: Readonly<Record<string, HeadKey | undefined>> = {
+  EL: 'ML',
+  WL: 'ML',
+  ER: 'M',
+  WR: 'M',
+  NL: 'XN',
+  NR: 'XN',
+  SR: 'XS',
+  SL: 'XS',
+};
+
+/**
+ * The nearest vehicle ahead on the same path, or a vehicle on a path that branches off this one that has not yet
+ * fully left it (returned as a stub with its position translated onto this path).
+ */
+export function leaderOf(sim: Sim, v: { path: string; x: number }): Leader | null {
+  const S = sim.S;
+  const SWITCH = sim.SWITCH;
+  let best: Vehicle | null = null;
+  let bx = 1e9;
+  for (let i = 0; i < S.veh.length; i++) {
+    const o = S.veh[i];
+    const sw = SWITCH[o.path];
+    let ox = o.x;
+    if (o === v) continue;
+    if (o.path !== v.path) {
+      if (!sw || sw.from !== v.path) continue;
+      if (o.path === 'TE' || o.path === 'TW') ox += sw.at;
+      if (ox - o.len >= sw.at) continue;
+    }
+    if (ox > v.x && ox < bx) {
+      bx = ox;
+      best = o;
+    }
+  }
+  if (best && best.path !== v.path) return { x: bx, len: best.len, v: best.v, path: best.path };
+  return best;
+}
+
+/** The nearest vehicle on a path beyond minX. */
+export function nearest(sim: Sim, path: string, minX: number): Vehicle | null {
+  const S = sim.S;
+  let best: Vehicle | null = null;
+  let bx = 1e9;
+  for (let i = 0; i < S.veh.length; i++) {
+    const o = S.veh[i];
+    if (o.path === path && o.x > minX && o.x < bx) {
+      bx = o.x;
+      best = o;
+    }
+  }
+  return best;
+}
+
+/** The stop line a vehicle is served at, -1 on a Temple exit path, or null when it has none on this path. */
+export function lineOf(sim: Sim, v: Vehicle): number | null {
+  const S = sim.S;
+  const K = sim.K;
+  const p = v.path;
+  const tc = sim.TURN[p];
+  if (tc) return tc.stop;
+  if (p === 'TE' || p === 'TW') return -1;
+  if (p === 'SB') return v.origin === 'SB' ? (S.stage === 4 ? K.tLine : K.xLine) : null;
+  if (p === 'NB') return v.origin === 'NB' ? K.nbLine : null;
+  if (p === 'TL' || p === 'TR') return K.tStop;
+  return p === 'EB0' ? K.xEB : K.xWB;
+}
+
+/** Where a Temple right turn joins northbound Sweetwater: the unified signal's merge, or the existing one. */
+export function trMergeU(sim: Sim): number {
+  return sim.S.stage === 4 ? sim.K.trMerge : FIXED.trMergeExisting;
+}
+
+/** Moves a vehicle onto the next path when it completes a turn or reaches its switch point (legacy turnStep). */
+export function turnStep(sim: Sim, v: Vehicle, x0: number): void {
+  const S = sim.S;
+  const tc = sim.TURN[v.path];
+  if (tc) {
+    if (v.x >= tc.end) {
+      v.x = tc.at + (v.x - tc.end);
+      v.from = v.path;
+      v.path = tc.to;
+      if (tc.to === 'SB') v.done = true;
+      if (tc.to === 'NB') {
+        v.nbDone = true;
+        if (v.toT) v.turn = 'TE';
+      }
+      S.counters.turns++;
+    }
+    return;
+  }
+  const sw = sim.SWITCH[v.turn];
+  if (sw && v.path === sw.from && x0 < sw.at && v.x >= sw.at) {
+    if (sw.from === 'SB' && !v.done && v.turn !== 'TW') {
+      v.done = true;
+      S.counters.served++;
+      if (v.stopped > S.counters.maxWait) S.counters.maxWait = v.stopped;
+    }
+    v.path = v.turn;
+    if (GRP[v.path]) v.grp = GRP[v.path];
+    if (v.path === 'TE' || v.path === 'TW') {
+      // off into Temple Street: a new path measured from the turn
+      v.fx = sw.at;
+      v.x -= sw.at;
+      S.counters.turns++;
+    }
+    v.turn = '';
+  }
+}

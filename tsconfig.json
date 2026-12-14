@@ -1,0 +1,12 @@
+{
+  // Editor entry point. `npm run typecheck` checks each of these projects separately.
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.core.json" },
+    { "path": "./tsconfig.app.json" },
+    { "path": "./src/workers/tsconfig.json" },
+    { "path": "./worker/tsconfig.json" },
+    { "path": "./tsconfig.node.json" },
+    { "path": "./tests/browser/tsconfig.json" }
+  ]
+}

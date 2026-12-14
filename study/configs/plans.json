@@ -1,0 +1,7 @@
+{
+  "name": "plans",
+  "description": "Timing plans for the unified signal over every documented design hour (the legacy study script's plans command, with its defaults): every plan of data/timing/study-plans.json (placeholder, split and nolefts, the legacy PLANS) at stage 4, for the ten 2023 to 2053 hours. Five one-hour runs after a five-minute warm-up. Not part of the December 2026 archive.",
+  "type": "sets",
+  "defaults": { "seeds": 5, "dur": 3600, "warm": 300 },
+  "groups": [{ "profiles": "all", "stages": [4], "plans": ["placeholder", "split", "nolefts"] }]
+}

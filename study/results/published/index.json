@@ -1,0 +1,167 @@
+{
+ "description": "Curated study results served by the site (/api/study/*). Each dataset records how it was produced.",
+ "datasets": [
+  {
+   "id": "baseline",
+   "title": "Baseline: existing signal, detection pilot and unified signal, every design hour",
+   "file": "study/results/published/baseline.json",
+   "rows": 38,
+   "executed": true,
+   "engine": "migrated TypeScript engine (src/simulation)",
+   "simulationVersion": "1.0.0",
+   "gitCommit": "c3deb742708fdf7b766ec6f31ed8eaedbe73bf7a",
+   "gitDirty": false,
+   "allowDirty": false,
+   "completedAt": "2026-12-13T23:48:18.253Z",
+   "comparisons": [
+    {
+     "with": "study/results/archive/2026-12-december-study/final.jsonl",
+     "matched": 38,
+     "identical": 38,
+     "identicalExceptAddedFields": 0,
+     "differing": 0,
+     "onlyHere": 0,
+     "onlyThere": 0
+    }
+   ]
+  },
+  {
+   "id": "capacity",
+   "title": "Capacity: demand multiplier 0.5 to 1.5",
+   "file": "study/results/published/capacity.json",
+   "rows": 60,
+   "executed": true,
+   "engine": "migrated TypeScript engine (src/simulation)",
+   "simulationVersion": "1.0.0",
+   "gitCommit": "c3deb742708fdf7b766ec6f31ed8eaedbe73bf7a",
+   "gitDirty": false,
+   "allowDirty": false,
+   "completedAt": "2026-12-13T23:53:58.834Z",
+   "comparisons": [
+    {
+     "with": "study/results/archive/2026-12-december-study/capacity.jsonl",
+     "matched": 60,
+     "identical": 60,
+     "identicalExceptAddedFields": 0,
+     "differing": 0,
+     "onlyHere": 0,
+     "onlyThere": 0
+    }
+   ]
+  },
+  {
+   "id": "followup",
+   "title": "Follow-up timing questions",
+   "file": "study/results/published/followup.json",
+   "rows": 20,
+   "executed": true,
+   "engine": "migrated TypeScript engine (src/simulation)",
+   "simulationVersion": "1.0.0",
+   "gitCommit": "c3deb742708fdf7b766ec6f31ed8eaedbe73bf7a",
+   "gitDirty": false,
+   "allowDirty": false,
+   "completedAt": "2026-12-13T23:40:27.176Z",
+   "comparisons": [
+    {
+     "with": "study/results/archive/2026-12-december-study/x.jsonl",
+     "matched": 8,
+     "identical": 8,
+     "identicalExceptAddedFields": 0,
+     "differing": 0,
+     "onlyHere": 12,
+     "onlyThere": 22
+    },
+    {
+     "with": "study/results/archive/2026-12-december-study/left.jsonl",
+     "matched": 8,
+     "identical": 0,
+     "identicalExceptAddedFields": 8,
+     "differing": 0,
+     "onlyHere": 12,
+     "onlyThere": 0
+    },
+    {
+     "with": "study/results/archive/2026-12-december-study/tw.jsonl",
+     "matched": 5,
+     "identical": 0,
+     "identicalExceptAddedFields": 5,
+     "differing": 0,
+     "onlyHere": 15,
+     "onlyThere": 0
+    }
+   ]
+  },
+  {
+   "id": "geometry",
+   "title": "Geometry sensitivity: westbound left bay and track position",
+   "file": "study/results/published/geometry.json",
+   "rows": 22,
+   "executed": true,
+   "engine": "migrated TypeScript engine (src/simulation)",
+   "simulationVersion": "1.0.0",
+   "gitCommit": "c3deb742708fdf7b766ec6f31ed8eaedbe73bf7a",
+   "gitDirty": false,
+   "allowDirty": false,
+   "completedAt": "2026-12-13T23:36:41.285Z",
+   "comparisons": [
+    {
+     "with": "study/results/archive/2026-12-december-study/x.jsonl",
+     "matched": 22,
+     "identical": 22,
+     "identicalExceptAddedFields": 0,
+     "differing": 0,
+     "onlyHere": 0,
+     "onlyThere": 8
+    }
+   ]
+  },
+  {
+   "id": "rail",
+   "title": "Railroad and failure scenarios, 2023 PM",
+   "file": "study/results/published/rail.json",
+   "rows": 18,
+   "executed": true,
+   "engine": "migrated TypeScript engine (src/simulation)",
+   "simulationVersion": "1.0.0",
+   "gitCommit": "c3deb742708fdf7b766ec6f31ed8eaedbe73bf7a",
+   "gitDirty": false,
+   "allowDirty": false,
+   "completedAt": "2026-12-13T23:32:04.560Z",
+   "comparisons": [
+    {
+     "with": "study/results/archive/2026-12-december-study/rail.json",
+     "matched": 18,
+     "identical": 18,
+     "identicalExceptAddedFields": 0,
+     "differing": 0,
+     "onlyHere": 0,
+     "onlyThere": 0
+    }
+   ]
+  },
+  {
+   "id": "webster",
+   "title": "Webster's optimum cycle and splits",
+   "file": "study/results/published/webster.json",
+   "rows": 20,
+   "executed": true,
+   "engine": "Webster formula (study/analysis/stats.ts)",
+   "simulationVersion": "1.0.0",
+   "gitCommit": "c3deb742708fdf7b766ec6f31ed8eaedbe73bf7a",
+   "gitDirty": false,
+   "allowDirty": false,
+   "completedAt": "2026-12-13T23:30:05.807Z",
+   "comparisons": [
+    {
+     "with": "study/results/archive/2026-12-december-study/webster.json",
+     "matched": 20,
+     "identical": 20,
+     "identicalExceptAddedFields": 0,
+     "differing": 0,
+     "onlyHere": 0,
+     "onlyThere": 0
+    }
+   ]
+  }
+ ]
+}

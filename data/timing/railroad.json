@@ -1,0 +1,75 @@
+{
+  "id": "railroad",
+  "version": "1.0.1",
+  "description": "Railroad preemption and train assumptions. The train consist and speeds were reported by the requester (basis 'reported'); the number of locomotives, the gap between units and the preemption warning and gate times are modelling assumptions. Not verified against railroad or crossing-equipment records.",
+  "sources": ["requester-report", "legacy-model"],
+  "parameters": {
+    "warn": {
+      "value": 28,
+      "unit": "s",
+      "basis": "assumed",
+      "sources": ["legacy-model"],
+      "description": "Stages 1 to 3: warning time from the start of preemption to the train reaching the crossing"
+    },
+    "unifiedWarn": {
+      "value": 34,
+      "unit": "s",
+      "basis": "assumed",
+      "sources": ["legacy-model"],
+      "description": "Unified signal (stage 4): warning time from the start of preemption to the train reaching the crossing"
+    },
+    "gateDelay": {
+      "value": 3,
+      "unit": "s",
+      "basis": "assumed",
+      "sources": ["legacy-model"],
+      "description": "Stages 1 to 3: gates count as down this long after preemption starts"
+    },
+    "unifiedGateDelay": {
+      "value": 12,
+      "unit": "s",
+      "basis": "assumed",
+      "sources": ["legacy-model"],
+      "description": "Unified signal: gates count as down this long after preemption starts"
+    }
+  },
+  "train": {
+    "locos": { "value": 2, "basis": "assumed", "sources": ["legacy-model"], "description": "Locomotives per train" },
+    "loco": {
+      "value": 22.86,
+      "unit": "m",
+      "basis": "reported",
+      "sources": ["requester-report"],
+      "description": "Locomotive length (75 ft)"
+    },
+    "car": {
+      "value": 15.24,
+      "unit": "m",
+      "basis": "reported",
+      "sources": ["requester-report"],
+      "description": "Car length (50 ft)"
+    },
+    "cars": { "value": 115, "basis": "reported", "sources": ["requester-report"], "description": "Cars per train" },
+    "gap": {
+      "value": 1.5,
+      "unit": "m",
+      "basis": "assumed",
+      "sources": ["legacy-model"],
+      "description": "Draft gear between units (5 ft)"
+    },
+    "east": {
+      "value": 18.8,
+      "unit": "m/s",
+      "basis": "reported",
+      "sources": ["requester-report"],
+      "description": "Eastbound speed (42 mph)"
+    },
+    "west": {
+      "value": 11.2,
+      "unit": "m/s",
+      "basis": "reported",
+      "sources": ["requester-report"],
+      "description": "Westbound speed on the grade (25 mph)"
+    }
+  }
+}

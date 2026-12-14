@@ -1,0 +1,292 @@
+// Controller decisions. Each step the controller reads the calls and returns the heads it wants green (Wants). It does
+// not set indications: indications.ts turns the wants into head states, honouring yellow, all-red and occupancy
+// interlocks. (Legacy mainDone, setPh, ctl13, go, leaveMain, ctl4.)
+import { clearFor } from './clearance.ts';
+import { log } from '../simulation/state.ts';
+import { occ, sbWaiting, standing, whereOf, zoneMoving, zoneOcc, zoneSouthBusy } from '../simulation/occupancy.ts';
+import type { Calls, Sim, Wants } from '../simulation/types.ts';
+
+/** US 78 keeps its green from the minimum up to the maximum for as long as vehicles keep arriving over its stop-line detectors. */
+export function mainDone(sim: Sim): boolean {
+  const S = sim.S;
+  const K = sim.K;
+  const H = S.heads;
+  const t = S.t;
+  const age = t - H.M.since;
+  if (H.M.s !== 'G') return false;
+  if (occ(sim, 'EB0', K.xEB - 20, K.xEB + 0.5) || occ(sim, 'WB0', K.xWB - 20, K.xWB + 0.5)) S.lastM = t;
+  return age >= K.mainMin && (t - S.lastM >= K.gap || age >= K.mainMax);
+}
+
+/** Stages 1 to 3: change phase. Returning to MAIN counts an empty Sweetwater service. */
+export function setPh(sim: Sim, p: string): void {
+  const S = sim.S;
+  const K = sim.K;
+  if (S.ph === 'SW' || S.ph === 'SWN') S.swEnd = S.t;
+  S.ph = p;
+  S.phSince = S.t;
+  S.lastL = S.t;
+  if (p === 'MAIN') {
+    S.mainNeed = Math.max(K.mainMin, Math.min(K.mainMax, S.swEnd - S.swStart));
+    if (S.sw0 >= 0 && S.counters.served + S.counters.nbServed === S.sw0) S.counters.empty++;
+  }
+}
+
+/** Stages 1 to 3: the existing two-phase signal at US 78 with protected US 78 and northbound left arrows. */
+export function ctl13(sim: Sim, c: Calls): Wants {
+  const S = sim.S;
+  const K = sim.K;
+  const t = S.t;
+  const H = S.heads;
+  const W: Wants = {};
+  const st = S.stage;
+  const left = c.el || c.wl;
+  let age: number;
+  const sbCall = c.c || c.b || c.recall || c.fb;
+  S.callSB = sbCall;
+  if (S.ph === 'MAIN') {
+    W.M = 1;
+    if (mainDone(sim)) {
+      if (sbCall || c.nb || c.nl) {
+        S.ph = 'SW';
+        S.phSince = t;
+        S.swStart = t;
+        S.swEnd = t;
+        S.sw0 = S.counters.served + S.counters.nbServed;
+        S.lastExt = t;
+      } else if (left) {
+        S.swStart = t;
+        S.swEnd = t;
+        S.sw0 = -1;
+        setPh(sim, 'ML');
+      }
+    }
+  } else if (S.ph === 'SW') {
+    W.XS = 1;
+    W.XN = 1;
+    if (H.XS.s === 'G') {
+      age = t - H.XS.since;
+      const ext = c.c || c.nb || c.b || (st === 3 && !S.flags.fault && t - S.lastB < K.carry);
+      if (ext) S.lastExt = t;
+      const mn = st === 2 ? S.recallMin : c.fb ? K.fbMin : K.swMin;
+      if (age >= mn && (t - S.lastExt >= K.gap || age >= K.swMax)) setPh(sim, c.nl ? 'SWN' : left ? 'ML' : 'MAIN');
+    } else S.lastExt = t;
+  } else if (S.ph === 'SWN') {
+    W.XN = 1;
+    // The protected interval is timed from the moment the green arrow is actually displayed, not from the phase change.
+    if (H.NLA.s === 'G') {
+      if (c.nl) S.lastL = t;
+      age = t - H.NLA.since;
+      if (age >= 4 && (t - S.lastL >= 2 || age >= K.nlMax)) setPh(sim, left ? 'ML' : 'MAIN');
+    } else {
+      S.lastL = t;
+      if (!c.nl) setPh(sim, left ? 'ML' : 'MAIN');
+    }
+  } else if (S.ph === 'ML') {
+    W.ML = 1;
+    if (H.ML.s === 'G') {
+      if (left) S.lastL = t;
+      age = t - H.ML.since;
+      if (age >= 4 && (t - S.lastL >= K.gap || age >= K.leftMax)) setPh(sim, 'MAIN');
+    } else S.lastL = t;
+  }
+  return W;
+}
+
+/** Stage 4: change state, and optionally the state to go to after the clearance. */
+export function go(sim: Sim, s: string, next?: string): void {
+  const S = sim.S;
+  const K = sim.K;
+  if (S.st4 === 'SW' || S.st4 === 'SWN' || S.st4 === 'TEMPLE') S.swEnd = S.t;
+  S.st4 = s;
+  S.stSince = S.t;
+  if (next) S.next4 = next;
+  if (s === 'MAIN') {
+    S.mainNeed = Math.max(K.mainMin, Math.min(K.mainMax, S.swEnd - S.swStart));
+    if (S.sw0 >= 0 && S.counters.served + S.counters.nbServed === S.sw0) S.counters.empty++;
+  }
+}
+
+export function leaveMain(sim: Sim, noCount?: boolean): void {
+  const S = sim.S;
+  S.swStart = S.t;
+  S.swEnd = S.t;
+  S.sw0 = noCount ? -1 : S.counters.served + S.counters.nbServed;
+}
+
+/**
+ * Stage 4: the unified signal. One controller runs Sweetwater from north of Temple through US 78 as a single clear
+ * zone, with Temple Street as its own phase, a zone watch that reports a standing vehicle, and fixed-time clearance
+ * when the detection has failed.
+ */
+export function ctl4(sim: Sim, c: Calls): Wants {
+  const S = sim.S;
+  const K = sim.K;
+  const t = S.t;
+  const H = S.heads;
+  const W: Wants = {};
+  const blk = S.flags.blocked;
+  const el = t - S.stSince;
+  let age: number;
+  let g;
+  const C = S.counters;
+  const sb = (c.a || c.fb) && !blk;
+  const tem = (c.d && !blk) || c.e;
+  const sw = sb || c.nb || c.nl;
+  const left = c.el || c.wl;
+  S.callSB = c.a || c.fb || c.d;
+  if (!sw) S.swSince = null;
+  else if (S.swSince == null) S.swSince = t;
+  if (!tem) S.temSince = null;
+  else if (S.temSince == null) S.temSince = t;
+  const temFirst = tem && (!sw || (S.temSince as number) < (S.swSince as number));
+  if (S.zoneHold && !zoneOcc(sim, false)) {
+    S.zoneHold = null;
+    S.zoneAlarm = false;
+    log(sim, 'The clear zone is empty again. Sweetwater and Temple are back in service.', 'ok');
+  }
+  const hz = S.zoneHold;
+  switch (S.st4) {
+    case 'MAIN':
+      W.M = 1;
+      // A vehicle is standing in the zone. US 78 runs only while that vehicle stays clear of the tracks, the storage
+      // past them and the intersection.
+      if (hz) {
+        if (H.M.s === 'G' && t - H.M.since >= 5 && (zoneSouthBusy(sim) || zoneMoving(sim))) {
+          leaveMain(sim, true);
+          go(sim, 'CLR', 'MAIN');
+        }
+        break;
+      }
+      if (H.M.s === 'G' && t - H.M.since >= 5 && sbWaiting(sim)) {
+        leaveMain(sim, true);
+        go(sim, 'CLR', 'MAIN');
+        break;
+      }
+      if (mainDone(sim)) {
+        S.cyc = {};
+        if (temFirst) {
+          leaveMain(sim);
+          go(sim, 'CLR', 'TEMPLE');
+        } else if (sw) {
+          leaveMain(sim);
+          const f1 = K.split && !sb ? 'SWN' : 'SW';
+          go(sim, clearFor(sim, f1, false) ? f1 : 'CLR', f1);
+        } else if (left) {
+          leaveMain(sim, true);
+          S.lastL = t;
+          go(sim, 'ML');
+        }
+      }
+      break;
+    case 'SW':
+      if (!blk) W.TS = 1;
+      if (!K.split) W.XN = 1; // split: southbound runs alone, so its left turns are protected
+      if (K.split && blk) {
+        go(sim, 'CLR', c.nb || c.nl ? 'SWN' : tem && !S.cyc.tem ? 'TEMPLE' : 'MAIN');
+        break;
+      }
+      g = H.TS.s === 'G' ? H.TS : H.XN.s === 'G' ? H.XN : null;
+      if (g) {
+        if ((c.a && !blk) || c.nb) S.lastA = t;
+        age = t - g.since;
+        if (age >= (c.fb ? K.fbMin : K.entryMin) && (t - S.lastA >= K.gap || age >= K.entryMax)) {
+          S.lastL = t;
+          S.cyc.sw = 1;
+          S.swSince = null;
+          if (K.split) go(sim, 'CLR', c.nb || c.nl ? 'SWN' : tem && !S.cyc.tem ? 'TEMPLE' : 'MAIN');
+          else go(sim, c.nl ? 'SWN' : 'CLR', tem && !S.cyc.tem ? 'TEMPLE' : 'MAIN');
+        }
+      } else S.lastA = t;
+      break;
+    case 'SWN':
+      W.XN = 1;
+      if (K.split) {
+        if (H.XN.s === 'G') {
+          if (c.nb || c.nl) S.lastL = t;
+          age = t - H.XN.since;
+          if (age >= 4 && (t - S.lastL >= K.gap || age >= K.nbMax)) {
+            S.cyc.sw = 1;
+            S.swSince = null;
+            go(sim, 'CLR', tem && !S.cyc.tem ? 'TEMPLE' : 'MAIN');
+          }
+        } else S.lastL = t;
+        break;
+      }
+      if (H.NLA.s === 'G') {
+        if (c.nl) S.lastL = t;
+        age = t - H.NLA.since;
+        if (age >= 4 && (t - S.lastL >= 2 || age >= K.nlMax)) go(sim, 'CLR');
+      } else {
+        S.lastL = t;
+        if (!c.nl || standing(sim)) go(sim, 'CLR');
+      }
+      break;
+    case 'CLR':
+      if (H.M.s === 'R' && H.ML.s === 'R' && H.TS.s === 'R' && H.XN.s === 'R' && H.TL.s === 'R' && H.TR.s === 'R') {
+        let nx = S.next4;
+        const f = S.flags.fault;
+        let who;
+        if (nx === 'SW' && K.split && !sb) nx = 'SWN';
+        if (nx === 'SWN' && !(c.nb || c.nl)) nx = tem ? 'TEMPLE' : 'MAIN';
+        if (nx === 'SW' && !sw) nx = tem ? 'TEMPLE' : 'MAIN';
+        if (nx === 'TEMPLE' && !tem) nx = 'MAIN';
+        if (hz) nx = 'MAIN';
+        // With the zone watch failed the controller cannot verify the north end, so it falls back on a fixed clearance
+        // time and says so.
+        if (clearFor(sim, nx, false) && (!f || el >= K.faultClear)) {
+          if (f) C.unverified++;
+          if (!clearFor(sim, nx, true)) {
+            C.falseClear++;
+            log(
+              sim,
+              'A movement was released on a timed clearance while a vehicle the failed detection could not see was still in its path.',
+              'bad',
+            );
+          }
+          if (nx === 'MAIN' && left && !hz) {
+            nx = 'ML';
+            S.lastL = t;
+          }
+          go(sim, nx);
+        } else if ((who = standing(sim))) {
+          if (!hz) {
+            S.zoneHold = { where: whereOf(sim, who), since: t };
+            S.zoneAlarm = true;
+            log(
+              sim,
+              'ALARM: a vehicle is standing ' +
+                whereOf(sim, who) +
+                '. Sweetwater and Temple are locked out until the zone is empty.',
+              'bad',
+            );
+          } else hz.where = whereOf(sim, who);
+          if (!zoneSouthBusy(sim)) go(sim, 'MAIN');
+        }
+      }
+      break;
+    case 'ML':
+      W.ML = 1;
+      if (H.ML.s === 'G') {
+        if (left) S.lastL = t;
+        age = t - H.ML.since;
+        if (age >= 4 && (t - S.lastL >= K.gap || age >= K.leftMax)) go(sim, 'MAIN');
+      } else S.lastL = t;
+      break;
+    case 'TEMPLE':
+      if (!blk) W.TL = 1;
+      W.TR = 1;
+      g = H.TL.s === 'G' ? H.TL : H.TR.s === 'G' ? H.TR : null;
+      if (g) {
+        if (tem) S.lastD = t;
+        age = t - g.since;
+        if (age >= 5 && (t - S.lastD >= K.gap || age >= K.templeMax)) {
+          S.cyc.tem = 1;
+          S.temSince = null;
+          go(sim, 'CLR', sw && !S.cyc.sw ? 'SW' : 'MAIN');
+        }
+      } else S.lastD = t;
+      break;
+  }
+  return W;
+}

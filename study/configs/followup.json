@@ -1,0 +1,18 @@
+{
+  "name": "followup",
+  "description": "Follow-up timing questions of the December 2026 study: shorter maximum greens against the 90 s first-in-line criterion (archive x.jsonl, tag short), which southbound left causes the trouble (archive left.jsonl) and the Temple left waiting behind its line (archive tw.jsonl). X-* variants run the northbound left on its arrow only with the hour's best lefts-prohibited maxima; their options are reconstructed from the findings text. Five one-hour runs after a five-minute warm-up.",
+  "type": "sets",
+  "defaults": { "seeds": 5, "dur": 3600, "warm": 300 },
+  "groups": [
+    {
+      "tag": "short",
+      "profiles": ["2023AM", "2023PM"],
+      "stages": [4],
+      "plans": ["P30/20/8/8/10", "P30/24/8/8/12", "P36/20/8/8/10", "P24/16/6/6/8"]
+    },
+    { "profiles": ["2023AM"], "stages": [4], "plans": ["X-noUS78", "X-noTemple", "best:P", "X-arrowonly"] },
+    { "profiles": ["2023PM"], "stages": [4], "plans": ["X-noUS78", "best:P"] },
+    { "profiles": ["2053AM"], "stages": [4], "plans": ["X-noUS78", "X-noTemple"] },
+    { "profiles": ["2023AM", "2023PM", "2053AM", "2053PM"], "stages": [4], "plans": ["X-noUS78-hold"] }
+  ]
+}

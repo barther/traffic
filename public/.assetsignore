@@ -1,0 +1,2 @@
+# Files in dist/client that must not be uploaded as public assets.
+*.map

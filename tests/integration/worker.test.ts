@@ -1,0 +1,447 @@
+// The Cloudflare Worker's API, run in Node against a stand-in for the static-assets binding. `npx wrangler dev`
+// exercises the same code in the real Workers runtime (see docs/architecture/cloudflare.md).
+import { readdirSync, readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import worker, { isApiPath } from '../../worker/index.ts';
+import { SECURITY_HEADERS, etagOf, ifNoneMatch, json } from '../../worker/middleware/headers.ts';
+import { DATASETS, INDEX } from '../../worker/data/published.ts';
+import {
+  CALCULATION_NOTICE,
+  INDEX_NOTICE,
+  PROFILES_NOTICE,
+  RESULTS_NOTICE,
+  SUMMARY_ZONE_NOTICE,
+  ZONE_FIELDS_NOTICE,
+  datasetNotice,
+  producedBy,
+} from '../../worker/routes/study.ts';
+import { SIMULATION_VERSION } from '../../src/simulation/version.ts';
+import type { Env } from '../../worker/types.ts';
+import sources from '../../data/reference/sources.json' with { type: 'json' };
+import { ROOT } from '../support/legacy.ts';
+
+const BUILD = {
+  app: 'test',
+  appVersion: '9.9.9',
+  simulationVersion: SIMULATION_VERSION,
+  legacyCoreSha256: 'x',
+  buildTimestamp: '2026-12-13T00:00:00.000Z',
+  gitCommit: 'abc123',
+  gitDirty: false,
+};
+const assetRequests: string[] = [];
+const env: Env = {
+  ENVIRONMENT: 'test',
+  ASSETS: {
+    async fetch(req: Request) {
+      const p = new URL(req.url).pathname;
+      assetRequests.push(p);
+      if (p === '/build-info.json')
+        return new Response(JSON.stringify(BUILD), { headers: { 'Content-Type': 'application/json' } });
+      if (p === '/') return new Response('<!doctype html>', { headers: { 'Content-Type': 'text/html' } });
+      return new Response('not found', { status: 404 });
+    },
+  },
+};
+const get = (path: string, init?: RequestInit): Promise<Response> =>
+  worker.fetch(new Request(`http://localhost${path}`, init), env);
+const body = async (r: Response): Promise<Record<string, unknown>> => (await r.json()) as Record<string, unknown>;
+
+describe('API', () => {
+  it('GET /api/health', async () => {
+    const r = await get('/api/health');
+    expect(r.status).toBe(200);
+    expect(r.headers.get('Content-Type')).toMatch(/^application\/json/);
+    expect(r.headers.get('Cache-Control')).toBe('no-store');
+    for (const [k, v] of Object.entries(SECURITY_HEADERS)) expect(r.headers.get(k)).toBe(v);
+    expect(await body(r)).toMatchObject({ status: 'ok', environment: 'test' });
+  });
+
+  it('GET /api/version reports build and simulation versions, with an ETag', async () => {
+    const r = await get('/api/version');
+    expect(await body(r)).toMatchObject({
+      appVersion: '9.9.9',
+      simulationVersion: SIMULATION_VERSION,
+      buildSimulationVersion: SIMULATION_VERSION,
+      gitCommit: 'abc123',
+      gitDirty: false,
+      buildTimestamp: BUILD.buildTimestamp,
+    });
+    expect(r.headers.get('Cache-Control')).toBe('public, max-age=0, must-revalidate');
+    const etag = r.headers.get('ETag');
+    expect(etag).toMatch(/^W\/"[0-9a-f]{16}"$/);
+    expect((await get('/api/version', { headers: { 'If-None-Match': etag! } })).status).toBe(304);
+  });
+
+  it('GET /api/study/summary serves precomputed results with the model notice', async () => {
+    const j = await body(await get('/api/study/summary'));
+    expect(j.simulationVersion).toBe(SIMULATION_VERSION);
+    expect(j.notice).toBe(`${INDEX_NOTICE} ${SUMMARY_ZONE_NOTICE}`);
+    expect(String(j.notice)).toMatch(/^Simulated results from a model\b.*not field measurements/);
+    expect(j.datasets).toEqual(INDEX.datasets);
+  });
+
+  it('GET /api/study/summary reports stopsInZone only where the engine counts it (stage 4), null elsewhere', async () => {
+    // The engine counts zone stops only under the unified signal (src/simulation/vehicles.ts), so the 0 in the
+    // published stage 1 to 3 rows is not a count and must not be presented as one.
+    const j = await body(await get('/api/study/summary'));
+    expect(String(j.notice)).toMatch(
+      /stopsInZone is null for .*stages 1 to 3.*only under the unified signal \(stage 4\)/,
+    );
+    const rows = j.baseline as { stage: number; profile: string; plan: string; stopsInZone: number | null }[];
+    const published = DATASETS.baseline.rows as { stage: number; zoneStops: number }[];
+    expect(rows).toHaveLength(published.length);
+    const unified = rows.filter((r) => r.stage === 4);
+    const other = rows.filter((r) => r.stage !== 4);
+    expect(unified.length).toBeGreaterThan(0);
+    expect(other.length).toBeGreaterThan(0);
+    rows.forEach((r, i) =>
+      expect(r.stopsInZone, `${r.profile} ${r.plan}`).toBe(r.stage === 4 ? published[i].zoneStops : null),
+    );
+    expect(unified.some((r) => (r.stopsInZone ?? 0) > 0)).toBe(true);
+  });
+
+  it('GET /api/study/profiles lists every documented design hour', async () => {
+    const j = await body(await get('/api/study/profiles'));
+    const ids = (j.profiles as { id: string }[]).map((p) => p.id);
+    expect(ids).toEqual([
+      '2023AM',
+      '2023PM',
+      '2031AM',
+      '2031PM',
+      '2033AM',
+      '2033PM',
+      '2051AM',
+      '2051PM',
+      '2053AM',
+      '2053PM',
+    ]);
+  });
+
+  it('GET /api/study/profiles labels the volumes and the best plans with their own basis and sources', async () => {
+    const j = await body(await get('/api/study/profiles'));
+    expect(j.notice).toBe(PROFILES_NOTICE);
+    expect(String(j.notice)).toMatch(/not field measurements/);
+    expect(j).not.toHaveProperty('source');
+    const ids = (s: unknown): string[] => (s as { id: string }[]).map((x) => x.id);
+    expect(ids(j.volumesSources)).toEqual(['gdot-concept-report']);
+    expect(j.volumesSources).toEqual([{ id: 'gdot-concept-report', ...sources.sources['gdot-concept-report'] }]);
+    expect(j.bestPlansBasis).toBe('model-output');
+    expect(ids(j.bestPlansSources)).toEqual(['legacy-timing-search']);
+    expect(j.bestPlansSources).toEqual([{ id: 'legacy-timing-search', ...sources.sources['legacy-timing-search'] }]);
+    expect((j.bestPlansSources as { kind: string }[]).every((x) => x.kind === 'model-output')).toBe(true);
+  });
+
+  it('GET /api/study/results lists and serves datasets with the model notice, with filters', async () => {
+    expect(await body(await get('/api/study/results'))).toEqual({ notice: INDEX_NOTICE, ...INDEX });
+    for (const [id, ds] of Object.entries(DATASETS)) {
+      const all = await body(await get(`/api/study/results/${id}`));
+      expect(all).toEqual({ notice: datasetNotice(ds), ...ds });
+      expect((all.rows as unknown[]).length).toBe(ds.rows.length);
+    }
+    const rail = await body(await get('/api/study/results/rail?stage=4'));
+    expect(rail.notice).toBe(datasetNotice(DATASETS.rail));
+    expect((rail.rows as { stage: number }[]).every((r) => r.stage === 4)).toBe(true);
+    const expected = (DATASETS.rail.rows as { stage: number }[]).filter((r) => r.stage === 4);
+    expect(expected.length).toBeGreaterThan(0);
+    expect((rail.rows as unknown[]).length).toBe(expected.length);
+    expect(rail.rows).toEqual(expected);
+    expect(rail.filters).toEqual({ stage: '4' });
+  });
+
+  it('a simulated dataset carries the simulated-results notice, with how to read zoneStops and zoneSec', async () => {
+    const simulated = Object.values(DATASETS).filter((d) => producedBy(d.provenance.engine) === 'simulation');
+    expect(simulated.length).toBeGreaterThan(0);
+    for (const ds of simulated) {
+      const notice = String((await body(await get(`/api/study/results/${ds.id}`))).notice);
+      expect(notice, ds.id).toBe(`${RESULTS_NOTICE} ${ZONE_FIELDS_NOTICE}`);
+      expect(notice, ds.id).toMatch(
+        /zoneStops .* and zoneSec .* are counted only under the unified signal \(stage 4\)/,
+      );
+    }
+  });
+
+  it('the Webster dataset is labelled a calculation, not simulated results', async () => {
+    expect(producedBy(DATASETS.webster.provenance.engine)).toBe('calculation');
+    for (const q of ['', '?profile=2023AM']) {
+      const j = await body(await get(`/api/study/results/webster${q}`));
+      expect(j.notice, q).toBe(CALCULATION_NOTICE);
+      expect(String(j.notice), q).toMatch(/^A calculation, not simulated results and not field measurements\b/);
+      expect(String(j.notice), q).not.toMatch(/^Simulated results/);
+    }
+    // The index and the summary list the Webster dataset too, and name it as the exception.
+    expect(INDEX_NOTICE).toMatch(/Exception: webster, whose provenance engine is not the simulation engine/);
+  });
+
+  it('the notice follows the provenance engine, not the dataset id', async () => {
+    expect(datasetNotice({ ...DATASETS.webster, id: 'baseline' })).toBe(CALCULATION_NOTICE);
+    expect(datasetNotice({ ...DATASETS.baseline, id: 'webster' })).toBe(`${RESULTS_NOTICE} ${ZONE_FIELDS_NOTICE}`);
+    const prov = DATASETS.rail.provenance;
+    const saved = prov.engine;
+    try {
+      prov.engine = 'Webster formula (study/analysis/stats.ts)';
+      expect((await body(await get('/api/study/results/rail'))).notice).toBe(
+        `${CALCULATION_NOTICE} ${ZONE_FIELDS_NOTICE}`,
+      );
+      prov.engine = 'some other program';
+      const notice = String((await body(await get('/api/study/results/rail'))).notice);
+      expect(notice).not.toMatch(/^Simulated results|^A calculation/);
+      expect(notice).toMatch(/not field measurements/);
+    } finally {
+      prov.engine = saved;
+    }
+    expect((await body(await get('/api/study/results/rail'))).notice).toBe(`${RESULTS_NOTICE} ${ZONE_FIELDS_NOTICE}`);
+  });
+
+  it('every /api/study response carries a top-level notice that it is model output or model input', async () => {
+    const paths = [
+      '/api/study/summary',
+      '/api/study/profiles',
+      '/api/study/results',
+      ...Object.keys(DATASETS).map((id) => `/api/study/results/${id}`),
+      '/api/study/results/baseline?stage=1',
+    ];
+    for (const p of paths) {
+      const notice = String((await body(await get(p))).notice);
+      expect(notice, p).toMatch(/\bmodel\b/);
+      expect(notice, p).toMatch(/not field measurements/);
+    }
+  });
+
+  it('HEAD returns headers without a body', async () => {
+    const r = await get('/api/health', { method: 'HEAD' });
+    expect(r.status).toBe(200);
+    expect(await r.text()).toBe('');
+    const g = await get('/api/study/results/rail');
+    const h = await get('/api/study/results/rail', { method: 'HEAD' });
+    expect(h.status).toBe(200);
+    expect(h.headers.get('ETag')).toBe(g.headers.get('ETag'));
+    expect(await h.text()).toBe('');
+  });
+
+  it('/api itself is an API path: JSON 404 for GET and HEAD, JSON 405 with Allow for other methods', async () => {
+    const before = assetRequests.length;
+    for (const path of ['/api', '/api/']) {
+      const r = await get(path);
+      expect(r.status, path).toBe(404);
+      expect(r.headers.get('Content-Type'), path).toMatch(/^application\/json/);
+      expect(r.headers.get('Cache-Control'), path).toBe('no-store');
+      expect(r.headers.get('ETag'), path).toBeNull();
+      for (const [k, v] of Object.entries(SECURITY_HEADERS)) expect(r.headers.get(k), `${path} ${k}`).toBe(v);
+      expect((await body(r)).error, path).toMatchObject({ status: 404, code: 'not_found' });
+      const h = await get(path, { method: 'HEAD' });
+      expect(h.status, path).toBe(404);
+      expect(await h.text(), path).toBe('');
+      for (const method of ['POST', 'PUT', 'DELETE', 'PATCH']) {
+        const m = await get(path, { method });
+        expect(m.status, `${method} ${path}`).toBe(405);
+        expect(m.headers.get('Allow'), `${method} ${path}`).toBe('GET, HEAD');
+        expect((await body(m)).error, `${method} ${path}`).toMatchObject({ status: 405, code: 'method_not_allowed' });
+      }
+    }
+    expect(assetRequests.length).toBe(before);
+    expect(isApiPath('/api')).toBe(true);
+    expect(isApiPath('/api/study/summary')).toBe(true);
+    for (const p of ['/', '/apix', '/api.html', '/assets/api/x.js']) expect(isApiPath(p), p).toBe(false);
+  });
+
+  it('structured errors: unknown endpoint, unknown dataset, method not allowed', async () => {
+    const a = await get('/api/nope');
+    expect(a.status).toBe(404);
+    expect((await body(a)).error).toMatchObject({ status: 404, code: 'not_found' });
+    expect(a.headers.get('Cache-Control')).toBe('no-store');
+    expect(a.headers.get('ETag')).toBeNull();
+    const b = await get('/api/study/results/nope');
+    expect((await body(b)).error).toMatchObject({ code: 'unknown_dataset' });
+    const c = await get('/api/health', { method: 'POST' });
+    expect(c.status).toBe(405);
+    expect(c.headers.get('Allow')).toBe('GET, HEAD');
+    expect(JSON.stringify(await body(c))).not.toMatch(/at .*\.ts/);
+  });
+
+  it('names inherited from Object.prototype are unknown datasets, not members of the dataset table', async () => {
+    for (const id of ['constructor', '__proto__', 'toString', 'valueOf', 'hasOwnProperty', 'isPrototypeOf']) {
+      for (const q of ['', '?stage=1']) {
+        const r = await get(`/api/study/results/${id}${q}`);
+        expect(r.status, id + q).toBe(404);
+        expect((await body(r)).error, id + q).toMatchObject({ status: 404, code: 'unknown_dataset' });
+      }
+    }
+  });
+
+  it('passes everything outside /api to the static assets', async () => {
+    const r = await get('/');
+    expect(r.status).toBe(200);
+    expect(assetRequests).toContain('/');
+  });
+});
+
+describe('ETags and conditional requests', () => {
+  const REVALIDATED = [
+    '/api/version',
+    '/api/study/summary',
+    '/api/study/profiles',
+    '/api/study/results',
+    ...Object.keys(DATASETS).map((id) => `/api/study/results/${id}`),
+    '/api/study/results/rail?stage=4',
+  ];
+  const etagFor = async (path: string): Promise<string> => (await get(path)).headers.get('ETag')!;
+
+  it('every cacheable response has a weak ETag computed from its exact body; /api/health has none', async () => {
+    for (const p of REVALIDATED) {
+      const r = await get(p);
+      expect(r.headers.get('Cache-Control'), p).toBe('public, max-age=0, must-revalidate');
+      const etag = r.headers.get('ETag');
+      expect(etag, p).toMatch(/^W\/"[0-9a-f]{16}"$/);
+      expect(etag, p).toBe(etagOf(await r.text()));
+      expect(await etagFor(p), p).toBe(etag);
+    }
+    const h = await get('/api/health');
+    expect(h.headers.get('Cache-Control')).toBe('no-store');
+    expect(h.headers.get('ETag')).toBeNull();
+  });
+
+  it('different bodies give different ETags: filters, datasets, notices', async () => {
+    const tags = await Promise.all(REVALIDATED.map(etagFor));
+    expect(new Set(tags).size).toBe(tags.length);
+    const req = new Request('http://localhost/x');
+    const a = json(req, { notice: 'Simulated results from a model.', rows: [] }, { cache: 'revalidate' });
+    const b = json(req, { notice: 'Simulated results from a model!', rows: [] }, { cache: 'revalidate' });
+    const c = json(req, { notice: 'Simulated results from a model.', rows: [] }, { cache: 'revalidate' });
+    expect(a.headers.get('ETag')).not.toBe(b.headers.get('ETag'));
+    expect(a.headers.get('ETag')).toBe(c.headers.get('ETag'));
+  });
+
+  it('a change to a dataset provenance changes its ETag, though the rows are the same', async () => {
+    const prov = DATASETS.rail.provenance;
+    const before = await etagFor('/api/study/results/rail');
+    const filteredBefore = await etagFor('/api/study/results/rail?stage=4');
+    const saved = prov.gitCommit;
+    try {
+      prov.gitCommit = 'republished-from-another-commit';
+      const after = await etagFor('/api/study/results/rail');
+      expect(after).not.toBe(before);
+      expect(await etagFor('/api/study/results/rail?stage=4')).not.toBe(filteredBefore);
+      expect((await get('/api/study/results/rail', { headers: { 'If-None-Match': before } })).status).toBe(200);
+      expect((await get('/api/study/results/rail', { headers: { 'If-None-Match': after } })).status).toBe(304);
+    } finally {
+      prov.gitCommit = saved;
+    }
+    expect(await etagFor('/api/study/results/rail')).toBe(before);
+  });
+
+  it('a change to the published index changes the ETags of the index and the summary', async () => {
+    const entry = INDEX.datasets[0];
+    const index = await etagFor('/api/study/results');
+    const summary = await etagFor('/api/study/summary');
+    const saved = entry.completedAt;
+    try {
+      entry.completedAt = '2099-01-01T00:00:00.000Z';
+      expect(await etagFor('/api/study/results')).not.toBe(index);
+      expect(await etagFor('/api/study/summary')).not.toBe(summary);
+      const r = await get('/api/study/summary', { headers: { 'If-None-Match': summary } });
+      expect(r.status).toBe(200);
+    } finally {
+      entry.completedAt = saved;
+    }
+    expect(await etagFor('/api/study/results')).toBe(index);
+    expect(await etagFor('/api/study/summary')).toBe(summary);
+  });
+
+  it('If-None-Match uses weak comparison and accepts lists and *', async () => {
+    const path = '/api/study/results/rail';
+    const etag = await etagFor(path);
+    const strong = etag.replace(/^W\//, '');
+    const status = async (inm: string): Promise<number> =>
+      (await get(path, { headers: { 'If-None-Match': inm } })).status;
+    expect(await status(etag)).toBe(304);
+    expect(await status(strong)).toBe(304);
+    expect(await status(`"0000000000000000", ${etag}`)).toBe(304);
+    expect(await status(`W/"0000000000000000",${strong}`)).toBe(304);
+    expect(await status('*')).toBe(304);
+    expect(await status('"0000000000000000"')).toBe(200);
+    expect(await status('W/"0000000000000000", "1111111111111111"')).toBe(200);
+    expect(await status(etag.slice(3, -1))).toBe(200);
+    const r = await get(path, { headers: { 'If-None-Match': strong } });
+    expect(r.headers.get('ETag')).toBe(etag);
+    expect(await r.text()).toBe('');
+    expect(ifNoneMatch(null, etag)).toBe(false);
+    expect(ifNoneMatch(' * ', etag)).toBe(true);
+  });
+
+  it('If-None-Match never turns an error or an uncached response into 304', async () => {
+    expect((await get('/api/study/results/nope', { headers: { 'If-None-Match': '*' } })).status).toBe(404);
+    expect((await get('/api/health', { headers: { 'If-None-Match': '*' } })).status).toBe(200);
+  });
+});
+
+describe('configuration consistency', () => {
+  it('public/_headers sends the same security headers as the Worker', () => {
+    const text = readFileSync(resolve(ROOT, 'public/_headers'), 'utf8');
+    const block = text.split(/\n(?=\/)/).find((b) => b.startsWith('/*\n'))!;
+    const got: Record<string, string> = {};
+    for (const line of block.split('\n').slice(1)) {
+      const m = /^\s+([A-Za-z-]+):\s*(.+)$/.exec(line);
+      if (m) got[m[1]] = m[2].trim();
+    }
+    expect(got).toEqual(SECURITY_HEADERS);
+  });
+
+  it('every published dataset is bundled into the Worker and listed in the index', () => {
+    const files = readdirSync(resolve(ROOT, 'study/results/published'))
+      .filter((f) => f.endsWith('.json') && f !== 'index.json')
+      .map((f) => f.replace(/\.json$/, ''))
+      .sort();
+    expect(Object.keys(DATASETS).sort()).toEqual(files);
+    expect(INDEX.datasets.map((d) => d.id).sort()).toEqual(files);
+  });
+
+  it('every published dataset says how it was produced', () => {
+    for (const d of Object.values(DATASETS)) {
+      expect(d.provenance.executed).toBe(true);
+      expect(d.provenance.simulationVersion).toBeTruthy();
+      expect(d.provenance.configHash).toBeTruthy();
+    }
+  });
+
+  it('every published dataset has an engine the API can label, and the index records the same engine', () => {
+    for (const d of Object.values(DATASETS)) {
+      expect(producedBy(d.provenance.engine), d.id).not.toBe('unknown');
+      expect(INDEX.datasets.find((e) => e.id === d.id)?.engine, d.id).toBe(d.provenance.engine);
+    }
+  });
+
+  it('the deploy workflow runs only from main, only when enabled, and deploys only with both credentials', () => {
+    const text = readFileSync(resolve(ROOT, '.github/workflows/deploy.yml'), 'utf8');
+    const jobs = text.slice(text.indexOf('\njobs:\n'));
+    const names = [...jobs.matchAll(/^ {2}([A-Za-z0-9_-]+):$/gm)].map((m) => m[1]);
+    const conditions = [...jobs.matchAll(/^ {4}if: (.+)$/gm)].map((m) => m[1]);
+    expect(names).toEqual(['ci', 'deploy']);
+    expect(conditions).toHaveLength(names.length);
+    for (const c of conditions) {
+      expect(c).toContain("vars.DEPLOY_ENABLED == 'true'");
+      expect(c).toContain("github.ref == 'refs/heads/main'");
+      expect(c).not.toMatch(/\|\|/);
+    }
+    // Every step after the credential check runs only if both secrets are present.
+    const steps = jobs
+      .slice(jobs.indexOf('\n    steps:\n'))
+      .split(/\n {6}- /)
+      .slice(1);
+    expect(steps[0]).toMatch(/^name: Check credentials\n/);
+    expect(steps.length).toBeGreaterThan(1);
+    for (const step of steps.slice(1)) expect(step).toMatch(/^if: steps\.creds\.outputs\.ok == 'true'\n/);
+    expect(steps.at(-1)).toMatch(/wrangler deploy/);
+  });
+
+  it('wrangler.jsonc runs the Worker first for exactly the paths the Worker treats as the API', () => {
+    const text = readFileSync(resolve(ROOT, 'wrangler.jsonc'), 'utf8');
+    const m = /"run_worker_first":\s*(\[[^\]]*\])/.exec(text);
+    expect(m).not.toBeNull();
+    const patterns = JSON.parse(m![1]) as string[];
+    expect(patterns).toEqual(['/api', '/api/*']);
+    expect(isApiPath('/api')).toBe(true);
+    expect(isApiPath('/api/anything')).toBe(true);
+  });
+});

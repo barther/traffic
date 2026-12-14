@@ -1,0 +1,43 @@
+{
+  "id": "driver-behavior",
+  "version": "1.0.1",
+  "description": "Driver behaviour parameters of the legacy model. Not calibrated to this site.",
+  "sources": ["legacy-model", "hcm-default"],
+  "parameters": {
+    "gapLeft": {
+      "value": 4.5,
+      "unit": "s",
+      "basis": "assumed",
+      "sources": ["hcm-default"],
+      "description": "Critical gap for a permissive left turn (flashing yellow arrow)"
+    },
+    "brake": {
+      "value": 6.5,
+      "unit": "m/s²",
+      "basis": "assumed",
+      "sources": ["legacy-model"],
+      "description": "Maximum braking deceleration"
+    },
+    "follow": {
+      "value": 4,
+      "unit": "m/s²",
+      "basis": "assumed",
+      "sources": ["legacy-model"],
+      "description": "Braking assumed when choosing a safe following speed"
+    },
+    "creep": {
+      "value": 40,
+      "unit": "s",
+      "basis": "assumed",
+      "sources": ["legacy-model"],
+      "description": "Stages 1 and 2: a non-cautious driver waiting this long without a green pulls across the tracks to reach the loops"
+    },
+    "maxWait": {
+      "value": 90,
+      "unit": "s",
+      "basis": "assumed",
+      "sources": ["legacy-model"],
+      "description": "Engineering acceptance threshold: a vehicle (or first-in-line vehicle) waiting this long without service is reported as missed and fails the scorecard. The heavy-traffic criterion applies it to the first vehicle in line."
+    }
+  }
+}

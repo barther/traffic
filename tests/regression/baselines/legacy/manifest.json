@@ -1,0 +1,10 @@
+{
+ "capturedWith": "scripts/legacy/capture-baselines.mjs",
+ "engine": "legacy/engine/legacy-core.cjs (verbatim core of legacy/sweetwater-signal-demo.html)",
+ "legacyCoreSha256": "bf0256c6f6c14cebd80fbbe71c5ae06596a5b2092a202eacbadc6c08fa82775d",
+ "pageSha256": "559cdf18c1a134446e43a819f0699482e46aa76a8e48851eb8c4009996757edc",
+ "studyScriptSha256": "b502924f719ecc77f1a97a560a3e912b78435a07d24e0a848c61596fb50e5235",
+ "node": "v22.23.5",
+ "jobs": 352,
+ "note": "Results are deterministic; the timestamp is deliberately not recorded so a re-capture is byte-identical."
+}

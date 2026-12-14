@@ -1,0 +1,42 @@
+{
+  "id": "best-plans",
+  "version": "1.0.0",
+  "description": "Best maximum greens found by the December 2026 timing search for each searched hour and arrangement (P: southbound lefts prohibited, S: Sweetwater split, C: as proposed). Ranked safety first, then cost (delay per arriving vehicle, unserved vehicles counted as having waited half the run); see study/optimizer/rank.ts. 2031 and 2033 use the 2023 plans and 2051 uses the 2053 plans; they were not searched separately. A grid search over listed values, not a global optimum.",
+  "sources": ["legacy-timing-search"],
+  "basis": "model-output",
+  "derivedFrom": "study/results/archive/2026-12-december-study/best.json",
+  "searched": {
+    "2023AM": {
+      "P": "P45/24/8/8/16",
+      "S": "S75/24/32/8/16",
+      "C": "C60/28/8/8/10"
+    },
+    "2023PM": {
+      "P": "P90/24/8/8/12",
+      "S": "S75/24/28/8/16",
+      "C": "C60/20/8/8/10"
+    },
+    "2053AM": {
+      "P": "P75/24/8/8/16",
+      "S": "S90/24/24/8/22",
+      "C": "C60/28/8/8/16"
+    },
+    "2053PM": {
+      "P": "P75/24/8/8/12",
+      "S": "S90/24/32/8/16",
+      "C": "C60/28/8/8/16"
+    }
+  },
+  "profileMap": {
+    "2023AM": "2023AM",
+    "2023PM": "2023PM",
+    "2031AM": "2023AM",
+    "2031PM": "2023PM",
+    "2033AM": "2023AM",
+    "2033PM": "2023PM",
+    "2051AM": "2053AM",
+    "2051PM": "2053PM",
+    "2053AM": "2053AM",
+    "2053PM": "2053PM"
+  }
+}

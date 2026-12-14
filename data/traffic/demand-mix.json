@@ -1,0 +1,110 @@
+{
+  "id": "demand-mix",
+  "version": "1.0.0",
+  "description": "The vehicle, turn and driver mix of arrivals and the headway rule of the documented demand, which the legacy engine wrote as literals in spawnProfile and spawnAuto; copied exactly. The profile values apply to the GDOT design-hour demand (traffic setting 3), the synthetic values to the synthetic streams (settings 0 to 2; in setting 0 only the US 78 streams run, without turns). Each draw is uniform in [0, 1) from the arrival stream's own generator. A key ending in Below or Above is the threshold its draw is compared with (draw < value, or draw > value); thresholds tested one after another on the same draw are cumulative. Model assumptions, not derived from counts and not calibrated to this site.",
+  "sources": ["legacy-model"],
+  "profile": {
+    "motoBelow": {
+      "value": 0.005,
+      "basis": "assumed",
+      "sources": ["legacy-model"],
+      "description": "Every stream: a vehicle that is not a truck is a motorcycle when its second draw is below this, so 0.5% of non-truck vehicles are motorcycles"
+    },
+    "busBelow": {
+      "value": 0.015,
+      "basis": "assumed",
+      "sources": ["legacy-model"],
+      "description": "Streams entering on a leg in busLegs: a vehicle that is neither a truck nor a motorcycle is a bus when the same second draw is below this (cumulative after motoBelow), so 1% of non-truck vehicles on those legs are buses"
+    },
+    "busLegs": {
+      "value": ["N", "S"],
+      "basis": "assumed",
+      "sources": ["legacy-model"],
+      "description": "The entry legs on which buses arrive (legs as in gdot-truck-percentages.json: N is southbound Sweetwater and Temple Street, S is northbound Sweetwater). No bus enters on US 78."
+    },
+    "cautiousAbove": {
+      "value": 0.6,
+      "basis": "assumed",
+      "sources": ["legacy-model"],
+      "description": "Southbound Sweetwater only: a driver is cautious when the second draw is above this, so 40% are. A cautious driver is stricter about starting across the tracks when there is no room beyond them, and never creeps across to reach the loops (src/simulation/behavior.ts). The same draw selects motorcycles and buses, so no southbound motorcycle or bus driver is cautious."
+    },
+    "minHeadway": {
+      "value": 1.6,
+      "unit": "s",
+      "basis": "assumed",
+      "sources": ["legacy-model"],
+      "description": "Shift of the shifted exponential headways: a stream whose mean headway (3600 s divided by the product of its hourly volume and the load multiplier) exceeds evenSpacingMax gets headways of this plus an exponential draw with mean (mean headway - this), which keeps the mean"
+    },
+    "evenSpacingMax": {
+      "value": 1.7,
+      "unit": "s",
+      "basis": "assumed",
+      "sources": ["legacy-model"],
+      "description": "Threshold of the headway rule: headways are random (shifted exponential) only while the stream's mean headway exceeds this. At or below it every headway equals the mean, with no draw taken: arrivals are evenly spaced and can be closer together than minHeadway."
+    }
+  },
+  "synthetic": {
+    "EB0": {
+      "busBelow": {
+        "value": 0.05,
+        "basis": "assumed",
+        "sources": ["legacy-model"],
+        "description": "Eastbound US 78: a vehicle is a bus when its first draw is below this (5%); every other vehicle is a car"
+      },
+      "leftBelow": {
+        "value": 0.2,
+        "basis": "assumed",
+        "sources": ["legacy-model"],
+        "description": "Eastbound US 78, settings 1 and 2: a vehicle that is not a bus turns left at US 78 when its second draw is below this (19% of all vehicles)"
+      }
+    },
+    "WB0": {
+      "busBelow": {
+        "value": 0.05,
+        "basis": "assumed",
+        "sources": ["legacy-model"],
+        "description": "Westbound US 78: a vehicle is a bus when its first draw is below this (5%); every other vehicle is a car"
+      },
+      "leftBelow": {
+        "value": 0.16,
+        "basis": "assumed",
+        "sources": ["legacy-model"],
+        "description": "Westbound US 78, settings 1 and 2: a vehicle that is not a bus turns left at US 78 when its second draw is below this (15.2% of all vehicles)"
+      },
+      "rightBelow": {
+        "value": 0.32,
+        "basis": "assumed",
+        "sources": ["legacy-model"],
+        "description": "Westbound US 78, settings 1 and 2: a vehicle that is not a bus and does not turn left turns right at US 78 when the same second draw is below this (cumulative after leftBelow; 15.2% of all vehicles)"
+      }
+    },
+    "SB": {
+      "busBelow": {
+        "value": 0.06,
+        "basis": "assumed",
+        "sources": ["legacy-model"],
+        "description": "Southbound Sweetwater, settings 1 and 2: a vehicle is a bus when its first draw is below this (6%)"
+      },
+      "motoBelow": {
+        "value": 0.12,
+        "basis": "assumed",
+        "sources": ["legacy-model"],
+        "description": "Southbound Sweetwater, settings 1 and 2: a vehicle that is not a bus is a motorcycle when the same first draw is below this (cumulative after busBelow; 6%); every other vehicle is a car"
+      },
+      "cautiousBelow": {
+        "value": 0.4,
+        "basis": "assumed",
+        "sources": ["legacy-model"],
+        "description": "Southbound Sweetwater, settings 1 and 2: a driver is cautious when the second draw is below this (40%; see profile.cautiousAbove for what cautious means)"
+      }
+    },
+    "TP": {
+      "leftBelow": {
+        "value": 0.5,
+        "basis": "assumed",
+        "sources": ["legacy-model"],
+        "description": "Temple Street, settings 1 and 2: a vehicle turns left when its first draw is below this, otherwise right (50%); every vehicle is a car"
+      }
+    }
+  }
+}

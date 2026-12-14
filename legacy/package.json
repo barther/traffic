@@ -1,0 +1,5 @@
+{
+  "//": "The preserved legacy scripts are CommonJS; this keeps Node from reading them as ES modules under the root package type. Not a legacy artifact.",
+  "type": "commonjs",
+  "private": true
+}

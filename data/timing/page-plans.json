@@ -1,0 +1,123 @@
+{
+  "id": "page-plans",
+  "version": "1.0.0",
+  "description": "Timing plans offered by the interactive page's plan menu (legacy PLAN_LIST, between /*PLANS*/ and /*END-PLANS*/ in the page script), copied exactly, in menu order. max holds maximum greens in seconds for US 78, southbound, northbound left (the whole northbound phase when split), Temple and the US 78 lefts. These are maximum greens found by search on the model, not field settings.",
+  "sources": ["legacy-model", "legacy-timing-search"],
+  "basis": "model-output",
+  "applyRules": "The plan menu sets K.mainMax=max[0], K.entryMax=max[1], K.swMax=Math.max(28,max[1]), K.nbMax=max[2] when split (otherwise K.nlMax=max[2] and K.nbMax is left as it was), K.templeMax=max[3], K.leftMax=max[4], and each flag as a boolean, with K.nlProt=noSBL||nlProt (src/ui/controls.ts, applyPlan).",
+  "fields": {
+    "max": "[US 78, southbound, northbound left (or whole northbound phase when split), Temple, US 78 lefts], maximum greens in seconds",
+    "split": "Sweetwater northbound and southbound run as separate (split) phases; max[2] is then the northbound phase maximum",
+    "noSBL": "Unified signal: both southbound lefts prohibited (into Temple and onto US 78); also puts the northbound left on its arrow only",
+    "noSL": "Unified signal: the southbound left onto US 78 prohibited",
+    "noTW": "Unified signal: the southbound left into Temple prohibited",
+    "twHold": "Unified signal: the southbound left into Temple waits for its gap behind the stop line",
+    "nlProt": "Unified signal: the northbound left moves on its green arrow only"
+  },
+  "plans": [
+    {
+      "id": "placeholder",
+      "name": "Placeholder",
+      "max": [30, 24, 14, 14, 12],
+      "split": false
+    },
+    {
+      "id": "split",
+      "name": "Placeholder, Sweetwater split",
+      "max": [30, 24, 24, 14, 12],
+      "split": true
+    },
+    {
+      "id": "S2023AM",
+      "name": "2023 AM, split (75/24/32/8/16)",
+      "max": [75, 24, 32, 8, 16],
+      "split": true,
+      "noSBL": false
+    },
+    {
+      "id": "P2023AM",
+      "name": "2023 AM, lefts prohibited (45/24/8/8/16)",
+      "max": [45, 24, 8, 8, 16],
+      "split": false,
+      "noSBL": true
+    },
+    {
+      "id": "S2023PM",
+      "name": "2023 PM, split (75/24/28/8/16)",
+      "max": [75, 24, 28, 8, 16],
+      "split": true,
+      "noSBL": false
+    },
+    {
+      "id": "P2023PM",
+      "name": "2023 PM, lefts prohibited (90/24/8/8/12)",
+      "max": [90, 24, 8, 8, 12],
+      "split": false,
+      "noSBL": true
+    },
+    {
+      "id": "S2053AM",
+      "name": "2053 AM, split (90/24/24/8/22)",
+      "max": [90, 24, 24, 8, 22],
+      "split": true,
+      "noSBL": false
+    },
+    {
+      "id": "P2053AM",
+      "name": "2053 AM, lefts prohibited (75/24/8/8/16)",
+      "max": [75, 24, 8, 8, 16],
+      "split": false,
+      "noSBL": true
+    },
+    {
+      "id": "S2053PM",
+      "name": "2053 PM, split (90/24/32/8/16)",
+      "max": [90, 24, 32, 8, 16],
+      "split": true,
+      "noSBL": false
+    },
+    {
+      "id": "P2053PM",
+      "name": "2053 PM, lefts prohibited (75/24/8/8/12)",
+      "max": [75, 24, 8, 8, 12],
+      "split": false,
+      "noSBL": true
+    },
+    {
+      "id": "U2023AM",
+      "name": "2023 AM, US 78 left prohibited, Temple left waits (45/24/8/8/16)",
+      "max": [45, 24, 8, 8, 16],
+      "split": false,
+      "noSL": true,
+      "twHold": true,
+      "nlProt": true
+    },
+    {
+      "id": "U2023PM",
+      "name": "2023 PM, US 78 left prohibited, Temple left waits (90/24/8/8/12)",
+      "max": [90, 24, 8, 8, 12],
+      "split": false,
+      "noSL": true,
+      "twHold": true,
+      "nlProt": true
+    },
+    {
+      "id": "U2053AM",
+      "name": "2053 AM, US 78 left prohibited, Temple left waits (75/24/8/8/16)",
+      "max": [75, 24, 8, 8, 16],
+      "split": false,
+      "noSL": true,
+      "twHold": true,
+      "nlProt": true
+    },
+    {
+      "id": "U2053PM",
+      "name": "2053 PM, US 78 left prohibited, Temple left waits (75/24/8/8/12)",
+      "max": [75, 24, 8, 8, 12],
+      "split": false,
+      "noSL": true,
+      "twHold": true,
+      "nlProt": true
+    }
+  ]
+}

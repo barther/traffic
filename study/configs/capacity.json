@@ -1,0 +1,17 @@
+{
+  "name": "capacity",
+  "description": "Demand sensitivity (archive capacity.jsonl): every documented volume scaled by 0.5 to 1.5 for the 2023 and 2053 hours, the detection pilot on Webster maxima against the unified signal's best split and lefts-prohibited plans. Three 45-minute runs after a five-minute warm-up.",
+  "type": "sets",
+  "defaults": { "seeds": 3, "dur": 2700, "warm": 300 },
+  "groups": [
+    {
+      "profiles": ["2023AM", "2023PM", "2053AM", "2053PM"],
+      "loads": [0.5, 0.75, 1, 1.25, 1.5],
+      "alternatives": [
+        { "stage": 3, "plan": "existing" },
+        { "stage": 4, "plan": "best:S" },
+        { "stage": 4, "plan": "best:P" }
+      ]
+    }
+  ]
+}

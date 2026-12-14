@@ -1,0 +1,20 @@
+# Immutable or generated content: never reformat.
+legacy/
+dist/
+coverage/
+node_modules/
+package-lock.json
+study/results/
+tests/regression/baselines/
+test-results/
+playwright-report/
+.wrangler/
+worker-configuration.d.ts
+# Verbatim content carried over from the legacy page.
+src/ui/study/*.html
+index.html
+src/styles/app.css
+data/reference/
+docs/assumptions/register.md
+# Reports carried over verbatim from legacy/.
+docs/findings/2026-12-*.md

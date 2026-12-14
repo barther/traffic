@@ -1,0 +1,380 @@
+// Driver behaviour: how each vehicle responds to the signals, to other traffic and to the room ahead (legacy sigStop,
+// hold, safeV, fullStop, nrOK, rtorOK, rtorTemple, templeBlocked, stopHold, courtesy, limitFor). Vehicles read the
+// authoritative head states and the movement permissions in signals/permissions.ts; they never read what a display
+// shows.
+import { gateOn } from '../signals/crossing.ts';
+import { arrowProtected, permissiveOnThroughGreen, turnLocked } from '../signals/permissions.ts';
+import { nbNearTemple, nbOncoming, oppBusy, sbOncoming } from './conflicts.ts';
+import { crossing, exitRoom, occ, oppInBox, turningLeft } from './occupancy.ts';
+import { FIXED } from './parameters.ts';
+import { leaderOf, nearest, trMergeU } from './routing.ts';
+import { log } from './state.ts';
+import type { Head, Leader, Sim, TurnDef, Vehicle, VehicleType } from './types.ts';
+
+/**
+ * Must the vehicle stop for this head at this line? Red: yes. Yellow: decided once per yellow interval, by whether
+ * the vehicle can still stop comfortably (3 m/s² equivalent). Green or flashing yellow arrow: no.
+ */
+export function sigStop(h: Head, line: number, v: Vehicle): boolean {
+  if (h.s === 'R') return true;
+  if (h.s === 'Y') {
+    const k = line + ':' + h.since;
+    if (v.yk !== k) {
+      v.yk = k;
+      v.ys = line - v.x >= (v.v * v.v) / 6 - 0.05;
+    }
+    return v.ys as boolean;
+  }
+  return false;
+}
+
+/** The vehicle can still stop short of this line. */
+export function hold(sim: Sim, v: Vehicle, line: number): boolean {
+  return line - v.x >= (v.v * v.v) / (2 * sim.K.brake) - 0.05;
+}
+
+/** Speed that still lets this driver stop behind the vehicle ahead if it brakes hard, keeping a time gap while both are moving. */
+export function safeV(sim: Sim, d: number, lv: number, T: VehicleType): number {
+  if (d <= 0) return 0;
+  const K = sim.K;
+  const b = K.follow;
+  const bt = b * T.tau * Math.min(1, lv / 2.5);
+  return -bt + Math.sqrt(bt * bt + 2 * b * d + (lv * lv * b) / K.brake);
+}
+
+/** Has the vehicle been stopped at the line for a full second (right turn on red)? */
+export function fullStop(sim: Sim, v: Vehicle, line: number): boolean {
+  if (v.v < 0.05 && line - v.x < 0.8) v.rtT = (v.rtT || 0) + sim.K.dt;
+  return (v.rtT || 0) >= 1;
+}
+
+/**
+ * Northbound right on red: after a full stop, with no eastbound vehicle near enough to matter and no southbound left
+ * already turning into the same lane.
+ */
+export function nrOK(sim: Sim, v: Vehicle): boolean {
+  const S = sim.S;
+  const K = sim.K;
+  if (!fullStop(sim, v, K.nbLine)) return false;
+  const H = S.heads;
+  let i: number;
+  let o: Vehicle;
+  let d: number;
+  for (i = 0; i < S.veh.length; i++) {
+    o = S.veh[i];
+    if (o.path === 'SL') return false;
+    if (o.path === 'EB0' && o.x < FIXED.ebRightOnRedReach) {
+      d = K.xEB - o.x;
+      if (o.x > K.xEB + 0.3) return false;
+      if (H.M.s !== 'R' && ((o.v > 1 && d < o.v * 5 + 6) || (o.v <= 1 && d < 8 && H.M.s === 'G'))) return false;
+    }
+  }
+  return true;
+}
+
+/** US 78 right turn on red, after a full stop and a gap. */
+export function rtorOK(sim: Sim, v: Vehicle, tc: TurnDef): boolean {
+  const S = sim.S;
+  const K = sim.K;
+  const H = S.heads;
+  let i: number;
+  let o: Vehicle;
+  let d: number;
+  if (H[tc.head].s !== 'R' || !fullStop(sim, v, tc.stop)) return false;
+  if (v.path === 'WR' && S.stage === 4) return false; // no turn on red into the clear zone
+  // Unified signal: no right turn on red from eastbound US 78 onto southbound Sweetwater while the Sweetwater or
+  // Temple phase is running, while the zone is being cleared after one, or during a train. That lane is the only way
+  // out of the zone. Added after the timing search found a combination truck turning on red in front of a platoon
+  // that had already been released through the zone (K.ntor=false restores the old rule).
+  if (
+    v.path === 'ER' &&
+    S.stage === 4 &&
+    K.ntor !== false &&
+    (S.pre || S.st4 === 'SW' || S.st4 === 'TEMPLE' || S.st4 === 'CLR')
+  )
+    return false;
+  for (i = 0; i < S.veh.length; i++) {
+    o = S.veh[i];
+    if (v.path === 'ER') {
+      if (o.path === 'SB' && o.x - o.len < tc.at + 2) {
+        d = K.boxS - o.x;
+        if (
+          o.x > K.xLine + 0.3 ||
+          (o.v > 1 && d < o.v * 6 + 6) ||
+          (H.XS.s === 'G' && d < 45) ||
+          (H.TS.s === 'G' && d < 60)
+        )
+          return false;
+      }
+      if (o.path === 'WL' && (o.x > FIXED.wlPastStop || (H.ML.s !== 'R' && o.x > FIXED.wlApproach))) return false;
+    } else {
+      if (o.path === 'NB' && o.x - o.len < tc.at + 2) {
+        d = tc.at - o.x;
+        if (o.x > K.nbLine + 0.3 || (o.v > 1 && d < o.v * 6 + 6) || (H.XN.s === 'G' && d < 40)) return false;
+      }
+      if (o.path === 'NL' && o.x > K.nbLine + 0.3) return false;
+      if (o.path === 'EL' && (o.x > FIXED.elPastStop || (H.ML.s !== 'R' && o.x > FIXED.elApproach))) return false;
+    }
+  }
+  return true;
+}
+
+/** Temple right on red under the unified signal: never, unless K.ntor is explicitly false (see rtorOK). */
+export function rtorTemple(sim: Sim, v: Vehicle): boolean {
+  const S = sim.S;
+  const K = sim.K;
+  if (K.ntor !== false) return false;
+  if (S.heads.TR.s !== 'R' || !fullStop(sim, v, K.tStop)) return false;
+  for (let i = 0; i < S.veh.length; i++) {
+    const o = S.veh[i];
+    if (o.path === 'NB' && o.x > K.nbTrkA - 3 && o.x < trMergeU(sim) + 2) return false;
+    if (o.path === 'NB' && o.v > 4 && o.x > K.nbBoxEnd - 6 && o.x <= K.nbTrkA - 3) return false;
+    if (o.path === 'TR' && o !== v && o.x > K.tStop + 0.05) return false;
+    if (o.path === 'TL' && o.x > K.tStop + 0.05) return false;
+  }
+  return true;
+}
+
+/** Temple Street under stop control (before the unified signal): is the movement blocked? */
+export function templeBlocked(sim: Sim, v: Vehicle, ignoreQueue: boolean): boolean {
+  const S = sim.S;
+  const K = sim.K;
+  for (let i = 0; i < S.veh.length; i++) {
+    const o = S.veh[i];
+    if (o.path === 'NB' && o.x > K.nbTrkA - 3 && o.x < trMergeU(sim) + 2) return true;
+    if (o.path === 'NB' && o.v > 4 && o.x > K.nbBoxEnd - 6 && o.x <= K.nbTrkA - 3) return true;
+    if ((o.path === 'TR' || (o.path === 'TL' && o.x > K.tStop + 0.05)) && o !== v) return true;
+    if (v.turn !== 'R' && o.path === 'SB') {
+      if (o.x > FIXED.templeConflictSB && o.x - o.len < K.tlMerge + 1.5) return true;
+      if (o.v > 0.5 && o.x > (ignoreQueue ? FIXED.templeQueueSB : K.tlMerge - 18) && o.x < K.tlMerge + 1.5) return true;
+    }
+  }
+  if (v.turn !== 'R') {
+    const sb = nearest(sim, 'SB', K.tlMerge - 1);
+    if (sb && !(sb.x - sb.len - v.T.gap - v.T.len >= K.tlMerge + 1 || sb.v > 3)) return true;
+  }
+  return false;
+}
+
+/** Temple Street stop sign: stop for a full second, then wait for a gap. A left turn gives up after a minute. */
+export function stopHold(sim: Sim, v: Vehicle): boolean {
+  const K = sim.K;
+  if (!v.stopDone) {
+    if (v.v < 0.05 && K.tStop - v.x < 0.8) {
+      v.stopT = (v.stopT || 0) + K.dt;
+      if (v.stopT >= 1) v.stopDone = true;
+    }
+    return true;
+  }
+  v.headT = (v.headT || 0) + K.dt;
+  if (v.turn === 'L' && v.headT >= 60) {
+    v.turn = 'R';
+    log(
+      sim,
+      'A Temple Street driver gave up on the left turn after a minute at the stop sign and turned right.',
+      'warn',
+    );
+  }
+  return templeBlocked(sim, v, false);
+}
+
+/** A queued southbound driver waves in a Temple left turn that has waited 20 s, but only when the turn can actually be made. */
+export function courtesy(sim: Sim): boolean {
+  const S = sim.S;
+  const K = sim.K;
+  for (let i = 0; i < S.veh.length; i++) {
+    const o = S.veh[i];
+    if (
+      o.path === 'TL' &&
+      o.turn !== 'R' &&
+      o.stopDone &&
+      o.stopped >= 20 &&
+      o.x <= K.tStop + 0.05 &&
+      K.tStop - o.x < 1
+    )
+      return !templeBlocked(sim, o, true);
+  }
+  return false;
+}
+
+/**
+ * Returns the nearest fixed point the vehicle must not pass. The vehicle ahead is reported separately (v._ld, v._lv,
+ * v._L) so that car-following can take its speed into account.
+ */
+export function limitFor(sim: Sim, v: Vehicle): number {
+  const S = sim.S;
+  const K = sim.K;
+  const TURN = sim.TURN;
+  const T = v.T;
+  const H = S.heads;
+  let L: Leader | null = leaderOf(sim, v);
+  let lr = L ? L.x - L.len : 1e9;
+  let lv = L ? L.v : 99;
+  let lim = 1e9;
+  let canStop: boolean;
+  let room: boolean;
+  const st4 = S.stage === 4;
+  if (v.path === 'SB' && S.flags.blocked && v.x <= K.blockAt && lr > K.blockAt) {
+    lr = K.blockAt;
+    lv = 0;
+    L = null;
+  }
+  v._ld = lr < 1e9 ? lr - T.gap : 1e9;
+  v._lv = lr < 1e9 && lv < 99 ? lv : 0;
+  v._L = L;
+  const cap = (x: number): void => {
+    if (x < lim) lim = x;
+  };
+  const follow = (x: number, o: Leader | null): void => {
+    if (x < (v._ld as number)) {
+      v._ld = x;
+      v._lv = o ? o.v : 0;
+      v._L = o;
+    }
+  };
+  if (v.stall && S.t < v.stall.until && v.x <= v.stall.x + 0.2) cap(v.stall.x);
+  const ex = sim.SWITCH[v.turn];
+  const longV = K.xLine - T.len < K.trkS + 0.3; // longV: too long for the storage between the tracks and US 78
+  if (ex && ex.from === v.path && (v.path === 'SB' || v.path === 'NB') && v.x <= ex.at) cap(ex.at + 3.2); // slow to turning speed
+  if (v.path === 'SB') {
+    const xl = v.turn === 'SR' ? 'W' : v.turn === 'SL' ? 'E' : 'S';
+    if (
+      st4 &&
+      v.x <= K.tLine + 0.2 &&
+      (sigStop(H.TS, K.tLine, v) || (hold(sim, v, K.tLine) && v.turn !== 'TW' && !exitRoom(sim, v, xl)))
+    )
+      cap(K.tLine);
+    // Left into Temple yields to northbound traffic. Normally the driver pulls forward to the turn and waits there,
+    // which under the unified signal is inside the zone. With K.twHold the driver waits for the gap behind the stop
+    // line instead. Starting from rest 12 ft further back takes about 3 s longer, so the gap needed is 7.5 s in place
+    // of 4.5 s.
+    if (v.turn === 'TW' && v.x <= FIXED.twTurnPoint) {
+      if (st4 && K.twHold && v.x <= K.tLine + 0.2) {
+        if (nbNearTemple(sim, 3) && hold(sim, v, K.tLine)) cap(K.tLine);
+      } else if (nbNearTemple(sim) && hold(sim, v, FIXED.twWaitPoint)) cap(FIXED.twWaitPoint);
+    }
+    if (
+      !st4 &&
+      v.x <= FIXED.twReach &&
+      ((lr - T.gap - T.len < FIXED.keepClearTemple && !(lv > 2)) ||
+        turningLeft(sim) ||
+        ((v.v < 2 || (H.XS.s !== 'G' && FIXED.twWaitPoint - v.x >= (v.v * v.v) / 9)) && courtesy(sim))) &&
+      hold(sim, v, FIXED.twWaitPoint)
+    )
+      cap(FIXED.twWaitPoint);
+    if (v.x <= K.rrLine + 0.2) {
+      let stop = false;
+      canStop = K.rrLine - v.x >= (v.v * v.v) / 13 - 0.05;
+      room = lr - T.gap - T.len >= K.trkS;
+      if (v.mustStop) stop = true;
+      else if (canStop && longV && !st4 && (H.XS.s !== 'G' || (v.turn === 'SL' && nbOncoming(sim))))
+        stop = true; // a truck that cannot fit past the tracks does not cross on red
+      else if (canStop) {
+        if (gateOn(sim)) stop = true;
+        else if (st4) stop = !exitRoom(sim, v, xl) || (!room && !(lv > (v.cautious ? 4 : 0.5)));
+        else if (H.XS.s === 'G') stop = room ? false : v.cautious ? true : !(lv > 0.5);
+        else if (v.cautious) stop = true;
+        else {
+          if (!v.crept && room && v.stopped >= K.creep) {
+            v.crept = true;
+            log(sim, 'A waiting driver gave up and pulled across the tracks to reach the loops.', 'warn');
+          }
+          stop = !v.crept;
+        }
+      }
+      if (stop) cap(K.rrLine);
+    }
+    if (v.x <= K.xLine + 0.2) {
+      room = st4 ? exitRoom(sim, v, xl) : xl !== 'S' || lr - T.gap - T.len >= K.boxS || lv > 3;
+      const yl = v.turn === 'SL' && nbOncoming(sim) && hold(sim, v, K.xLine); // a southbound left waits here for a gap in northbound traffic
+      if ((st4 ? H.M.s !== 'R' : sigStop(H.XS, K.xLine, v)) || yl || (!room && (!st4 || !longV))) cap(K.xLine);
+    }
+  } else if (v.path === 'NB') {
+    if (v.x <= K.nbLine + 0.2) {
+      let rd = sigStop(H.XN, K.nbLine, v);
+      if (rd && v.turn === 'NR' && nrOK(sim, v)) rd = false;
+      if (
+        rd ||
+        (hold(sim, v, K.nbLine) &&
+          (!exitRoom(sim, v, v.turn === 'NR' ? 'E' : 'N') || occ(sim, 'SL', K.xLine + 0.3, 1e9)))
+      )
+        cap(K.nbLine);
+    }
+    if (v.x <= K.nbRR + 0.2) {
+      canStop = K.nbRR - v.x >= (v.v * v.v) / 13 - 0.05;
+      room = lr - T.gap - T.len >= K.nbTrkB || lv > 2;
+      if (canStop && (gateOn(sim) || !room)) cap(K.nbRR);
+    }
+  } else if (v.path === 'TL') {
+    const sb = nearest(sim, 'SB', K.tlMerge - 1);
+    const off = K.tlEnd - K.tlMerge;
+    const sr = sb ? sb.x - sb.len : 1e9;
+    const rt = !st4 && v.turn === 'R';
+    if (sb && !rt) follow(sr - T.gap + off, sb);
+    if (v.x <= K.tStop + 0.2) {
+      room = rt || !sb || sr - T.gap - T.len >= K.tlMerge + 1 || sb.v > 3;
+      if (
+        (st4 ? sigStop(H.TL, K.tStop, v) || (hold(sim, v, K.tStop) && !exitRoom(sim, v, 'S')) : stopHold(sim, v)) ||
+        !room
+      )
+        cap(K.tStop);
+    }
+  } else if (v.path === 'TR') {
+    const tm = trMergeU(sim);
+    const nb = nearest(sim, 'NB', tm - 1);
+    const off2 = K.trEnd - tm;
+    if (nb) follow(nb.x - nb.len - T.gap + off2, nb);
+    if (st4 && v.x <= K.tStop + 0.2 && sigStop(H.TR, K.tStop, v) && !rtorTemple(sim, v)) cap(K.tStop);
+  } else if (v.path === 'TE' || v.path === 'TW') {
+    // leaving along Temple Street: nothing to obey but the vehicle ahead
+  } else if (TURN[v.path]) {
+    const tc = TURN[v.path]!;
+    let tl = nearest(sim, tc.to, tc.at - 1.5);
+    let tr2 = tl ? tl.x - tl.len : 1e9;
+    if (tc.to === 'SB' && S.flags.blocked && tr2 > K.blockAt) {
+      tr2 = K.blockAt;
+      tl = null;
+    }
+    if (tr2 < 1e9) follow(tr2 - T.gap + tc.end - tc.at, tl);
+    if (v.x <= tc.stop) cap(tc.stop + 3.2); // slow to turning speed on the approach
+    if (v.x <= tc.stop + 0.2) {
+      room = exitRoom(sim, v, tc.lane);
+      // A green arrow is protected only while it is displayed. Otherwise a left is a permissive turn that needs a gap.
+      const prot = arrowProtected(sim, tc);
+      const locked = turnLocked(sim, tc);
+      let red = sigStop(H[tc.head], tc.stop, v);
+      if (red && permissiveOnThroughGreen(sim, tc) && !oppBusy(sim, v)) red = false;
+      if (red && tc.rtor && room && !locked && rtorOK(sim, v, tc)) red = false;
+      // Whatever the signal shows, nobody turns across a vehicle that is physically in the way.
+      let yieldTo =
+        (tc.yieldSB
+          ? (prot ? crossing(sim, true) : sbOncoming(sim)) || occ(sim, 'SR', K.xLine + 0.3, 1e9)
+          : prot && oppInBox(sim, v)) && hold(sim, v, tc.stop);
+      const tt = (tc.end - v.x) / Math.max(v.v, 3.5);
+      const mate = v.path === 'WR' ? 'EL' : v.path === 'ER' ? 'WL' : '';
+      if (
+        ((tl && tr2 + tl.v * tt * 0.8 < tc.at + T.gap + 2) || (mate && occ(sim, mate, TURN[mate]!.stop + 0.3, 1e9))) &&
+        hold(sim, v, tc.stop)
+      )
+        yieldTo = true;
+      if (tc.yieldSB && K.nlProt && st4 && !prot) yieldTo = true; // option: the northbound left moves on its green arrow only
+      const noRoom = !room && hold(sim, v, tc.stop);
+      if (noRoom && !red && !locked && !yieldTo && v.v < 0.05 && !v.heldCnt) {
+        v.heldCnt = true;
+        S.counters.held++;
+      }
+      if (red || noRoom || locked || yieldTo) cap(tc.stop);
+    }
+  } else {
+    const line = v.path.charAt(0) === 'E' ? K.xEB : K.xWB;
+    const bay = sim.SWITCH[v.turn];
+    // Heading for a turn bay: line up behind the last vehicle in it. If the bay is full that means waiting in the
+    // through lane and holding up the traffic behind, not giving up the turn.
+    if (bay && bay.from === v.path && v.x < bay.at) {
+      const bt = nearest(sim, v.turn, v.x);
+      if (bt) follow(bt.x - bt.len - T.gap, bt);
+    }
+    if (v.x <= line + 0.2 && (sigStop(H.M, line, v) || (crossing(sim, false) && hold(sim, v, line)))) cap(line);
+  }
+  return lim;
+}

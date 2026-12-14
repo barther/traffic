@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Sweetwater Road signal demo</title>
+<meta name="description" content="Interactive traffic signal simulation of Sweetwater Road, Temple Street, the railroad crossing and US 78 in Lithia Springs. Switch between the existing signal, minimum recall, the upstream detection pilot and a unified signal, load GDOT design-hour traffic for 2023 to 2053, pick a timing plan and send trains or a blocked exit. Real-time 3D model with a feasibility study below it: timing search, delay and level of service, capacity charts and railroad scenarios.">
+<meta name="color-scheme" content="light">
+<script type="module" src="/src/main.ts"></script>
+</head>
+<body>
+<!--
+  The page shell. The interactive markup below is the legacy page's (legacy/sweetwater-signal-demo.html, lines 168 to
+  292) unchanged: same element ids, classes and text. The two <template> elements are mount points: the build
+  (vite.config.ts, studyContent) replaces them with the study findings (src/ui/study/findings.html) and the
+  assumptions block (src/ui/study/assumptions.html), so the panels sit directly in .wrap as static HTML exactly as
+  they did in the legacy page. Everything else is wired up by src/main.ts. No inline scripts, no style attributes, no
+  external URLs.
+-->
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Lithia Springs / Sweetwater Road + Temple Street + US 78</p>
+    <h1>Sweetwater Road signal demo</h1>
+    <p class="lede">A working model of the four-page plan, now carrying the design-hour traffic from GDOT's concept report for P.I. 0013563. Pick a stage, an hour and a timing plan, then send a train or a blocked exit and watch what the controller does with it. The study results are further down the page.</p>
+  </header>
+
+  <div class="stages" role="group" aria-label="Plan stage">
+    <button class="stage" id="stage-1" aria-pressed="true"><span class="k">As reported</span><span class="n">Existing signal</span><span class="d">Loops between the tracks and US 78 only.</span></button>
+    <button class="stage" id="stage-2" aria-pressed="false"><span class="k">Plan step 02</span><span class="n">Minimum recall</span><span class="d">Southbound served every cycle, detected or not.</span></button>
+    <button class="stage" id="stage-3" aria-pressed="false"><span class="k">Plan step 03</span><span class="n">Detection pilot</span><span class="d">Presence detection where drivers actually wait.</span></button>
+    <button class="stage" id="stage-4" aria-pressed="false"><span class="k">Plan step 04</span><span class="n">Unified signal</span><span class="d">One intersection from Temple to US 78. Nothing stands in between.</span></button>
+  </div>
+
+  <div class="viewport">
+    <div class="mapbox" id="mapbox">
+      <canvas id="map" role="img" aria-label="Animated model of Sweetwater Road crossing Temple Street, the railroad and US 78"></canvas>
+      <div class="labels" id="labels" aria-hidden="true"></div>
+      <div class="views" id="views" hidden>
+        <div class="seg" role="group" aria-label="Camera view"><button id="view-overview" aria-pressed="true">Oblique</button><button id="view-crossing" aria-pressed="false">Crossing</button><button id="view-top" aria-pressed="false">Overhead</button></div>
+        <div class="seg" role="group" aria-label="Zoom"><button id="zoom-in" aria-label="Zoom in">+</button><button id="zoom-out" aria-label="Zoom out">&minus;</button></div>
+      </div>
+      <span class="cap" id="cap" hidden>Drag to orbit / Traced and scaled from your map capture</span>
+      <div class="halt" id="halt" hidden><strong>Simulation stopped</strong><span id="halt-text"></span><div><button class="btn primary" id="halt-reset">Restart this stage</button></div></div>
+    </div>
+    <div class="transport">
+      <button class="btn" id="pause">Pause</button>
+      <div class="seg" role="group" aria-label="Simulation speed">
+        <button id="speed-1" aria-pressed="true">1×</button><button id="speed-4" aria-pressed="false">4×</button><button id="speed-12" aria-pressed="false">12×</button>
+      </div>
+      <button class="btn" id="restart">Restart stage</button>
+      <label class="check ovl"><input type="checkbox" id="overlays" checked><span>Detection overlays</span></label>
+      <span class="clock" id="clock">0:00</span>
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="col">
+      <div class="reason" id="reason" data-tone="idle"><span class="q">What the controller is doing</span><span class="a" id="reason-text">Starting.</span></div>
+
+      <div class="panel">
+        <h3>Signal indications</h3>
+        <div class="heads">
+          <div class="head" id="h-M"><span class="lamp"></span>US 78</div>
+          <div class="head" id="h-ML"><span class="lamp"></span>US 78 left arrows</div>
+          <div class="head" id="h-SB"><span class="lamp"></span>Southbound Sweetwater</div>
+          <div class="head" id="h-XN"><span class="lamp"></span>Northbound Sweetwater</div>
+          <div class="head" id="h-NLA"><span class="lamp"></span>Northbound left arrow</div>
+          <div class="head" id="h-TL"><span class="lamp"></span>Temple left turn</div>
+          <div class="head" id="h-TR"><span class="lamp"></span>Temple right turn</div>
+        </div>
+        <h3>Requests the controller can see</h3>
+        <div class="chips" id="chips"></div>
+      </div>
+
+      <div class="panel">
+        <h3>This run</h3>
+        <div class="stats">
+          <div class="stat"><div class="v" id="s-served">0</div><div class="l">southbound served</div></div>
+          <div class="stat"><div class="v" id="s-wait">0:00</div><div class="l">longest wait</div></div>
+          <div class="stat" id="st-missed"><div class="v" id="s-missed">0</div><div class="l">waited over 90 s</div></div>
+          <div class="stat" id="st-second"><div class="v" id="s-second">0</div><div class="l" id="l-second">green ended early</div></div>
+          <div class="stat" id="st-blk"><div class="v" id="s-blk">0</div><div class="l">stopped on the tracks</div></div>
+          <div class="stat"><div class="v" id="s-empty">0</div><div class="l">greens nobody used</div></div>
+          <div class="stat" id="st-back"><div class="v" id="s-back">0</div><div class="l">queued off the edge of the model</div></div>
+          <div class="stat"><div class="v" id="s-held">0</div><div class="l">turns held for no room past US 78</div></div>
+          <div class="stat" id="st-box"><div class="v" id="s-box">0</div><div class="l">stood inside the US 78 intersection</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="col">
+      <div class="panel">
+        <h3>Send traffic</h3>
+        <div class="row">
+          <button class="btn primary" id="send-car">Car</button>
+          <button class="btn" id="send-moto">Motorcycle</button>
+          <button class="btn" id="send-bus">Bus</button>
+          <button class="btn" id="send-nb">Northbound car</button>
+          <button class="btn" id="send-tl">Temple left</button>
+          <button class="btn" id="send-tr">Temple right</button>
+          <button class="btn" id="send-train">Eastbound train</button>
+          <button class="btn" id="send-train-w">Westbound train</button>
+        </div>
+        <p class="hint">The car, motorcycle and bus arrive southbound, stop at their stop line on a red and never creep past it. Until the unified signal, the bus also makes its crossing stop on a green.</p>
+        <div class="row">
+          <div class="field"><label for="traffic">Traffic demand</label>
+            <select id="traffic"><option value="0">None</option><option value="1">Light (synthetic)</option><optgroup label="GDOT design-hour volumes"><option value="p:2023AM">2023 AM peak</option><option value="p:2023PM">2023 PM peak</option><option value="p:2031AM">2031 AM peak</option><option value="p:2031PM">2031 PM peak</option><option value="p:2033AM">2033 AM peak</option><option value="p:2033PM">2033 PM peak</option><option value="p:2051AM">2051 AM peak</option><option value="p:2051PM">2051 PM peak</option><option value="p:2053AM">2053 AM peak</option><option value="p:2053PM">2053 PM peak</option></optgroup><option value="2">Heavy (synthetic stress test)</option></select></div>
+          <div class="field"><label for="load">Demand multiplier</label>
+            <select id="load"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option><option value="1.25">125%</option><option value="1.5">150%</option></select></div>
+          <div class="field"><label for="plan">Timing plan</label>
+            <select id="plan"></select></div>
+        </div>
+        <label class="check" id="lbl-block"><input type="checkbox" id="block"><span>Block the exit past US 78<br><span class="hint">A downstream queue leaves room for five more cars.</span></span></label>
+        <label class="check" id="lbl-fault"><input type="checkbox" id="fault"><span>Fail the upstream detection<br><span class="hint">Applies once new detection is in service (steps 03 and 04).</span></span></label>
+        <div class="field">
+          <label for="recall">Recall minimum green: <span class="val" id="recall-val">5 s</span></label>
+          <input type="range" id="recall" min="4" max="16" step="1" value="5">
+          <span class="hint">Used in step 02. Try the bus at 5 seconds, then raise it.</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="lower">
+    <div class="panel">
+      <h2>Acceptance tests</h2>
+      <p class="hint">Each cell is the model's result for that test at that stage, using the recall setting above. Results fill in as they finish. Select a cell to watch the test run on the map.</p>
+      <div class="scroll"><table id="score"><thead></thead><tbody></tbody></table></div>
+      <div class="note" id="note">Select a result to see why it passed or failed.</div>
+    </div>
+    <div class="panel">
+      <h2>Event log</h2>
+      <ul class="log" id="log"><li class="none"><span class="empty">Nothing yet.</span></li></ul>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Performance in this run</h2>
+    <p class="hint">Measured since the last restart or stage change. Run at 12&times; for a few minutes to fill it in. Wait is time spent stopped before a vehicle crosses its stop line, including time queued off the edge of the model. The 95th percentile and the longest wait count vehicles that are still waiting, at their wait so far, so an unserved queue cannot hide.</p>
+    <div class="perfgrid">
+      <div class="scroll"><table class="perf" id="perf"><thead><tr><th scope="col">Approach</th><th scope="col">Served</th><th scope="col">Still waiting</th><th scope="col">95th pct wait</th><th scope="col">Longest wait</th><th scope="col">Longest at the stop line</th></tr></thead><tbody></tbody></table></div>
+      <dl class="kv" id="kv"></dl>
+    </div>
+  </div>
+
+<template id="study-findings"></template>
+
+<template id="study-assumptions"></template>
+</div>
+</body>
+</html>

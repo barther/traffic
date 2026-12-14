@@ -1,0 +1,16 @@
+{
+  // The simulation core: no DOM, no Node, no Web Worker, no Cloudflare and no Three.js types are available here,
+  // so any such dependency is a compile error. Only the ECMAScript standard library.
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["ES2022"],
+    "types": []
+  },
+  "include": [
+    "src/simulation/**/*.ts",
+    "src/signals/**/*.ts",
+    "src/geometry/**/*.ts",
+    "src/shared/**/*.ts",
+    "data/**/*.json"
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "vehicle-types",
+  "version": "1.0.0",
+  "description": "Vehicle classes. len, w, gap in metres; a in m/s²; react, follow, tau in seconds; vmax in m/s. react: first driver in line responding to the signal. follow: a queued driver responding to the vehicle ahead starting to move. tau: the time gap a driver keeps behind a moving vehicle. Each driver scales the reaction times by a personal factor (0.8 to 1.3). Truck lengths follow the concept report (single unit 30 ft, WB-67 73.5 ft); all performance values are model assumptions.",
+  "sources": ["legacy-model", "gdot-concept-report"],
+  "types": {
+    "car": { "len": 4.6, "w": 2, "a": 2.2, "react": 1.25, "follow": 0.95, "tau": 1.0, "vmax": 11, "gap": 2.2 },
+    "moto": { "len": 2.2, "w": 0.9, "a": 2.6, "react": 1.05, "follow": 0.8, "tau": 0.9, "vmax": 11, "gap": 1.8 },
+    "bus": { "len": 12, "w": 2.5, "a": 1.2, "react": 1.9, "follow": 1.4, "tau": 1.4, "vmax": 9, "gap": 2.5 },
+    "su": { "len": 9.1, "w": 2.5, "a": 1.5, "react": 1.6, "follow": 1.2, "tau": 1.3, "vmax": 10, "gap": 2.5 },
+    "semi": { "len": 22.4, "w": 2.6, "a": 0.9, "react": 2.0, "follow": 1.5, "tau": 1.6, "vmax": 9, "gap": 3 }
+  }
+}

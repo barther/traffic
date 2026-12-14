@@ -1,0 +1,489 @@
+{
+ "id": "webster",
+ "title": "Webster's optimum cycle and splits",
+ "description": "Webster's optimum cycle and green splits for every documented design hour, with the Sweetwater directions together and split (legacy study webster command). A calculation, not a simulation.",
+ "provenance": {
+  "executed": true,
+  "engine": "Webster formula (study/analysis/stats.ts)",
+  "simulationVersion": "1.0.0",
+  "legacyCoreSha256": "bf0256c6f6c14cebd80fbbe71c5ae06596a5b2092a202eacbadc6c08fa82775d",
+  "gitCommit": "c3deb742708fdf7b766ec6f31ed8eaedbe73bf7a",
+  "gitDirty": false,
+  "allowDirty": false,
+  "configHash": "2338b3563efa389ac3a1b4457559303938160964c492101bf0a5ac368d0ee7d6",
+  "config": "study/configs/webster.json",
+  "overrides": {},
+  "dataVersions": {
+   "geometry": "sweetwater-model-geometry@1.0.1#c1d0958d654a1fd2",
+   "controller": "controller-defaults@1.0.1",
+   "railroad": "railroad@1.0.1",
+   "driver": "driver-behavior@1.0.1",
+   "vehicleTypes": "vehicle-types@1.0.0",
+   "demand": "gdot-design-hour-volumes@1.0.0#eea0cbff117d240a",
+   "syntheticStreams": "synthetic-streams@1.0.0",
+   "truckPercentages": "gdot-truck-percentages@1.0.0",
+   "studyPlans": "study-plans@1.0.0",
+   "bestPlans": "best-plans@1.0.0",
+   "railScenarios": "12ac6e0746817da3"
+  },
+  "seeds": [],
+  "createdAt": "2026-12-13T23:30:05.791Z",
+  "completedAt": "2026-12-13T23:30:05.807Z",
+  "resultsSha256": "f67ecd5dffc771a8b31e5681a69b510753a37261873f762f5407797ddad2b904",
+  "node": "v22.23.5",
+  "comparisons": [
+   {
+    "with": "study/results/archive/2026-12-december-study/webster.json",
+    "matched": 20,
+    "identical": 20,
+    "identicalExceptAddedFields": 0,
+    "differing": 0,
+    "onlyHere": 0,
+    "onlyThere": 0
+   }
+  ],
+  "note": "Calculated with Webster's method from the documented GDOT design-hour volumes (data/traffic/gdot-design-hour-volumes.json). A calculation, not a simulation, and not a field measurement."
+ },
+ "rows": [
+  {
+   "profile": "2023AM",
+   "split": false,
+   "Y": 0.549,
+   "lost": 37.5,
+   "C0": 136,
+   "C": 136,
+   "ratios": {
+    "main": 0.30606060606060603,
+    "temple": 0.030303030303030304,
+    "lefts": 0.03387096774193549,
+    "sw": 0.15757575757575756,
+    "nl": 0.02129032258064516
+   },
+   "greens": {
+    "main": 54.8,
+    "temple": 5.4,
+    "lefts": 6.1,
+    "sw": 28.2,
+    "nl": 3.8
+   }
+  },
+  {
+   "profile": "2023AM",
+   "split": true,
+   "Y": 0.67,
+   "lost": 37.5,
+   "C0": 186,
+   "C": 180,
+   "ratios": {
+    "main": 0.30606060606060603,
+    "sb": 0.14242424242424243,
+    "nb": 0.15757575757575756,
+    "temple": 0.030303030303030304,
+    "lefts": 0.03387096774193549
+   },
+   "greens": {
+    "main": 65.1,
+    "sb": 30.3,
+    "nb": 33.5,
+    "temple": 6.4,
+    "lefts": 7.2
+   }
+  },
+  {
+   "profile": "2023PM",
+   "split": false,
+   "Y": 0.603,
+   "lost": 37.5,
+   "C0": 154,
+   "C": 154,
+   "ratios": {
+    "main": 0.3090909090909091,
+    "temple": 0.03939393939393939,
+    "lefts": 0.05967741935483871,
+    "sw": 0.17575757575757575,
+    "nl": 0.019354838709677417
+   },
+   "greens": {
+    "main": 59.9,
+    "temple": 7.6,
+    "lefts": 11.6,
+    "sw": 34.1,
+    "nl": 3.8
+   }
+  },
+  {
+   "profile": "2023PM",
+   "split": true,
+   "Y": 0.723,
+   "lost": 37.5,
+   "C0": 221,
+   "C": 180,
+   "ratios": {
+    "main": 0.3090909090909091,
+    "sb": 0.1393939393939394,
+    "nb": 0.17575757575757575,
+    "temple": 0.03939393939393939,
+    "lefts": 0.05967741935483871
+   },
+   "greens": {
+    "main": 60.9,
+    "sb": 27.5,
+    "nb": 34.6,
+    "temple": 7.8,
+    "lefts": 11.8
+   }
+  },
+  {
+   "profile": "2031AM",
+   "split": false,
+   "Y": 0.601,
+   "lost": 37.5,
+   "C0": 154,
+   "C": 154,
+   "ratios": {
+    "main": 0.33636363636363636,
+    "temple": 0.030303030303030304,
+    "lefts": 0.03870967741935484,
+    "sw": 0.17272727272727273,
+    "nl": 0.023225806451612905
+   },
+   "greens": {
+    "main": 65,
+    "temple": 5.9,
+    "lefts": 7.5,
+    "sw": 33.4,
+    "nl": 4.5
+   }
+  },
+  {
+   "profile": "2031AM",
+   "split": true,
+   "Y": 0.733,
+   "lost": 37.5,
+   "C0": 229,
+   "C": 180,
+   "ratios": {
+    "main": 0.33636363636363636,
+    "sb": 0.15454545454545454,
+    "nb": 0.17272727272727273,
+    "temple": 0.030303030303030304,
+    "lefts": 0.03870967741935484
+   },
+   "greens": {
+    "main": 65.4,
+    "sb": 30.1,
+    "nb": 33.6,
+    "temple": 5.9,
+    "lefts": 7.5
+   }
+  },
+  {
+   "profile": "2031PM",
+   "split": false,
+   "Y": 0.665,
+   "lost": 37.5,
+   "C0": 183,
+   "C": 180,
+   "ratios": {
+    "main": 0.3393939393939394,
+    "temple": 0.045454545454545456,
+    "lefts": 0.06451612903225806,
+    "sw": 0.19393939393939394,
+    "nl": 0.02129032258064516
+   },
+   "greens": {
+    "main": 72.8,
+    "temple": 9.7,
+    "lefts": 13.8,
+    "sw": 41.6,
+    "nl": 4.6
+   }
+  },
+  {
+   "profile": "2031PM",
+   "split": true,
+   "Y": 0.798,
+   "lost": 37.5,
+   "C0": 303,
+   "C": 180,
+   "ratios": {
+    "main": 0.3393939393939394,
+    "sb": 0.15454545454545454,
+    "nb": 0.19393939393939394,
+    "temple": 0.045454545454545456,
+    "lefts": 0.06451612903225806
+   },
+   "greens": {
+    "main": 60.6,
+    "sb": 27.6,
+    "nb": 34.6,
+    "temple": 8.1,
+    "lefts": 11.5
+   }
+  },
+  {
+   "profile": "2033AM",
+   "split": false,
+   "Y": 0.62,
+   "lost": 37.5,
+   "C0": 161,
+   "C": 161,
+   "ratios": {
+    "main": 0.34545454545454546,
+    "temple": 0.03333333333333333,
+    "lefts": 0.03870967741935484,
+    "sw": 0.1787878787878788,
+    "nl": 0.023225806451612905
+   },
+   "greens": {
+    "main": 68.9,
+    "temple": 6.6,
+    "lefts": 7.7,
+    "sw": 35.6,
+    "nl": 4.6
+   }
+  },
+  {
+   "profile": "2033AM",
+   "split": true,
+   "Y": 0.757,
+   "lost": 37.5,
+   "C0": 252,
+   "C": 180,
+   "ratios": {
+    "main": 0.34545454545454546,
+    "sb": 0.1606060606060606,
+    "nb": 0.1787878787878788,
+    "temple": 0.03333333333333333,
+    "lefts": 0.03870967741935484
+   },
+   "greens": {
+    "main": 65,
+    "sb": 30.2,
+    "nb": 33.7,
+    "temple": 6.3,
+    "lefts": 7.3
+   }
+  },
+  {
+   "profile": "2033PM",
+   "split": false,
+   "Y": 0.681,
+   "lost": 37.5,
+   "C0": 192,
+   "C": 180,
+   "ratios": {
+    "main": 0.3484848484848485,
+    "temple": 0.045454545454545456,
+    "lefts": 0.06612903225806452,
+    "sw": 0.2,
+    "nl": 0.02129032258064516
+   },
+   "greens": {
+    "main": 72.9,
+    "temple": 9.5,
+    "lefts": 13.8,
+    "sw": 41.8,
+    "nl": 4.5
+   }
+  },
+  {
+   "profile": "2033PM",
+   "split": true,
+   "Y": 0.815,
+   "lost": 37.5,
+   "C0": 330,
+   "C": 180,
+   "ratios": {
+    "main": 0.3484848484848485,
+    "sb": 0.15454545454545454,
+    "nb": 0.2,
+    "temple": 0.045454545454545456,
+    "lefts": 0.06612903225806452
+   },
+   "greens": {
+    "main": 61,
+    "sb": 27,
+    "nb": 35,
+    "temple": 8,
+    "lefts": 11.6
+   }
+  },
+  {
+   "profile": "2051AM",
+   "split": false,
+   "Y": 0.764,
+   "lost": 37.5,
+   "C0": 259,
+   "C": 180,
+   "ratios": {
+    "main": 0.42727272727272725,
+    "temple": 0.04242424242424243,
+    "lefts": 0.0467741935483871,
+    "sw": 0.21818181818181817,
+    "nl": 0.029032258064516127
+   },
+   "greens": {
+    "main": 79.7,
+    "temple": 7.9,
+    "lefts": 8.7,
+    "sw": 40.7,
+    "nl": 5.4
+   }
+  },
+  {
+   "profile": "2051AM",
+   "split": true,
+   "Y": 0.935,
+   "lost": 37.5,
+   "C0": 937,
+   "C": 180,
+   "ratios": {
+    "main": 0.42727272727272725,
+    "sb": 0.2,
+    "nb": 0.21818181818181817,
+    "temple": 0.04242424242424243,
+    "lefts": 0.0467741935483871
+   },
+   "greens": {
+    "main": 65.1,
+    "sb": 30.5,
+    "nb": 33.3,
+    "temple": 6.5,
+    "lefts": 7.1
+   }
+  },
+  {
+   "profile": "2051PM",
+   "split": false,
+   "Y": 0.84,
+   "lost": 37.5,
+   "C0": 382,
+   "C": 180,
+   "ratios": {
+    "main": 0.4303030303030303,
+    "temple": 0.05454545454545454,
+    "lefts": 0.08225806451612903,
+    "sw": 0.24545454545454545,
+    "nl": 0.027096774193548386
+   },
+   "greens": {
+    "main": 73,
+    "temple": 9.3,
+    "lefts": 14,
+    "sw": 41.7,
+    "nl": 4.6
+   }
+  },
+  {
+   "profile": "2051PM",
+   "split": true,
+   "Y": 1.007,
+   "lost": 37.5,
+   "C0": null,
+   "C": 180,
+   "ratios": {
+    "main": 0.4303030303030303,
+    "sb": 0.19393939393939394,
+    "nb": 0.24545454545454545,
+    "temple": 0.05454545454545454,
+    "lefts": 0.08225806451612903
+   },
+   "greens": {
+    "main": 60.9,
+    "sb": 27.5,
+    "nb": 34.8,
+    "temple": 7.7,
+    "lefts": 11.6
+   }
+  },
+  {
+   "profile": "2053AM",
+   "split": false,
+   "Y": 0.782,
+   "lost": 37.5,
+   "C0": 281,
+   "C": 180,
+   "ratios": {
+    "main": 0.43636363636363634,
+    "temple": 0.045454545454545456,
+    "lefts": 0.0467741935483871,
+    "sw": 0.22424242424242424,
+    "nl": 0.029032258064516127
+   },
+   "greens": {
+    "main": 79.5,
+    "temple": 8.3,
+    "lefts": 8.5,
+    "sw": 40.9,
+    "nl": 5.3
+   }
+  },
+  {
+   "profile": "2053AM",
+   "split": true,
+   "Y": 0.959,
+   "lost": 37.5,
+   "C0": null,
+   "C": 180,
+   "ratios": {
+    "main": 0.43636363636363634,
+    "sb": 0.20606060606060606,
+    "nb": 0.22424242424242424,
+    "temple": 0.045454545454545456,
+    "lefts": 0.0467741935483871
+   },
+   "greens": {
+    "main": 64.8,
+    "sb": 30.6,
+    "nb": 33.3,
+    "temple": 6.8,
+    "lefts": 7
+   }
+  },
+  {
+   "profile": "2053PM",
+   "split": false,
+   "Y": 0.862,
+   "lost": 37.5,
+   "C0": 445,
+   "C": 180,
+   "ratios": {
+    "main": 0.44242424242424244,
+    "temple": 0.05757575757575758,
+    "lefts": 0.08387096774193549,
+    "sw": 0.2515151515151515,
+    "nl": 0.027096774193548386
+   },
+   "greens": {
+    "main": 73.1,
+    "temple": 9.5,
+    "lefts": 13.9,
+    "sw": 41.6,
+    "nl": 4.5
+   }
+  },
+  {
+   "profile": "2053PM",
+   "split": true,
+   "Y": 1.035,
+   "lost": 37.5,
+   "C0": null,
+   "C": 180,
+   "ratios": {
+    "main": 0.44242424242424244,
+    "sb": 0.2,
+    "nb": 0.2515151515151515,
+    "temple": 0.05757575757575758,
+    "lefts": 0.08387096774193549
+   },
+   "greens": {
+    "main": 60.9,
+    "sb": 27.5,
+    "nb": 34.6,
+    "temple": 7.9,
+    "lefts": 11.5
+   }
+  }
+ ]
+}

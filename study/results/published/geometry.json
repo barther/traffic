@@ -1,0 +1,3025 @@
+{
+ "id": "geometry",
+ "title": "Geometry sensitivity: westbound left bay and track position",
+ "description": "Geometry sensitivity (archive x.jsonl, tags bay and shift): the westbound US 78 left-turn bay lengthened to 45.7, 61 and 91.4 m (150, 200, 300 ft; the model has 31.5 m), and the track moved 2.1 m toward US 78. Positions the legacy engine wrote as literals do not move with these options (known issue). Five one-hour runs after a five-minute warm-up.",
+ "provenance": {
+  "executed": true,
+  "engine": "migrated TypeScript engine (src/simulation)",
+  "simulationVersion": "1.0.0",
+  "legacyCoreSha256": "bf0256c6f6c14cebd80fbbe71c5ae06596a5b2092a202eacbadc6c08fa82775d",
+  "gitCommit": "c3deb742708fdf7b766ec6f31ed8eaedbe73bf7a",
+  "gitDirty": false,
+  "allowDirty": false,
+  "configHash": "2e01d8c2d85c7dd3483c9ec7d80e5e1798b3f05136b76e1242d9fa70e361f802",
+  "config": "study/configs/geometry.json",
+  "overrides": {},
+  "dataVersions": {
+   "geometry": "sweetwater-model-geometry@1.0.1#c1d0958d654a1fd2",
+   "controller": "controller-defaults@1.0.1",
+   "railroad": "railroad@1.0.1",
+   "driver": "driver-behavior@1.0.1",
+   "vehicleTypes": "vehicle-types@1.0.0",
+   "demand": "gdot-design-hour-volumes@1.0.0#eea0cbff117d240a",
+   "syntheticStreams": "synthetic-streams@1.0.0",
+   "truckPercentages": "gdot-truck-percentages@1.0.0",
+   "studyPlans": "study-plans@1.0.0",
+   "bestPlans": "best-plans@1.0.0",
+   "railScenarios": "12ac6e0746817da3"
+  },
+  "seeds": [
+   20261212,
+   71,
+   815,
+   2137,
+   4099
+  ],
+  "createdAt": "2026-12-13T23:32:04.708Z",
+  "completedAt": "2026-12-13T23:36:41.285Z",
+  "resultsSha256": "590e38415eee2e3a3b32c9f328ef4aaab064de93b0d7b23bc45fa0145b3cc783",
+  "node": "v22.23.5",
+  "comparisons": [
+   {
+    "with": "study/results/archive/2026-12-december-study/x.jsonl",
+    "matched": 22,
+    "identical": 22,
+    "identicalExceptAddedFields": 0,
+    "differing": 0,
+    "onlyHere": 0,
+    "onlyThere": 8
+   }
+  ],
+  "note": "Simulated results from a model. They are not field measurements; see docs/engineering/known-issues.md for the limitations that apply."
+ },
+ "rows": [
+  {
+   "tag": "bay",
+   "wlBay": 45.7,
+   "trackShift": null,
+   "stage": 3,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "webster",
+   "reps": 5,
+   "dur": 3600,
+   "variant": null,
+   "delay": {
+    "EB": {
+     "mean": 26.1,
+     "ci": 3.3,
+     "n": 5
+    },
+    "WB": {
+     "mean": 36.8,
+     "ci": 4.3,
+     "n": 5
+    },
+    "NB": {
+     "mean": 27.9,
+     "ci": 2,
+     "n": 5
+    },
+    "SB": {
+     "mean": 41,
+     "ci": 7.7,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 68.5,
+     "ci": 10.5,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 572.2,
+    "WB": 712.4,
+    "NB": 340.8,
+    "SB": 167,
+    "Temple": 85.2
+   },
+   "qMax": {
+    "EB": 20,
+    "WB": 33,
+    "NB": 12,
+    "SB": 11,
+    "Temple": 9
+   },
+   "trip": {
+    "EB": {
+     "mean": 42.7,
+     "ci": 3.1,
+     "n": 5
+    },
+    "WB": {
+     "mean": 54,
+     "ci": 4.5,
+     "n": 5
+    },
+    "NB": {
+     "mean": 48.3,
+     "ci": 1.7,
+     "n": 5
+    },
+    "SB": {
+     "mean": 59.2,
+     "ci": 7.7,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 109.3,
+     "ci": 13.7,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 52.5,
+    "ci": 2,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 32.1,
+    "ci": 1.7,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 33.7,
+    "ci": 1.9,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 1877.6,
+    "ci": 13.8,
+    "n": 5
+   },
+   "left": {
+    "mean": 29.2,
+    "ci": 10.3,
+    "n": 5
+   },
+   "p95": {
+    "mean": 82.6,
+    "ci": 10.4,
+    "n": 5
+   },
+   "lead": 175,
+   "longest": 234,
+   "leadGrp": "Southbound",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 3,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 30,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    21,
+    18,
+    24
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "bay",
+   "wlBay": 45.7,
+   "trackShift": null,
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "P90/24/8/8/12",
+   "reps": 5,
+   "dur": 3600,
+   "variant": "P",
+   "delay": {
+    "EB": {
+     "mean": 35.9,
+     "ci": 4.7,
+     "n": 5
+    },
+    "WB": {
+     "mean": 54.5,
+     "ci": 5.3,
+     "n": 5
+    },
+    "NB": {
+     "mean": 42.9,
+     "ci": 4.3,
+     "n": 5
+    },
+    "SB": {
+     "mean": 43.9,
+     "ci": 4,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 66.4,
+     "ci": 9.6,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 569.6,
+    "WB": 718,
+    "NB": 340.6,
+    "SB": 164.6,
+    "Temple": 85
+   },
+   "qMax": {
+    "EB": 26,
+    "WB": 35,
+    "NB": 17,
+    "SB": 10,
+    "Temple": 8
+   },
+   "trip": {
+    "EB": {
+     "mean": 52.4,
+     "ci": 4.4,
+     "n": 5
+    },
+    "WB": {
+     "mean": 71.7,
+     "ci": 5.2,
+     "n": 5
+    },
+    "NB": {
+     "mean": 63.1,
+     "ci": 4.6,
+     "n": 5
+    },
+    "SB": {
+     "mean": 63.7,
+     "ci": 3.8,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 88.1,
+     "ci": 10.6,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 64.3,
+    "ci": 2.1,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 45.5,
+    "ci": 2.6,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 46.4,
+    "ci": 2.1,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 1877.8,
+    "ci": 25,
+    "n": 5
+   },
+   "left": {
+    "mean": 31,
+    "ci": 8,
+    "n": 5
+   },
+   "p95": {
+    "mean": 108.6,
+    "ci": 11,
+    "n": 5
+   },
+   "lead": 157,
+   "longest": 351,
+   "leadGrp": "Northbound left",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 25,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    29,
+    21,
+    27
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "bay",
+   "wlBay": 61,
+   "trackShift": null,
+   "stage": 3,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "webster",
+   "reps": 5,
+   "dur": 3600,
+   "variant": null,
+   "delay": {
+    "EB": {
+     "mean": 25.9,
+     "ci": 2.6,
+     "n": 5
+    },
+    "WB": {
+     "mean": 32.6,
+     "ci": 4.5,
+     "n": 5
+    },
+    "NB": {
+     "mean": 27.7,
+     "ci": 1.9,
+     "n": 5
+    },
+    "SB": {
+     "mean": 32.9,
+     "ci": 1.9,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 57.4,
+     "ci": 26.8,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 574.2,
+    "WB": 722.8,
+    "NB": 340.6,
+    "SB": 166,
+    "Temple": 84.4
+   },
+   "qMax": {
+    "EB": 21,
+    "WB": 27,
+    "NB": 13,
+    "SB": 10,
+    "Temple": 9
+   },
+   "trip": {
+    "EB": {
+     "mean": 42.6,
+     "ci": 2.6,
+     "n": 5
+    },
+    "WB": {
+     "mean": 50,
+     "ci": 4.7,
+     "n": 5
+    },
+    "NB": {
+     "mean": 48,
+     "ci": 1.9,
+     "n": 5
+    },
+    "SB": {
+     "mean": 51.2,
+     "ci": 1.9,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 96.4,
+     "ci": 28.7,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 49.5,
+    "ci": 2.8,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 29.6,
+    "ci": 1.9,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 30.8,
+    "ci": 2.7,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 1888,
+    "ci": 17.8,
+    "n": 5
+   },
+   "left": {
+    "mean": 19.4,
+    "ci": 3,
+    "n": 5
+   },
+   "p95": {
+    "mean": 71.2,
+    "ci": 9.6,
+    "n": 5
+   },
+   "lead": 137,
+   "longest": 277,
+   "leadGrp": "Southbound",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 1,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 19,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    17,
+    16,
+    21
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "bay",
+   "wlBay": 61,
+   "trackShift": null,
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "P90/24/8/8/12",
+   "reps": 5,
+   "dur": 3600,
+   "variant": "P",
+   "delay": {
+    "EB": {
+     "mean": 36.7,
+     "ci": 4.3,
+     "n": 5
+    },
+    "WB": {
+     "mean": 45.9,
+     "ci": 3.7,
+     "n": 5
+    },
+    "NB": {
+     "mean": 44.7,
+     "ci": 4.3,
+     "n": 5
+    },
+    "SB": {
+     "mean": 42.1,
+     "ci": 3.4,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 72,
+     "ci": 8.1,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 569.2,
+    "WB": 719.2,
+    "NB": 342.4,
+    "SB": 163.8,
+    "Temple": 84.8
+   },
+   "qMax": {
+    "EB": 26,
+    "WB": 30,
+    "NB": 17,
+    "SB": 10,
+    "Temple": 8
+   },
+   "trip": {
+    "EB": {
+     "mean": 53.2,
+     "ci": 4.4,
+     "n": 5
+    },
+    "WB": {
+     "mean": 63.1,
+     "ci": 3.7,
+     "n": 5
+    },
+    "NB": {
+     "mean": 65,
+     "ci": 4.5,
+     "n": 5
+    },
+    "SB": {
+     "mean": 61.8,
+     "ci": 3.4,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 93.2,
+     "ci": 8.7,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 61.7,
+    "ci": 2.5,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 42.4,
+    "ci": 2.6,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 43.8,
+    "ci": 2.5,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 1879.4,
+    "ci": 24.9,
+    "n": 5
+   },
+   "left": {
+    "mean": 27.8,
+    "ci": 5.5,
+    "n": 5
+   },
+   "p95": {
+    "mean": 97.4,
+    "ci": 4.9,
+    "n": 5
+   },
+   "lead": 143,
+   "longest": 341,
+   "leadGrp": "Temple",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 34,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    24,
+    26,
+    26
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "bay",
+   "wlBay": 91.4,
+   "trackShift": null,
+   "stage": 3,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "webster",
+   "reps": 5,
+   "dur": 3600,
+   "variant": null,
+   "delay": {
+    "EB": {
+     "mean": 25,
+     "ci": 1.2,
+     "n": 5
+    },
+    "WB": {
+     "mean": 29.8,
+     "ci": 2.3,
+     "n": 5
+    },
+    "NB": {
+     "mean": 27.6,
+     "ci": 1.7,
+     "n": 5
+    },
+    "SB": {
+     "mean": 32.9,
+     "ci": 6.1,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 54.5,
+     "ci": 14.2,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 572.8,
+    "WB": 723.2,
+    "NB": 340,
+    "SB": 166.4,
+    "Temple": 84.4
+   },
+   "qMax": {
+    "EB": 16,
+    "WB": 22,
+    "NB": 15,
+    "SB": 10,
+    "Temple": 7
+   },
+   "trip": {
+    "EB": {
+     "mean": 41.6,
+     "ci": 1.5,
+     "n": 5
+    },
+    "WB": {
+     "mean": 47.1,
+     "ci": 2.4,
+     "n": 5
+    },
+    "NB": {
+     "mean": 48,
+     "ci": 1.6,
+     "n": 5
+    },
+    "SB": {
+     "mean": 51.1,
+     "ci": 6.4,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 94,
+     "ci": 15,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 48.1,
+    "ci": 1.7,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 28.2,
+    "ci": 1.2,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 29.3,
+    "ci": 1.7,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 1886.8,
+    "ci": 16,
+    "n": 5
+   },
+   "left": {
+    "mean": 18.4,
+    "ci": 3.7,
+    "n": 5
+   },
+   "p95": {
+    "mean": 68.6,
+    "ci": 5.2,
+    "n": 5
+   },
+   "lead": 107,
+   "longest": 214,
+   "leadGrp": "Northbound left",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 3,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 29,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    18,
+    15,
+    19
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "bay",
+   "wlBay": 91.4,
+   "trackShift": null,
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "P90/24/8/8/12",
+   "reps": 5,
+   "dur": 3600,
+   "variant": "P",
+   "delay": {
+    "EB": {
+     "mean": 34.4,
+     "ci": 3.2,
+     "n": 5
+    },
+    "WB": {
+     "mean": 38.6,
+     "ci": 2.2,
+     "n": 5
+    },
+    "NB": {
+     "mean": 43.5,
+     "ci": 4.4,
+     "n": 5
+    },
+    "SB": {
+     "mean": 42.8,
+     "ci": 3.7,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 67.7,
+     "ci": 16.6,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 567.4,
+    "WB": 720.2,
+    "NB": 342,
+    "SB": 165.2,
+    "Temple": 85.2
+   },
+   "qMax": {
+    "EB": 26,
+    "WB": 26,
+    "NB": 16,
+    "SB": 10,
+    "Temple": 8
+   },
+   "trip": {
+    "EB": {
+     "mean": 50.8,
+     "ci": 3.3,
+     "n": 5
+    },
+    "WB": {
+     "mean": 55.9,
+     "ci": 2.2,
+     "n": 5
+    },
+    "NB": {
+     "mean": 63.6,
+     "ci": 4.6,
+     "n": 5
+    },
+    "SB": {
+     "mean": 62.3,
+     "ci": 3.7,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 88.9,
+     "ci": 17.1,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 57.8,
+    "ci": 1.5,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 38.6,
+    "ci": 1.3,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 39.9,
+    "ci": 1.5,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 1880,
+    "ci": 21.7,
+    "n": 5
+   },
+   "left": {
+    "mean": 26.8,
+    "ci": 5.2,
+    "n": 5
+   },
+   "p95": {
+    "mean": 90.6,
+    "ci": 5.2,
+    "n": 5
+   },
+   "lead": 132,
+   "longest": 373,
+   "leadGrp": "Northbound left",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 30,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    21,
+    22,
+    23
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "bay",
+   "wlBay": 45.7,
+   "trackShift": null,
+   "stage": 3,
+   "profile": "2033PM",
+   "load": 1,
+   "plan": "webster",
+   "reps": 5,
+   "dur": 3600,
+   "variant": null,
+   "delay": {
+    "EB": {
+     "mean": 43.3,
+     "ci": 11.1,
+     "n": 5
+    },
+    "WB": {
+     "mean": 99.8,
+     "ci": 62,
+     "n": 5
+    },
+    "NB": {
+     "mean": 33.5,
+     "ci": 1.4,
+     "n": 5
+    },
+    "SB": {
+     "mean": 45,
+     "ci": 5.7,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 159.9,
+     "ci": 82.8,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 641.2,
+    "WB": 799,
+    "NB": 379.8,
+    "SB": 182,
+    "Temple": 99.8
+   },
+   "qMax": {
+    "EB": 36,
+    "WB": 70,
+    "NB": 16,
+    "SB": 12,
+    "Temple": 15
+   },
+   "trip": {
+    "EB": {
+     "mean": 59.7,
+     "ci": 11.2,
+     "n": 5
+    },
+    "WB": {
+     "mean": 116.8,
+     "ci": 62,
+     "n": 5
+    },
+    "NB": {
+     "mean": 53.8,
+     "ci": 1.4,
+     "n": 5
+    },
+    "SB": {
+     "mean": 63.4,
+     "ci": 5.7,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 201,
+     "ci": 81.3,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 87.1,
+    "ci": 21.1,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 63.8,
+    "ci": 24.5,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 68.4,
+    "ci": 21.2,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 2101.8,
+    "ci": 39.7,
+    "n": 5
+   },
+   "left": {
+    "mean": 50.6,
+    "ci": 15.4,
+    "n": 5
+   },
+   "p95": {
+    "mean": 186.4,
+    "ci": 54.4,
+    "n": 5
+   },
+   "lead": 174,
+   "longest": 540,
+   "leadGrp": "Southbound",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 4,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 26,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    41,
+    40,
+    49
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "bay",
+   "wlBay": 45.7,
+   "trackShift": null,
+   "stage": 4,
+   "profile": "2033PM",
+   "load": 1,
+   "plan": "P90/24/8/8/12",
+   "reps": 5,
+   "dur": 3600,
+   "variant": "P",
+   "delay": {
+    "EB": {
+     "mean": 56,
+     "ci": 15.8,
+     "n": 5
+    },
+    "WB": {
+     "mean": 141.7,
+     "ci": 21.9,
+     "n": 5
+    },
+    "NB": {
+     "mean": 56.2,
+     "ci": 8,
+     "n": 5
+    },
+    "SB": {
+     "mean": 50.8,
+     "ci": 4.8,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 101,
+     "ci": 44.9,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 641.4,
+    "WB": 763.8,
+    "NB": 379.2,
+    "SB": 177.2,
+    "Temple": 100.2
+   },
+   "qMax": {
+    "EB": 48,
+    "WB": 81,
+    "NB": 22,
+    "SB": 12,
+    "Temple": 12
+   },
+   "trip": {
+    "EB": {
+     "mean": 72.3,
+     "ci": 16.3,
+     "n": 5
+    },
+    "WB": {
+     "mean": 158.4,
+     "ci": 21.7,
+     "n": 5
+    },
+    "NB": {
+     "mean": 76.5,
+     "ci": 8.1,
+     "n": 5
+    },
+    "SB": {
+     "mean": 70.4,
+     "ci": 4.8,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 122.4,
+     "ci": 44.9,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 107.2,
+    "ci": 2.1,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 88.8,
+    "ci": 2.8,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 89.5,
+    "ci": 2.2,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 2061.8,
+    "ci": 25.5,
+    "n": 5
+   },
+   "left": {
+    "mean": 96.4,
+    "ci": 16.5,
+    "n": 5
+   },
+   "p95": {
+    "mean": 239.2,
+    "ci": 12.3,
+    "n": 5
+   },
+   "lead": 160,
+   "longest": 451,
+   "leadGrp": "Northbound left",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 31,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    54,
+    46,
+    65
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "bay",
+   "wlBay": 61,
+   "trackShift": null,
+   "stage": 3,
+   "profile": "2033PM",
+   "load": 1,
+   "plan": "webster",
+   "reps": 5,
+   "dur": 3600,
+   "variant": null,
+   "delay": {
+    "EB": {
+     "mean": 47.7,
+     "ci": 16.3,
+     "n": 5
+    },
+    "WB": {
+     "mean": 66.8,
+     "ci": 56.1,
+     "n": 5
+    },
+    "NB": {
+     "mean": 34.2,
+     "ci": 1.1,
+     "n": 5
+    },
+    "SB": {
+     "mean": 45.5,
+     "ci": 10,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 162.3,
+     "ci": 96.3,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 638.4,
+    "WB": 819.6,
+    "NB": 381,
+    "SB": 180.6,
+    "Temple": 100.4
+   },
+   "qMax": {
+    "EB": 33,
+    "WB": 67,
+    "NB": 15,
+    "SB": 15,
+    "Temple": 16
+   },
+   "trip": {
+    "EB": {
+     "mean": 64,
+     "ci": 16.5,
+     "n": 5
+    },
+    "WB": {
+     "mean": 84.1,
+     "ci": 56.3,
+     "n": 5
+    },
+    "NB": {
+     "mean": 54.6,
+     "ci": 1.3,
+     "n": 5
+    },
+    "SB": {
+     "mean": 63.7,
+     "ci": 9.7,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 202.4,
+     "ci": 98.9,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 76.3,
+    "ci": 19,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 52.4,
+    "ci": 21.9,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 57.7,
+    "ci": 18.9,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 2120,
+    "ci": 19.3,
+    "n": 5
+   },
+   "left": {
+    "mean": 31.4,
+    "ci": 11.5,
+    "n": 5
+   },
+   "p95": {
+    "mean": 160,
+    "ci": 55.9,
+    "n": 5
+   },
+   "lead": 135,
+   "longest": 535,
+   "leadGrp": "Southbound",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 3,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 24,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    43,
+    37,
+    38
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "bay",
+   "wlBay": 61,
+   "trackShift": null,
+   "stage": 4,
+   "profile": "2033PM",
+   "load": 1,
+   "plan": "P90/24/8/8/12",
+   "reps": 5,
+   "dur": 3600,
+   "variant": "P",
+   "delay": {
+    "EB": {
+     "mean": 67.9,
+     "ci": 31.7,
+     "n": 5
+    },
+    "WB": {
+     "mean": 103.7,
+     "ci": 38.5,
+     "n": 5
+    },
+    "NB": {
+     "mean": 55.1,
+     "ci": 3.2,
+     "n": 5
+    },
+    "SB": {
+     "mean": 50.2,
+     "ci": 4.9,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 111.2,
+     "ci": 48.7,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 637.2,
+    "WB": 807.6,
+    "NB": 379,
+    "SB": 177,
+    "Temple": 99.8
+   },
+   "qMax": {
+    "EB": 58,
+    "WB": 69,
+    "NB": 21,
+    "SB": 14,
+    "Temple": 15
+   },
+   "trip": {
+    "EB": {
+     "mean": 84.3,
+     "ci": 31.8,
+     "n": 5
+    },
+    "WB": {
+     "mean": 120.8,
+     "ci": 38.4,
+     "n": 5
+    },
+    "NB": {
+     "mean": 75.4,
+     "ci": 3.3,
+     "n": 5
+    },
+    "SB": {
+     "mean": 69.8,
+     "ci": 4.9,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 132.6,
+     "ci": 48.9,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 97.5,
+    "ci": 15.3,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 78,
+    "ci": 17.2,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 79.6,
+    "ci": 15.2,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 2100.6,
+    "ci": 30.4,
+    "n": 5
+   },
+   "left": {
+    "mean": 59.2,
+    "ci": 21,
+    "n": 5
+   },
+   "p95": {
+    "mean": 201.6,
+    "ci": 42.3,
+    "n": 5
+   },
+   "lead": 165,
+   "longest": 439,
+   "leadGrp": "Northbound left",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 34,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    59,
+    48,
+    53
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "bay",
+   "wlBay": 91.4,
+   "trackShift": null,
+   "stage": 3,
+   "profile": "2033PM",
+   "load": 1,
+   "plan": "webster",
+   "reps": 5,
+   "dur": 3600,
+   "variant": null,
+   "delay": {
+    "EB": {
+     "mean": 36.9,
+     "ci": 8.1,
+     "n": 5
+    },
+    "WB": {
+     "mean": 39.2,
+     "ci": 2.4,
+     "n": 5
+    },
+    "NB": {
+     "mean": 32.8,
+     "ci": 2.6,
+     "n": 5
+    },
+    "SB": {
+     "mean": 41.9,
+     "ci": 8.5,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 118.2,
+     "ci": 42.8,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 639.2,
+    "WB": 813.8,
+    "NB": 381.2,
+    "SB": 182.8,
+    "Temple": 101.2
+   },
+   "qMax": {
+    "EB": 28,
+    "WB": 31,
+    "NB": 15,
+    "SB": 15,
+    "Temple": 11
+   },
+   "trip": {
+    "EB": {
+     "mean": 53.2,
+     "ci": 8.1,
+     "n": 5
+    },
+    "WB": {
+     "mean": 56.3,
+     "ci": 2.3,
+     "n": 5
+    },
+    "NB": {
+     "mean": 53.1,
+     "ci": 2.6,
+     "n": 5
+    },
+    "SB": {
+     "mean": 60.2,
+     "ci": 8.3,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 159.9,
+     "ci": 43.8,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 60.2,
+    "ci": 3.5,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 37.6,
+    "ci": 2.4,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 41.4,
+    "ci": 3.4,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 2118.2,
+    "ci": 25.2,
+    "n": 5
+   },
+   "left": {
+    "mean": 31.4,
+    "ci": 8.2,
+    "n": 5
+   },
+   "p95": {
+    "mean": 114.4,
+    "ci": 16.6,
+    "n": 5
+   },
+   "lead": 146,
+   "longest": 368,
+   "leadGrp": "Southbound",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 2,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 36,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    27,
+    28,
+    29
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "bay",
+   "wlBay": 91.4,
+   "trackShift": null,
+   "stage": 4,
+   "profile": "2033PM",
+   "load": 1,
+   "plan": "P90/24/8/8/12",
+   "reps": 5,
+   "dur": 3600,
+   "variant": "P",
+   "delay": {
+    "EB": {
+     "mean": 59,
+     "ci": 15.6,
+     "n": 5
+    },
+    "WB": {
+     "mean": 48.7,
+     "ci": 11.1,
+     "n": 5
+    },
+    "NB": {
+     "mean": 56.2,
+     "ci": 7.6,
+     "n": 5
+    },
+    "SB": {
+     "mean": 47,
+     "ci": 2.3,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 110.9,
+     "ci": 62.4,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 641.6,
+    "WB": 822.8,
+    "NB": 377.4,
+    "SB": 176.2,
+    "Temple": 100.4
+   },
+   "qMax": {
+    "EB": 39,
+    "WB": 45,
+    "NB": 21,
+    "SB": 11,
+    "Temple": 15
+   },
+   "trip": {
+    "EB": {
+     "mean": 75.4,
+     "ci": 15.6,
+     "n": 5
+    },
+    "WB": {
+     "mean": 65.9,
+     "ci": 11,
+     "n": 5
+    },
+    "NB": {
+     "mean": 76.5,
+     "ci": 7.6,
+     "n": 5
+    },
+    "SB": {
+     "mean": 66.4,
+     "ci": 2.3,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 132.6,
+     "ci": 62.9,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 73.9,
+    "ci": 5.8,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 53.3,
+    "ci": 7,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 56,
+    "ci": 5.9,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 2118.4,
+    "ci": 15.2,
+    "n": 5
+   },
+   "left": {
+    "mean": 38,
+    "ci": 10.9,
+    "n": 5
+   },
+   "p95": {
+    "mean": 147.6,
+    "ci": 27,
+    "n": 5
+   },
+   "lead": 158,
+   "longest": 481,
+   "leadGrp": "Northbound left",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 56,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    40,
+    33,
+    38
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "bay",
+   "wlBay": 45.7,
+   "trackShift": null,
+   "stage": 3,
+   "profile": "2053PM",
+   "load": 1,
+   "plan": "webster",
+   "reps": 5,
+   "dur": 3600,
+   "variant": null,
+   "delay": {
+    "EB": {
+     "mean": 127.4,
+     "ci": 83.7,
+     "n": 5
+    },
+    "WB": {
+     "mean": 567.9,
+     "ci": 89.3,
+     "n": 5
+    },
+    "NB": {
+     "mean": 42.9,
+     "ci": 3.4,
+     "n": 5
+    },
+    "SB": {
+     "mean": 66.2,
+     "ci": 24.8,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 627.3,
+     "ci": 295.2,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 798.6,
+    "WB": 755.4,
+    "NB": 474.6,
+    "SB": 228,
+    "Temple": 88
+   },
+   "qMax": {
+    "EB": 122,
+    "WB": 340,
+    "NB": 23,
+    "SB": 24,
+    "Temple": 55
+   },
+   "trip": {
+    "EB": {
+     "mean": 143.4,
+     "ci": 83.6,
+     "n": 5
+    },
+    "WB": {
+     "mean": 583.3,
+     "ci": 88.8,
+     "n": 5
+    },
+    "NB": {
+     "mean": 62.9,
+     "ci": 3.7,
+     "n": 5
+    },
+    "SB": {
+     "mean": 84.4,
+     "ci": 24.5,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 660,
+     "ci": 298.4,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 281.4,
+    "ci": 29.1,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 250.6,
+    "ci": 30.3,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 264,
+    "ci": 29.4,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 2344.6,
+    "ci": 36.8,
+    "n": 5
+   },
+   "left": {
+    "mean": 392.6,
+    "ci": 26.9,
+    "n": 5
+   },
+   "p95": {
+    "mean": 952,
+    "ci": 65.5,
+    "n": 5
+   },
+   "lead": 170,
+   "longest": 1625,
+   "leadGrp": "Southbound",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 1,
+   "trackStops": 1,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 17,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    154,
+    221,
+    316
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "bay",
+   "wlBay": 45.7,
+   "trackShift": null,
+   "stage": 4,
+   "profile": "2053PM",
+   "load": 1,
+   "plan": "P75/24/8/8/12",
+   "reps": 5,
+   "dur": 3600,
+   "variant": "P",
+   "delay": {
+    "EB": {
+     "mean": 155.9,
+     "ci": 109.5,
+     "n": 5
+    },
+    "WB": {
+     "mean": 750.9,
+     "ci": 122,
+     "n": 5
+    },
+    "NB": {
+     "mean": 84.4,
+     "ci": 35.2,
+     "n": 5
+    },
+    "SB": {
+     "mean": 61.7,
+     "ci": 6.9,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 237.7,
+     "ci": 131.3,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 789.4,
+    "WB": 658.8,
+    "NB": 473.4,
+    "SB": 226.2,
+    "Temple": 113.8
+   },
+   "qMax": {
+    "EB": 126,
+    "WB": 466,
+    "NB": 36,
+    "SB": 15,
+    "Temple": 20
+   },
+   "trip": {
+    "EB": {
+     "mean": 172,
+     "ci": 108.8,
+     "n": 5
+    },
+    "WB": {
+     "mean": 767.1,
+     "ci": 122.8,
+     "n": 5
+    },
+    "NB": {
+     "mean": 104.4,
+     "ci": 35.2,
+     "n": 5
+    },
+    "SB": {
+     "mean": 80.6,
+     "ci": 7.4,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 257.2,
+     "ci": 129.2,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 324.8,
+    "ci": 34.8,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 311,
+    "ci": 40.7,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 307.2,
+    "ci": 34.7,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 2261.6,
+    "ci": 32.7,
+    "n": 5
+   },
+   "left": {
+    "mean": 484,
+    "ci": 28,
+    "n": 5
+   },
+   "p95": {
+    "mean": 1209.8,
+    "ci": 192.4,
+    "n": 5
+   },
+   "lead": 150,
+   "longest": 1603,
+   "leadGrp": "Temple",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 27,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    175,
+    267,
+    390
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "bay",
+   "wlBay": 61,
+   "trackShift": null,
+   "stage": 3,
+   "profile": "2053PM",
+   "load": 1,
+   "plan": "webster",
+   "reps": 5,
+   "dur": 3600,
+   "variant": null,
+   "delay": {
+    "EB": {
+     "mean": 134,
+     "ci": 71.1,
+     "n": 5
+    },
+    "WB": {
+     "mean": 526.3,
+     "ci": 85.3,
+     "n": 5
+    },
+    "NB": {
+     "mean": 43.2,
+     "ci": 2.6,
+     "n": 5
+    },
+    "SB": {
+     "mean": 61.3,
+     "ci": 15.3,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 612.4,
+     "ci": 187.6,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 784.2,
+    "WB": 781.4,
+    "NB": 476.8,
+    "SB": 230.2,
+    "Temple": 91.8
+   },
+   "qMax": {
+    "EB": 105,
+    "WB": 329,
+    "NB": 26,
+    "SB": 19,
+    "Temple": 44
+   },
+   "trip": {
+    "EB": {
+     "mean": 150.1,
+     "ci": 71,
+     "n": 5
+    },
+    "WB": {
+     "mean": 541.4,
+     "ci": 85.2,
+     "n": 5
+    },
+    "NB": {
+     "mean": 63.3,
+     "ci": 3.1,
+     "n": 5
+    },
+    "SB": {
+     "mean": 79.4,
+     "ci": 16.1,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 646.9,
+     "ci": 187.1,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 273.5,
+    "ci": 26.2,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 241.6,
+    "ci": 25.3,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 255.9,
+    "ci": 25.4,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 2364.4,
+    "ci": 31.8,
+    "n": 5
+   },
+   "left": {
+    "mean": 372.6,
+    "ci": 24.4,
+    "n": 5
+   },
+   "p95": {
+    "mean": 863.8,
+    "ci": 95.6,
+    "n": 5
+   },
+   "lead": 146,
+   "longest": 1310,
+   "leadGrp": "Northbound left",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 2,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 25,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    138,
+    211,
+    299
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "bay",
+   "wlBay": 61,
+   "trackShift": null,
+   "stage": 4,
+   "profile": "2053PM",
+   "load": 1,
+   "plan": "P75/24/8/8/12",
+   "reps": 5,
+   "dur": 3600,
+   "variant": "P",
+   "delay": {
+    "EB": {
+     "mean": 174.4,
+     "ci": 105.5,
+     "n": 5
+    },
+    "WB": {
+     "mean": 655.9,
+     "ci": 45.2,
+     "n": 5
+    },
+    "NB": {
+     "mean": 88.7,
+     "ci": 14.4,
+     "n": 5
+    },
+    "SB": {
+     "mean": 63.3,
+     "ci": 6.8,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 259.3,
+     "ci": 173.9,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 763.8,
+    "WB": 715.8,
+    "NB": 474.6,
+    "SB": 226.8,
+    "Temple": 112.4
+   },
+   "qMax": {
+    "EB": 137,
+    "WB": 409,
+    "NB": 31,
+    "SB": 16,
+    "Temple": 24
+   },
+   "trip": {
+    "EB": {
+     "mean": 189.2,
+     "ci": 104,
+     "n": 5
+    },
+    "WB": {
+     "mean": 671,
+     "ci": 46.4,
+     "n": 5
+    },
+    "NB": {
+     "mean": 108.9,
+     "ci": 14.5,
+     "n": 5
+    },
+    "SB": {
+     "mean": 82.9,
+     "ci": 7,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 277.8,
+     "ci": 169.8,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 314.7,
+    "ci": 32.4,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 300.6,
+    "ci": 37.1,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 298.4,
+    "ci": 33.3,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 2293.4,
+    "ci": 33.7,
+    "n": 5
+   },
+   "left": {
+    "mean": 452,
+    "ci": 28,
+    "n": 5
+   },
+   "p95": {
+    "mean": 1063,
+    "ci": 212.4,
+    "n": 5
+   },
+   "lead": 151,
+   "longest": 1389,
+   "leadGrp": "Northbound left",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 22,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    166,
+    244,
+    359
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "bay",
+   "wlBay": 91.4,
+   "trackShift": null,
+   "stage": 3,
+   "profile": "2053PM",
+   "load": 1,
+   "plan": "webster",
+   "reps": 5,
+   "dur": 3600,
+   "variant": null,
+   "delay": {
+    "EB": {
+     "mean": 216.1,
+     "ci": 159.5,
+     "n": 5
+    },
+    "WB": {
+     "mean": 369.8,
+     "ci": 267.3,
+     "n": 5
+    },
+    "NB": {
+     "mean": 46.8,
+     "ci": 2.8,
+     "n": 5
+    },
+    "SB": {
+     "mean": 62.3,
+     "ci": 24.4,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 706.4,
+     "ci": 295,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 732.6,
+    "WB": 893.6,
+    "NB": 481,
+    "SB": 232.2,
+    "Temple": 87
+   },
+   "qMax": {
+    "EB": 145,
+    "WB": 264,
+    "NB": 21,
+    "SB": 18,
+    "Temple": 53
+   },
+   "trip": {
+    "EB": {
+     "mean": 231.1,
+     "ci": 159.1,
+     "n": 5
+    },
+    "WB": {
+     "mean": 386,
+     "ci": 266.9,
+     "n": 5
+    },
+    "NB": {
+     "mean": 67.2,
+     "ci": 2.5,
+     "n": 5
+    },
+    "SB": {
+     "mean": 80.7,
+     "ci": 24.2,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 735.7,
+     "ci": 287.6,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 252.8,
+    "ci": 56.2,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 218.5,
+    "ci": 60.8,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 235.3,
+    "ci": 56,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 2426.4,
+    "ci": 88.4,
+    "n": 5
+   },
+   "left": {
+    "mean": 307.4,
+    "ci": 72.7,
+    "n": 5
+   },
+   "p95": {
+    "mean": 737,
+    "ci": 104.4,
+    "n": 5
+   },
+   "lead": 217,
+   "longest": 1542,
+   "leadGrp": "Southbound",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 119,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    118,
+    190,
+    277
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "bay",
+   "wlBay": 91.4,
+   "trackShift": null,
+   "stage": 4,
+   "profile": "2053PM",
+   "load": 1,
+   "plan": "P75/24/8/8/12",
+   "reps": 5,
+   "dur": 3600,
+   "variant": "P",
+   "delay": {
+    "EB": {
+     "mean": 331.3,
+     "ci": 72.7,
+     "n": 5
+    },
+    "WB": {
+     "mean": 188.4,
+     "ci": 82.7,
+     "n": 5
+    },
+    "NB": {
+     "mean": 134.6,
+     "ci": 86.1,
+     "n": 5
+    },
+    "SB": {
+     "mean": 76.6,
+     "ci": 13.3,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 325.7,
+     "ci": 167,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 672.4,
+    "WB": 968,
+    "NB": 463.4,
+    "SB": 224.8,
+    "Temple": 108.8
+   },
+   "qMax": {
+    "EB": 204,
+    "WB": 244,
+    "NB": 63,
+    "SB": 16,
+    "Temple": 32
+   },
+   "trip": {
+    "EB": {
+     "mean": 347.6,
+     "ci": 72.6,
+     "n": 5
+    },
+    "WB": {
+     "mean": 205.3,
+     "ci": 82.8,
+     "n": 5
+    },
+    "NB": {
+     "mean": 154.4,
+     "ci": 85.2,
+     "n": 5
+    },
+    "SB": {
+     "mean": 95.9,
+     "ci": 12.6,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 346.9,
+     "ci": 167.2,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 230.9,
+    "ci": 30,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 208.3,
+    "ci": 29,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 213.5,
+    "ci": 30.3,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 2437.4,
+    "ci": 46,
+    "n": 5
+   },
+   "left": {
+    "mean": 300.2,
+    "ci": 67.7,
+    "n": 5
+   },
+   "p95": {
+    "mean": 716,
+    "ci": 143.7,
+    "n": 5
+   },
+   "lead": 153,
+   "longest": 1138,
+   "leadGrp": "Northbound left",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 130,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    135,
+    168,
+    234
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "shift",
+   "wlBay": null,
+   "trackShift": 2.1,
+   "stage": 3,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "webster",
+   "reps": 5,
+   "dur": 3600,
+   "variant": null,
+   "delay": {
+    "EB": {
+     "mean": 26.3,
+     "ci": 1.9,
+     "n": 5
+    },
+    "WB": {
+     "mean": 40.9,
+     "ci": 9.8,
+     "n": 5
+    },
+    "NB": {
+     "mean": 26,
+     "ci": 1.6,
+     "n": 5
+    },
+    "SB": {
+     "mean": 67.2,
+     "ci": 28.6,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 62.7,
+     "ci": 17.9,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 743.2,
+    "WB": 350.6,
+    "NB": 307.8,
+    "SB": 188,
+    "Temple": 56.4
+   },
+   "qMax": {
+    "EB": 19,
+    "WB": 21,
+    "NB": 12,
+    "SB": 25,
+    "Temple": 6
+   },
+   "trip": {
+    "EB": {
+     "mean": 42.8,
+     "ci": 2.1,
+     "n": 5
+    },
+    "WB": {
+     "mean": 58.6,
+     "ci": 9.8,
+     "n": 5
+    },
+    "NB": {
+     "mean": 45.9,
+     "ci": 1.4,
+     "n": 5
+    },
+    "SB": {
+     "mean": 85.9,
+     "ci": 28.7,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 101.2,
+     "ci": 14.4,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 53.7,
+    "ci": 5.9,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 34.3,
+    "ci": 5.5,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 35.3,
+    "ci": 5.9,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 1646,
+    "ci": 18.1,
+    "n": 5
+   },
+   "left": {
+    "mean": 18,
+    "ci": 6.3,
+    "n": 5
+   },
+   "p95": {
+    "mean": 98,
+    "ci": 34.1,
+    "n": 5
+   },
+   "lead": 270,
+   "longest": 360,
+   "leadGrp": "Southbound",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 1,
+   "trackStops": 24,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 17,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    21,
+    21,
+    21
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "shift",
+   "wlBay": null,
+   "trackShift": 2.1,
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "P45/24/8/8/16",
+   "reps": 5,
+   "dur": 3600,
+   "variant": "P",
+   "delay": {
+    "EB": {
+     "mean": 30.6,
+     "ci": 1.4,
+     "n": 5
+    },
+    "WB": {
+     "mean": 36.6,
+     "ci": 4.7,
+     "n": 5
+    },
+    "NB": {
+     "mean": 36,
+     "ci": 2.3,
+     "n": 5
+    },
+    "SB": {
+     "mean": 40,
+     "ci": 3.3,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 59.6,
+     "ci": 5.1,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 738,
+    "WB": 346,
+    "NB": 312.2,
+    "SB": 162.2,
+    "Temple": 53.4
+   },
+   "qMax": {
+    "EB": 22,
+    "WB": 23,
+    "NB": 14,
+    "SB": 10,
+    "Temple": 7
+   },
+   "trip": {
+    "EB": {
+     "mean": 47.1,
+     "ci": 1.3,
+     "n": 5
+    },
+    "WB": {
+     "mean": 54.1,
+     "ci": 4.7,
+     "n": 5
+    },
+    "NB": {
+     "mean": 56,
+     "ci": 2.4,
+     "n": 5
+    },
+    "SB": {
+     "mean": 59.7,
+     "ci": 3.4,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 81.1,
+     "ci": 7,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 52.8,
+    "ci": 1,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 33.9,
+    "ci": 0.7,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 34.8,
+    "ci": 0.7,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 1611.8,
+    "ci": 18,
+    "n": 5
+   },
+   "left": {
+    "mean": 22.4,
+    "ci": 12.5,
+    "n": 5
+   },
+   "p95": {
+    "mean": 79.2,
+    "ci": 3.9,
+    "n": 5
+   },
+   "lead": 117,
+   "longest": 238,
+   "leadGrp": "Northbound left",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 20,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    17,
+    18,
+    18
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "shift",
+   "wlBay": null,
+   "trackShift": 2.1,
+   "stage": 3,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "webster",
+   "reps": 5,
+   "dur": 3600,
+   "variant": null,
+   "delay": {
+    "EB": {
+     "mean": 26.4,
+     "ci": 3.4,
+     "n": 5
+    },
+    "WB": {
+     "mean": 50.2,
+     "ci": 6.5,
+     "n": 5
+    },
+    "NB": {
+     "mean": 28,
+     "ci": 1.8,
+     "n": 5
+    },
+    "SB": {
+     "mean": 37.4,
+     "ci": 3.9,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 74.5,
+     "ci": 26.7,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 573.4,
+    "WB": 705,
+    "NB": 340.6,
+    "SB": 167.4,
+    "Temple": 85.4
+   },
+   "qMax": {
+    "EB": 17,
+    "WB": 42,
+    "NB": 13,
+    "SB": 11,
+    "Temple": 9
+   },
+   "trip": {
+    "EB": {
+     "mean": 43,
+     "ci": 3.3,
+     "n": 5
+    },
+    "WB": {
+     "mean": 67.3,
+     "ci": 6.3,
+     "n": 5
+    },
+    "NB": {
+     "mean": 48.2,
+     "ci": 1.8,
+     "n": 5
+    },
+    "SB": {
+     "mean": 55.7,
+     "ci": 4.1,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 114.9,
+     "ci": 27.2,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 57.5,
+    "ci": 3,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 37.2,
+    "ci": 2.5,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 38.8,
+    "ci": 2.9,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 1871.8,
+    "ci": 23.7,
+    "n": 5
+   },
+   "left": {
+    "mean": 34,
+    "ci": 16.8,
+    "n": 5
+   },
+   "p95": {
+    "mean": 96.2,
+    "ci": 13.2,
+    "n": 5
+   },
+   "lead": 139,
+   "longest": 281,
+   "leadGrp": "Southbound",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 2,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 17,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    24,
+    18,
+    24
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  },
+  {
+   "tag": "shift",
+   "wlBay": null,
+   "trackShift": 2.1,
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "P90/24/8/8/12",
+   "reps": 5,
+   "dur": 3600,
+   "variant": "P",
+   "delay": {
+    "EB": {
+     "mean": 35.5,
+     "ci": 4.3,
+     "n": 5
+    },
+    "WB": {
+     "mean": 112.2,
+     "ci": 37.4,
+     "n": 5
+    },
+    "NB": {
+     "mean": 45.3,
+     "ci": 3.9,
+     "n": 5
+    },
+    "SB": {
+     "mean": 45.1,
+     "ci": 3.7,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 72,
+     "ci": 11.3,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 569.6,
+    "WB": 701.8,
+    "NB": 340.2,
+    "SB": 163.2,
+    "Temple": 84.8
+   },
+   "qMax": {
+    "EB": 26,
+    "WB": 74,
+    "NB": 20,
+    "SB": 11,
+    "Temple": 8
+   },
+   "trip": {
+    "EB": {
+     "mean": 52,
+     "ci": 4.5,
+     "n": 5
+    },
+    "WB": {
+     "mean": 128.9,
+     "ci": 37.4,
+     "n": 5
+    },
+    "NB": {
+     "mean": 65.6,
+     "ci": 3.9,
+     "n": 5
+    },
+    "SB": {
+     "mean": 64.7,
+     "ci": 3.8,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 93.4,
+     "ci": 11.5,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 86.6,
+    "ci": 14.9,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 68.7,
+    "ci": 15.3,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 68.8,
+    "ci": 14.8,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 1859.6,
+    "ci": 24.5,
+    "n": 5
+   },
+   "left": {
+    "mean": 51.8,
+    "ci": 8.5,
+    "n": 5
+   },
+   "p95": {
+    "mean": 182,
+    "ci": 62.8,
+    "n": 5
+   },
+   "lead": 161,
+   "longest": 376,
+   "leadGrp": "Temple",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 24,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    33,
+    30,
+    42
+   ],
+   "recovery": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ]
+  }
+ ]
+}
