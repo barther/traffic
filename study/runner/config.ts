@@ -2,7 +2,17 @@
 // one output row (a replicated set, a rail scenario aggregate or a Webster calculation); a job's units are the
 // individual simulation runs, which the batch runner spreads over worker threads and checkpoints one by one.
 import bestPlans from '../../data/timing/best-plans.json' with { type: 'json' };
-import { existingPlan, followUpPlan, gridPlans, namedPlan, PLANS, PROFILES, SEEDS } from './plans.ts';
+import {
+  existingPlan,
+  FOLLOW_UP_NAMES,
+  followUpPlan,
+  gridPlans,
+  isGridName,
+  namedPlan,
+  PLANS,
+  PROFILES,
+  SEEDS,
+} from './plans.ts';
 import { RAIL_SCENARIOS, scenarioEvents } from './scenarios.ts';
 import type { Plan, RunOptions, StudyEvent } from './types.ts';
 
@@ -87,18 +97,78 @@ function bestName(best: BestPlans, profile: string, variant: string): string {
   return name;
 }
 
+/** The model's stages: 1 to 4 (4 is the unified signal; the engine compares the stage with === 4). */
+export const STAGES: readonly number[] = [1, 2, 3, 4];
+
+/**
+ * Throws unless `v` is a stage of the model, a whole number from 1 to 4. Anything else used to run under the requested
+ * label: the string "4", or 7, ran the stage 1 to 3 controller, because the engine tests the stage with === 4.
+ */
+export function checkStage(v: unknown, what: string): void {
+  if (typeof v !== 'number' || !STAGES.includes(v))
+    throw new Error(`${what} must be a whole number from 1 to 4 (got ${JSON.stringify(v)})`);
+}
+
+/** Fields a plan object may have (types.ts Plan); any other is refused, so a misspelt option is never ignored. */
+const PLAN_FLAGS = ['split', 'noSBL', 'noTW', 'noSL', 'twHold', 'nlProt', 'ntor'] as const;
+const PLAN_FIELDS = new Set<string>([...PLAN_FLAGS, 'max', 'mainMin', 'note', 'name']);
+
+/**
+ * Throws unless `p` is a plan object: five maximum greens above 0 (if given), true or false flags, a minimum US 78
+ * green above 0 (if given), and no other fields.
+ */
+export function checkPlanObject(p: unknown, what: string): void {
+  if (!p || typeof p !== 'object' || Array.isArray(p)) throw new Error(`${what} must be a plan object`);
+  const o = p as Record<string, unknown>;
+  const unknown = Object.keys(o).filter((k) => !PLAN_FIELDS.has(k));
+  if (unknown.length)
+    throw new Error(`${what} has unknown field(s) ${unknown.join(', ')}; a plan has ${[...PLAN_FIELDS].join(', ')}`);
+  if (o.max !== undefined) {
+    if (!Array.isArray(o.max) || o.max.length !== 5)
+      throw new Error(`${what} max must be a list of five maximum greens (s)`);
+    o.max.forEach((m, i) => checkNumber(m, `${what} max[${i}]`, 0));
+  }
+  for (const f of PLAN_FLAGS)
+    if (o[f] !== undefined && typeof o[f] !== 'boolean') throw new Error(`${what} ${f} must be true or false`);
+  checkNumber(o.mainMin, `${what} mainMin`, 0);
+}
+
+const PLAN_FORMS = `a plan of data/timing/study-plans.json (${Object.keys(PLANS).join(', ')}), existing, best:P, best:S, best:C, grid, a grid name such as P45/24/8/8/16, a follow-up (${FOLLOW_UP_NAMES.join(', ')}) or a plan object with a name`;
+
+/**
+ * Throws unless `ref` is a plan reference of a configuration (see PlanRef). Checked for every reference of a
+ * configuration before anything runs, whatever profiles the options select; whether the hour has a best plan is
+ * checked when the reference is resolved for it.
+ */
+export function checkPlanRef(ref: unknown, what: string): void {
+  if (ref && typeof ref === 'object' && !Array.isArray(ref)) {
+    const name = (ref as { name?: unknown }).name;
+    if (typeof name !== 'string' || !name)
+      throw new Error(`${what}: a plan object needs a name (the plan label of its rows)`);
+    checkPlanObject(ref, `${what} (${name})`);
+    return;
+  }
+  if (typeof ref === 'string') {
+    if (ref === 'grid' || ref === 'existing' || Object.hasOwn(PLANS, ref) || isGridName(ref)) return;
+    if (/^best:[PSC]$/.test(ref) || FOLLOW_UP_NAMES.includes(ref)) return;
+  }
+  throw new Error(`${what}: unknown plan ${JSON.stringify(ref)}; a plan is ${PLAN_FORMS}`);
+}
+
 /** Resolves a plan reference for a profile into the plan and the name rows carry (legacy planName). */
 export function resolvePlanRef(
   ref: PlanRef,
   profile: string,
   best: BestPlans = DEFAULT_BEST,
 ): { plan: string | Plan; planName?: string }[] {
+  checkPlanRef(ref, 'plan');
   if (typeof ref !== 'string') {
     const { name, ...plan } = ref;
     return [{ plan, planName: name }];
   }
   if (ref === 'grid') return gridPlans().map((g) => ({ plan: g.plan, planName: g.name }));
-  if (PLANS[ref]) return [{ plan: ref }];
+  // Own entries only: an inherited name such as 'constructor' is not a plan.
+  if (Object.hasOwn(PLANS, ref)) return [{ plan: ref }];
   if (ref === 'existing') return [{ plan: existingPlan(profile), planName: 'webster' }];
   if (ref.startsWith('best:')) {
     const name = bestName(best, profile, ref.slice(5));
@@ -167,18 +237,46 @@ export function validateOverrides(o: Overrides): void {
   checkLoads(o.loads, 'override');
 }
 
-/** Validates the options of one run or replicated set given directly (`run --options`). */
+/**
+ * Validates the options of one run or replicated set given directly (`run --options`): the stage, the profile, the
+ * plan, replications, load, duration and warm-up. A run resolves a plan given by name in the plan table only (as the
+ * legacy run command did), so a name must be one of its entries; any other plan is given as a plan object.
+ */
 export function validateRunOptions(o: RunOptions): void {
+  checkStage(o.stage, 'stage');
   if (!isProfile(o.profile)) throw new Error(`Unknown profile '${String(o.profile)}'`);
+  if (typeof o.plan === 'string') {
+    if (!Object.hasOwn(PLANS, o.plan))
+      throw new Error(
+        `Unknown plan '${o.plan}': a single run takes a plan of data/timing/study-plans.json (${Object.keys(PLANS).join(', ')}) or a plan object {"max": [...], "split": false, ...}; existing, best:*, grid names and follow-ups are resolved in configurations (run --config)`,
+      );
+  } else if (o.plan !== undefined) checkPlanObject(o.plan, 'plan');
+  if (o.planName !== undefined && typeof o.planName !== 'string') throw new Error('planName must be a string');
   checkReplications(o.seeds, 'seeds');
   checkNumber(o.load, 'load', 0);
   checkTiming(o, 'run');
 }
 
-function alternativesOf(s: SetGroup): { stage: number; plan: PlanRef }[] {
-  if (s.alternatives) return s.alternatives;
-  if (!s.stages || !s.plans) throw new Error('A set group needs alternatives, or stages and plans');
-  return s.stages.flatMap((stage) => s.plans!.map((plan) => ({ stage, plan })));
+/** A set group's stage and plan pairs, in run order, after checking every stage and plan reference in them. */
+function alternativesOf(s: SetGroup, where: string): { stage: number; plan: PlanRef }[] {
+  let alternatives: { stage: number; plan: PlanRef }[];
+  if (s.alternatives !== undefined) {
+    if (!Array.isArray(s.alternatives) || !s.alternatives.length)
+      throw new Error(`${where} alternatives must be a non-empty list of {stage, plan}`);
+    alternatives = s.alternatives;
+  } else {
+    if (!s.stages || !s.plans) throw new Error('A set group needs alternatives, or stages and plans');
+    if (!Array.isArray(s.stages) || !s.stages.length) throw new Error(`${where} stages must be a non-empty list`);
+    if (!Array.isArray(s.plans) || !s.plans.length) throw new Error(`${where} plans must be a non-empty list`);
+    alternatives = s.stages.flatMap((stage) => s.plans!.map((plan) => ({ stage, plan })));
+  }
+  for (const [i, a] of alternatives.entries()) {
+    const which = s.alternatives !== undefined ? `${where} alternative ${i + 1}` : where;
+    if (!a || typeof a !== 'object') throw new Error(`${which} must be {stage, plan}`);
+    checkStage(a.stage, `${which} stage`);
+    checkPlanRef(a.plan, `${which} plan`);
+  }
+  return alternatives;
 }
 
 /** Stable JSON (sorted keys) for hashing. */
@@ -252,12 +350,22 @@ function expandJobs(cfg: StudyConfig, hash: Hasher, o: Overrides): Job[] {
       const r = g as RailGroup;
       if (!isProfile(r.profile)) throw new Error(`Unknown profile '${r.profile}' in rail ${where}`);
       checkReplications(r.reps, `rail ${where} reps`);
+      // Stages and plans are checked whatever profiles the options select.
+      if (!Array.isArray(r.stages) || !r.stages.length)
+        throw new Error(`rail ${where} stages must be a non-empty list`);
+      for (const stage of r.stages) {
+        checkStage(stage, `rail ${where} stage`);
+        const ref = r.plans?.[String(stage)];
+        if (ref == null) throw new Error(`Rail group has no plan for stage ${stage}`);
+        checkPlanRef(ref, `rail ${where} plan for stage ${stage}`);
+        if (ref === 'grid')
+          throw new Error(`rail ${where} plan for stage ${stage}: a rail row runs one plan, not grid`);
+      }
       if (o.profiles && !o.profiles.includes(r.profile)) continue;
       const reps = o.seeds ?? r.reps ?? d.seeds ?? 3;
       const names = r.scenarios === 'all' ? RAIL_SCENARIOS.map((s) => s.name) : r.scenarios;
       for (const stage of r.stages) {
         const ref = r.plans[String(stage)];
-        if (ref == null) throw new Error(`Rail group has no plan for stage ${stage}`);
         const [{ plan, planName }] = resolvePlanRef(ref, r.profile, best);
         // The legacy rail row labels the existing signal 'existing' and the unified signal by its plan's name.
         const label = stage === 4 ? planName || (typeof plan === 'string' ? plan : 'custom') : 'existing';
@@ -293,12 +401,13 @@ function expandJobs(cfg: StudyConfig, hash: Hasher, o: Overrides): Job[] {
     const s = g as SetGroup;
     checkReplications(s.seeds, `${where} seeds`);
     checkLoads(s.loads, where);
+    const alternatives = alternativesOf(s, where);
     for (const profile of profilesOf(s.profiles, o))
       for (const load of o.loads ?? s.loads ?? [1])
         for (const wlBay of s.wlBay ?? [undefined])
           for (const elBay of s.elBay ?? [undefined])
             for (const trackShift of s.trackShift ?? [undefined])
-              for (const { stage, plan: ref } of alternativesOf(s))
+              for (const { stage, plan: ref } of alternatives)
                 for (const { plan, planName } of resolvePlanRef(ref, profile, best)) {
                   const opt: RunOptions = {
                     stage,

@@ -66,7 +66,8 @@ Study commands (configurations in study/configs/):
 Other commands:
   run --config <file>        run any study configuration file
   run --resume <dir>         continue an incomplete batch from the configuration saved in it
-  run --options '<json>'     one run (with "seed") or one replicated set, printed as JSON (legacy run command)
+  run --options '<json>'     one run (with "seed") or one replicated set, printed as JSON (legacy run command):
+                             stage 1 to 4, plan placeholder, split, nolefts or a plan object
   rank <grid results>        rank timing-search rows (a result set, see compare) into best plans
   compare [A] [B]            compare result sets row by row; defaults: the latest complete baseline run
                              against the archived December 2026 final.jsonl. A result set is a result
@@ -199,8 +200,10 @@ async function runConfig(
   }
   const name = command ?? (cfg.name || 'custom');
   const limits = limitsFrom(flags);
+  // The configuration and the options are checked (stages, plans, profiles, replications, loads, durations) before
+  // anything runs or any directory is made; a problem with them is a usage error.
+  const jobs = asUsage(() => expandConfig(cfg, shortHash, overrides));
   if (flags['dry-run']) {
-    const jobs = expandConfig(cfg, shortHash, overrides);
     const units = new Set(jobs.flatMap((j) => j.units.map((u) => u.id)));
     console.log(`${name}: ${jobs.length} rows, ${units.size} simulation runs`);
     for (const j of jobs) console.log(`  ${j.key}  (${j.units.length} run${j.units.length === 1 ? '' : 's'})`);
@@ -268,7 +271,8 @@ async function main(): Promise<number> {
         expandConfig(readConfig(configPath(c)), shortHash, overrides);
         return true;
       } catch (e) {
-        if (!(e instanceof EmptyBatchError)) throw e;
+        if (!(e instanceof EmptyBatchError))
+          throw new UsageError(`all: ${c}: ${e instanceof Error ? e.message : String(e)}`);
         console.error(`all: skipping ${c}: ${e.message}`);
         return false;
       }

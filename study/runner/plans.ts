@@ -28,22 +28,32 @@ export function existingPlan(profile: string): Plan {
   return { max: [...src.max], split: src.split };
 }
 
+/** Whether `name` has the form of a grid plan name: P, S or C followed by five maximum greens, e.g. 'P45/24/8/8/16'. */
+export const isGridName = (name: string): boolean => /^[PSC]\d+(\/\d+){4}$/.test(name);
+
 /**
  * Parses a grid plan name: P (southbound lefts prohibited), S (split), C (as proposed), followed by the five maximum
  * greens, e.g. 'P45/24/8/8/16'.
  */
 export function namedPlan(name: string): Plan {
   const k = name[0];
-  if (!/^[PSC]\d+(\/\d+){4}$/.test(name)) throw new Error(`Not a grid plan name: '${name}'`);
+  if (!isGridName(name)) throw new Error(`Not a grid plan name: '${name}'`);
   const max = name.slice(1).split('/').map(Number);
   return { max, split: k === 'S', noSBL: k === 'P' };
 }
 
+const FOLLOW_UP = studyPlans.followUp as Record<string, Plan | string>;
+
+/** Names of the follow-up variants (X-*); the table's other entries (its description) are not plans. */
+export const FOLLOW_UP_NAMES: readonly string[] = Object.keys(FOLLOW_UP).filter(
+  (k) => typeof FOLLOW_UP[k] === 'object',
+);
+
 /** Follow-up variants (X-*) on the hour's maxima. */
 export function followUpPlan(name: string, max: number[]): Plan {
-  const x = (studyPlans.followUp as Record<string, Plan | string>)[name];
-  if (!x || typeof x === 'string') throw new Error(`Unknown follow-up plan '${name}'`);
-  return Object.assign({ max: [...max], split: false }, x);
+  // Own entries only: an inherited name such as 'constructor' is not a plan.
+  if (!FOLLOW_UP_NAMES.includes(name)) throw new Error(`Unknown follow-up plan '${name}'`);
+  return Object.assign({ max: [...max], split: false }, FOLLOW_UP[name] as Plan);
 }
 
 export interface GridPlan {
@@ -81,7 +91,7 @@ export function gridPlans(): GridPlan[] {
 export function resolvePlan(plan: string | Plan | undefined, profile: string): Plan {
   if (plan == null) return PLANS.placeholder;
   if (typeof plan !== 'string') return plan;
-  if (PLANS[plan]) return PLANS[plan];
+  if (Object.hasOwn(PLANS, plan)) return PLANS[plan];
   if (plan === 'existing' || plan === 'webster') return existingPlan(profile);
   return namedPlan(plan);
 }

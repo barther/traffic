@@ -1,7 +1,7 @@
 // The study command line end to end (node study/cli.ts in a child process): usage errors and their exit code, the
 // shared budget of all, compare --expect-identical, and continuing a batch started with run --config.
 import { spawnSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, sep } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -35,10 +35,42 @@ describe('usage errors exit with code 2 and run nothing', () => {
     [['run', '--options', '{"stage":4,"profile":"2023PM","seeds":12}'], /seeds must be a whole number/],
     [['run', '--options', '{"stage":4,"profile":"2023PM","seed":71}', '--seeds', '2'], /applies to run --config/],
     [['run'], /run needs --config <file>, --resume <dir> or --options/],
+    [['run', '--options', '{"stage":"4","profile":"2023PM","seed":71,"dur":60}'], /stage must be a whole number/],
+    [['run', '--options', '{"stage":7,"profile":"2023PM","seed":71,"dur":60}'], /stage must be a whole number/],
+    [
+      ['run', '--options', '{"stage":4,"profile":"2023PM","plan":"nonexistent","seed":71}'],
+      /Unknown plan 'nonexistent'/,
+    ],
   ])('%j', (args, message) => {
     const r = cli(...args);
     expect(r.stderr).toMatch(message);
     expect(r.status).toBe(2);
+  });
+
+  it('a configuration with a bad stage or plan is a usage error, found before any directory is made', () => {
+    const cfg = (name: string, group: Record<string, unknown>): string => {
+      const f = join(tmp, `${name}.json`);
+      const base = { profiles: ['2023PM'], stages: [4], plans: ['split'] };
+      writeFileSync(
+        f,
+        JSON.stringify({ name, type: 'sets', defaults: { seeds: 1, dur: 60 }, groups: [{ ...base, ...group }] }),
+      );
+      return f;
+    };
+    for (const [name, group, message] of [
+      ['stage7', { stages: [7] }, /group 1 stage must be a whole number from 1 to 4 \(got 7\)/],
+      ['stage-string', { stages: ['4'] }, /group 1 stage must be a whole number from 1 to 4 \(got "4"\)/],
+      ['unknown-plan', { plans: ['nonexistent'] }, /group 1 plan: unknown plan "nonexistent"/],
+    ] as const) {
+      const file = cfg(name, group);
+      const out = join(tmp, `${name}-batch`);
+      for (const extra of [['--dry-run'], ['--out', out]]) {
+        const r = cli('run', '--config', file, ...extra);
+        expect(r.stderr).toMatch(message);
+        expect(r.status).toBe(2);
+      }
+      expect(existsSync(out)).toBe(false);
+    }
   });
 
   it('an unknown command prints the help with code 2', () => {

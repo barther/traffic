@@ -20,7 +20,7 @@ import {
 } from '../../study/runner/run.ts';
 import { cost, violations } from '../../study/optimizer/rank.ts';
 import { compareRows, isIdentical, rowKey } from '../../study/analysis/compare.ts';
-import type { RunOptions, RunResult } from '../../study/runner/types.ts';
+import type { Plan, RunOptions, RunResult } from '../../study/runner/types.ts';
 import geometry from '../../data/geometry/model-geometry.json' with { type: 'json' };
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -118,6 +118,9 @@ describe('config validation', () => {
     type: 'rail',
     groups: [{ profile, stages: [1], plans: { '1': 'existing' }, scenarios: 'all', reps }],
   });
+  /** The one-rep rail configuration with its group changed (to any values, for the refusals). */
+  const railWith = (change: Record<string, unknown>): StudyConfig =>
+    ({ ...rail(1), groups: [{ ...rail(1).groups![0], ...change }] }) as StudyConfig;
 
   it('refuses replications the study has no seeds for, in configs and overrides', () => {
     expect(() => expandConfig(sets({ seeds: 11 }), shortHash)).toThrow(/seeds must be a whole number from 1 to 10/);
@@ -167,6 +170,69 @@ describe('config validation', () => {
     expect(() => validateRunOptions({ stage: 4, profile: '2023PM', load: 0 })).toThrow(/load/);
     expect(() => validateRunOptions({ stage: 4, profile: '2023PM', dur: 0 })).toThrow(/dur/);
     expect(() => validateRunOptions({ stage: 4, profile: '2023PM', seed: 71, dur: 60 })).not.toThrow();
+  });
+
+  // The engine tests the stage with === 4: the string "4" or 7 ran the stage 1 to 3 controller under the label asked.
+  const badStages: unknown[] = ['4', 7, 0, 1.5, -1, null, NaN];
+
+  it('refuses stages other than the whole numbers 1 to 4, in single runs', () => {
+    for (const stage of badStages)
+      expect(() => validateRunOptions({ stage, profile: '2023PM', seed: 71 } as unknown as RunOptions)).toThrow(
+        /stage must be a whole number from 1 to 4/,
+      );
+    expect(() => validateRunOptions({ profile: '2023PM', seed: 71 } as unknown as RunOptions)).toThrow(/stage/);
+    for (const stage of [1, 2, 3, 4]) expect(() => validateRunOptions({ stage, profile: '2023PM' })).not.toThrow();
+  });
+
+  it('refuses stages other than 1 to 4 in set stages, alternatives and rail groups, whatever profiles are selected', () => {
+    for (const stage of badStages) {
+      expect(() => expandConfig(sets({ stages: [stage] }), shortHash)).toThrow(/group 1 stage must be a whole number/);
+      expect(() =>
+        expandConfig(
+          sets({ stages: undefined, plans: undefined, alternatives: [{ stage, plan: 'split' }] }),
+          shortHash,
+        ),
+      ).toThrow(/group 1 alternative 1 stage must be a whole number/);
+      const g = { stages: [stage], plans: { [String(stage)]: 'existing' } };
+      expect(() => expandConfig(railWith(g), shortHash)).toThrow(/rail group 1 stage must be a whole number/);
+    }
+    // A group the profile filter leaves out is still checked.
+    expect(() => expandConfig(sets({ stages: [7] }), shortHash, { profiles: ['2023AM'] })).toThrow(/stage/);
+    expect(() => expandConfig(sets({ stages: '4' }), shortHash)).toThrow(/stages must be a non-empty list/);
+  });
+
+  it('refuses unknown plan references in run options and configurations', () => {
+    for (const plan of ['nonexistent', 'constructor', '__proto__', 'toString', ''])
+      expect(() => validateRunOptions({ stage: 4, profile: '2023PM', plan, seed: 71 })).toThrow(/Unknown plan/);
+    // Single runs resolve plan names in the plan table only, as the legacy run command did.
+    expect(() => validateRunOptions({ stage: 4, profile: '2023PM', plan: 'best:P' })).toThrow(/Unknown plan/);
+    const bad = { stage: 4, profile: '2023PM', plan: 5 } as unknown as RunOptions;
+    expect(() => validateRunOptions(bad)).toThrow(/plan must be a plan object/);
+    expect(() => validateRunOptions({ stage: 4, profile: '2023PM', plan: { max: [30, 24, 14] } })).toThrow(/five/);
+    expect(() =>
+      validateRunOptions({ stage: 4, profile: '2023PM', plan: { max: [30, 24, 14, 14, 12], nosbl: true } as Plan }),
+    ).toThrow(/unknown field\(s\) nosbl/);
+    for (const plan of ['placeholder', 'split', 'nolefts', { max: [30, 24, 14, 14, 12], split: true }])
+      expect(() => validateRunOptions({ stage: 4, profile: '2023PM', plan })).not.toThrow();
+    for (const plan of ['nonexistent', 'constructor', 'best:Q', 'X-unknown', 'X-description', 'Q1/2/3/4/5', 7])
+      expect(() => expandConfig(sets({ plans: [plan] }), shortHash)).toThrow(/group 1 plan: unknown plan/);
+    expect(() => expandConfig(sets({ plans: [{ max: [30, 24, 14, 14, 12] }] }), shortHash)).toThrow(/needs a name/);
+    expect(() =>
+      expandConfig(
+        sets({ stages: undefined, plans: undefined, alternatives: [{ stage: 4, plan: 'nope' }] }),
+        shortHash,
+      ),
+    ).toThrow(/alternative 1 plan: unknown plan "nope"/);
+    expect(() => expandConfig(railWith({ plans: { '1': 'nope' } }), shortHash)).toThrow(
+      /rail group 1 plan for stage 1: unknown plan/,
+    );
+    expect(() => expandConfig(railWith({ plans: { '1': 'grid' } }), shortHash)).toThrow(/runs one plan, not grid/);
+    expect(() => expandConfig(sets({ plans: ['nope'] }), shortHash, { profiles: ['2023AM'] })).toThrow(/unknown plan/);
+    // Every documented form is accepted.
+    const forms = ['placeholder', 'existing', 'best:P', 'best:S', 'best:C', 'P45/24/8/8/16', 'X-noUS78', 'grid'];
+    expect(
+      expandConfig(sets({ plans: [...forms, { name: 'mine', max: [30, 24, 14, 14, 12] }] }), shortHash),
+    ).toHaveLength(forms.length - 1 + 84 + 1);
   });
 });
 

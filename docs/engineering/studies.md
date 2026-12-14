@@ -49,8 +49,16 @@ A one-hour run takes roughly 10 to 15 s of one CPU core; batches use worker thre
 Every option is declared. An unknown option, an option the command does not use, a missing value, a value given to
 a flag that takes none, or an invalid value (seeds or reps outside 1 to 10, an unknown profile, a load, duration or
 limit that is not a positive number) is an error with exit code 2; the runner never runs something other than what
-was asked. Configuration files are checked the same way (seeds, reps, profiles, loads, `dur`, `warm`), and a
-configuration that expands to no runs is an error (a Webster batch is a calculation and has rows but no runs).
+was asked. Configuration files are checked the same way, before anything runs or any result directory is made, and a
+problem in one is also an error with exit code 2: seeds, reps, profiles, loads, `dur`, `warm`, every stage (a whole
+number from 1 to 4, in `stages`, `alternatives` and rail groups; the engine tests the stage with `=== 4`, so the string
+`"4"` or 7 would otherwise run the existing-signal controller under the requested label) and every plan reference
+(one of the forms below; a name must be an entry of the plan table itself, not an inherited property such as
+`constructor`; a plan object may have only the fields of a plan, with five maximum greens above 0). Every group's
+stages and plans are checked whatever `--profiles` selects. A configuration that expands to no runs is an error too (a
+Webster batch is a calculation and has rows but no runs). `run --options` checks the stage the same way; its plan is a
+plan of `data/timing/study-plans.json` (`placeholder`, `split`, `nolefts`) or a plan object, as in the legacy run
+command (the other plan forms are resolved in configurations).
 `all` takes the batch options except `--out`, `--resume` and `--allow-commit-change` (it starts new batches in the
 default directories; resume a batch it left incomplete with that batch's own command). It checks every configuration
 before it starts any batch, and skips, with a message, one that its `--profiles` filter leaves empty (the rail study
