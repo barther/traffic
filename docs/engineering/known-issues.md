@@ -407,6 +407,24 @@ states with no alarm. `tests/safety/model-checks.test.ts` demonstrates it. The p
 stalls a southbound vehicle (KI-03), so no published figure is affected; but the design as modelled has no response
 to a northbound vehicle stopped on the tracks.
 
+**Corrected in 2.0.0** (`ctl4` in `src/signals/controller.ts`, `standingNorthbound` in
+`src/simulation/occupancy.ts`). At every step the unified signal looks for a northbound-direction vehicle standing in
+the zone (`nbDir`, seen by the detection, stopped for at least `K.zoneStill`) and raises the alarm for it, with the
+same response as before: Sweetwater and Temple are locked out until the zone is empty, and US 78 runs as the alarm
+already allowed. The check is limited to northbound vehicles on purpose. A southbound vehicle in the zone blocks US
+78's clearance, and US 78's green ends when one waits, so the legacy clearance-state check already reaches it; a
+northbound vehicle there has passed its last signal, so standing is never waiting for a green. A first version that
+looked for any standing vehicle at every step also raised the alarm for southbound left turns waiting for a gap
+during their own green: in five 2023 AM hours on the unified signal's plan C the alarms rose from 16 to 60 and the
+time under alarm from 164 s to 960 s. That changes how the design operates in ordinary traffic, not only the defect,
+so it was not adopted. The criterion in `tests/safety/model-checks.test.ts` passes on 2.0.0 and still fails on 1.0.0.
+
+Measured effect, 2.0.0 with KI-27, KI-28 and this correction against 2.0.0 with KI-27 and KI-28: the 18 rail rows
+and the 272 scorecard cells are identical, and in five 2023 AM and five 2053 AM hours on each of the unified signal's
+three plans the alarms and the time under them are the same as on 1.0.0 (16 and 164 s, 87 and 1,184 s on plan C;
+none on plans S and P). No published scenario leaves a northbound vehicle standing in the zone long enough to be
+reported. The full studies are rerun for the 2.0.0 release.
+
 ## KI-30: the stalled-vehicle test checks one of its two waiting vehicles
 
 The scorecard's "vehicle stalled in the zone" test (`zone-stall`, `src/simulation/scorecard.ts`) stalls a southbound
@@ -468,3 +486,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 1.0.0                  | Behaviour-preserving TypeScript migration of the legacy engine (legacy core SHA-256 `bf0256c6...`). No simulated result changed; `tests/regression` proves it. No issue was resolved. | —      |
 | 2.0.0 (in development) | The tracks are checked at every step while a train is at the crossing; a vehicle there only in the 0.4 s before arrival is counted (`trackMargin`), not a strike.                     | KI-27  |
 | 2.0.0 (in development) | Under detector failure the unified signal releases Sweetwater after US 78 only through the timed, counted clearance.                                                                  | KI-28  |
+| 2.0.0 (in development) | The unified signal raises the zone alarm for a northbound vehicle standing in the zone at any time, not only when Temple Street is next.                                              | KI-29  |
