@@ -371,6 +371,8 @@ export interface TestRun {
   status: TestStatus | null;
   note: string;
   tr: Vehicle[];
+  /** The vehicle a single-vehicle, train or detector-failure test sent and judges (KI-33, 2.0.0 and later). */
+  v?: Vehicle | null;
   vL?: Vehicle | null;
   vR?: Vehicle | null;
   vA?: Vehicle | null;

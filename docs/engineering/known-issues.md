@@ -486,6 +486,18 @@ that change its scenario (sending vehicles and trains, traffic, demand, plan, ex
 are disabled, and they are enabled again when it ends. Disabling the scenario controls during a watched test is a
 page change for its own reviewed commit.
 
+**Corrected in 2.0.0**, in two parts. In the engine (`startTest` and `checkTest` in `src/simulation/scorecard.ts`)
+the single-vehicle, train and detector-failure tests keep the vehicle they sent (`T.v`) and judge that one, whatever
+`S.tracked` becomes. On the page (`scenarioLocked` in `src/ui/controls.ts`), while a test runs on the map, the
+controls that change its scenario are disabled: the vehicle and train buttons, traffic, demand, timing plan, exit
+blockage, detector failure and the recall slider. The dashboard's rule that disables the train buttons while a train
+is at the crossing keeps them disabled by the same lock. The view, speed, pause, stage and restart controls stay
+live; a stage change or restart ends the test, as before. Both criteria pass on 2.0.0 and still fail on 1.0.0.
+
+Measured effect: none on any result the scorecard or the studies produce. The 272 scorecard cells are identical to
+2.0.0 with KI-27 to KI-30 (in the scorecard's own runs nothing else is sent, so the vehicle a test sent is always the
+tracked one), and no study uses the scorecard or the page.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -499,3 +511,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 2.0.0 (in development) | Under detector failure the unified signal releases Sweetwater after US 78 only through the timed, counted clearance.                                                                  | KI-28  |
 | 2.0.0 (in development) | The unified signal raises the zone alarm for a northbound vehicle standing in the zone at any time, not only when Temple Street is next.                                              | KI-29  |
 | 2.0.0 (in development) | The scorecard's stalled-vehicle test passes only once both vehicles waiting behind the stall have been served.                                                                        | KI-30  |
+| 2.0.0 (in development) | A scorecard test judges the vehicle it sent; the page disables the controls that change a test's scenario while it runs on the map.                                                   | KI-33  |
