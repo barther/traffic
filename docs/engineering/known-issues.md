@@ -510,6 +510,15 @@ page is reloaded or the stage is changed. It affects only the page's display, ne
 idle: 32 cells are still "still running". Keeping the other stages' queued tests is a page change for its own
 reviewed commit.
 
+**Corrected in 2.0.0** (`schedule` and `done` in `src/ui/scorecard.ts`). The scorecard keeps a generation per stage.
+Re-running a stage's column starts a new generation for that stage only and removes only that stage's queued tests;
+the other stages' queued tests stay queued, and a result is kept if its stage's generation is still current, so the
+test in progress is no longer discarded unless it belongs to the stage being re-run. The browser criterion passes on
+2.0.0 (no cell is left pending once the worker is idle) and still fails on 1.0.0.
+
+Measured effect: none on any simulated result. Each cell's result is the same fresh-engine run as before; only which
+results reach the table changes. No study uses the page's scorecard.
+
 ## KI-33: the controls stay live during a watched test
 
 Selecting a scorecard cell runs that test on the page's own simulation (KI-20), and the page's controls stay live
@@ -552,3 +561,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 2.0.0 (in development) | A scorecard test judges the vehicle it sent; the page disables the controls that change a test's scenario while it runs on the map.                                                   | KI-33  |
 | 2.0.0 (in development) | Every seed of a replicated study set gets its own copy of the scripted events.                                                                                                        | KI-19  |
 | 2.0.0 (in development) | Recovery after a train is reported per train, with recoveries the next train interrupts censored, and successive trains whose recoveries overlap reported as congestion episodes.     | KI-31  |
+| 2.0.0 (in development) | Re-running one stage of the page's scorecard (the recall slider) keeps the other stages' queued tests and the test in progress.                                                       | KI-32  |

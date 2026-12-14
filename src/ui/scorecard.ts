@@ -77,6 +77,11 @@ export class Scorecard {
   private readonly hooks: ScorecardHooks;
   /** Generation of the current schedule; results from an older one are dropped. */
   private gen = 0;
+  /**
+   * KI-32 (versions that correct it): a generation per stage, so re-running one stage's column leaves the other stages'
+   * queued tests, and the test in progress, in place.
+   */
+  private readonly stageGen: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0 };
   private worker: Worker | null = null;
   private queue: ScoreRequest[] = [];
   private cur: ScoreRequest | null = null;
@@ -119,7 +124,8 @@ export class Scorecard {
   private done(d: ScoreResponse): void {
     this.cur = null;
     const w = this.watch;
-    if (d.g === this.gen && !(w && w.stage === d.stage && w.id === d.id)) {
+    const current = this.perStage ? d.g === this.stageGen[d.stage] : d.g === this.gen;
+    if (current && !(w && w.stage === d.stage && w.id === d.id)) {
       this.matrix[d.stage][d.id] = d.res;
       this.render();
     }
@@ -142,18 +148,31 @@ export class Scorecard {
     return !this.cur && !this.queue.length;
   }
 
-  /** Marks every applicable test of the given stages pending and queues them (legacy schedule). */
+  /** Whether the page's version keeps a generation per stage (KI-32). */
+  private get perStage(): boolean {
+    return this.sim.behavior.has('KI-32');
+  }
+
+  /**
+   * Marks every applicable test of the given stages pending and queues them (legacy schedule). The legacy schedule
+   * started a new generation for all stages and emptied the queue, dropping the other stages' tests (KI-32); a version
+   * that corrects KI-32 replaces only the given stages' tests.
+   */
   schedule(stages: number[]): void {
     const S = this.sim.S;
     this.gen++;
-    this.queue = [];
+    if (this.perStage) {
+      for (const q of stages) this.stageGen[q]++;
+      this.queue = this.queue.filter((q) => !stages.includes(q.stage));
+    } else this.queue = [];
     for (let i = 0; i < TESTS.length; i++)
       for (let j = 0; j < stages.length; j++) {
         const q = stages[j];
         const id = TESTS[i].id;
         if (testApplies(q, id)) {
           this.matrix[q][id] = { status: 'pend', note: 'This test is still running.' };
-          this.queue.push({ g: this.gen, stage: q, id: id, recall: S.recallMin, version: this.sim.version });
+          const g = this.perStage ? this.stageGen[q] : this.gen;
+          this.queue.push({ g, stage: q, id: id, recall: S.recallMin, version: this.sim.version });
         }
       }
     this.render();

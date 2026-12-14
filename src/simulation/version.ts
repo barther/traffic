@@ -22,6 +22,8 @@ export const CORRECTIONS = {
     "The scorecard's stalled-vehicle test passes only once both vehicles that waited behind the stall, the southbound vehicle and the Temple Street left turn, have been served.",
   'KI-31':
     "The study reports each train's recovery separately: one cut short by the next train's call is a censored observation (it took at least the time until that call), and trains whose recoveries overlap are also reported as one congestion episode.",
+  'KI-32':
+    "Moving the page's recall slider re-runs only the stage 2 column of the scorecard; the other stages' queued tests and the test in progress are kept.",
   'KI-33':
     'A scorecard test judges the vehicle it sent, not the most recently tracked one, and the page disables the controls that change a test scenario while a test runs on the map.',
 } as const satisfies Record<string, string>;
@@ -31,7 +33,7 @@ export type CorrectionId = keyof typeof CORRECTIONS;
 /** The behaviour versions the engine can run, each with the corrections it applies. */
 export const SIMULATION_VERSIONS = {
   '1.0.0': [] as CorrectionId[],
-  '2.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-33'] as CorrectionId[],
+  '2.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33'] as CorrectionId[],
 } as const;
 
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;
