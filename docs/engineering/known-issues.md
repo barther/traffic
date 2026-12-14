@@ -38,7 +38,7 @@ How the issues are tested:
 | KI-20 | The scorecard and a watched test can disagree after a timing plan is chosen                                                                                                   | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/regression/traces.test.ts` |
 | KI-21 | The unified signal as proposed (southbound lefts allowed) does not keep its track clearance zone clear                                                                        | Engineering failure | `tests/safety/baseline.test.ts`                                       |
 | KI-22 | The drawn crossing gate arms come down 2 s after the engine counts the gates as down                                                                                          | Preserved defect    | `tests/regression/known-defects.test.ts`                              |
-| KI-23 | The label column of the "Performance in this run" list collapses, so its labels wrap one word per line                                                                        | Preserved quirk     | `tests/browser/smoke.spec.ts`                                         |
+| KI-23 | The label column of the "Performance in this run" list collapses, so its labels wrap one word per line                                                                        | Preserved quirk     | `tests/browser/smoke.spec.ts`, `tests/browser/legacy-parity.spec.ts`  |
 | KI-24 | Under a lefts-prohibited plan at stage 4 the southbound and northbound left faces show flashing yellow arrows for lefts the engine removes or holds                           | Preserved defect    | `tests/regression/known-defects.test.ts`                              |
 | KI-25 | The overhead map and the 3D view draw the layout at literal coordinates copied from the legacy page, not from the geometry data                                               | Preserved quirk     | —                                                                     |
 
@@ -252,10 +252,12 @@ rules. Making the drawing follow `gateOn()` is a display change for its own revi
 The "Performance in this run" panel lays out its list as two grid columns, `minmax(0,1fr) auto`
 (`src/styles/app.css`, from the legacy page). The first value, the delay and level of service of every approach, is
 one long line that does not wrap, so the `auto` column takes the whole width and the label column is 0 px wide: the
-labels overflow and wrap one word per line, the first one over that value. Both legacy pages render it this way at
-every width tested (390, 1024, 1280, 1400 and 1920 px; at 768 px the panel is wide enough). The values are correct;
-only the layout is hard to read. The migration keeps it for visual parity; `tests/browser/smoke.spec.ts` demonstrates
-it. Fixing the layout is a separate change.
+labels overflow and wrap one word per line, the first one over that value. The hosted legacy page renders it this way
+at every width tested (390, 1024, 1280, 1400 and 1920 px; at 768 px the panel is wide enough), and so did the
+standalone legacy file when it was checked during the migration. The values are correct; only the layout is hard to
+read. The migration keeps it for visual parity; `tests/browser/smoke.spec.ts` demonstrates it and
+`tests/browser/legacy-parity.spec.ts` compares it with the hosted legacy page at each of those widths. Fixing the
+layout is a separate change.
 
 ## KI-24: left faces flash for lefts a prohibited-lefts plan holds
 

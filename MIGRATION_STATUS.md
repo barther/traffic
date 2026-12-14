@@ -64,15 +64,26 @@ working tree, unless another commit is named.
 
 ## Page
 
-The page was compared with the hosted legacy page (`legacy/Sweetwater Road signal demo (3).html`) in Chromium by two
-independent reviews:
+The page was compared with the hosted legacy page (`legacy/Sweetwater Road signal demo (3).html`) in Chromium.
 
-- Simulation state, DOM text and layout boxes are equal after load and after every control, and page height and
-  scorecard results (38 pass, 16 fail, 10 n/a) match.
-- 3D views are pixel-identical with frames delivered by hand: every stage and camera, trains, gates and flashers,
-  overlays, zoom and orbit. A 459-frame loop gives identical simulation and DOM digests.
-- The flat map without WebGL, reduced motion, a narrow viewport and a resize are pixel-identical, and so are full-page
-  screenshots at four widths.
+`tests/browser/legacy-parity.spec.ts` repeats the comparison on every browser run. It serves the legacy file
+unchanged, answers its CDN three.js r128 and Google Fonts with the same release and font files from `node_modules`,
+and delivers the same hand-timed frames to both pages:
+
+- The full simulation state (every number at full precision) and the dashboard's DOM are identical after load and
+  after every control in a long sequence on the flat map (stages, speed, plan, traffic, demand, trains, detector
+  failure, blocked exit, a sent vehicle, overlays, restart), and in a shorter sequence with the 3D view drawing every
+  frame. The only state left out is the pose the legacy 3D renderer cached on each vehicle (`v._p`, inventory item 7),
+  which nothing reads.
+- The scorecards reach the same verdicts (38 pass, 16 fail, 10 n/a).
+- The performance list's KI-23 layout matches at 390, 768, 1024, 1280, 1400 and 1920 px.
+
+Two independent reviews during the migration went further, with scripts that are not part of the repository, so
+these results are recorded here but cannot be re-run from it: layout boxes and page height equal after every
+control; 3D views pixel-identical for every stage and camera, trains, gates and flashers, overlays, zoom and orbit,
+with a 459-frame loop giving identical simulation and DOM digests; the flat map without WebGL, reduced motion, a
+narrow viewport and a resize pixel-identical; full-page screenshots identical at four widths; and KI-23 seen in the
+standalone legacy file as well.
 
 Deliberate differences, recorded in the inventory:
 

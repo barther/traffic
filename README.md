@@ -66,7 +66,7 @@ Open http://localhost:8787 (the page) or http://localhost:8787/api/health (the A
 | `npm run format:check`    | Prettier                                                                                          |
 | `npm test`                | Unit, integration, safety and validation tests, and the legacy integrity check                    |
 | `npm run test:regression` | Parity with the legacy engine (several minutes)                                                   |
-| `npm run test:browser`    | Playwright smoke test of the built page                                                           |
+| `npm run test:browser`    | Playwright tests of the built page, including its parity with the legacy page                     |
 | `npm run check`           | typecheck, lint, format check and tests                                                           |
 | `npm run study -- help`   | The headless study CLI                                                                            |
 
@@ -121,7 +121,7 @@ dataset records its own in its provenance. See [Cloudflare](docs/architecture/cl
 | `tests/regression`  | The migrated engine and runner reproduce the legacy engine exactly, defects included (and the archived ranking, `best.json`) |
 | `tests/safety`      | Engineering safety criteria (no stop in the track zone, clearance, recovery)                                                 |
 | `tests/validation`  | Model integrity (determinism, conservation of vehicles) and comparison with the GDOT capacity table                          |
-| `tests/browser`     | The built page loads, runs, makes no outside requests and degrades to 2-D without WebGL                                      |
+| `tests/browser`     | The built page loads, runs, makes no outside requests, degrades to 2-D and matches the legacy page in the same browser       |
 
 The one-time re-run of the archived December 2026 study through the new runner is not a test: it is recorded in
 [regression parity](docs/architecture/regression-parity.md) and in each published dataset's `comparisons`. The
