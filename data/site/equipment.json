@@ -1,24 +1,193 @@
 {
  "id": "sweetwater-site-equipment",
- "version": "1.0.0",
+ "version": "2.0.0",
  "frame": "sweetwater-site/1",
  "digitizedOn": "usda-naip-2025",
  "sources": [
   "usda-naip",
-  "usgs-lidar-ga-central-2018"
+  "usgs-lidar-ga-central-2018",
+  "requester-site-observation",
+  "site-model-assumption"
  ],
  "basis": "estimated",
  "condition": "existing",
- "description": "Roadside equipment near the crossing and the two junctions that could be located in the 2025 NAIP orthoimage (0.3 m; shadows) and in the 2020 lidar point cloud (objects standing above ground). Coordinates are those of the 2025 image, like data/site/roadway.json: add the usda-naip-2025 registration of data/site/frame.json (dx 0.59, dy -0.27) to bring them on to the lidar frame. An orthoimage shows posts end-on: most types below are inferred from position, height and shadow, as each note says. Nothing was placed by guess; see notFound.",
+ "description": "Roadside equipment near the crossing and the two junctions. `items` is what could be located in the 2025 NAIP orthoimage (0.3 m; shadows) and in the 2020 lidar point cloud (objects standing above ground): nothing in it was placed by guess; see notFound. `signalSupport` records how the existing signal is supported, as the requester reports it. `installations` records the span-wire arrangement drawn for the existing signal (estimated: the public sources show poles and two groups of hanging objects, no wire) and the poles and span of the proposed Temple Street signal (condition proposed: conceptual design assumptions, not a design). `spanWire` holds the design values every span is drawn with (assumed). Coordinates are those of the 2025 image, like data/site/roadway.json: add the usda-naip-2025 registration of data/site/frame.json (dx 0.59, dy -0.27) to bring them on to the lidar frame. An orthoimage shows posts end-on: most types in `items` are inferred from position, height and shadow, as each note says.",
  "coordinates": "[x east, y north] metres in the site frame as read on the 2025 image; heightM above ground; headingDegrees is the compass bearing the item faces",
  "signalSupport": {
-  "basis": "unresolved",
+  "type": "span-wire",
+  "basis": "reported",
+  "condition": "existing",
   "sources": [
-   "usda-naip",
-   "usgs-lidar-ga-central-2018"
+   "requester-site-observation"
   ],
-  "note": "Whether the traffic signal hangs from span wire or mast arms cannot be told. Seen: two groups of objects 6.4-7.0 m above the pavement (entries of type traffic-signal-heads), a 14.8 m pole on the south-east corner in line with one of them, a 7.3 m pole in the north-west quadrant. No wire or arm gives a lidar return or a recognisable shadow, and no pole was found on the north-east or south-west corners. A ground photograph would resolve it."
+  "note": "The existing traffic signal at US 78 and Sweetwater Road hangs from span wire between roadside poles; it is not on cantilever mast arms. Reported by the requester from local observation (December 2026). The public sources neither confirm nor contradict it: no wire or arm gives a lidar return or a recognisable shadow. Version 1.0.0 of this file recorded the support as unresolved and the scene drew mast arms (KI-46). WHICH poles the wires run between is not part of the report: see installations."
  },
+ "spanWire": {
+  "sagRatio": {
+   "value": 0.05,
+   "unit": "ratio of the span length",
+   "basis": "assumed",
+   "sources": [
+    "site-model-assumption"
+   ],
+   "note": "Sag of a span at its middle: 5 % of its length, the figure signal span wire is commonly designed to hang with under load. Not measured: the lidar gives only the heights of two groups of objects (7.0 m above the pavement 7.4 m from a pole; 6.1 to 6.5 m near the middle of a span), which a sag of this order reproduces to about 0.3 m. The wire is drawn as a parabola; the point loads of the heads are not modelled."
+  },
+  "minimumClearance": {
+   "value": 5.2,
+   "unit": "m",
+   "basis": "assumed",
+   "sources": [
+    "site-model-assumption"
+   ],
+   "note": "Least height above the pavement under it of the lowest part of any signal head (the lower edge of its backplate) and of the tether wire at mid-span: 5.2 m (17 ft), a common mounting height, inside the limits of the national manual (MUTCD 2009, Part 4: at least 15 ft to the bottom of the housing, at most 25.6 ft to its top). The messenger of each span is attached at the lowest height, to 5 cm, that gives every head on it this clearance over the lidar ground. Assumed: no source gives the mounting height of the existing heads other than the lidar returns cited under sagRatio."
+  },
+  "tetherBelowMessenger": {
+   "value": 1.6,
+   "unit": "m",
+   "basis": "assumed",
+   "sources": [
+    "site-model-assumption"
+   ],
+   "note": "Distance of the tether wire below the messenger: the housing of a four-section head (1.42 m) on a 0.18 m hanger. The foot of every housing is clamped to the tether, so a three-section head (1.07 m) hangs on a 0.53 m hanger. Whether the existing installation has a tether wire is NOT established by any source; one is drawn, as span-wire installations commonly have. Assumed."
+  },
+  "poleTopAboveAttachment": {
+   "value": 0.3,
+   "unit": "m",
+   "basis": "assumed",
+   "sources": [
+    "site-model-assumption"
+   ],
+   "note": "Height of the top of a pole above the point where a messenger is attached to it. A pole that carries a span is drawn at least this tall; where the height recorded for a located pole is lower, the pole is drawn taller and its placement says so. Assumed."
+  }
+ },
+ "installations": [
+  {
+   "id": "us78-sweetwater",
+   "condition": "existing",
+   "basis": "estimated",
+   "sources": [
+    "usda-naip",
+    "usgs-lidar-ga-central-2018"
+   ],
+   "note": "The span-wire arrangement drawn for the existing signal: two wires on the diagonals of the intersection. ESTIMATED. It is the simplest arrangement of wires between roadside poles that passes over both groups of objects the lidar shows hanging above the pavement and ends at poles the public sources show, with one pole added. It is not an as-built record: the wires themselves are not visible in any public source, the requester's report says span wire and no more, and a box span or a different pair of poles cannot be excluded. A signal plan or a ground photograph in the public record would resolve it.",
+   "poles": [
+    {
+     "id": "pole-southwest",
+     "xy": [
+      4.5,
+      -35.8
+     ],
+     "basis": "estimated",
+     "sources": [
+      "usda-naip",
+      "usgs-lidar-ga-central-2018"
+     ],
+     "note": "NOT FOUND in the orthoimage or the lidar (see notFound). Added so that the north-east to south-west span has an end: on the straight line from the north-east pole through the eastern group of objects read as signal heads, 2 m beyond the point where that line leaves the junction outline, behind the south-west kerb return and about 5 m from the building there. Position +/- several metres along that line."
+    }
+   ],
+   "spans": [
+    {
+     "id": "span-northwest-southeast",
+     "from": "pole-northwest",
+     "to": "pole-southeast",
+     "carries": [
+      "us78-wb"
+     ],
+     "basis": "estimated",
+     "sources": [
+      "usda-naip",
+      "usgs-lidar-ga-central-2018"
+     ],
+     "note": "From the pole in the north-west quadrant (located by its shadow) to the tall pole on the south-east corner (lidar). The western group of objects read as signal heads lies 0.4 m from this line, 7.4 m from the north-west pole, over the continuation of the westbound right-turn lane: the westbound faces are hung on this wire, one over the continuation of each westbound lane."
+    },
+    {
+     "id": "span-northeast-southwest",
+     "from": "pole-northeast",
+     "to": "pole-southwest",
+     "carries": [
+      "us78-eb",
+      "sweetwater-nb-us78",
+      "sweetwater-sb-us78"
+     ],
+     "basis": "estimated",
+     "sources": [
+      "usda-naip",
+      "usgs-lidar-ga-central-2018"
+     ],
+     "note": "From the pole between the track and US 78 east of Sweetwater Road (located by its shadow) through the eastern group of objects read as signal heads, which lies over the continuation of the eastbound left-turn lane about 21 m beyond its stop line, to the added south-west pole. The eastbound faces are hung on this wire, and so are the northbound and southbound faces, whose lanes pass under it 13 to 23 m beyond their stop lines (under the other wire the northbound through lane passes less than 10 m beyond its stop line). Which wire carries which approach is an inference from those distances, not an observation."
+    }
+   ]
+  },
+  {
+   "id": "temple-sweetwater",
+   "condition": "proposed",
+   "basis": "assumed",
+   "sources": [
+    "site-model-assumption"
+   ],
+   "note": "CONCEPTUAL DESIGN ASSUMPTION, drawn at stage 4 only. The signal equipment of the proposed unified signal at the Temple Street end: no design of it exists in the sources. One span of wire across Sweetwater Road south of Temple Street, consistent with the existing span-wire signal, carrying the southbound entry control (two faces), the northbound repeater and the two Temple Street faces. The southbound repeater and the northbound entry control are the existing faces at US 78. Positions follow the lane model (src/site/actors/placements.ts, templeSpanByRule): every face at least 12.2 m (40 ft) beyond the stop line it controls, the nearest wire more than 12 m from either crossing gate mast.",
+   "poles": [
+    {
+     "id": "pole-temple-east",
+     "xy": [
+      5.9,
+      13.0
+     ],
+     "condition": "proposed",
+     "basis": "assumed",
+     "sources": [
+      "site-model-assumption"
+     ],
+     "note": "In the ground between Temple Street and the track, east of Sweetwater Road: 3 m outside the south-east corner of the mouth of Temple Street (the corner of the junction outline farthest to the left of the southbound lane), about 14 m from the northbound gate mast. Assumed."
+    },
+    {
+     "id": "pole-temple-west",
+     "xy": [
+      -20.2,
+      16.0
+     ],
+     "condition": "proposed",
+     "basis": "assumed",
+     "sources": [
+      "site-model-assumption"
+     ],
+     "note": "West of Sweetwater Road, about 4 m beyond the edge of its shoulder: 4.5 m beyond the point 17 m past the Temple Street stop line on that lane's line, so that the Temple Street faces hang straight ahead of that approach. About 12 m from the southbound gate mast; clear of the tree crowns the lidar shows. Assumed."
+    }
+   ],
+   "spans": [
+    {
+     "id": "span-temple",
+     "from": "pole-temple-east",
+     "to": "pole-temple-west",
+     "carries": [
+      "sweetwater-sb-temple",
+      "sweetwater-nb-temple",
+      "temple-wb"
+     ],
+     "condition": "proposed",
+     "basis": "assumed",
+     "sources": [
+      "site-model-assumption"
+     ],
+     "note": "One wire across Sweetwater Road about 16 m north of the track centreline and 14 m beyond the southbound stop line north of Temple Street. Assumed."
+    }
+   ],
+   "removes": {
+    "condition": "proposed",
+    "basis": "assumed",
+    "sources": [
+     "site-model-assumption"
+    ],
+    "stopSign": true,
+    "stopBars": [
+     "sww-x-sb-box",
+     "sww-x-sb-us78",
+     "sww-x-nb-bar"
+    ],
+    "note": "What the proposal takes away, as the scene draws stage 4: the Temple Street stop sign, and the stop bars inside the unified intersection (lanes of data/site/roadway.json: the southbound bar at the track, the southbound bar at US 78, the northbound bar before the track). The bar north of Temple Street stays as the southbound stop line, the northbound bars at US 78 stay, and the Temple Street bar stays as that approach's signal stop line: the engine stops Temple Street traffic at the same line at every stage. At stages 1 to 3 everything painted today is drawn. A stop line ahead of the crossing gates is not part of the unified concept as requested; whether one is required there is a design question this file does not answer."
+   }
+  }
+ ],
  "items": [
   {
    "type": "crossing-gate-mast",
@@ -117,6 +286,7 @@
    }
   },
   {
+   "id": "pole-southeast",
    "type": "pole",
    "xy": [
     19.5,
@@ -133,6 +303,7 @@
    }
   },
   {
+   "id": "pole-northwest",
    "type": "utility-pole",
    "xy": [
     -11.9,
@@ -148,6 +319,7 @@
    }
   },
   {
+   "id": "pole-northeast",
    "type": "utility-pole",
    "xy": [
     19.3,
@@ -313,8 +485,8 @@
    "note": "Not found: no other post taller than 2 m stands within 15 m of the crossing in the lidar except the two gate masts and the cabinet."
   },
   {
-   "what": "traffic signal poles on the north-east and south-west corners, span wires or mast arms",
-   "note": "Not found (see signalSupport)."
+   "what": "signal span wires, and a pole on the south-west corner",
+   "note": "Not found. No wire or arm gives a lidar return or a recognisable shadow, and no pole was found on the south-west corner. The span-wire arrangement drawn is in installations: it uses the poles located on the north-west, north-east (between the track and US 78) and south-east, and adds a south-west pole by assumption."
   },
   {
    "what": "advance warning signs (W10-1) and other signs",

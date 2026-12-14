@@ -177,6 +177,7 @@ export function fixtureView(roadway: Roadway, crossingStation: number, o: Fixtur
   const direction = o.trainDirection ?? 1;
   return {
     time,
+    stage,
     vehicles,
     trains: train
       ? [

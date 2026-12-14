@@ -196,9 +196,10 @@ describe('equipment placements', () => {
     }),
   );
 
-  it('by rule alone: everything is estimated, gates stand 4.5 m from the track, every face has a head', () => {
+  it('by rule alone: nothing is located, gates stand 4.5 m from the track, every face has a head', () => {
     const all = estimatePlacements(roadway, track);
-    for (const p of all) expect(p.basis, p.id).toBe('estimated');
+    // What exists is estimated; the unified signal's equipment, which does not exist, is assumed.
+    for (const p of all) expect(p.basis, p.id).toBe(p.condition === 'proposed' ? 'assumed' : 'estimated');
     const gates = all.filter((p): p is GatePlacement => p.type === 'gate');
     expect(gates).toHaveLength(2);
     for (const g of gates) {
@@ -219,7 +220,7 @@ describe('equipment placements', () => {
         .filter((h) => h.condition === 'proposed')
         .map((h) => h.face)
         .sort(),
-    ).toEqual(['SB', 'TL', 'TR']);
+    ).toEqual(['SB', 'SB', 'TL', 'TR', 'XN']);
     expect(all.filter((p) => p.type === 'stop-sign')).toHaveLength(1);
   });
 
@@ -249,16 +250,24 @@ describe('equipment placements', () => {
         expect(g!.armLength).toBeGreaterThan(3);
         expect(g!.armLength).toBeLessThan(10);
       }
+      // Every pole the file locates stands where the file has it, with the file's basis.
       const poles = located.filter((i) => i.type === 'pole' || i.type === 'utility-pole');
-      expect(found.placements.filter((p) => p.type === 'pole' && p.condition === 'existing')).toHaveLength(
-        poles.length,
-      );
-      // Nothing the rules add claims to be measured: heads are estimated, their arms unresolved, as the file says.
+      const drawn = found.placements.filter((p) => p.type === 'pole');
+      for (const m of poles) {
+        const p = drawn.find(
+          (x) => Math.hypot(x.xy[0] - m.xy[0] - registration.dx, x.xy[1] - m.xy[1] - registration.dy) < 1e-9,
+        );
+        expect(p, `pole at ${m.xy}`).toBeDefined();
+        expect(p!.basis).toBe(m.provenance?.basis);
+        expect(p!.condition).toBe('existing');
+      }
+      // Nothing the rules add claims to be measured: the heads of the existing signal and its span wires are
+      // estimated, those of the proposed signal assumed (tests/unit/site-signals.test.ts has the rest).
       const heads = found.placements.filter((p): p is HeadPlacement => p.type === 'signal-head');
       expect(new Set(heads.map((h) => h.face))).toEqual(new Set(faces));
-      for (const h of heads) expect(h.basis).toBe('estimated');
+      for (const h of heads) expect(h.basis).toBe(h.condition === 'proposed' ? 'assumed' : 'estimated');
       for (const p of found.placements)
-        if (p.type === 'span' && p.condition === 'existing') expect(p.basis).toBe('unresolved');
+        if (p.type === 'span') expect(p.basis).toBe(p.condition === 'proposed' ? 'assumed' : 'estimated');
       // The two groups the file reads as heads each have a head of the rule within a few metres.
       for (const g of located.filter((i) => i.type === 'traffic-signal-heads')) {
         const near = Math.min(

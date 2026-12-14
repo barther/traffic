@@ -81,6 +81,8 @@ How the issues are tested:
 | KI-33 | The page's controls stay live during a watched test; a vehicle sent meanwhile becomes the one the test judges                                                                 | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/browser/watch-controls.spec.ts`  |
 | KI-34 | The engine cannot tell where a turn lane opens from where it is full width: a vehicle in the taper does not hold the through lane                                             | Model limitation    | `tests/safety/model-checks.test.ts`, `tests/unit/taper-rule.test.ts`        |
 | KI-35 | The engine runs one made-up train at one speed per direction; the observed trains differ widely in length and speed                                                           | Model limitation    | `tests/unit/train-observations.test.ts`                                     |
+| KI-46 | The site scene drew the existing signal at US 78 on four mast arms of 12 to 19 m; it hangs from span wire                                                                     | Corrected (drawing) | `tests/site/signal-infrastructure.test.ts`                                  |
+| KI-47 | The proposed Temple Street signal was drawn with its southbound head 2 m beyond its stop line and no northbound repeater; stage 4 kept the interior stop bars                 | Corrected (drawing) | `tests/unit/site-signals.test.ts`, `tests/browser/site-signals.spec.ts`     |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -632,6 +634,68 @@ cars were is unknown; the scene draws a consist made up to the observed count an
 Not covered: eight observations are a small sample with no dates or times, so the draw says nothing about how often
 long or slow trains come; trains that stop, switch or change speed at the crossing; and a second train on the
 adjacent track (the site has one track).
+
+## KI-46: the existing signal was drawn on mast arms
+
+The equipment of the site scene (`src/site/actors/placements.ts`) drew the existing traffic signal at US 78 and
+Sweetwater Road on mast arms. The equipment file (`data/site/equipment.json` 1.0.0) recorded the support as unresolved,
+which was true of the public sources: no wire or arm gives a lidar return or a recognisable shadow. The rule then
+assumed an arm from the nearest pole for each approach. As placed on the base commit of 3.0.1 that was four arms of
+18.2, 11.9, 19.1 and 13.4 m, two of them from a pole whose recorded height is 7.3 m, with every head on a hanger at one
+fixed height. No cantilever of that length stands there, and the requester reports from local observation that the
+signal is wire-hung between roadside poles.
+
+**Corrected in the 3.0.1 scene.** A drawing correction: no engine rule changes, there is no switch, and no simulated
+result of any version can change.
+
+- The file (2.0.0) records the support type as span wire, basis `reported`, source `requester-site-observation`.
+- It records the arrangement drawn (`installations`), which is **estimated**, not reported and not measured: two wires
+  on the diagonals of the intersection, between the three poles the public sources show (north-west and north-east by
+  their shadows, south-east in the lidar) and one pole added on the south-west corner, where no source shows one. This
+  is the simplest arrangement of wires between roadside poles that passes over both groups of objects the lidar shows
+  hanging above the pavement (0.3 m and 0.0 m from the two wires). A box span or another pair of poles cannot be
+  excluded.
+- Each head hangs from a messenger wire that sags 5 % of its span, over the continuation of the lane it controls, with
+  its lowest part at least 5.2 m above the lidar ground under it; a tether wire runs below. Sag, clearance and tether
+  are assumptions recorded in the file (`spanWire`). The two poles located by their shadows are recorded as 7.3 and
+  7.1 m tall (within 15 %), too low to carry such a wire: they are drawn 8.9 and 9.4 m tall and their placements say so.
+  That conflict is unresolved.
+
+`tests/unit/site-signals.test.ts` holds the placements to this (support type, every head on its wire, facing,
+clearance, distance from the railroad's equipment), `tests/site/signal-infrastructure.test.ts` states the acceptance
+criterion "existing signal support type: span wire", and `tests/browser/site-signals.spec.ts` checks the scene the
+page builds. What is established, reported and assumed is set out in
+[the signal equipment of the 3.0.1 scene](site-3.0.1-signals.md).
+
+## KI-47: the proposed Temple Street signal was misplaced and incomplete
+
+At stage 4 the scene drew the proposed unified signal's Temple Street equipment as two mast arms placed by extending a
+lane's centre line to the far side of the Temple Street junction outline and 2 m beyond it. For the southbound entry
+control that outline ends at the stop line, so its one head hung 2.0 m beyond the stop line and 5.75 m up: a driver
+stopped at the line would have had to look 66 degrees up to see it. The northbound repeater at Temple Street was not
+drawn at all. The scene decided that stage 4 was on by finding Temple Street indications in the view, not from the
+stage, and the stop bars inside the unified intersection stayed painted at stage 4.
+
+**Corrected in the 3.0.1 scene.** A drawing correction: no engine rule changes, there is no switch, and no simulated
+result of any version can change.
+
+- The proposed equipment is one span of wire across Sweetwater Road south of Temple Street, between two proposed
+  poles, carrying the southbound entry control (two faces, 14.3 and 15.6 m beyond the stop line north of Temple
+  Street), the northbound repeater and the two Temple Street faces (15.3 and 18.7 m beyond that stop line). Its
+  positions are **conceptual design assumptions**, recorded as such in the equipment file (condition `proposed`, basis
+  `assumed`) and said to be on the page. No design of this signal exists in the sources.
+- Which head shows which face is one table for every stage (`SIGNAL_HEADS`). A repeater has the same key of
+  `displayedIndications` as the entry control it repeats, so a pair cannot show different indications; the southbound
+  faces at US 78 are the southbound repeater at stage 4 and the southbound control at stages 1 to 3.
+- What stands follows the view's plan stage (`src/site/stage.ts`): at stage 4 the proposed signal, no Temple Street
+  stop sign, and no stop bar inside the unified intersection (the southbound bars at the track and at US 78, the
+  northbound bar before the track). The Temple Street bar stays, as that approach's signal stop line: the engine stops
+  Temple Street traffic at the same line at every stage. Pressing a stage button changes the scene without a reload.
+
+Not covered: the engine still holds vehicles before the track when the gates are down at stage 4, at the place where
+the bar at the track is no longer drawn; whether a stop line is required ahead of the gates under the proposal is a
+design question for the owner and the railroad. The stop sign drawn at stages 1 to 3 is not visible in the public
+imagery; its position is estimated and the page says so.
 
 ## Change log
 
