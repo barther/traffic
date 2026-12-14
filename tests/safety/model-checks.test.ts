@@ -164,13 +164,22 @@ describe('recovery after a train (study measurement)', () => {
   // The study runs an hour; 1500 s of it is enough for the model versions, whose one train holds the crossing for
   // under a minute. A version that draws observed trains (KI-35) gets 3000 s: its train holds the crossing for 200 s
   // and the queue behind it takes 710 s to recover.
+  // The two runs are made once for each version and read by both criteria (they are deterministic and are only
+  // read); on the site set they are the slow part, so the criteria are given time for them.
+  const pairs = new Map<SimulationVersion, { one: RunResult; two: RunResult }>();
   const pair = (version: SimulationVersion): { one: RunResult; two: RunResult } => {
-    const dur = behaviorOf(version).has('KI-35') ? 3000 : 1500;
-    return {
-      one: runOne({ ...railRun('eastbound train', 1, 0, version), dur }),
-      two: runOne({ ...railRun('two trains, 5 min apart', 1, 0, version), dur }),
-    };
+    let p = pairs.get(version);
+    if (!p) {
+      const dur = behaviorOf(version).has('KI-35') ? 3000 : 1500;
+      p = {
+        one: runOne({ ...railRun('eastbound train', 1, 0, version), dur }),
+        two: runOne({ ...railRun('two trains, 5 min apart', 1, 0, version), dur }),
+      };
+      pairs.set(version, p);
+    }
+    return p;
   };
+  const SLOW = 300_000;
 
   criterion(
     'KI-31',
@@ -190,6 +199,7 @@ describe('recovery after a train (study measurement)', () => {
         expect(first.atLeast).toBeLessThanOrEqual(alone.recovery!);
       }
     },
+    SLOW,
   );
 
   criterion(
@@ -208,6 +218,7 @@ describe('recovery after a train (study measurement)', () => {
       if (e.censored === null) expect(e.duration).toBeGreaterThanOrEqual(e.cleared! - e.called);
       else expect(e.censored).toBe('end');
     },
+    SLOW,
   );
 });
 
