@@ -30,7 +30,7 @@ Every value in `data/` that records its own provenance, with the file-level prov
 | measured | 48 |
 | derived | 68 |
 | estimated | 104 |
-| assumed | 107 |
+| assumed | 114 |
 | reported | 6 |
 | model-output | 3 |
 | unresolved | 4 |
@@ -69,6 +69,7 @@ Every value in `data/` that records its own provenance, with the file-level prov
 | `data/traffic/gdot-truck-percentages.json` | gdot-truck-percentages@1.0.0 | gdot-concept-report | Truck percentages of the design hour by the leg a vehicle enters on: [combination (semi), single unit]. The first figure on the diagram is taken as AM, the one in parentheses as PM. | 0 |
 | `data/traffic/rail-equipment.json` | rail-equipment@1.0.0 | rail-equipment-typical | Typical lengths over the coupler faces of North American freight equipment, used only to make up a consist whose car count and total length equal an observed train's. They are round typical figures for each type, not the dimensions of any particular car and not a record of what runs on this line. | 12 |
 | `data/traffic/synthetic-streams.json` | synthetic-streams@1.0.0 | legacy-model | The legacy 'Light' and 'Heavy' synthetic arrival streams (traffic settings 1 and 2), kept as stress tests. Seconds between arrivals = base + r * span, r uniform in [0, 1), divided by the load multiplier. Heavy is about 900 veh/h each way on US 78, 550 southbound, 480 northbound, 400 from Temple, 240 northbound lefts and 210 eastbound rights: roughly twice the 2023 PM peak. Not derived from counts. | 0 |
+| `data/traffic/vehicle-bodies.json` | vehicle-bodies@1.0.0 | site-model-assumption, gdot-concept-report | How a simulated vehicle, which the engine knows only as a length and a width at a distance along a path, is laid on the ground as one or two rigid bodies: by the scene of the 3.0.1 page and by the footprint-intersection detector alike (src/site/live.ts, src/site/footprints.ts). A rigid vehicle is laid as the chord of the line it follows through two points that stand for its axles; a tractor and semitrailer as two such chords hinged at the kingpin. Positions are measured back from the front bumper. The overall lengths and widths are the engine's (data/traffic/vehicle-types.json) and are not restated here. Nothing here is read by the engine: no simulated result depends on it. Model assumptions, not measurements of any vehicle. | 7 |
 | `data/traffic/vehicle-types.json` | vehicle-types@1.0.0 | legacy-model, gdot-concept-report | Vehicle classes. len, w, gap in metres; a in m/s²; react, follow, tau in seconds; vmax in m/s. react: first driver in line responding to the signal. follow: a queued driver responding to the vehicle ahead starting to move. tau: the time gap a driver keeps behind a moving vehicle. Each driver scales the reaction times by a personal factor (0.8 to 1.3). Truck lengths follow the concept report (single unit 30 ft, WB-67 73.5 ft); all performance values are model assumptions. | 0 |
 
 ## Values
@@ -542,6 +543,18 @@ Every value in `data/` that records its own provenance, with the file-level prov
 | types.autorack | 28.5 | m |  | estimated |  | rail-equipment-typical | Enclosed autorack, about 93 ft 6 in: the longest single car in general service |
 | types.well-3 | 61.9 | m |  | estimated |  | rail-equipment-typical | Three-unit articulated intermodal well car, about 203 ft, counted as one car |
 | types.well-5 | 80.8 | m |  | estimated |  | rail-equipment-typical | Five-unit articulated intermodal well car, about 265 ft, counted as one car |
+
+### `data/traffic/vehicle-bodies.json`
+
+| Path | Value | Unit | Condition | Basis | Confidence | Sources | Description |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| rigid.frontAxle | 0.2 |  |  | assumed |  | site-model-assumption | Every rigid vehicle (car, motorcycle, bus, single-unit truck): the point that follows the line at the front, as a fraction of the vehicle's length behind the front bumper. A fraction, so it has no unit. |
+| rigid.rearAxle | 0.8 |  |  | assumed |  | site-model-assumption | Every rigid vehicle: the point that follows the line at the rear, as a fraction of the vehicle's length behind the front bumper. Both axle points are kept on the line, so the body is a chord of it: the off-tracking of a real rear axle, which cuts inside the front axle's line on a curve, is not modelled. |
+| semi.steerAxle | 1.2 | m |  | assumed |  | site-model-assumption | Tractor and semitrailer (22.4 m, the concept report's WB-67 at 73.5 ft): the tractor's steering axle, behind the front bumper |
+| semi.kingpin | 7.15 | m |  | assumed |  | site-model-assumption | The kingpin, over the tractor's driving axles, behind the front bumper: the hinge between tractor and trailer, and the tractor's rear point on the line |
+| semi.tractorRear | 8.35 | m |  | assumed |  | site-model-assumption | Rear end of the tractor's frame, behind the front bumper (under the trailer) |
+| semi.trailerFront | 6.25 | m |  | assumed |  | site-model-assumption, gdot-concept-report | Front end of the trailer, behind the front bumper: the overall length (22.4 m) less a 53 ft (16.15 m) trailer. The trailer's length is the usual one for a WB-67 and is an assumption here; the concept report gives the overall length only. |
+| semi.trailerAxles | 20.55 | m |  | assumed |  | site-model-assumption | Middle of the trailer's axles, behind the front bumper: the trailer's rear point on the line. Kept on the line the tractor drove, so the trailer is a chord of it from the kingpin: the off-tracking of a real trailer, whose axles cut well inside the tractor's line on a tight turn, is not modelled. |
 
 ## Sources
 

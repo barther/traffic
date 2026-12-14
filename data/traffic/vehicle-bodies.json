@@ -1,0 +1,57 @@
+{
+  "id": "vehicle-bodies",
+  "version": "1.0.0",
+  "description": "How a simulated vehicle, which the engine knows only as a length and a width at a distance along a path, is laid on the ground as one or two rigid bodies: by the scene of the 3.0.1 page and by the footprint-intersection detector alike (src/site/live.ts, src/site/footprints.ts). A rigid vehicle is laid as the chord of the line it follows through two points that stand for its axles; a tractor and semitrailer as two such chords hinged at the kingpin. Positions are measured back from the front bumper. The overall lengths and widths are the engine's (data/traffic/vehicle-types.json) and are not restated here. Nothing here is read by the engine: no simulated result depends on it. Model assumptions, not measurements of any vehicle.",
+  "sources": ["site-model-assumption", "gdot-concept-report"],
+  "rigid": {
+    "frontAxle": {
+      "value": 0.2,
+      "basis": "assumed",
+      "sources": ["site-model-assumption"],
+      "description": "Every rigid vehicle (car, motorcycle, bus, single-unit truck): the point that follows the line at the front, as a fraction of the vehicle's length behind the front bumper. A fraction, so it has no unit."
+    },
+    "rearAxle": {
+      "value": 0.8,
+      "basis": "assumed",
+      "sources": ["site-model-assumption"],
+      "description": "Every rigid vehicle: the point that follows the line at the rear, as a fraction of the vehicle's length behind the front bumper. Both axle points are kept on the line, so the body is a chord of it: the off-tracking of a real rear axle, which cuts inside the front axle's line on a curve, is not modelled."
+    }
+  },
+  "semi": {
+    "steerAxle": {
+      "value": 1.2,
+      "unit": "m",
+      "basis": "assumed",
+      "sources": ["site-model-assumption"],
+      "description": "Tractor and semitrailer (22.4 m, the concept report's WB-67 at 73.5 ft): the tractor's steering axle, behind the front bumper"
+    },
+    "kingpin": {
+      "value": 7.15,
+      "unit": "m",
+      "basis": "assumed",
+      "sources": ["site-model-assumption"],
+      "description": "The kingpin, over the tractor's driving axles, behind the front bumper: the hinge between tractor and trailer, and the tractor's rear point on the line"
+    },
+    "tractorRear": {
+      "value": 8.35,
+      "unit": "m",
+      "basis": "assumed",
+      "sources": ["site-model-assumption"],
+      "description": "Rear end of the tractor's frame, behind the front bumper (under the trailer)"
+    },
+    "trailerFront": {
+      "value": 6.25,
+      "unit": "m",
+      "basis": "assumed",
+      "sources": ["site-model-assumption", "gdot-concept-report"],
+      "description": "Front end of the trailer, behind the front bumper: the overall length (22.4 m) less a 53 ft (16.15 m) trailer. The trailer's length is the usual one for a WB-67 and is an assumption here; the concept report gives the overall length only."
+    },
+    "trailerAxles": {
+      "value": 20.55,
+      "unit": "m",
+      "basis": "assumed",
+      "sources": ["site-model-assumption"],
+      "description": "Middle of the trailer's axles, behind the front bumper: the trailer's rear point on the line. Kept on the line the tractor drove, so the trailer is a chord of it from the kingpin: the off-tracking of a real trailer, whose axles cut well inside the tractor's line on a tight turn, is not modelled."
+    }
+  }
+}
