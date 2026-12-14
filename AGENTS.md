@@ -42,8 +42,11 @@ What these mean in practice here:
   of that file, new regression baselines captured deliberately, and republished results.
 - **One source of signal truth.** The controller (`src/signals/controller.ts`) decides phases; head states are in
   the simulation state; movement permissions are in `src/signals/permissions.ts`; what faces display is
-  `displayedIndications()` in `src/signals/display.ts`. Renderers and UI only read these. They never compute signal
-  logic and never advance or mutate the simulation.
+  `displayedIndications()` in `src/signals/display.ts`. Renderers and UI read these and never compute signal logic.
+  Renderers never write to the simulation. UI handlers write to it only to perform the user actions the legacy page
+  performed (choose a stage, plan, traffic profile or multiplier, add a vehicle or a train, set a failure flag, start
+  a test). Only the fixed-step driver (`FixedStepDriver`, `src/simulation/clock.ts`) and the page's start-up warm-up
+  advance the engine.
 - **Determinism.** The core uses fixed 0.05 s steps and seeded per-stream generators. No `Math.random`, `Date`,
   timers, DOM, Three.js, Node or Cloudflare APIs in `src/simulation` or `src/signals` (ESLint and
   `tests/unit/core-purity.test.ts` enforce this). Event and vehicle ordering must not change.

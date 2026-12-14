@@ -16,10 +16,9 @@ those studies run by the migrated engine. Each records the git commit it was pro
 was clean, the simulation version, the legacy core hash and the data versions, and its row-by-row comparison with the
 archived December 2026 results. Some of them also hold runs the archive does not have.
 
-Those records do not yet identify the code that produced the current files: five of the six record a working tree
-with uncommitted changes, and the sixth (`rail`) cites a commit that does not contain the study runner (its clean
-flag did not count untracked files). The datasets are being regenerated from a clean commit; until then, treat their
-provenance as incomplete (see [migration status](../../MIGRATION_STATUS.md)). New findings belong in new, dated
-files; do not edit these reports.
+Every published dataset was produced from a clean commit of this repository (`provenance.gitCommit`, with
+`gitDirty: false` and no override of the clean-tree check); the commit contains the runner and data that produced it.
+`provenance.comparisons` shows its rows against the archive. New findings belong in new, dated files; do not edit
+these reports.
 
 The limits that apply to every figure are listed in [known issues](../engineering/known-issues.md).
