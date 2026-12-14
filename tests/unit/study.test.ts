@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { LOS_SIG, LOS_STOP, stat } from '../../study/analysis/stats.ts';
 import {
+  bestPlansFromRanking,
   canonical,
   expandConfig,
   resolvePlanRef,
@@ -23,6 +24,7 @@ import { cost, violations } from '../../study/optimizer/rank.ts';
 import { compareRows, isIdentical, rowKey } from '../../study/analysis/compare.ts';
 import type { Plan, RunOptions, RunResult } from '../../study/runner/types.ts';
 import geometry from '../../data/geometry/model-geometry.json' with { type: 'json' };
+import bestPlansData from '../../data/timing/best-plans.json' with { type: 'json' };
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { legacyStudy, ROOT } from '../support/legacy.ts';
@@ -490,5 +492,38 @@ describe('compareRows: added and missing fields', () => {
     expect(isIdentical(compareRows([ref], [ref]))).toBe(true);
     expect(isIdentical(compareRows([ref, { ...ref, stage: 2 }], [ref]))).toBe(false);
     expect(isIdentical(compareRows([ref], [ref, { ...ref, stage: 2 }]))).toBe(true);
+  });
+});
+
+describe('best plans from a timing-search ranking (--best)', () => {
+  const planOf = (jobs: Job[], profile: string): unknown =>
+    jobs.map((j) => (j.kind === 'set' ? j.options : null)).find((o) => o?.profile === profile)?.planName;
+  const cfg: StudyConfig = {
+    name: 'best-check',
+    type: 'sets',
+    defaults: { seeds: 1, dur: 60, warm: 0 },
+    groups: [{ profiles: ['2023AM', '2031AM', '2033AM'], stages: [4], plans: ['best:P'] }],
+  };
+
+  it('an hour the ranking searched uses its own plan; an hour it did not search keeps the archived alias', () => {
+    const best = bestPlansFromRanking({
+      '2023AM': { P: { name: 'P45/24/8/8/16' } },
+      '2031AM': { P: { name: 'P30/20/8/8/10' } },
+    });
+    expect(best.profileMap).toMatchObject({ '2023AM': '2023AM', '2031AM': '2031AM', '2033AM': '2023AM' });
+    const jobs = expandConfig(cfg, shortHash, { bestPlans: best });
+    expect([planOf(jobs, '2023AM'), planOf(jobs, '2031AM'), planOf(jobs, '2033AM')]).toEqual([
+      'P45/24/8/8/16',
+      'P30/20/8/8/10',
+      'P45/24/8/8/16',
+    ]);
+  });
+
+  it('the archived ranking gives exactly the archived best plans, so earlier --best runs are unchanged', () => {
+    const archived = JSON.parse(
+      readFileSync(resolve(ROOT, 'study/results/archive/2026-12-december-study/best.json'), 'utf8'),
+    ) as { byProfile: Record<string, Record<string, { name: string }>> };
+    const best = bestPlansFromRanking(archived.byProfile);
+    expect(best).toEqual({ searched: bestPlansData.searched, profileMap: bestPlansData.profileMap });
   });
 });

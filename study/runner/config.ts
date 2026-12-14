@@ -90,6 +90,29 @@ export type Job =
 
 const DEFAULT_BEST: BestPlans = bestPlans;
 
+/**
+ * Best plans from a timing-search ranking (ranking.json, study/optimizer/rank.ts): each searched hour's best plan name
+ * per arrangement. A profile the ranking searched maps to itself. A profile it did not search keeps the alias of the
+ * archived best plans (data/timing/best-plans.json profileMap, for example 2031AM -> 2023AM), as the legacy study did for
+ * the hours its grid never searched; the hour it is aliased to must then be in the ranking, or bestName() says so.
+ * Before this, every alias applied even to an hour the ranking had searched, so a ranking with its own 2031AM plan
+ * ran 2031AM on the 2023AM plan.
+ */
+export function bestPlansFromRanking(
+  byProfile: Record<string, Record<string, { name: string }>>,
+  aliases: Record<string, string> = DEFAULT_BEST.profileMap,
+): BestPlans {
+  const searched: Record<string, Record<string, string>> = {};
+  for (const [p, vs] of Object.entries(byProfile)) {
+    searched[p] = {};
+    for (const [v, plan] of Object.entries(vs)) searched[p][v] = plan.name;
+  }
+  const profileMap: Record<string, string> = {};
+  for (const [p, to] of Object.entries(aliases)) profileMap[p] = Object.hasOwn(searched, p) ? p : to;
+  for (const p of Object.keys(searched)) profileMap[p] = p;
+  return { searched, profileMap };
+}
+
 function bestName(best: BestPlans, profile: string, variant: string): string {
   const searched = best.profileMap[profile] ?? profile;
   const name = best.searched[searched]?.[variant];

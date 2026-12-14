@@ -233,3 +233,30 @@ describe('a batch started with run --config', () => {
     expect(readFileSync(join(out, 'results.csv'), 'utf8').split('\n')[0]).toMatch(/^tag,wlBay,trackShift,elBay,stage,/);
   });
 });
+
+describe('--best with a ranking', () => {
+  it('runs an hour the ranking searched on the plan found for that hour (dry run)', () => {
+    const cfg = join(tmp, 'best-check.json');
+    const ranking = join(tmp, 'ranking.json');
+    writeFileSync(
+      cfg,
+      JSON.stringify({
+        name: 'best-check',
+        type: 'sets',
+        defaults: { seeds: 1, dur: 60, warm: 0 },
+        groups: [{ profiles: ['2031AM', '2033AM'], stages: [4], plans: ['best:P'] }],
+      }),
+    );
+    writeFileSync(
+      ranking,
+      JSON.stringify({
+        byProfile: { '2023AM': { P: { name: 'P45/24/8/8/16' } }, '2031AM': { P: { name: 'P30/20/8/8/10' } } },
+        grid: {},
+      }),
+    );
+    const r = cli('run', '--config', cfg, '--best', ranking, '--dry-run');
+    expect(r.status).toBe(0);
+    expect(r.stdout + r.stderr).toMatch(/"planName":"P30\/20\/8\/8\/10","profile":"2031AM"/);
+    expect(r.stdout + r.stderr).toMatch(/"planName":"P45\/24\/8\/8\/16","profile":"2033AM"/);
+  });
+});

@@ -18,6 +18,7 @@ import {
 import { runAll } from './runner/all.ts';
 import { runBatch, type Budget } from './runner/batch.ts';
 import {
+  bestPlansFromRanking,
   checkInteger,
   checkNumber,
   checkReplications,
@@ -125,14 +126,8 @@ batch is refused; a lock left by a process that has ended is taken over.`;
 function loadBest(file: string): BestPlans {
   const j = JSON.parse(readFileSync(resolve(file), 'utf8')) as Record<string, unknown>;
   if (j.searched && j.profileMap) return j as unknown as BestPlans;
-  if (j.byProfile) {
-    const searched: Record<string, Record<string, string>> = {};
-    for (const [p, vs] of Object.entries(j.byProfile as Record<string, Record<string, { name: string }>>)) {
-      searched[p] = {};
-      for (const [v, plan] of Object.entries(vs)) searched[p][v] = plan.name;
-    }
-    return { searched, profileMap: bestPlans.profileMap };
-  }
+  if (j.byProfile)
+    return bestPlansFromRanking(j.byProfile as Record<string, Record<string, { name: string }>>, bestPlans.profileMap);
   throw new Error(`${file} is neither a ranking.json nor a best-plans file`);
 }
 
