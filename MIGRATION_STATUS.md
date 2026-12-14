@@ -29,14 +29,15 @@ Every item below was executed in this environment (Node 22, Linux, 4 cores) with
 `3094f64` unless another commit is named.
 
 - `npm run typecheck`, `npm run lint` and `npm run format:check` pass.
-- `npm test`: 20 files, 404 tests pass and 13 are expected failures, each an engineering criterion the model does not
-  meet, tied to its known issue and failing on that criterion.
+- `npm test` (on `0fa94d8`): 20 files, 407 tests pass and 13 are expected failures, each an engineering criterion the
+  model does not meet, tied to its known issue and failing on that criterion.
 - `npm run test:regression` (on `3670660`; the later commit changes documentation only): 12 files, 222 tests pass:
   the migrated engine is identical to the legacy engine (traces, scorecard, study runs, replicated sets including
   scripted events, Webster, grid, archived ranking, live differential), and the preserved defects are demonstrated on
   both engines.
 - `npm run test:browser` (on `0c51f75`): 10 pass and 1 is skipped (the API test, which needs `wrangler dev`; on
-  `00e8a6c` it passed there too).
+  `00e8a6c` it passed there too). In CI on `603d452`, with Playwright's own Chromium, the same 10 pass and 1 is
+  skipped; all three CI jobs pass there.
 - The six published datasets were re-run with the CLI from a clean checkout of `c3deb74` and published from those
   batches; each records that commit, a clean tree and no provenance issues. Later commits changed the runner's
   bookkeeping and added provenance to the demand data (per-profile provenance of the design-hour volumes, and the
