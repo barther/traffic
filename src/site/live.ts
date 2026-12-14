@@ -14,11 +14,12 @@ import movements from '../../data/site/movements.json' with { type: 'json' };
 import railroad from '../../data/site/railroad.json' with { type: 'json' };
 import { displayedIndications, flasherPhase, gateArmTarget } from '../signals/display.ts';
 import type { Simulation } from '../simulation/engine.ts';
+import { inFlareFile } from '../simulation/routing.ts';
 import { buildConsist, TRAIN_OBSERVATIONS, type ConsistUnit } from '../simulation/train-observations.ts';
 import type { Train, Vehicle } from '../simulation/types.ts';
 import { headingOfBearing, type SiteView, type TrainView, type VehicleView } from './actors/types.ts';
-import { buildPaths, pose, type MovementsSpec, type SitePaths, type TrackSpec } from './paths.ts';
-import type { Roadway } from './roadway.ts';
+import { buildPaths, pose, type MovementsSpec, type SitePath, type SitePaths, type TrackSpec } from './paths.ts';
+import { laneOf, stationOf, valueAt, type Roadway } from './roadway.ts';
 
 /** The site's one track, as the paths and the trains use it. */
 export function siteTrack(): TrackSpec {
@@ -30,6 +31,9 @@ export function siteTrack(): TrackSpec {
 export function sitePaths(roadway: Roadway): SitePaths {
   return buildPaths(roadway, movements as unknown as MovementsSpec, siteTrack());
 }
+
+/** The one southbound approach lane between the track and US 78, whose flare the side-by-side scenario uses. */
+const FLARE_LANE = 'sww-x-sb-us78';
 
 /** Half the length of track the engine takes the crossing to be (trainClearAt: the train's length plus 8 m). */
 const HALF_CROSSING = 4;
@@ -63,8 +67,9 @@ export interface LiveView {
  * A view of one simulation on the site's paths. `crossing` is the station of the road crossing along the track
  * centreline (Actors.track.crossing).
  */
-export function createLiveView(sim: Simulation, paths: SitePaths, crossing: number): LiveView {
+export function createLiveView(sim: Simulation, paths: SitePaths, crossing: number, roadway?: Roadway): LiveView {
   const S = sim.S;
+  const flareLane = roadway ? laneOf(roadway, FLARE_LANE) : null;
   /** The path the engine had each vehicle on at the last view, and the handover it last made. */
   const engineOn = new Map<number, string>();
   const came = new Map<number, { from: string; to: string; end: number; at: number; dx: number; dy: number }>();
@@ -105,6 +110,39 @@ export function createLiveView(sim: Simulation, paths: SitePaths, crossing: numb
     return null;
   }
 
+  /**
+   * The side-by-side scenario (K.abreast): how far to the right of its path a vehicle of the right-hand file is drawn
+   * at a distance along the southbound path or the right turn that continues it. The engine keeps both files on the
+   * one path and only stops them holding each other; where the second file stands is the lane model's flare: midway
+   * between the single file's edge and the kerb line. The vehicle moves over as it crosses the track and comes back to
+   * the line of its turn as it makes it. 0 for every other vehicle, and when the scenario is off.
+   */
+  function flareShift(v: Vehicle, path: SitePath, d: number): number {
+    const flare = sim.G.flare;
+    if (!flareLane || !flare || !sim.K.abreast || !flareLane.spec.markedEdge) return 0;
+    if ((path.id !== 'SB' && path.id !== 'SR') || !inFlareFile(sim.context, v)) return 0;
+    const K = sim.K;
+    const smooth = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
+    let w: number;
+    if (d <= K.xLine) w = smooth((d - K.trkN) / (flare.from + 2 - K.trkN));
+    else if (path.id === 'SR') w = 1 - smooth((d - K.xLine) / (sim.TURN.SR!.end - K.xLine));
+    else w = 1;
+    if (w <= 0) return 0;
+    const at = pose(paths.SB, Math.min(d, K.xLine));
+    const st = stationOf(flareLane.alignment, [at.x, at.y]);
+    const beside = (valueAt(flareLane.spec.markedEdge, st.s) + valueAt(flareLane.spec.b, st.s)) / 2;
+    return w * Math.abs(beside - st.offset);
+  }
+
+  /** A point of a path, moved to the right of travel by the flare shift (see above). */
+  function place(v: Vehicle, path: SitePath, d: number): { x: number; y: number; bearing: number; shift: number } {
+    const p = pose(path, d);
+    const shift = flareShift(v, path, d);
+    if (!shift) return { x: p.x, y: p.y, bearing: p.heading, shift: 0 };
+    const b = (p.heading * Math.PI) / 180;
+    return { x: p.x + shift * Math.cos(b), y: p.y - shift * Math.sin(b), bearing: p.heading, shift };
+  }
+
   function vehicle(v: Vehicle): VehicleView | null {
     let path = paths[v.path];
     if (!path) return null;
@@ -143,9 +181,16 @@ export function createLiveView(sim: Simulation, paths: SitePaths, crossing: numb
         } else came.delete(v.id);
       }
     } else if (c) came.delete(v.id);
-    const p = pose(path, centre);
+    const p = place(v, path, centre);
     const x = p.x + dx;
     const y = p.y + dy;
+    let heading = headingOfBearing(p.bearing);
+    if (p.shift) {
+      // Moving over: the vehicle points along the line it is actually following.
+      const a = place(v, path, centre - 0.5);
+      const b = place(v, path, centre + 0.5);
+      heading = Math.atan2(b.y - a.y, b.x - a.x);
+    }
     return {
       id: v.id,
       type: v.type,
@@ -153,7 +198,7 @@ export function createLiveView(sim: Simulation, paths: SitePaths, crossing: numb
       width: v.T.w,
       speed: v.v,
       position: { x, y },
-      heading: headingOfBearing(p.heading),
+      heading,
       turnSignal: turnSignal(v),
     };
   }

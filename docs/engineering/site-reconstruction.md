@@ -197,7 +197,8 @@ lines, rail crossings, junction entries and exits, where it leaves and joins oth
 What the data leaves open, and how it was decided (each is stated in `data/site/movements.json`):
 
 - **The one southbound approach lane** carries through, left and right; the paths follow its marked single file, not
-  the middle of the flare. Two vehicles abreast in the flare is behaviour and is not modelled.
+  the middle of the flare. Two vehicles abreast in the flare is behaviour, not a lane: it is a scenario of its own,
+  off unless asked for ("Two abreast in the southbound flare", below).
 - **The outer southbound lane north of Temple Street** leads to a private driveway. No movement uses it.
 - **Two unmarked flares** (the northbound lane over the crossing where its kerb swings into the Temple Street return,
   and the mouth of Temple Street): a single file is taken to keep the width the lane has before it flares. These two
@@ -360,9 +361,73 @@ occupied the crossing.
   sequence; it refers to as-built plans of a 2025 signal upgrade that are not in hand.
 
 So the observation suggests KI-01's display may be what the field controller does, and that the engine's lock is the
-assumption. A scenario that lets eastbound left turns proceed permissively during preemption, with the turn's
-receiving space toward the closed crossing checked, is to be added as a switch of 3.0.0, off by default and labelled
-as an observation awaiting controller records. It is not implemented yet.
+assumption. Without controller records neither can be called the existing operation, so the lock stays the default
+and the other reading is a scenario.
+
+**Scenario: turns toward the crossing follow their faces during preemption** (`K.preemptPermissive`, off unless set;
+a check box on the 3.0.0 page). At stages 1 to 3 the engine then does not hold the eastbound left or the westbound
+right while a train is called. Each follows what its face displays: the left turns on the flashing yellow arrow when
+there is a gap in westbound traffic, the right on its green ball, and both only when there is room beyond. With the
+gates down there is none: the northbound bar before the track is 1.5 m past the intersection, so a turning vehicle
+cannot clear US 78 and is held for want of room, and counted as held, in place of being locked. Before the gates are
+down a turning vehicle can still enter and cross. The unified signal's own lock (stage 4) is part of the proposal and
+is not changed, and the zone hold is not changed. `tests/unit/site-scenarios.test.ts` shows the default unchanged to
+the bit, neither turn prohibited with the scenario on, and no vehicle struck or left on the track. Its effect on
+delay has not been measured.
+
+## Two abreast in the southbound flare
+
+South of the track the one southbound lane flares: the pavement beyond the edge a single file keeps to is 2.85 m wide
+where the track clearance zone ends and 3.7 m at the stop bar, 5.9 m further on (`flareFrom`, `flareWidth` in
+`data/geometry/site-geometry.json`; the far edge is a kerb line read from the orthoimage, the near edge the
+continuation of the box line north of the track, and the widening across the crossing surface is interpolated). No
+line, arrow or second stop bar makes it a lane, and the simulation does not treat it as one. The requester reports
+having seen drivers stand side by side there; that is a report of behaviour, not a measurement of how often.
+
+**Scenario** (`K.abreast`, off unless set; a check box on the 3.0.0 page): a right-turning vehicle narrow enough for
+the flare keeps to its right-hand side from the track to the stop bar, beside the file of through and left-turning
+vehicles, and neither file holds the other there. Narrow enough means its width plus an assumed 0.6 m of side
+clearance within the 2.85 m: a car or a motorcycle, not a bus or a truck. The stretch starts where the track
+clearance zone ends, so a vehicle beside another always stands clear of the track, and it is one car long. Everything
+else is unchanged: both files obey the same signal at the same bar (the right turn still does not turn on red), the
+track rules and the detection see both, and a vehicle that does not fit waits north of the track as before. The
+engine stays one-dimensional: both files are on the southbound path, and the scene draws the right-hand one beside
+the other, midway between the single file's edge and the kerb line.
+
+`tests/unit/site-scenarios.test.ts` shows: with the scenario off a right turn waits north of the track behind a
+vehicle held at the bar; with it on, a car passes beside that vehicle on the green, or stands beside it at the bar on
+red, and never stops on the track; a bus keeps to the file; on the model geometry, which has no flare, the option
+changes nothing, to the bit.
+
+![Scenario on: a right-turning car stands in the flare beside the vehicle at the stop bar](img/site-flare-on.jpg)
+
+![Scenario off, the same moment: the right-turning car waits north of the track](img/site-flare-off.jpg)
+
+Staged for the picture, looking south over the crossing toward US 78: a left-turning car held at the stop bar and a
+right-turning car sent after it, with no other traffic. Simulated.
+
+Measured effect, scenario off against on, on 3.0.0: the 2023 PM hour, the placeholder timing, one hour after a
+5-minute warm-up, seeds 20261212 and 71, means of the two. This is a check that the switch does something of a
+plausible size and direction, not a study: two seeds do not separate an effect of a few seconds from the variation
+between runs (single runs of the same case differ by 35 s or more in southbound delay), the behaviour's real frequency is
+unknown, and nothing of it is published.
+
+| Stage | Trains       | Southbound delay | Temple Street delay | All signal traffic | Southbound served | Vehicles stopped on the track |
+| ----- | ------------ | ---------------- | ------------------- | ------------------ | ----------------- | ----------------------------- |
+| 1     | none         | 76.6 to 53.1 s   | 155.6 to 73.7 s     | 46.9 to 37.9 s     | 166 to 168        | 0.5 to 1.5                    |
+| 1     | every 20 min | 89.0 to 79.5 s   | 220.0 to 182.2 s    | 112.7 to 109.2 s   | 166 to 166        | 0.5 to 0.5                    |
+| 2     | none         | 59.2 to 44.8 s   | 114.3 to 74.2 s     | 44.6 to 36.3 s     | 169 to 172        | 1.0 to 0.5                    |
+| 2     | every 20 min | 100.9 to 77.8 s  | 254.4 to 154.1 s    | 99.6 to 107.4 s    | 168 to 172        | 0.5 to 1.0                    |
+| 3     | none         | 38.6 to 34.2 s   | 53.0 to 59.3 s      | 48.2 to 38.8 s     | 172 to 169        | 0.5 to 0.0                    |
+| 3     | every 20 min | 133.9 to 76.1 s  | 152.3 to 115.4 s    | 146.6 to 116.8 s   | 171 to 169        | 0.5 to 0.5                    |
+
+Each cell is the mean without the scenario, then with it. Delay is the engine's per-vehicle delay on the approach;
+the last column is the count of vehicles that stood on the track for 2 s or more in the hour (the engine's
+`blockages`), which no run's train struck. Southbound delay falls in every row, and Temple Street delay with it in
+five of six, because the Temple Street turns wait on the southbound queue. The count of vehicles stopped on the track
+is zero to two a run either way: these runs show no effect of the scenario on it, in either direction, and are too
+few to show a small one. The number served hardly moves: the scenario changes how long vehicles wait, not how many
+arrive.
 
 ## What is not done, and known faults
 

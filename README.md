@@ -192,7 +192,8 @@ regression baseline and the engineering limits of the study, including:
   [regression parity](docs/architecture/regression-parity.md), [legacy inventory](docs/architecture/legacy-inventory.md)
 - [Known issues](docs/engineering/known-issues.md), [running studies](docs/engineering/studies.md)
 - [Site reconstruction](docs/engineering/site-reconstruction.md): simulation 3.0.0, in development: the real
-  intersection rebuilt from public lidar and orthoimagery (`?simulation=3.0.0`)
+  intersection rebuilt from public lidar and orthoimagery, with the engine running on that geometry
+  (`?simulation=3.0.0`; nothing run on it is validated or published)
 - [Reference geometry](docs/engineering/reference-geometry.md): interchangeable reference datasets and their overlay
   (`?overlay=synthetic`, `?overlay=local`), kept apart from the simulation engine
 - [Assumptions](docs/assumptions/README.md) and the [assumption register](docs/assumptions/register.md)

@@ -50,6 +50,7 @@ export function createSiteApp(root: HTMLElement, version: SimulationVersion): Si
   const controls = createControls({ $, sim, driver, scorecard, view, three: () => null });
   const dashboard = new Dashboard($, sim);
   $('note').textContent = NO_TESTS;
+  scenarios(doc, $('lbl-fault'), sim);
   doc.body.classList.add('site-live');
   const viewer = mountSiteViewer(root, { live: true });
 
@@ -57,7 +58,7 @@ export function createSiteApp(root: HTMLElement, version: SimulationVersion): Si
   let alpha = 1;
   let domT = 0;
   void viewer.loaded.then(({ data, crossing }) => {
-    live = createLiveView(sim, sitePaths(data.roadway), crossing);
+    live = createLiveView(sim, sitePaths(data.roadway), crossing, data.roadway);
     viewer.connect(() => live!.view(alpha));
   });
 
@@ -83,4 +84,50 @@ export function createSiteApp(root: HTMLElement, version: SimulationVersion): Si
   requestAnimationFrame(frame);
 
   return { sim, driver, renderer: 'webgl', viewer, live: () => live, setPaused: controls.setPaused };
+}
+
+/**
+ * The behavioural scenarios of 3.0.0, as two check boxes after the earlier page's own: each sets an option the
+ * engine reads (K.abreast, K.preemptPermissive). Both are off unless ticked, and each says what it assumes.
+ */
+function scenarios(doc: Document, after: HTMLElement, sim: Simulation): void {
+  const box = (id: string, title: string, hint: string, set: (on: boolean) => void): HTMLElement => {
+    const label = doc.createElement('label');
+    label.className = 'check';
+    label.id = 'lbl-' + id;
+    const input = doc.createElement('input');
+    input.type = 'checkbox';
+    input.id = id;
+    input.addEventListener('change', () => set(input.checked));
+    const text = doc.createElement('span');
+    text.append(title, doc.createElement('br'));
+    const small = doc.createElement('span');
+    small.className = 'hint';
+    small.textContent = hint;
+    text.append(small);
+    label.append(input, text);
+    return label;
+  };
+  const flare = sim.G.flare;
+  const abreast = box(
+    'abreast',
+    'Scenario: drivers stand two abreast in the southbound flare',
+    flare
+      ? `Off: one file, as marked. On: a right-turning car or motorcycle keeps to the right of the flare between the track and US 78 (${flare.width.toFixed(1)} m of pavement beside the file, ${(sim.K.xLine - flare.from).toFixed(1)} m long) and is not held by the file beside it. Behaviour, not a lane.`
+      : 'This geometry has no flare.',
+    (on) => {
+      sim.K.abreast = on;
+      sim.log(`Scenario ${on ? 'on' : 'off'}: two abreast in the southbound flare.`, 'ok');
+    },
+  );
+  const permissive = box(
+    'preempt-permissive',
+    'Scenario: turns toward the crossing follow their signal faces during a train',
+    'Off: the engine holds the eastbound left and the westbound right for as long as a train is called, whatever the faces show. On (stages 1 to 3): they turn on the flashing yellow arrow or the green ball when there is a gap and room beyond. An observation awaiting controller records.',
+    (on) => {
+      sim.K.preemptPermissive = on;
+      sim.log(`Scenario ${on ? 'on' : 'off'}: turns toward the crossing follow their faces during preemption.`, 'ok');
+    },
+  );
+  after.after(abreast, permissive);
 }

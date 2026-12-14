@@ -360,6 +360,11 @@ function siteGeometry(): SimGeometry {
     ebBoxEnd: site.perPath.ebBoxEnd.value,
     wbBoxEnd: site.perPath.wbBoxEnd.value,
     nlLoop: pair(site.perPath.nlLoop.value),
+    flare: Object.freeze({
+      from: site.perPath.flareFrom.value,
+      width: site.perPath.flareWidth.value,
+      margin: site.perPath.flareMargin.value,
+    }),
   });
 }
 

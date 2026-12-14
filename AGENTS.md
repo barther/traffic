@@ -96,7 +96,7 @@ its tests, documentation and version updated together. See `docs/engineering/kno
 | `worker/`         | Cloudflare Worker (server side): static assets and the read-only `/api`              |
 | `data/`           | Geometry, timing, traffic, scenarios and source references, independent of code      |
 | `data/site/`      | The reconstructed site (3.0.0): frame, terrain, track, buildings, lane-level roadway |
-| `src/site/`       | Site terrain, lane model, 3D scene and viewer of simulation 3.0.0 (in development)   |
+| `src/site/`       | Simulation 3.0.0 (in development): lane model, paths, 3D scene, the engine's view    |
 | `scripts/site/`   | Rebuilds the site's lidar, orthoimage and OpenStreetMap products from public sources |
 | `study/`          | Headless study runner, configurations, optimizer, analysis, results                  |
 | `tests/`          | unit, integration, regression (parity), safety and validation (engineering), browser |

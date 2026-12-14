@@ -26,16 +26,25 @@ import { fileURLToPath } from 'node:url';
 import {
   buildPaths,
   locateOn,
+  pose,
   type MovementsSpec,
   type SitePath,
   type SitePaths,
   type TrackSpec,
 } from '../../src/site/paths.ts';
-import { buildRoadway, laneOf, stationOf, width, type Roadway, type RoadwaySpec } from '../../src/site/roadway.ts';
+import {
+  buildRoadway,
+  laneOf,
+  stationOf,
+  valueAt,
+  width,
+  type Roadway,
+  type RoadwaySpec,
+} from '../../src/site/roadway.ts';
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 export const SITE_GEOMETRY = join(ROOT, 'data/geometry/site-geometry.json');
-const VERSION = '1.0.0';
+const VERSION = '1.1.0';
 
 const read = <T>(file: string): T => JSON.parse(readFileSync(join(ROOT, file), 'utf8')) as T;
 
@@ -90,6 +99,9 @@ export function loadSite(): Site {
 const NAIP = 'usda-naip';
 const LIDAR = 'usgs-lidar-ga-central-2018';
 const MODEL = 'legacy-model';
+const SITE_ASSUMPTION = 'site-model-assumption';
+/** Side clearance a driver is taken to need to stand beside another vehicle in the flare, metres in all. */
+const FLARE_MARGIN = 0.6;
 
 type Condition = 'existing' | 'proposed' | 'model';
 type Basis = 'measured' | 'derived' | 'estimated' | 'assumed' | 'unresolved';
@@ -524,7 +536,48 @@ export function buildSiteGeometry(site: Site = loadSite()): Record<string, unkno
   };
 
   const nlStop = stopOf(P.NL, 'sww-s-nb-left');
+  // The flare of the one southbound approach lane between the track and US 78: the pavement beyond the edge a single
+  // file keeps to (markedEdge), measured across the road at each quarter metre of the path from the south edge of the
+  // track clearance zone to the stop bar. Its narrowest part is what a second vehicle has to stand in.
+  const flareLane = laneOf(site.roadway, 'sww-x-sb-us78');
+  if (!flareLane.spec.markedEdge)
+    throw new Error('The southbound approach lane has no marked edge to measure a flare from');
+  const beside = (d: number): number => {
+    const at = pose(SB, d);
+    const st = stationOf(flareLane.alignment, [at.x, at.y]).s;
+    return valueAt(flareLane.spec.b, st) - valueAt(flareLane.spec.markedEdge!, st);
+  };
+  let flareWidth = Infinity;
+  for (let d = trkS; d <= xLine; d += 0.25) flareWidth = Math.min(flareWidth, beside(d));
+
   const perPath = {
+    flareFrom: entry(
+      trkS,
+      'SB',
+      'existing',
+      'derived',
+      'low',
+      [NAIP],
+      `Where the flare of the southbound approach can hold a second vehicle beside the single file: from the south edge of the track clearance zone (trkS) to the stop bar at US 78, ${m2(xLine - trkS)} m. The pavement is wider than one lane from the crossing surface on, but a vehicle standing beside another must stand clear of the track, so the stretch is taken to start where the zone ends. Read only by the side-by-side scenario (K.abreast), which is off unless asked for`,
+    ),
+    flareWidth: entry(
+      flareWidth,
+      'SB',
+      'existing',
+      'estimated',
+      'low',
+      [NAIP],
+      `Narrowest width of pavement beyond the single file's edge over that stretch (${m2(beside(trkS))} m at the track zone, ${m2(beside(xLine))} m at the stop bar): from the lane's far edge, a white kerb line read from the orthoimage, to the continuation of the box line north of the track, which is not painted here. The widening across the crossing surface is interpolated, not observed. Pavement, not a lane: no line, arrow or second stop bar marks it`,
+    ),
+    flareMargin: entry(
+      FLARE_MARGIN,
+      'SB',
+      'model',
+      'assumed',
+      'n/a',
+      [SITE_ASSUMPTION],
+      'Side clearance, in all, that a driver is taken to need to stand beside another vehicle in the flare: a vehicle uses the flare only if its width plus this is no more than flareWidth. An assumption of the side-by-side scenario; nothing was measured',
+    ),
     trackClearance: entry(
       mech.clearance,
       'SB/NB',

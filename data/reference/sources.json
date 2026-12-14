@@ -37,6 +37,12 @@
       "used_for": "Every value whose origin the legacy code and its assumptions block do not document further",
       "verified": "Model value. Not measured, not read from a controller"
     },
+    "site-model-assumption": {
+      "title": "Assumptions made for simulation 3.0.0 on the reconstructed site, each stated where it is used",
+      "kind": "model-assumption",
+      "used_for": "Behavioural parameters of 3.0.0 that neither the legacy model nor the public sources give (for example the side clearance a driver needs to stand beside another vehicle in the southbound flare)",
+      "verified": "Model value. Not measured and not observed"
+    },
     "legacy-timing-search": {
       "title": "Timing plans found by search on the legacy model (December 2026 study)",
       "kind": "model-output",

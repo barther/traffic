@@ -179,6 +179,21 @@ test('the 3.0.0 page runs its simulation on the site and draws the engine, sayin
   expect(drawn.scene).toEqual(drawn.engine);
   expect(s.actors!.vehicles).toBe(drawn.engine.length);
   expect(drawn.heads).toBeGreaterThanOrEqual(6);
+  // The two behavioural scenarios are off unless ticked; ticking one sets the engine's option and nothing else.
+  await expect(page.locator('#abreast')).not.toBeChecked();
+  await expect(page.locator('#preempt-permissive')).not.toBeChecked();
+  const options = (): Promise<{ abreast?: boolean; preemptPermissive?: boolean }> =>
+    page.evaluate(() => {
+      const K = (globalThis.sweetwater!.sim as unknown as { K: { abreast?: boolean; preemptPermissive?: boolean } }).K;
+      return { abreast: K.abreast, preemptPermissive: K.preemptPermissive };
+    });
+  expect(await options()).toEqual({});
+  await page.locator('#abreast').click({ force: true, timeout: SLOW });
+  await page.locator('#preempt-permissive').click({ force: true, timeout: SLOW });
+  expect(await options()).toEqual({ abreast: true, preemptPermissive: true });
+  await page.locator('#abreast').click({ force: true, timeout: SLOW });
+  await page.locator('#preempt-permissive').click({ force: true, timeout: SLOW });
+  expect(await options()).toEqual({ abreast: false, preemptPermissive: false });
   // A train sent with the page's button is the engine's train: an observed one, drawn unit by unit, gates called.
   await page.locator('#send-train').click({ force: true, timeout: SLOW });
   const train = await page.evaluate(() => {

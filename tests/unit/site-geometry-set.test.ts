@@ -65,7 +65,13 @@ describe('site geometry set: the data file', () => {
   });
 
   it('a mechanism of the model is marked assumed and cites the model; nothing measured or derived cites it alone', () => {
+    // An assumption made for 3.0.0 itself (the side clearance of the side-by-side scenario) cites the record of those.
+    const own = ['perPath.flareMargin'];
     for (const [path, e] of entries()) {
+      if (own.includes(path)) {
+        expect([e.basis, e.sources], path).toEqual(['assumed', ['site-model-assumption']]);
+        continue;
+      }
       if (e.basis === 'assumed' && e.condition !== 'existing') expect(e.sources, path).toContain('legacy-model');
       if (e.basis === 'measured') expect(e.sources, path).not.toContain('legacy-model');
       if (e.basis !== 'assumed') expect(e.sources.join(), path).not.toBe('legacy-model');

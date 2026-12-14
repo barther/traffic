@@ -155,6 +155,20 @@ export interface SimConstants {
   noTW?: boolean;
   noSL?: boolean;
   twHold?: boolean;
+  /**
+   * Behavioural scenario, off unless set: drivers stand two abreast in the flare of the southbound approach at US 78.
+   * A right-turning vehicle narrow enough for the flare (SimGeometry.flare) keeps to its right-hand side from the
+   * track to the stop bar, beside the file of through and left-turning vehicles, and neither file holds the other
+   * there. Does nothing on a geometry set without a flare.
+   */
+  abreast?: boolean;
+  /**
+   * Behavioural scenario, off unless set, stages 1 to 3: during railroad preemption the turns from US 78 toward the
+   * crossing (eastbound left, westbound right) are not held by the engine but follow what their faces display, a
+   * flashing yellow arrow and a green ball (KI-01, KI-02): they turn when there is a gap and room beyond. Off, the
+   * engine holds them for as long as preemption lasts, whatever is displayed.
+   */
+  preemptPermissive?: boolean;
   /** No-turn-on-red rules of the unified signal; on unless explicitly false. */
   ntor?: boolean;
 }
@@ -524,6 +538,13 @@ export interface SimGeometry extends FixedPoints {
   readonly wbBoxEnd: number;
   /** The northbound left-turn lane's detector, on the NL path. Model: [K.nbLoop, K.nbLine + 0.5], the through lane's. */
   readonly nlLoop: readonly [number, number];
+  /**
+   * The flare of the southbound approach at US 78, where the pavement beyond the single file can hold a second
+   * vehicle: the stretch of the SB path it runs over (from `from` to K.xLine), its narrowest width, and the side
+   * clearance a driver is taken to need. Read only by the side-by-side scenario (K.abreast). Absent in a geometry set
+   * that has no such pavement (the model set), where the scenario does nothing.
+   */
+  readonly flare?: { readonly from: number; readonly width: number; readonly margin: number };
 }
 
 /** The engine context passed to every core function: state, constants, per-instance tables and random streams. */

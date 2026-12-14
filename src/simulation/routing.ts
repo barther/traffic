@@ -80,9 +80,14 @@ export const SERVED: Readonly<Record<string, HeadKey | undefined>> = {
  * lines up behind the last vehicle in it (limitFor), so with KI-34 a full bay queues back through the taper, where
  * each vehicle still holds the through lane, and then in the through lane itself.
  */
-export function leaderOf(sim: Sim, v: { path: string; x: number }): Leader | null {
+export function leaderOf(sim: Sim, v: { path: string; x: number; turn?: string; T?: { w: number } }): Leader | null {
   const S = sim.S;
   const SWITCH = sim.SWITCH;
+  // The side-by-side scenario (K.abreast, off unless asked for): in the flare of the southbound approach the
+  // right-turning file and the file of through and left-turning vehicles stand beside each other, so a vehicle of
+  // one is not a vehicle ahead for the other once it is wholly in the flare.
+  const flare = sim.K.abreast ? sim.G.flare : undefined;
+  const mine = flare && v.path === 'SB' ? inFlareFile(sim, v) : false;
   // KI-34 (versions that correct it): a vehicle that has moved off this path into a turn lane has left it once its
   // rear has passed the point where that lane is full width (sw.full), not the point where the lane opens (sw.at).
   // Until then it stands partly in this lane. A geometry set that does not state where a lane is full width (the
@@ -99,7 +104,9 @@ export function leaderOf(sim: Sim, v: { path: string; x: number }): Leader | nul
       if (!sw || sw.from !== v.path) continue;
       if (o.path === 'TE' || o.path === 'TW') ox += sw.at;
       if (ox - o.len >= (taper && sw.full !== undefined ? sw.full : sw.at)) continue;
-    }
+      // A right turn that left from the flare's right-hand side does not stand in the way of the other file.
+      if (flare && o.path === 'SR' && !mine && inFlareFile(sim, o)) continue;
+    } else if (flare && v.path === 'SB' && ox - o.len >= flare.from && inFlareFile(sim, o) !== mine) continue;
     if (ox > v.x && ox < bx) {
       bx = ox;
       best = o;
@@ -107,6 +114,18 @@ export function leaderOf(sim: Sim, v: { path: string; x: number }): Leader | nul
   }
   if (best && best.path !== v.path) return { x: bx, len: best.len, v: best.v, path: best.path };
   return best;
+}
+
+/**
+ * Whether a southbound vehicle keeps to the right-hand side of the flare at US 78 under the side-by-side scenario:
+ * it is turning right there (or has just begun to, on the SR path) and is narrow enough to stand beside another
+ * vehicle (its width plus the side clearance within the flare's narrowest width). Every other vehicle keeps to the
+ * marked single file. Only read while K.abreast is set and the geometry has a flare.
+ */
+export function inFlareFile(sim: Sim, v: { path: string; turn?: string; T?: { w: number } }): boolean {
+  const flare = sim.G.flare;
+  if (!flare || !v.T) return false;
+  return (v.path === 'SR' || (v.path === 'SB' && v.turn === 'SR')) && v.T.w + flare.margin <= flare.width;
 }
 
 /** The nearest vehicle on a path beyond minX. */

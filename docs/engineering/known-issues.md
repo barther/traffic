@@ -101,6 +101,13 @@ The correction (for example, showing a steady red arrow or a blank-out sign for 
 review, a new simulation version only if vehicle behaviour changes (it should not), and updated expectations in
 `known-defects.test.ts`.
 
+Simulation 3.0.0 (in development) adds the other reading as a scenario, off unless asked for: the requester reports
+having seen this face flash yellow while a train occupied the crossing, which would make the display what the field
+controller does and the engine's lock the assumption. With `K.preemptPermissive` set, at stages 1 to 3, the engine
+does not hold the eastbound left or the westbound right during preemption; they follow what their faces display, with
+a gap and room beyond ([site reconstruction](site-reconstruction.md), "The flashing yellow arrow"). The default is
+unchanged, on every version, and the defect stands.
+
 ## KI-02: displayed indications inconsistent with permissions
 
 The inventory test in `known-defects.test.ts` scans, step by step, trains at every stage in both directions with two
