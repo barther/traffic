@@ -2,16 +2,16 @@
 // own simulation; sending vehicles or trains, changing the traffic, demand, plan, exit blockage, detector failure or
 // recall meanwhile changes the scenario the test is judging, and its verdict is then written into the cell. A version
 // that corrects KI-33 disables those controls while the test runs and enables them again when it ends; the view, speed,
-// pause and stage controls stay live (a stage change cancels the test). Run on every behaviour version of the page
+// pause and stage controls stay live (a stage change cancels the test). Run on every behaviour version whose page runs the simulation
 // (?simulation=): expected to fail on a version that does not correct KI-33 (docs/engineering/known-issues.md).
 import { expect, test } from '@playwright/test';
-import { corrects, VERSIONS } from '../support/corrections.ts';
+import { corrects, PAGE_VERSIONS } from '../support/corrections.ts';
 
 const SCENARIO = ['send-car', 'send-moto', 'send-bus', 'send-nb', 'send-train', 'send-train-w'];
 const SETTINGS = ['traffic', 'load', 'plan', 'block', 'fault', 'recall'];
 const LIVE = ['pause', 'speed-1', 'speed-4', 'speed-12', 'stage-1', 'stage-4', 'restart'];
 
-for (const version of VERSIONS)
+for (const version of PAGE_VERSIONS)
   test(`[${version}] the scenario controls are disabled while a scorecard test is watched (KI-33)`, async ({
     page,
   }) => {
