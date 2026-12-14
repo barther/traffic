@@ -62,8 +62,9 @@ describe('road vehicle models', () => {
     for (const list of Object.values(FLEET)) for (const m of list) expect(models.has(m.model), m.model).toBe(true);
     expect(FLEET.car.map((m) => m.model).sort()).toEqual(['family-sedan', 'hatchback', 'pickup-truck', 'suv']);
     expect(FLEET.bus.map((m) => m.model).sort()).toEqual(['city-bus', 'school-bus']);
-    expect(FLEET.su.map((m) => m.model).sort()).toEqual(['delivery-van', 'dump-truck']);
-    // The single-unit truck has no model of its kind: both stand-ins say so.
+    // The single-unit truck has no model of its kind: its stand-in says so. The articulated dump truck that was half
+    // of this mix until 3.0.1 is no road truck and is no longer drawn (KI-45).
+    expect(FLEET.su.map((m) => m.model).sort()).toEqual(['delivery-van']);
     for (const m of FLEET.su) expect(m.mismatch).toBeTruthy();
   });
 
@@ -83,18 +84,17 @@ describe('road vehicle models', () => {
     expect(neutral / n).toBeGreaterThan(0.7);
   });
 
-  it('each model is scaled so that its length is the simulated length; the width is what that gives', () => {
+  it('each model is fitted to the simulated length and width (tests/unit/site-fleet-fit.test.ts measures the result)', () => {
     const rows = fleetTable(manifest, TYPES);
-    expect(rows).toHaveLength(10);
+    expect(rows).toHaveLength(9);
     for (const r of rows) {
-      expect(r.modelLength * r.scale).toBeCloseTo(TYPES[r.type].len, 9);
-      expect(r.drawnWidth).toBeCloseTo(r.modelWidth * r.scale, 9);
-      expect(r.widthExcess).toBeCloseTo(r.drawnWidth - TYPES[r.type].w, 9);
+      expect(r.drawnLength).toBe(TYPES[r.type].len);
+      expect(r.drawnWidth).toBe(TYPES[r.type].w);
+      expect(r.widthExcess).toBe(0);
     }
-    // The worst misfit is the van enlarged to a single-unit truck, and the table says so plainly.
+    // The worst misfit is still the van standing for a single-unit truck, and the table says so plainly.
     const van = rows.find((r) => r.model === 'delivery-van')!;
-    expect(van.scale).toBeGreaterThan(1.5);
-    expect(van.widthExcess).toBeGreaterThan(1);
+    expect(van.distortion).toBeGreaterThan(1.4);
     expect(van.mismatch).toMatch(/no box truck/);
   });
 });

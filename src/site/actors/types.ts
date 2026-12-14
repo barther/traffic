@@ -15,11 +15,25 @@ import type { VehicleTypeName } from '../../simulation/types.ts';
 export type { DisplayedIndications } from '../../signals/display.ts';
 export type { SignalState, VehicleTypeName } from '../../simulation/types.ts';
 
+/** One body of an articulated vehicle (a tractor, its semitrailer): a rectangle on the road. */
+export interface VehicleBodyView {
+  /** Centre of the body's rectangle. */
+  readonly position: { readonly x: number; readonly y: number };
+  /** Direction the body points, radians counter-clockwise from east. */
+  readonly heading: number;
+  /** Length and width of the rectangle, metres. */
+  readonly length: number;
+  readonly width: number;
+}
+
 export interface VehicleView {
   /** Identity of the vehicle for as long as it exists (Vehicle.id). The model and colour drawn follow from it. */
   readonly id: number;
   readonly type: VehicleTypeName;
-  /** Length and width of the simulated vehicle, metres. The model is scaled to this length. */
+  /**
+   * Length and width of the simulated vehicle, metres. The model is fitted to both (fleet.ts): what is drawn fills
+   * this footprint and does not stand out of it.
+   */
   readonly length: number;
   readonly width: number;
   /** Speed along the heading, m/s. */
@@ -38,6 +52,15 @@ export interface VehicleView {
   /** Brake lights. Left out: lit while accel < -0.3 m/s², or, with no accel either, while the vehicle stands. */
   readonly braking?: boolean;
   readonly turnSignal?: 'left' | 'right' | null;
+  /**
+   * An articulated vehicle as its bodies, from the front: the towing unit, then the trailer, each where it stands on
+   * the road (the trailer tracks inside the towing unit in a turn). When given, the scene draws the towing unit in
+   * the first rectangle and the trailer in the second, and `position` and `heading` above are not used to place the
+   * model. Left out: the model is placed whole by `position` and `heading`, and its trailer follows its kingpin from
+   * frame to frame, which is only right on a straight. articulationOf() (fleet.ts) gives the two bodies' lengths and
+   * where the kingpin is.
+   */
+  readonly bodies?: readonly VehicleBodyView[];
 }
 
 /** One unit of a train: an entry of buildConsist(observation).units (src/simulation/train-observations.ts). */

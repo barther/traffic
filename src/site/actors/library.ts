@@ -9,7 +9,7 @@
 // instance, so releasing it is one call (clear) and renderer.info returns to what it was.
 import * as THREE from 'three';
 import { loadModelAsset } from '../../rendering/three/model-assets.ts';
-import { fileOf, type Lod, type Manifest } from './fleet.ts';
+import { fileOf, fitOf, type Lod, type Manifest } from './fleet.ts';
 import { Template, type SharedMaterials, type TemplateOptions } from './template.ts';
 
 export interface LibraryStats {
@@ -89,6 +89,8 @@ export class ModelLibrary {
       castShadow: true,
       // The gate's arm is drawn by the scene (equipment.ts): red and white, and as long as the approach needs.
       omit: model === 'level-crossing-gate' ? /^barrier_arm$/ : undefined,
+      // A road vehicle's model is made as long and as wide as the simulated vehicle it draws (fleet.ts, fit.ts).
+      fit: f.category === 'road' ? (box) => fitOf(model, box) : undefined,
     };
   }
 

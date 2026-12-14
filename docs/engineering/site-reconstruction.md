@@ -449,10 +449,11 @@ arrive.
   the image do show. The proposed Temple Street signal drawn at stage 4 is a conceptual design assumption. The gate
   masts, the railroad cabinet and the poles stand where the lidar and the image show them. See
   [the signal equipment of the 3.0.1 scene](site-3.0.1-signals.md).
-- The models are generic: the tractor-trailer and the two single-unit stand-ins are drawn 0.6 to 1.1 m wider than
-  the simulated vehicles, the boxcar and tank car are European in outline, and hoppers, gondolas, well cars and
-  autoracks are drawn as one covered wagon. What each simulated type is drawn as, at what scale, is in
-  `src/site/actors/fleet.ts`.
+- The models are generic: each road vehicle model is deformed to the simulated length and width (KI-45; until 3.0.1
+  the tractor-trailer and the two single-unit stand-ins were drawn 0.6 to 1.25 m wider than the simulated vehicles),
+  the single-unit truck is a lengthened van, the boxcar and tank car are European in outline, and hoppers, gondolas,
+  well cars and autoracks are drawn as one covered wagon. What each simulated type is drawn as, and what the fit does
+  to it, is in `src/site/actors/fleet.ts`.
 - The page of 3.0.0 runs no acceptance tests (their scripts are timed for the model's approach lengths) and shows no
   study findings (none exist for it).
 - No study has been run on 3.0.0, and the structural limits listed under "The engine on the site" apply.

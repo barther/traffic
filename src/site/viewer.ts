@@ -71,6 +71,13 @@ export interface SiteDebug {
     steer: number;
     trailer: number;
     braking: boolean;
+    /** Overall size of the model as drawn, metres (mirror stubs included in the width). */
+    drawnLength: number;
+    drawnWidth: number;
+    drawnHeight: number;
+    /** Drawn from the view's two bodies, and the gap at the kingpin between them, metres. */
+    bodies: boolean;
+    hitch: number;
   }[];
   units(): {
     unit: number;
@@ -252,6 +259,11 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
         steer: v.steer,
         trailer: v.trailer,
         braking: v.braking,
+        drawnLength: v.drawnLength,
+        drawnWidth: v.drawnWidth,
+        drawnHeight: v.drawnHeight,
+        bodies: v.bodies,
+        hitch: v.hitch,
       })),
     units: () =>
       (actors?.drawnUnits() ?? []).map((u) => ({

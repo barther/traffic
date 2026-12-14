@@ -82,6 +82,7 @@ How the issues are tested:
 | KI-34 | The engine cannot tell where a turn lane opens from where it is full width: a vehicle in the taper does not hold the through lane                                             | Model limitation    | `tests/safety/model-checks.test.ts`, `tests/unit/taper-rule.test.ts`        |
 | KI-35 | The engine runs one made-up train at one speed per direction; the observed trains differ widely in length and speed                                                           | Model limitation    | `tests/unit/train-observations.test.ts`                                     |
 | KI-44 | The crossing gates were drawn on real time, not simulated time, and the engine reopened the crossing to vehicles under arms that were still down                              | Model limitation    | `tests/site/crossing-gates.test.ts`, `tests/unit/crossing-sequence.test.ts` |
+| KI-45 | Vehicle models were drawn wider (trucks by up to 1.25 m) and taller than the simulated vehicles; an articulated vehicle was placed as one rigid body                          | Display defect      | `tests/unit/site-fleet-fit.test.ts`, `tests/browser/site-vehicles.spec.ts`  |
 | KI-46 | The site scene drew the existing signal at US 78 on four mast arms of 12 to 19 m; it hangs from span wire                                                                     | Corrected (drawing) | `tests/site/signal-infrastructure.test.ts`                                  |
 | KI-47 | The proposed Temple Street signal was drawn with its southbound head 2 m beyond its stop line and no northbound repeater; stage 4 kept the interior stop bars                 | Corrected (drawing) | `tests/unit/site-signals.test.ts`, `tests/browser/site-signals.spec.ts`     |
 
@@ -725,6 +726,69 @@ arm as it comes down, as on a real crossing; none was in these runs. The turns f
 stage 4 are not held during the rise. The 3 s between the last car clearing and the release is a literal of the
 legacy engine (`updatePreempt`). A train is not accepted while another is being served (`addTrain`), which on this
 single track is right; a second track is not modelled (KI-35). Trains keep one speed.
+
+## KI-45: drawn vehicles were wider and taller than the simulated vehicles
+
+The site scene scaled each vehicle model evenly so that its length was the simulated length, and its width and
+height were whatever the model's proportions gave. The tractor and trailer was drawn 3.66 m wide and 4.69 m tall for
+a simulated 2.6 m wide vehicle; the delivery van standing for the 9.1 m single-unit truck 3.75 m wide and 3.90 m
+tall for 2.5 m; the other half of the single-unit trucks was an articulated off-road dump truck, 3.15 m wide; the
+hatchback 0.28 m too wide; the pickup 0.08 m too narrow. Spacing and footprint checks use the simulated length and
+width, so a drawn truck overlapped a lane it was not simulated to be in. An articulated vehicle was placed as one
+rigid body by the middle of its 22.4 m, so in a turn the tractor stood metres off its path.
+
+**Corrected in 3.0.1 (in development).** Display only: no simulated result changes, and it applies to the page of
+3.0.0 as well. Each model is made to fit the simulated footprint once, when it is loaded
+(`src/site/actors/fit.ts`, `template.ts`): its body is scaled to the simulated width and by the same factor in
+height; its length is made the simulated length, with named stretches (a cab, a wheel arch) kept in proportion and
+the rest taking up the difference; wheels are moved with the body and stay round. Mirrors that stand out beyond a
+truck's or a bus's body are folded in to a stub 5 cm wide, so nothing is drawn further than 5 cm outside the
+simulated width. `fleetTable()` (`src/site/actors/fleet.ts`, and `sweetwaterSite.debug.fleetTable()` on the page) says
+what each model takes:
+
+| Type (simulated)        | Model               | Across and up | Along                                 | Drawn height | What that does to it                                           |
+| ----------------------- | ------------------- | ------------- | ------------------------------------- | ------------ | -------------------------------------------------------------- |
+| car (4.6 × 2.0 m)       | sedan               | × 0.95        | × 0.94                                | 1.38 m       | within 2 % of its own proportions                              |
+| car                     | SUV                 | × 0.93        | × 0.99                                | 1.59 m       | 6 % longer for its width                                       |
+| car                     | pickup              | × 0.90        | × 0.87                                | 1.64 m       | 4 % shorter for its width                                      |
+| car                     | hatchback           | × 0.99        | wheel arches × 0.99, the rest × 1.22  | 1.44 m       | a 4.1 m car drawn 4.6 m long: doors and overhangs 24 % longer  |
+| motorcycle (2.2 × 0.9)  | cruiser             | × 1.00 across | × 0.91, and up                        | 1.18 m       | side view kept; handlebars 10 % wide for it                    |
+| bus (12 × 2.5 m)        | city bus            | × 0.96        | × 0.97                                | 2.98 m       | its own proportions; mirrors folded                            |
+| bus                     | school bus          | × 1.00        | axles × 1.00, the rest × 1.09         | 3.10 m       | an 11.2 m bus drawn 12 m long                                  |
+| single unit (9.1 × 2.5) | delivery van        | × 1.23        | cab and rear arch × 1.23, load × 1.92 | 3.14 m       | a 6 m van enlarged, its load space 56 % longer; mirrors folded |
+| semi (22.4 × 2.6 m)     | tractor and trailer | × 0.98        | tractor × 0.98, trailer × 1.21        | 4.10 m       | the 13.7 m trailer lengthened to 16.5 m; mirrors folded        |
+
+There is still no model of a box truck: the single-unit truck is a lengthened van, and the table says so. The
+articulated dump truck is no longer drawn: it is not a road truck, and it steers by bending in the middle, which no
+rigid footprint contains.
+
+The tractor and trailer is two bodies. `articulationOf('semi')` gives them as the scene draws them, by distance
+behind the front bumper: tractor 0 to 8.73 m, trailer 5.92 to 22.4 m, kingpin at 7.41 m, trailer axles at 19.11 m,
+each 2.6 m wide. `articulatedBodies()` (`src/site/actors/articulation.ts`) places them on a line as a function of
+the front bumper's distance along it alone: the tractor's axles on the line, the trailer pulled by its kingpin with
+axles that do not slide sideways, so that it tracks inside in a turn (its axles 3.6 m inside the line through a
+quarter turn of 18 m radius, 2.4 m on 30 m). A view that gives
+a vehicle's `bodies` (`VehicleView`) has it drawn as them, each body in its rectangle. A view that gives only the one
+pose gets the earlier picture: the model placed whole, its trailer following its kingpin from frame to frame, which
+is right only on a straight. Giving the bodies is the business of whoever builds the view from the engine's paths
+(`src/site/live.ts`).
+
+`tests/unit/site-fleet-fit.test.ts` prepares every model as the page does and measures one instance vertex by
+vertex: length within 1 cm of the simulated length, each side of the body within 2.5 cm of the footprint's side and
+never beyond it, mirror stubs no more than 5 cm out, wheels round and on the ground, heights no more than 1.9 m
+(car), 1.4 m (motorcycle), 3.4 m (bus), 3.6 m (single unit) and 4.15 m (tractor and trailer); the two bodies of the
+tractor and trailer drawn through a turn stay within their rectangles. `tests/browser/site-vehicles.spec.ts` reads
+the drawn sizes back from the running page.
+
+Drawn so along the engine's own path for the westbound right turn onto Sweetwater Road, the combination folds
+through 68 degrees and its trailer sweeps over the corner between US 78 and the track, where a gate mast stands: the
+line of that path is one a car follows. That is a finding about the path and about what the engine lets a 22.4 m
+vehicle do there, shown by the drawing, not something the drawing can put right.
+
+Not covered: the models remain generic proxies of other vehicles' proportions, and what the fit does to each is in
+the table. Lamps and indicators of a bent tractor and trailer are placed for the straight vehicle. The simulation
+itself moves every vehicle as one length along one path: that a long vehicle sweeps a wider path in a turn is drawn
+(given the bodies) and can be checked by a footprint detector, but it is not a rule of the engine.
 
 ## KI-46: the existing signal was drawn on mast arms
 

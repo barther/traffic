@@ -63,6 +63,8 @@ interface Drawn {
   z: number;
   scale: number;
   length: number;
+  drawnLength: number;
+  drawnWidth: number;
 }
 interface Unit {
   unit: number;
@@ -86,7 +88,9 @@ interface Hook {
     vehicles(): Drawn[];
     units(): Unit[];
     equipment(): { heads: Record<string, string>; proposed: boolean; arm: number; flasher: number; gates: number };
-    fleetTable(): Promise<{ type: string; model: string; scale: number; simLength: number; modelLength: number }[]>;
+    fleetTable(): Promise<
+      { type: string; model: string; drawnLength: number; drawnWidth: number; mirrorStub: number }[]
+    >;
     settleGates(): void;
     lookAt(x: number, y: number, range: number, bearing?: number, elevation?: number): void;
     select(id: number | null): void;
@@ -337,8 +341,8 @@ test('a scripted view is drawn as given, with models, level of detail and releas
   await expect(page.locator('#site-fixture')).toBeVisible();
   await expect(page.locator('#site-fixture')).toContainText('No simulation is running');
 
-  // Vehicles: one drawn object for each in the view, where the view puts it, with a model of its type at the scale
-  // that makes its length the simulated length.
+  // Vehicles: one drawn object for each in the view, where the view puts it, with a model of its type fitted to the
+  // simulated length and width (so drawn at scale 1), mirror stubs apart.
   const drawn = await page.evaluate(() => globalThis.sweetwaterSite!.debug.vehicles());
   expect(drawn).toHaveLength(view.vehicles.length);
   expect(view.vehicles.length).toBeGreaterThan(25);
@@ -349,7 +353,12 @@ test('a scripted view is drawn as given, with models, level of detail and releas
     expect(Math.hypot(d.x - v.position.x, d.y - v.position.y)).toBeLessThan(1e-6);
     const row = table.find((r) => r.type === v.type && r.model === d.model);
     expect(row, `${v.type} drawn as ${d.model}`).toBeDefined();
-    if (d.drawnAs === 'lod1' || d.drawnAs === 'lod2') expect(Math.abs(d.scale / row!.scale - 1)).toBeLessThan(0.01);
+    if (d.drawnAs === 'lod1' || d.drawnAs === 'lod2') {
+      expect(Math.abs(d.scale - 1)).toBeLessThan(0.01);
+      expect(Math.abs(d.drawnLength - v.length)).toBeLessThan(0.02);
+      expect(Math.abs(d.drawnLength - row!.drawnLength)).toBeLessThan(0.02);
+      expect(Math.abs(d.drawnWidth - (row!.drawnWidth + 2 * row!.mirrorStub))).toBeLessThan(0.02);
+    }
     // Standing on the ground of the site, not at a fixed height.
     expect(d.z).toBeGreaterThan(300);
     expect(d.z).toBeLessThan(325);
