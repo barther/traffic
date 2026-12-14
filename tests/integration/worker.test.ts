@@ -301,4 +301,27 @@ describe('configuration consistency', () => {
       expect(d.provenance.configHash).toBeTruthy();
     }
   });
+
+  it('the deploy workflow runs only from main, only when enabled, and deploys only with both credentials', () => {
+    const text = readFileSync(resolve(ROOT, '.github/workflows/deploy.yml'), 'utf8');
+    const jobs = text.slice(text.indexOf('\njobs:\n'));
+    const names = [...jobs.matchAll(/^ {2}([A-Za-z0-9_-]+):$/gm)].map((m) => m[1]);
+    const conditions = [...jobs.matchAll(/^ {4}if: (.+)$/gm)].map((m) => m[1]);
+    expect(names).toEqual(['ci', 'deploy']);
+    expect(conditions).toHaveLength(names.length);
+    for (const c of conditions) {
+      expect(c).toContain("vars.DEPLOY_ENABLED == 'true'");
+      expect(c).toContain("github.ref == 'refs/heads/main'");
+      expect(c).not.toMatch(/\|\|/);
+    }
+    // Every step after the credential check runs only if both secrets are present.
+    const steps = jobs
+      .slice(jobs.indexOf('\n    steps:\n'))
+      .split(/\n {6}- /)
+      .slice(1);
+    expect(steps[0]).toMatch(/^name: Check credentials\n/);
+    expect(steps.length).toBeGreaterThan(1);
+    for (const step of steps.slice(1)) expect(step).toMatch(/^if: steps\.creds\.outputs\.ok == 'true'\n/);
+    expect(steps.at(-1)).toMatch(/wrangler deploy/);
+  });
 });

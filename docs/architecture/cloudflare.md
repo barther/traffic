@@ -89,9 +89,13 @@ observability) is the same for all three.
 ## Deployment (not enabled)
 
 Nothing in this repository has been deployed. `.github/workflows/deploy.yml` deploys only when the repository
-variable `DEPLOY_ENABLED` is `true` and the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set. Pushes
-to `main` then deploy to `DEPLOY_TARGET` (`preview` unless set to `production`); a manual run chooses the target.
-Configure GitHub environments named `preview` and `production` with required reviewers to gate them. The API token
+variable `DEPLOY_ENABLED` is `true` and the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set, and
+only from `main`. Pushes to `main` then deploy to `DEPLOY_TARGET` (`preview` unless set to `production`); a manual run
+chooses the target. GitHub lets a manual run (`workflow_dispatch`) be started on any branch and offers no branch filter
+for it, so both jobs also require `github.ref` to be `refs/heads/main`, and a run started elsewhere is skipped.
+`tests/integration/worker.test.ts` checks these conditions. A branch could still edit them in its own copy of the
+workflow, so before enabling deployment configure the GitHub environments `preview` and `production` with a
+deployment branch rule that allows only `main`, and with required reviewers. The API token
 needs only the "Workers Scripts: Edit" permission on the one account. Adding a custom domain or route is a change to
 `wrangler.jsonc` that needs the domain owner's authorization.
 

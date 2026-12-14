@@ -1,8 +1,11 @@
 # Deployment to Cloudflare. It does nothing unless deployment has been enabled deliberately:
 #   - repository variable DEPLOY_ENABLED = 'true'
 #   - repository secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID
-# Pushes to main deploy to the target in repository variable DEPLOY_TARGET ('preview' unless set to 'production').
-# A manual run chooses the target. Use GitHub environments named 'preview' and 'production' to require approval.
+# and it deploys only from main. Pushes to main deploy to the target in repository variable DEPLOY_TARGET ('preview'
+# unless set to 'production'). A manual run chooses the target, and is skipped unless it was started on main
+# (workflow_dispatch can be started on any branch and cannot be filtered by branch, so both jobs check github.ref).
+# A branch could edit that check in its own copy of this file, so also limit the GitHub environments named 'preview'
+# and 'production' to the main branch (deployment branch rules) and require approval there.
 # See docs/architecture/cloudflare.md before enabling.
 name: Deploy
 
@@ -29,13 +32,14 @@ concurrency:
 
 jobs:
   ci:
-    if: vars.DEPLOY_ENABLED == 'true'
+    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
     uses: ./.github/workflows/ci.yml
 
   deploy:
     name: Deploy to Cloudflare (${{ inputs.target || vars.DEPLOY_TARGET || 'preview' }})
     needs: ci
-    if: vars.DEPLOY_ENABLED == 'true'
+    # Repeated here, not only on ci: the deploy job is the one that receives the credentials.
+    if: vars.DEPLOY_ENABLED == 'true' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: ${{ inputs.target || vars.DEPLOY_TARGET || 'preview' }}
