@@ -5,9 +5,22 @@
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { compareRows, readRows } from '../analysis/compare.ts';
-import { REPO_ROOT } from './output.ts';
+import { REPO_ROOT, resultsHash } from './output.ts';
 
 export const PUBLISHED_DIR = resolve(REPO_ROOT, 'study/results/published');
+
+/**
+ * Dataset ids that would collide with a file publishing writes itself: index.json is the regenerated index, so a
+ * dataset published as 'index' would be overwritten by it at once.
+ */
+export const RESERVED_IDS: readonly string[] = ['index'];
+
+/** Throws unless `id` can name a published dataset (study/results/published/<id>.json). */
+export function checkDatasetId(id: string): void {
+  if (!/^[a-z0-9-]+$/.test(id)) throw new Error(`Dataset id '${id}' must be lowercase letters, digits and dashes`);
+  if (RESERVED_IDS.includes(id))
+    throw new Error(`Dataset id '${id}' is reserved (${id}.json is written by publish itself); choose another --as`);
+}
 
 export interface PublishOptions {
   /** Dataset id (default: the batch's config name). Lowercase letters, digits and dashes. */
@@ -88,7 +101,19 @@ export function publish(runDir: string, o: PublishOptions = {}): string {
     }
   ).config;
   const id = o.id || config.name;
-  if (!/^[a-z0-9-]+$/.test(id)) throw new Error(`Dataset id '${id}' must be lowercase letters, digits and dashes`);
+  checkDatasetId(id);
+  // The rows must be the ones the batch produced: as many as its jobs, and hashing to the resultsSha256 the batch
+  // recorded when it wrote them. A results.json edited or replaced since is refused, whatever --allow-dirty says.
+  const rows = readRows(dir);
+  if (rows.length !== manifest.jobs)
+    throw new Error(
+      `${rel(resolve(dir, 'results.json'))} has ${rows.length} rows but the batch has ${String(manifest.jobs)} jobs; it is not the batch's output`,
+    );
+  const hash = resultsHash(rows);
+  if (hash !== manifest.resultsSha256)
+    throw new Error(
+      `${rel(resolve(dir, 'results.json'))} does not match the batch: its rows hash to ${hash.slice(0, 12)}, the manifest records ${String(manifest.resultsSha256).slice(0, 12)}. Only the rows a batch produced can be published; run the batch again.`,
+    );
   const issues = provenanceIssues(manifest);
   if (issues.length && !o.allowDirty)
     throw new Error(
@@ -100,7 +125,6 @@ export function publish(runDir: string, o: PublishOptions = {}): string {
     throw new Error(
       `${rel(file)} exists. Published results are not replaced silently: pass --replace (git keeps the earlier version).`,
     );
-  const rows = readRows(dir);
   const comparisons = (o.compareWith || []).map((f) => {
     const c = compareRows(rows as Record<string, unknown>[], readRows(f), [rel(dir), rel(f)]);
     return {

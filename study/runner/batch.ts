@@ -25,6 +25,7 @@ import {
   gitInfo,
   readCheckpoint,
   repairCheckpoint,
+  resultsHash,
   sha256,
   shortHash,
   toCsv,
@@ -331,7 +332,7 @@ export async function runBatch(cfg: StudyConfig, opt: BatchOptions): Promise<Bat
     writeJson(resolve(dir, 'summary.json'), summarize(rows));
     manifest.status = 'complete';
     manifest.completedAt = inv.finishedAt;
-    manifest.resultsSha256 = sha256(JSON.stringify(rows));
+    manifest.resultsSha256 = resultsHash(rows);
     // A complete batch has nothing to continue (an earlier incomplete invocation left this).
     delete manifest.continueWith;
   } else {

@@ -1,7 +1,7 @@
 // The batch runner end to end on a small configuration: worker threads, checkpoint, resume, outputs, metadata, and
 // that results never depend on thread count or interruption; resume refusals, the shared budget of `all`, and the
 // provenance publish records.
-import { appendFileSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { appendFileSync, cpSync, existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -319,5 +319,52 @@ describe('publish provenance', () => {
       ['tiny', 'migrated TypeScript engine (src/simulation)', true, true],
       ['webster', 'Webster formula (study/analysis/stats.ts)', false, false],
     ]);
+  });
+});
+
+describe('publish refuses rows that are not the batch output, and reserved ids', () => {
+  /** A fresh copy of the complete batch 'a', marked as run on one clean commit. */
+  const copyOfA = (name: string): string => {
+    const dir = join(tmp, name);
+    cpSync(join(tmp, 'a'), dir, { recursive: true });
+    editManifest(dir, (m) => {
+      m.gitCommit = 'c'.repeat(40);
+      m.gitDirty = false;
+      for (const inv of m.invocations) Object.assign(inv, { gitCommit: m.gitCommit, gitDirty: false });
+    });
+    return dir;
+  };
+  const rowsOf = (dir: string): Record<string, Record<string, unknown>>[] =>
+    read(dir, 'results.json') as Record<string, Record<string, unknown>>[];
+  const writeRows = (dir: string, rows: unknown[]): void =>
+    writeFileSync(join(dir, 'results.json'), JSON.stringify(rows, null, 1) + '\n');
+
+  it('an edited results.json does not hash to the manifest and is refused, even with --allow-dirty', () => {
+    const dir = copyOfA('tampered');
+    const pub = join(tmp, 'pub-tampered');
+    // The batch as written publishes: the check passes on untouched rows.
+    expect(existsSync(publish(dir, { publishedDir: pub }))).toBe(true);
+    const rows = rowsOf(dir);
+    rows[0].left = { ...rows[0].left, mean: 0 };
+    writeRows(dir, rows);
+    for (const allowDirty of [false, true])
+      expect(() => publish(dir, { publishedDir: pub, replace: true, allowDirty })).toThrow(
+        /results\.json does not match the batch: its rows hash to [0-9a-f]{12}, the manifest records [0-9a-f]{12}/,
+      );
+  });
+
+  it('a results.json with rows removed is refused for its row count', () => {
+    const dir = copyOfA('short');
+    writeRows(dir, rowsOf(dir).slice(1));
+    expect(() => publish(dir, { publishedDir: join(tmp, 'pub-short') })).toThrow(/has 1 rows but the batch has 2 jobs/);
+    expect(existsSync(join(tmp, 'pub-short'))).toBe(false);
+  });
+
+  it("the id 'index' is reserved and refused before anything is written, with or without --replace", () => {
+    const dir = copyOfA('as-index');
+    const pub = join(tmp, 'pub-index');
+    for (const replace of [false, true])
+      expect(() => publish(dir, { publishedDir: pub, id: 'index', replace })).toThrow(/Dataset id 'index' is reserved/);
+    expect(existsSync(pub)).toBe(false);
   });
 });

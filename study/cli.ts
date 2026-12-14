@@ -73,7 +73,8 @@ Other commands:
                              directory, a JSON array or JSON-lines file of rows, or a published dataset
   list                       configurations with their row and run counts
   publish <dir> [--as <id>] [--title <t>] [--compare <file,...>] [--replace] [--allow-dirty]
-                             promote a complete batch to study/results/published/ (served by the site)
+                             promote a complete batch to study/results/published/ (served by the site); its
+                             results.json must still hash to the manifest's resultsSha256. The id 'index' is reserved
 
 Options of the study commands and run --config (all takes them too, except --out, --resume and
 --allow-commit-change):

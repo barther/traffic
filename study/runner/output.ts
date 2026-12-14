@@ -20,6 +20,13 @@ export const RUNS_DIR = resolve(REPO_ROOT, 'study/results/runs');
 export const sha256 = (s: string): string => createHash('sha256').update(s).digest('hex');
 export const shortHash = (s: string): string => sha256(s).slice(0, 16);
 
+/**
+ * The hash of a batch's rows recorded as the manifest's resultsSha256 (and copied into a published dataset's
+ * provenance): SHA-256 of their compact JSON. Rows read back from results.json hash the same, because JSON numbers,
+ * strings and key order survive the round trip; publish recomputes it to check that the rows are the batch's.
+ */
+export const resultsHash = (rows: unknown[]): string => sha256(JSON.stringify(rows));
+
 /** Hash of a data file's content (parsed and re-serialized with sorted keys, so formatting does not change it). */
 const fileHash = (rel: string): string =>
   sha256(canonical(JSON.parse(readFileSync(resolve(REPO_ROOT, rel), 'utf8')))).slice(0, 16);

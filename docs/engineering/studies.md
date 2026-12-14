@@ -118,7 +118,15 @@ identical and no row to be only in A; with `--allow-added-fields` it also accept
 `npm run study -- publish <dir> --title "..." --compare <archived file>` copies a complete batch into
 `study/results/published/<id>.json` with its provenance and the comparison, and updates `index.json`. The site and
 its API serve only published datasets. Publishing refuses to replace a dataset unless `--replace` is given; commit the
-change so git keeps the history. Add the new file to `worker/data/published.ts`.
+change so git keeps the history. Add the new file to `worker/data/published.ts`. The dataset id (`--as`, by default
+the configuration's name) is lowercase letters, digits and dashes, and not `index`, which is the name of the index
+file publishing writes; a refused id is refused before anything is written.
+
+Publishing checks that the rows it is about to publish are the ones the batch produced: `results.json` must have one
+row per job of the batch, and its rows must hash to the `resultsSha256` the batch recorded in its manifest when it wrote
+them (SHA-256 of the rows' compact JSON, `resultsHash` in `study/runner/output.ts`). A `results.json` edited or replaced
+since is refused, with or without `--allow-dirty`. Every committed dataset is checked the same way by
+`tests/unit/study-published.test.ts`.
 
 Publishing also refuses a batch that is not identified by one clean commit: one started or resumed on a working tree
 with uncommitted or untracked changes (or without git), resumed at another commit, or resumed with
