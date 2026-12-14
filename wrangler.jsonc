@@ -4,8 +4,10 @@
 // Local:       npm run build && npx wrangler dev           (http://localhost:8787, no Cloudflare account needed)
 // Preview:     npm run deploy:preview                      (needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID)
 // Production:  npm run deploy:production                   (same; only with explicit authorization)
-// Nothing in this repository deploys automatically unless the GitHub repository variable DEPLOY_ENABLED is 'true'
-// and both secrets are set; see .github/workflows/deploy.yml and docs/architecture/cloudflare.md.
+// The repository's deploy workflow does nothing unless the GitHub repository variable DEPLOY_ENABLED is 'true' and
+// both secrets are set (.github/workflows/deploy.yml). Separately, the owner's Cloudflare Workers Builds connection
+// (configured in the Cloudflare dashboard) runs `npx wrangler deploy` on pushes to main. That deploys this default
+// configuration as the Worker "traffic". See docs/architecture/cloudflare.md.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "sweetwater-signal-study-dev",

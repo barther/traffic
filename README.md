@@ -188,10 +188,13 @@ regression baseline and the engineering limits of the study, including:
 
 ## Deployment
 
-The repository deploys to Cloudflare Workers only through `.github/workflows/deploy.yml`, which does nothing unless
-the repository variable `DEPLOY_ENABLED` is `true` and the secrets `CLOUDFLARE_API_TOKEN` and
-`CLOUDFLARE_ACCOUNT_ID` are set. `wrangler.jsonc` defines `preview` and `production` environments and no routes or
-custom domains. Nothing has been deployed by this migration. See [Cloudflare](docs/architecture/cloudflare.md).
+The owner has connected the repository to Cloudflare Workers Builds, set up in the Cloudflare dashboard rather than in
+this repository. Since the merge of the migration (`881830c`), each push to `main` is built with `npm run build` and
+deployed with `npx wrangler deploy` as the Worker `traffic`, at https://traffic.bart-a2f.workers.dev. That uses the
+default (development) configuration in `wrangler.jsonc`, so `/api/version` reports `"environment": "development"`. The
+repository's own `.github/workflows/deploy.yml` stays inert: it does nothing unless the repository variable
+`DEPLOY_ENABLED` is `true` and the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set. `wrangler.jsonc`
+defines no routes or custom domains. See [Cloudflare](docs/architecture/cloudflare.md).
 
 ## Contributing
 
