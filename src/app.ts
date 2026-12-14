@@ -10,6 +10,7 @@ import { OverheadMap } from './rendering/overhead.ts';
 import { createPalette, readTokens } from './rendering/palette.ts';
 import { FixedStepDriver } from './simulation/clock.ts';
 import { createSim, type Simulation } from './simulation/engine.ts';
+import type { SimulationVersion } from './simulation/version.ts';
 import { createControls, type ViewOptions } from './ui/controls.ts';
 import { Dashboard } from './ui/dashboard.ts';
 import { lookup } from './ui/dom.ts';
@@ -28,11 +29,16 @@ export interface App {
   setPaused(paused: boolean): void;
 }
 
+export interface AppOptions {
+  /** Behaviour version of the page's engine and of its scorecard runs (default SIMULATION_VERSION). */
+  version?: SimulationVersion;
+}
+
 /** Wires the page inside root (the element holding the page markup) and starts it. */
-export function createApp(root: HTMLElement): App {
+export function createApp(root: HTMLElement, opts: AppOptions = {}): App {
   const doc = root.ownerDocument;
   const $ = lookup(root);
-  const sim = createSim();
+  const sim = createSim({ version: opts.version });
   const S = sim.S;
   const driver = new FixedStepDriver(
     () => sim.step(),

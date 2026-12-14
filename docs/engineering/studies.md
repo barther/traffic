@@ -46,6 +46,7 @@ A one-hour run takes roughly 10 to 15 s of one CPU core; batches use worker thre
 | `--profiles 2023AM,2053PM`       | Only these design hours (each must exist)                                                                                                                                    |
 | `--loads 0.8,1.2`                | Demand multipliers (above 0)                                                                                                                                                 |
 | `--best ranking.json`            | Use other best plans for `best:P/S/C` (a `ranking.json` from a grid batch)                                                                                                   |
+| `--simulation 1.0.0`             | Behaviour version of the engine (default: the current version; 1.0.0 reproduces the legacy engine and the results published under it). Recorded with its corrections         |
 | `--out dir`                      | Result directory (must not exist)                                                                                                                                            |
 | `--resume dir`                   | Continue an incomplete batch with the configuration and options saved in it (options that would change them are refused); `run --resume dir` works for any batch             |
 | `--allow-commit-change`          | Resume at another git commit, or clean/dirty working-tree state, than the batch was started with (recorded; see below)                                                       |

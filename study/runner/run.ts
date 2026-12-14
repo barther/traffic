@@ -1,7 +1,7 @@
 // One headless run and one replicated set (legacy sweetwater-study.js runOne and runSet), on the migrated engine.
 // No rendering and no wall-clock dependence: the engine advances in fixed 0.05 s steps from seeded random streams.
 // Output fields, rounding and order are the legacy script's, so results compare exactly with the archived study.
-import { createSim as defaultCreateSim, type Simulation } from '../../src/simulation/engine.ts';
+import { createSim as defaultCreateSim, type CreateSimOptions, type Simulation } from '../../src/simulation/engine.ts';
 import { buildSwitches, buildTurns, FIXED } from '../../src/simulation/parameters.ts';
 import type { Vehicle } from '../../src/simulation/types.ts';
 import { stat } from '../analysis/stats.ts';
@@ -12,9 +12,14 @@ import type { Plan, RunOptions, RunResult, SetResult, StudyEvent } from './types
 /** Approaches reported by the study. */
 export const APPS = ['EB', 'WB', 'NB', 'SB', 'Temple'] as const;
 
-/** Anything with a legacy-compatible createSim (the migrated engine, or the frozen legacy engine in tests). */
+/**
+ * Anything with a legacy-compatible createSim (the migrated engine, or the frozen legacy engine in tests). runOne passes
+ * the behaviour version only when the options name one; the frozen legacy engine has none and takes no argument.
+ */
 export interface EngineFactory {
-  createSim(): Pick<Simulation, 'S' | 'K' | 'SWITCH' | 'step' | 'setStage' | 'addTrain' | 'headMax' | 'waitMax'>;
+  createSim(
+    opts?: CreateSimOptions,
+  ): Pick<Simulation, 'S' | 'K' | 'SWITCH' | 'step' | 'setStage' | 'addTrain' | 'headMax' | 'waitMax'>;
 }
 
 export const migratedEngine: EngineFactory = { createSim: defaultCreateSim };
@@ -47,7 +52,7 @@ const PEND_APP: Record<string, string> = { EB0: 'EB', ER: 'EB', WB0: 'WB', NB: '
  * them to the first seed only; see docs/engineering/known-issues.md).
  */
 export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunResult {
-  const sim = mod.createSim();
+  const sim = o.simulation ? mod.createSim({ version: o.simulation }) : mod.createSim();
   const S = sim.S;
   const K = sim.K;
   const dt = K.dt;

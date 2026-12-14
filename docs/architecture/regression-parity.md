@@ -30,10 +30,12 @@ round-trip text and sorts keys, so two states match only if every number is bit-
 
 ## Tests
 
-`npm run test:regression` re-executes all of it on the migrated engine and requires identical JSON:
-traces, scorecard, runs (four shards), sets, Webster, grid, the archived ranking, plus a live differential test that
-runs new configurations (other seeds, loads, profiles, events and geometry options) on both engines side by side and
-compares the full state every 50 steps. `tests/regression/known-defects.test.ts` demonstrates the preserved defects
+`npm run test:regression` re-executes all of it on the migrated engine and requires identical JSON. Every migrated
+engine the suite builds runs behaviour version 1.0.0 (`tests/regression/support/pinned.ts`), as does the browser test
+that compares the page with the legacy page (`?simulation=1.0.0`), so the suite proves that 1.0.0 reproduces the legacy
+engine whatever the default version is. The suite covers traces, scorecard, runs (four shards), sets, Webster, grid,
+the archived ranking, plus a live differential test that runs new configurations (other seeds, loads, profiles, events
+and geometry options) on both engines side by side and compares the full state every 50 steps. `tests/regression/known-defects.test.ts` demonstrates the preserved defects
 on both engines.
 
 ## Verified results
@@ -72,6 +74,8 @@ scorecard cells and the failed 90 s criterion are reproduced faithfully. Enginee
 
 ## Updating baselines
 
-Only when behaviour is meant to change: bump `SIMULATION_VERSION`, explain the change, capture new baselines from the
-new engine into a new directory (keep `baselines/legacy/` as the record of the original), and republish affected
-results.
+Only when behaviour is meant to change. A behaviour change is a new version (`src/simulation/version.ts`), never an
+edit of 1.0.0: version 1.0.0 and `baselines/legacy/` stay as they are, and this suite keeps proving that 1.0.0
+reproduces the legacy engine. Explain the change in [known issues](../engineering/known-issues.md), capture baselines
+of the new version deliberately into a new directory, run the studies on it into a separate result set, and keep the
+results published under 1.0.0.

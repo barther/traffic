@@ -8,6 +8,7 @@ import '@fontsource/overpass-mono/600.css';
 import './styles/app.css';
 import { createApp, type App } from './app.ts';
 import type { Simulation } from './simulation/engine.ts';
+import { isSimulationVersion, SIMULATION_VERSION } from './simulation/version.ts';
 
 declare global {
   /**
@@ -20,5 +21,10 @@ declare global {
 
 const root = document.querySelector<HTMLElement>('.wrap');
 if (!root) throw new Error('Page markup missing (.wrap)');
-const app = createApp(root);
+// ?simulation=<version> runs the page on another behaviour version of the engine (1.0.0 reproduces the legacy engine,
+// defects included). An unknown version is ignored: the page runs the default.
+const asked = new URLSearchParams(location.search).get('simulation');
+if (asked !== null && !isSimulationVersion(asked))
+  console.warn(`Unknown simulation version '${asked}': running the default, ${SIMULATION_VERSION}.`);
+const app = createApp(root, { version: isSimulationVersion(asked) ? asked : undefined });
 globalThis.sweetwater = { sim: app.sim, app };

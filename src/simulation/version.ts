@@ -1,7 +1,59 @@
-// Version of the simulation engine's behaviour (not of the page or the package). It changes only when a change can
-// alter a simulated result; the regression baselines and the study manifests record it.
-//   1.0.0  Behaviour-preserving TypeScript migration of the legacy engine (legacy core SHA-256 bf0256c6...).
-export const SIMULATION_VERSION = '1.0.0';
+// Versions of the simulation engine's behaviour (not of the page or the package). A version changes only when a change
+// can alter a simulated result; the regression baselines, the study manifests and the published datasets record it.
+//
+//   1.0.0  Behaviour-preserving TypeScript migration of the legacy engine (legacy core SHA-256 bf0256c6...), defects
+//          included. Kept selectable for good: it reproduces the legacy engine and every result published under it.
+//   2.0.0  The correctness release: 1.0.0 plus the corrections below, each tied to its known issue
+//          (docs/engineering/known-issues.md). In development until it becomes the default.
+//
+// Every correction is a separate switch, so its effect can be measured on its own; a version is a fixed set of them.
 
-/** SHA-256 of the legacy engine text this version reproduces. */
+/** The corrections of the correctness release, by known issue. */
+export const CORRECTIONS = {} as const satisfies Record<string, string>;
+
+export type CorrectionId = keyof typeof CORRECTIONS;
+
+/** The behaviour versions the engine can run, each with the corrections it applies. */
+export const SIMULATION_VERSIONS = {
+  '1.0.0': [] as CorrectionId[],
+  '2.0.0': [] as CorrectionId[],
+} as const;
+
+export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;
+
+/** The version an engine runs when none is named: the page, the study runner and the API's default. */
+export const SIMULATION_VERSION: SimulationVersion = '1.0.0';
+
+/**
+ * Versions still in development: their set of corrections can still change, so nothing run on them is published
+ * (study/runner/publish.ts refuses it). A version leaves this list in the change that releases it.
+ */
+export const IN_DEVELOPMENT: readonly SimulationVersion[] = ['2.0.0'];
+
+/** The version that reproduces the legacy engine and the results published before the correctness release. */
+export const LEGACY_SIMULATION_VERSION: SimulationVersion = '1.0.0';
+
+/** SHA-256 of the legacy engine text that version 1.0.0 reproduces. */
 export const LEGACY_CORE_SHA256 = 'bf0256c6f6c14cebd80fbbe71c5ae06596a5b2092a202eacbadc6c08fa82775d';
+
+export function isSimulationVersion(v: unknown): v is SimulationVersion {
+  return typeof v === 'string' && Object.hasOwn(SIMULATION_VERSIONS, v);
+}
+
+/** How an engine behaves: its version and the corrections that version applies. */
+export interface Behavior {
+  readonly version: SimulationVersion;
+  readonly corrections: readonly CorrectionId[];
+  has(id: CorrectionId): boolean;
+}
+
+/** The behaviour of a version (the default when none is given). Throws on a version the engine does not know. */
+export function behaviorOf(version: SimulationVersion = SIMULATION_VERSION): Behavior {
+  if (!isSimulationVersion(version))
+    throw new Error(
+      `Unknown simulation version '${String(version)}'. Known: ${Object.keys(SIMULATION_VERSIONS).join(', ')}`,
+    );
+  const corrections = SIMULATION_VERSIONS[version];
+  const set = new Set<CorrectionId>(corrections);
+  return { version, corrections, has: (id) => set.has(id) };
+}

@@ -4,6 +4,7 @@ import { expect, it } from 'vitest';
 import { runOne, runSet } from '../../../study/runner/run.ts';
 import type { RunOptions } from '../../../study/runner/types.ts';
 import { baseline, identical, type Loose } from '../../support/legacy.ts';
+import { pinned } from './pinned.ts';
 
 interface Case {
   id: string;
@@ -16,7 +17,7 @@ export function studyCases(file: 'runs.json' | 'sets.json', shard = 0, shards = 
   const cases = baseline<Case[]>(file).filter((_, i) => i % shards === shard);
   for (const c of cases)
     it(c.id, () => {
-      const o = structuredClone(c.options);
+      const o = pinned(structuredClone(c.options));
       const r = file === 'sets.json' ? runSet(o) : runOne(o);
       const { ok, diff } = identical(r, c.result);
       expect(diff, `${c.id} differs from the legacy baseline`).toEqual([]);

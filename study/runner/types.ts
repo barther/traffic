@@ -1,4 +1,5 @@
 // Types of the headless study runner.
+import type { SimulationVersion } from '../../src/simulation/version.ts';
 
 /** A timing plan: maximum greens [US 78 through, Sweetwater/southbound, NB-left arrow/northbound, Temple, US 78 lefts]. */
 export interface Plan {
@@ -49,6 +50,11 @@ export interface RunOptions {
   trackShift?: number;
   ntor?: boolean;
   tag?: string;
+  /**
+   * Behaviour version of the engine (src/simulation/version.ts; default SIMULATION_VERSION). Set only when a batch or
+   * a run names one, so the options, unit ids and rows of runs that do not are what they were before versions existed.
+   */
+  simulation?: SimulationVersion;
 }
 
 export type Approach = 'EB' | 'WB' | 'NB' | 'SB' | 'Temple';

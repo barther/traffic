@@ -19,7 +19,7 @@
 //          left the plan removes from demand (K.noSBL or K.noSL).
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { createSim } from '../../src/simulation/engine.ts';
+import { createPinnedSim as createSim } from './support/pinned.ts';
 import { gateOn } from '../../src/signals/crossing.ts';
 import {
   displayedIndications,

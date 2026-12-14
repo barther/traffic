@@ -37,6 +37,7 @@ export const VALUED_FLAGS = [
   'as',
   'title',
   'compare',
+  'simulation',
 ] as const;
 
 export type Flags = Record<string, string | true>;
@@ -101,10 +102,11 @@ const BATCH = [
   'allow-commit-change',
   'dry-run',
   'quiet',
+  'simulation',
 ];
 
 /** Options of the batch commands that choose what runs; a resumed batch takes these from its directory instead. */
-export const RESUME_CONFLICTS = ['config', 'seeds', 'dur', 'warm', 'profiles', 'loads', 'best', 'out'];
+export const RESUME_CONFLICTS = ['config', 'seeds', 'dur', 'warm', 'profiles', 'loads', 'best', 'out', 'simulation'];
 
 export interface CommandSpec {
   /** Options the command uses (besides --help). */

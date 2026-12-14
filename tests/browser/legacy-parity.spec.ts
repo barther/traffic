@@ -156,7 +156,8 @@ async function openPair(
   const pages: Page[] = [];
   for (const [ctx, url] of [
     [legacyCtx, LEGACY_URL],
-    [migratedCtx, baseURL],
+    // The migrated page on behaviour version 1.0.0, the version that reproduces the legacy engine.
+    [migratedCtx, new URL('?simulation=1.0.0', baseURL).href],
   ] as const) {
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(`${url}: ${e.message}`));
@@ -166,6 +167,7 @@ async function openPair(
     await page.waitForFunction('!!(window.legacySim || (globalThis.sweetwater && globalThis.sweetwater.sim))');
     pages.push(page);
   }
+  expect(await pages[1].evaluate(() => globalThis.sweetwater?.sim.version)).toBe('1.0.0');
   return { legacy: pages[0], migrated: pages[1], outside, errors, t: 0 };
 }
 

@@ -9,6 +9,7 @@ import { resolve } from 'node:path';
 import { compareRows, readRows } from '../analysis/compare.ts';
 import { canonical } from './config.ts';
 import { readCheckpointLines, REPO_ROOT, resultsHash, sha256, type CheckpointLine } from './output.ts';
+import { IN_DEVELOPMENT } from '../../src/simulation/version.ts';
 
 export const PUBLISHED_DIR = resolve(REPO_ROOT, 'study/results/published');
 
@@ -161,6 +162,12 @@ export function publish(runDir: string, o: PublishOptions = {}): string {
     throw new Error(
       `${rel(resolve(dir, 'config.json'))} does not match the batch: it hashes to ${savedHash.slice(0, 12)}, the manifest records ${String(manifest.configHash).slice(0, 12)}. Only the configuration a batch ran can be published with its results; run the batch again.`,
     );
+  // A version still in development can still change what it corrects: results run on it are not published, whatever
+  // --allow-dirty says.
+  if ((IN_DEVELOPMENT as readonly unknown[]).includes(manifest.simulationVersion))
+    throw new Error(
+      `${dir} ran on simulation version ${String(manifest.simulationVersion)}, which is still in development (src/simulation/version.ts IN_DEVELOPMENT); results of a version are published only once it is released`,
+    );
   const config = saved.config;
   const id = o.id || config.name;
   checkDatasetId(id);
@@ -212,6 +219,7 @@ export function publish(runDir: string, o: PublishOptions = {}): string {
       executed: true,
       engine,
       simulationVersion: manifest.simulationVersion,
+      ...(Array.isArray(manifest.corrections) ? { corrections: manifest.corrections } : {}),
       legacyCoreSha256: manifest.legacyCoreSha256,
       gitCommit: manifest.gitCommit,
       gitDirty: manifest.gitDirty,

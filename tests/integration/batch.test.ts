@@ -23,7 +23,7 @@ import { readCheckpoint, readCheckpointLines } from '../../study/runner/output.t
 import { publish } from '../../study/runner/publish.ts';
 import { runSet } from '../../study/runner/run.ts';
 import type { StudyConfig } from '../../study/runner/config.ts';
-import { SIMULATION_VERSION } from '../../src/simulation/version.ts';
+import { IN_DEVELOPMENT, SIMULATION_VERSION } from '../../src/simulation/version.ts';
 import { ROOT } from '../support/legacy.ts';
 
 const tmp = mkdtempSync(join(tmpdir(), 'sweetwater-batch-'));
@@ -383,6 +383,18 @@ describe('publish refuses rows that are not the batch output, and reserved ids',
         );
     }
     expect(existsSync(pub)).toBe(false);
+  });
+
+  it('a batch on a simulation version still in development is refused, even with --allow-dirty', () => {
+    for (const v of IN_DEVELOPMENT) {
+      const dir = copyOfA(`dev-${v}`);
+      editManifest(dir, (m) => (m.simulationVersion = v));
+      for (const allowDirty of [false, true])
+        expect(() => publish(dir, { publishedDir: join(tmp, 'pub-dev'), allowDirty })).toThrow(
+          new RegExp(`simulation version ${v.replace(/\./g, '\\.')}, which is still in development`),
+        );
+    }
+    expect(existsSync(join(tmp, 'pub-dev'))).toBe(false);
   });
 
   it('a results.json with rows removed is refused for its row count', () => {

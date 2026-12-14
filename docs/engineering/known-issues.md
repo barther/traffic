@@ -6,6 +6,16 @@ migrated engine reproduces the original one exactly (see [regression parity](../
 Each fix belongs in its own reviewable change that updates this file, the affected tests and the simulation version
 (`src/simulation/version.ts`).
 
+The engine runs one of several behaviour versions, chosen when it is created (`createSim({ version })`, the study
+runner's `--simulation`, the page's `?simulation=`):
+
+- **1.0.0** is the migrated legacy engine, defects included. It stays selectable for good: it reproduces the legacy
+  engine and every result published under it, and the regression suite runs on it whatever the default is.
+- **2.0.0** is the correctness release: 1.0.0 plus a correction for each issue it lists in the
+  [change log](#change-log). Each correction is a separate switch (`CORRECTIONS` in `src/simulation/version.ts`), so
+  its effect can be measured on its own, and the issue's entry says what changed. Until the release is complete the
+  default stays 1.0.0.
+
 How the issues are tested:
 
 - **Preserved defects** are demonstrated by regression tests that pass while the defect exists
@@ -15,6 +25,9 @@ How the issues are tested:
 - **Engineering criteria the design does not meet** are written as the criterion itself and marked `it.fails`
   (`tests/safety`, `tests/validation`). The suite stays green while the failure is known; if the model starts meeting
   the criterion, the test fails and the change has to be reviewed. Never relax a criterion to make a test pass.
+- **Corrected issues** keep both: the demonstration of the defect runs on version 1.0.0 and still passes, and the
+  criterion runs on the version that corrects it as an ordinary passing test. A criterion becomes an ordinary test only
+  when the corrected engine meets it unchanged.
 
 | ID    | Issue                                                                                                                                                                         | Kind                | Tests                                                                 |
 | ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | --------------------------------------------------------------------- |

@@ -133,7 +133,7 @@ export class Scorecard {
     if (this.worker) this.worker.postMessage(q);
     else
       setTimeout(() => {
-        this.done({ g: q.g, stage: q.stage, id: q.id, res: runOne(q.stage, q.id, q.recall) });
+        this.done({ g: q.g, stage: q.stage, id: q.id, res: runOne(q.stage, q.id, q.recall, q.version) });
       }, 40);
   }
 
@@ -148,7 +148,7 @@ export class Scorecard {
         const id = TESTS[i].id;
         if (testApplies(q, id)) {
           this.matrix[q][id] = { status: 'pend', note: 'This test is still running.' };
-          this.queue.push({ g: this.gen, stage: q, id: id, recall: S.recallMin });
+          this.queue.push({ g: this.gen, stage: q, id: id, recall: S.recallMin, version: this.sim.version });
         }
       }
     this.render();

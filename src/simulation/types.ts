@@ -4,6 +4,7 @@
 // and the regression suite compares the full state object field by field with the original engine, so renaming
 // internal fields is deliberately left for a later, separately reviewed change. See docs/architecture/state.md for a
 // glossary of every field.
+import type { Behavior } from './version.ts';
 
 /** Signal head state. 'F' (flashing yellow arrow) is used only by the northbound left arrow head NLA. */
 export type SignalState = 'G' | 'Y' | 'R' | 'F';
@@ -440,6 +441,8 @@ export interface SimState {
 
 /** The engine context passed to every core function: state, constants, per-instance tables and random streams. */
 export interface Sim {
+  /** The behaviour version this engine runs and the corrections it applies (src/simulation/version.ts). */
+  B: Behavior;
   S: SimState;
   K: SimConstants;
   TYPES: Record<VehicleTypeName, VehicleType>;

@@ -248,7 +248,7 @@ export async function runBatch(cfg: StudyConfig, opt: BatchOptions): Promise<Bat
   const unitMap = new Map<string, Unit>();
   for (const j of jobs) for (const u of j.units) unitMap.set(u.id, u);
 
-  const engine = engineInfo();
+  const engine = engineInfo(opt.overrides?.simulation);
   const data = dataVersions();
   let dir: string;
   let lock: BatchLock;

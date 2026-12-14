@@ -2,7 +2,7 @@
 // are not in the captured baselines (other seeds, loads, profiles and event timings), and must agree on the full
 // canonical state at every sampled step and on every study output field.
 import { describe, expect, it } from 'vitest';
-import { createSim } from '../../src/simulation/engine.ts';
+import { createPinnedSim as createSim, pinned } from './support/pinned.ts';
 import { runOne } from '../../study/runner/run.ts';
 import type { RunOptions } from '../../study/runner/types.ts';
 import { canonicalState } from './support/state-digest.mjs';
@@ -81,7 +81,7 @@ const CONFIGS: RunOptions[] = [
 describe('migrated engine against the frozen legacy engine', () => {
   for (const [i, o] of CONFIGS.entries())
     it(`study run ${i + 1}: stage ${o.stage} ${o.profile}`, () => {
-      const a = runOne(structuredClone(o));
+      const a = runOne(pinned(structuredClone(o)));
       const b = runOne(structuredClone(o), legacyEngine);
       expect(identical(a, b).diff).toEqual([]);
     });

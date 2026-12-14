@@ -52,7 +52,9 @@ test.describe('the page', () => {
     const legacy = JSON.parse(
       readFileSync(new URL('../regression/baselines/legacy/matrix.json', import.meta.url), 'utf8'),
     ) as { matrix: Record<string, Record<string, { status: string }>> };
-    await page.goto('/');
+    // Version 1.0.0, the version the legacy scorecard is a baseline of; the worker runs the page's version.
+    await page.goto('/?simulation=1.0.0');
+    expect(await page.evaluate(() => globalThis.sweetwater?.sim.version)).toBe('1.0.0');
     // Every applicable cell leaves the pending state once its test has run in the background worker.
     await expect(page.locator('#score button.res.pend')).toHaveCount(0, { timeout: 280_000 });
     const got = await page.evaluate(() => {
