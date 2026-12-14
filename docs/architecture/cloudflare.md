@@ -72,6 +72,11 @@ npx wrangler dev     # Worker + static assets in the local Workers runtime, http
 
 `npx wrangler deploy --dry-run --outdir dist/worker` bundles the Worker without deploying (CI does this).
 
+The Worker's types are `Env` in `worker/types.ts`, declared by hand, and the Workers runtime types from
+`@cloudflare/workers-types` (`worker/tsconfig.json`). `npx wrangler types` is not used; if someone runs it, its output
+(`worker-configuration.d.ts`, wherever it is written) is ignored by git, Prettier, ESLint and the type check, so it
+cannot make the working tree dirty (which would stop study results from being published) or fail the checks.
+
 ## Environments
 
 `wrangler.jsonc` defines the default (development, `sweetwater-signal-study-dev`), `preview`

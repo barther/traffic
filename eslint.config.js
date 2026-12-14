@@ -79,7 +79,8 @@ export default tseslint.config(
       'test-results/**',
       'playwright-report/**',
       '.wrangler/**',
-      'worker-configuration.d.ts',
+      // Output of `npx wrangler types`, wherever it is written; ignored by git and Prettier too.
+      '**/worker-configuration.d.ts',
     ],
   },
   js.configs.recommended,
