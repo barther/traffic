@@ -41,8 +41,7 @@
     "regression:capture-legacy": "node scripts/legacy/capture-baselines.mjs",
     "regression:reproduce-archive": "node scripts/legacy/reproduce-archive.mjs",
     "regression:check-legacy": "node scripts/legacy/freeze-legacy-core.mjs --check",
-    "deploy:preview": "npm run build && wrangler deploy --env preview",
-    "deploy:production": "npm run build && wrangler deploy --env production"
+    "deploy:preview": "npm run build && wrangler deploy --env preview"
   },
   "dependencies": {
     "@fontsource/overpass": "5.3.1",

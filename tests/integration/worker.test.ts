@@ -414,27 +414,90 @@ describe('configuration consistency', () => {
     }
   });
 
-  it('the deploy workflow runs only from main, only when enabled, and deploys only with both credentials', () => {
-    const text = readFileSync(resolve(ROOT, '.github/workflows/deploy.yml'), 'utf8');
-    const jobs = text.slice(text.indexOf('\njobs:\n'));
-    const names = [...jobs.matchAll(/^ {2}([A-Za-z0-9_-]+):$/gm)].map((m) => m[1]);
-    const conditions = [...jobs.matchAll(/^ {4}if: (.+)$/gm)].map((m) => m[1]);
-    expect(names).toEqual(['ci', 'deploy']);
-    expect(conditions).toHaveLength(names.length);
-    for (const c of conditions) {
-      expect(c).toContain("vars.DEPLOY_ENABLED == 'true'");
-      expect(c).toContain("github.ref == 'refs/heads/main'");
-      expect(c).not.toMatch(/\|\|/);
-    }
-    // Every step after the credential check runs only if both secrets are present.
-    const steps = jobs
-      .slice(jobs.indexOf('\n    steps:\n'))
-      .split(/\n {6}- /)
-      .slice(1);
+  /** A workflow file's jobs: each job's name, its single-line `if:` and its steps (after `steps:`), as text. */
+  const workflow = (
+    file: string,
+  ): { text: string; jobs: { id: string; text: string; if?: string; steps: string[] }[] } => {
+    const text = readFileSync(resolve(ROOT, '.github/workflows', file), 'utf8');
+    const body = text.slice(text.indexOf('\njobs:\n'));
+    const starts = [...body.matchAll(/^ {2}([A-Za-z0-9_-]+):$/gm)];
+    const jobs = starts.map((m, i) => {
+      const job = body.slice(m.index, starts[i + 1]?.index ?? body.length);
+      const steps = job.includes('\n    steps:\n')
+        ? job
+            .slice(job.indexOf('\n    steps:\n'))
+            .split(/\n {6}- /)
+            .slice(1)
+        : [];
+      return { id: m[1], text: job, if: /^ {4}if: (.+)$/m.exec(job)?.[1], steps };
+    });
+    return { text, jobs };
+  };
+  /** Every step after the credential check runs only if both secrets are present; the last one deploys `env`. */
+  const deploysOnlyWithCredentials = (steps: string[], env: string): void => {
     expect(steps[0]).toMatch(/^name: Check credentials\n/);
     expect(steps.length).toBeGreaterThan(1);
     for (const step of steps.slice(1)) expect(step).toMatch(/^if: steps\.creds\.outputs\.ok == 'true'\n/);
-    expect(steps.at(-1)).toMatch(/wrangler deploy/);
+    expect(steps.at(-1)).toMatch(new RegExp(`run: npx wrangler deploy --env ${env}\\n?$`));
+    // The credentials reach only the deploy step.
+    for (const step of steps.slice(0, -1)) expect(step).not.toMatch(/secrets\.CLOUDFLARE_API_TOKEN \}\}/);
+  };
+
+  it('preview deploys only the commit of a successful CI run of a push to main, only when enabled', () => {
+    const { text, jobs } = workflow('deploy-preview.yml');
+    expect(text).toMatch(
+      /\non:\n {2}workflow_run:\n {4}workflows: \[CI\]\n {4}types: \[completed\]\n {4}branches: \[main\]\n\n/,
+    );
+    expect(jobs.map((j) => j.id)).toEqual(['deploy']);
+    const [deploy] = jobs;
+    for (const c of [
+      "vars.DEPLOY_ENABLED == 'true'",
+      "github.event.workflow_run.conclusion == 'success'",
+      "github.event.workflow_run.event == 'push'",
+      "github.event.workflow_run.head_branch == 'main'",
+      'github.event.workflow_run.head_repository.full_name == github.repository',
+    ])
+      expect(deploy.if).toContain(c);
+    expect(deploy.if).not.toMatch(/\|\|/);
+    expect(deploy.text).toMatch(/^ {4}environment: preview$/m);
+    expect(deploy.text).toContain('ref: ${{ github.event.workflow_run.head_sha }}');
+    deploysOnlyWithCredentials(deploy.steps, 'preview');
+    expect(text).not.toMatch(/--env production/);
+  });
+
+  it('production is deployed only by a manual promotion from main, of a commit of main that passed CI, after approval', () => {
+    const { text, jobs } = workflow('promote-production.yml');
+    expect(text).toMatch(/\non:\n {2}workflow_dispatch:\n/);
+    expect(text).not.toMatch(/^ {2}(push|pull_request|workflow_run|schedule|workflow_call):/m);
+    expect(jobs.map((j) => j.id)).toEqual(['verify', 'deploy']);
+    for (const j of jobs) {
+      expect(j.if).toContain("vars.DEPLOY_ENABLED == 'true'");
+      expect(j.if).toContain("github.ref == 'refs/heads/main'");
+      expect(j.if).not.toMatch(/\|\|/);
+    }
+    const [verify, deploy] = jobs;
+    // The check has no credentials and refuses a commit main does not contain or whose CI run did not succeed.
+    expect(verify.text).not.toMatch(/secrets\.|environment:/);
+    expect(verify.text).toContain('repos/$REPO/compare/$sha...main');
+    expect(verify.text).toContain('actions/workflows/ci.yml/runs?head_sha=$sha&event=push&branch=main&status=success');
+    expect(deploy.text).toMatch(/^ {4}needs: verify$/m);
+    expect(deploy.text).toMatch(/^ {4}environment: production$/m);
+    expect(deploy.text).toContain('ref: ${{ needs.verify.outputs.sha }}');
+    deploysOnlyWithCredentials(deploy.steps, 'production');
+  });
+
+  it('no other workflow deploys, and the environments deploy the preview and production Workers', () => {
+    const dir = resolve(ROOT, '.github/workflows');
+    const deploying = readdirSync(dir)
+      .filter((f) => /wrangler deploy(?! --dry-run)/.test(readFileSync(resolve(dir, f), 'utf8')))
+      .sort();
+    expect(deploying).toEqual(['deploy-preview.yml', 'promote-production.yml']);
+    const config = readFileSync(resolve(ROOT, 'wrangler.jsonc'), 'utf8');
+    const env = config.slice(config.indexOf('"env":'));
+    expect(/"preview": \{[^}]*?"name": "([^"]+)"/.exec(env)?.[1]).toBe('traffic-preview');
+    expect(/"production": \{[^}]*?"name": "([^"]+)"/.exec(env)?.[1]).toBe('traffic');
+    // Production is deployed only by the promotion: there is no script for it.
+    expect(readFileSync(resolve(ROOT, 'package.json'), 'utf8')).not.toMatch(/--env production/);
   });
 
   it('wrangler.jsonc runs the Worker first for exactly the paths the Worker treats as the API', () => {

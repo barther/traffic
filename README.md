@@ -199,14 +199,17 @@ regression baseline and the engineering limits of the study, including:
 
 ## Deployment
 
-The owner has connected the repository to Cloudflare Workers Builds, set up in the Cloudflare dashboard rather than in
-this repository. Since the merge of the migration (`881830c`), each push to `main` is built with `npm run build` and
-deployed with `npx wrangler deploy` as the Worker `traffic`, at https://traffic.bart-a2f.workers.dev. That uses the
-default (development) configuration in `wrangler.jsonc`, so `/api/version` reports `"environment": "development"`. The
-repository's own `.github/workflows/deploy.yml` stays inert: it does nothing unless the repository variable
-`DEPLOY_ENABLED` is `true` and the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set, as environment
-secrets of the protected `preview` and `production` environments, not repository secrets. `wrangler.jsonc`
-defines no routes or custom domains. See [Cloudflare](docs/architecture/cloudflare.md).
+GitHub Actions decides what is deployed. CI runs on every pull request and push to `main`. When CI succeeds on a push
+to `main`, `deploy-preview.yml` deploys that commit to the preview Worker `traffic-preview`. Production, the existing
+Worker `traffic` at https://traffic.bart-a2f.workers.dev, is deployed only by `promote-production.yml`: started by
+hand, for a commit of `main` whose CI succeeded, after a reviewer approves the `production` environment. Both stay
+inert until the owner sets the repository variable `DEPLOY_ENABLED` and each environment's own secrets.
+
+Until the production cutover, the owner's Cloudflare Workers Builds connection (set up in the Cloudflare dashboard)
+still deploys each push to `main` to `traffic` with the default (development) configuration, so `/api/version` reports
+`"environment": "development"`. The cutover (disconnect Workers Builds, then promote) has not been performed.
+`wrangler.jsonc` defines no routes or custom domains. The owner's steps in GitHub and Cloudflare are listed in
+[Cloudflare](docs/architecture/cloudflare.md#what-the-owner-sets-up).
 
 ## Contributing
 
