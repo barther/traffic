@@ -89,6 +89,7 @@ Options of the study commands and run --config (all takes them too, except --out
   --out <dir>          result directory (must not exist; default study/results/runs/<command>/<time>-<hash>)
   --resume <dir>       continue an incomplete batch from its checkpoint, with the configuration and options saved in
                        it (so --config, --seeds, --dur, --warm, --profiles, --loads, --best and --out are refused).
+                       A study command continues only a batch it started (run --resume continues any batch).
                        The engine and data versions must match the batch's; so must the git commit and whether the
                        working tree is clean, unless --allow-commit-change is given. Only that clean/dirty flag is
                        compared: edits made to an already dirty tree are not detected (a batch on a dirty tree can
@@ -168,6 +169,24 @@ function limitsFrom(flags: Flags): { threads?: number; maxRuns?: number; timeLim
 }
 
 /**
+ * Refuses to continue, with a study command, a batch that another command started: `rail --resume <a validate batch>`
+ * would run the validate batch (its saved configuration) logged as rail. The command that started a batch is the first
+ * word of its manifest's startedWith (its command for a batch made before startedWith was recorded); `run --resume`
+ * continues any batch.
+ */
+function checkResumedCommand(command: string, dir: string): void {
+  const mf = resolve(dir, 'manifest.json');
+  if (!existsSync(mf)) throw new Error(`${dir} has no manifest.json: not a study result directory`);
+  const m = JSON.parse(readFileSync(mf, 'utf8')) as { command?: unknown; startedWith?: unknown };
+  const startedBy =
+    typeof m.startedWith === 'string' && m.startedWith ? m.startedWith.split(' ')[0] : String(m.command);
+  if (startedBy !== command)
+    throw new UsageError(
+      `${dir} is a batch started by '${startedBy}', not '${command}'. Continue it with: npm run study -- run --resume ${dir}`,
+    );
+}
+
+/**
  * Runs (or with --dry-run lists) one batch. `command` names it (null: the configuration's name); `file` is its
  * configuration, unless --resume names a batch directory, whose saved configuration and options are used instead.
  * `startedWith` is how the batch was started, recorded for its continuation command. `budget` is shared by `all`.
@@ -190,6 +209,7 @@ async function runConfig(
       );
     const saved = resolve(flags.resume, 'config.json');
     if (!existsSync(saved)) throw new Error(`${flags.resume} has no config.json: not a study result directory`);
+    if (command) checkResumedCommand(command, flags.resume);
     const j = JSON.parse(readFileSync(saved, 'utf8')) as { config: StudyConfig; overrides: Overrides };
     cfg = j.config;
     overrides = j.overrides;

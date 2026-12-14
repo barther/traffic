@@ -176,6 +176,28 @@ describe('compare --expect-identical', () => {
   });
 });
 
+describe('resuming with a study command', () => {
+  it('refuses a batch another command started, pointing to run --resume, and changes nothing', () => {
+    const out = join(tmp, 'validate-batch');
+    const tiny = ['--profiles', '2023PM', '--seeds', '1', '--dur', '1', '--warm', '0', '--threads', '1', '--quiet'];
+    expect(cli('validate', ...tiny, '--out', out, '--max-runs', '1').status).toBe(0);
+    const before = readFileSync(join(out, 'checkpoint.jsonl'), 'utf8');
+    for (const other of ['rail', 'baseline']) {
+      const r = cli(other, '--resume', out, '--max-runs', '1');
+      expect(r.stderr).toMatch(
+        new RegExp(
+          `is a batch started by 'validate', not '${other}'\\. Continue it with: npm run study -- run --resume `,
+        ),
+      );
+      expect(r.status).toBe(2);
+    }
+    expect(readFileSync(join(out, 'checkpoint.jsonl'), 'utf8')).toBe(before);
+    const r = cli('validate', '--resume', out, '--quiet');
+    expect(r.stderr).toMatch(/validate: complete, 2 rows/);
+    expect(r.status).toBe(0);
+  });
+});
+
 describe('a batch started with run --config', () => {
   it('continues with run --resume <dir>, from the configuration saved in it', () => {
     const cfg = join(tmp, 'custom.json');
@@ -193,6 +215,10 @@ describe('a batch started with run --config', () => {
     const m = JSON.parse(readFileSync(join(out, 'manifest.json'), 'utf8')) as Record<string, unknown>;
     expect(m).toMatchObject({ status: 'incomplete', command: 'custom-elbay', startedWith: `run --config ${cfg}` });
     expect(m.continueWith).toBe(`npm run study -- run --resume ${out}`);
+    // A study command does not continue it: the batch was started with run --config.
+    const wrong = cli('validate', '--resume', out, '--quiet');
+    expect(wrong.stderr).toMatch(/started by 'run', not 'validate'.*run --resume/);
+    expect(wrong.status).toBe(2);
     // The configuration file is not needed to continue.
     rmSync(cfg);
     const r = cli('run', '--resume', out, '--quiet');
