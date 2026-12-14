@@ -1,4 +1,5 @@
-# Checks for every pull request and every push to main. Also called by deploy.yml before a deployment.
+# Checks for every pull request and every push to main. A successful run on a push to main deploys that commit to
+# preview (deploy-preview.yml) and is what promote-production.yml requires before it deploys a commit to production.
 # No secrets are used: the repository builds, tests and runs locally without Cloudflare credentials.
 name: CI
 
@@ -6,7 +7,6 @@ on:
   pull_request:
   push:
     branches: [main]
-  workflow_call:
 
 permissions:
   contents: read

@@ -2,12 +2,13 @@
 // a small read-only JSON API under /api. No database, KV, R2, Durable Object or paid feature is used.
 //
 // Local:       npm run build && npx wrangler dev           (http://localhost:8787, no Cloudflare account needed)
-// Preview:     npm run deploy:preview                      (needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID)
-// Production:  npm run deploy:production                   (same; only with explicit authorization)
-// The repository's deploy workflow does nothing unless the GitHub repository variable DEPLOY_ENABLED is 'true' and
-// both secrets are set (.github/workflows/deploy.yml). Separately, the owner's Cloudflare Workers Builds connection
-// (configured in the Cloudflare dashboard) runs `npx wrangler deploy` on pushes to main. That deploys this default
-// configuration as the Worker "traffic". See docs/architecture/cloudflare.md.
+// Preview:     the Worker 'traffic-preview' (env.preview), deployed by .github/workflows/deploy-preview.yml after CI
+//              succeeds on a push to main
+// Production:  the Worker 'traffic' (env.production), deployed only by .github/workflows/promote-production.yml,
+//              started by hand for a commit of main that passed CI and approved in the GitHub environment 'production'
+// Both workflows do nothing until the owner enables them (DEPLOY_ENABLED and environment secrets). Until the production
+// cutover, the owner's Cloudflare Workers Builds connection still deploys this default configuration to 'traffic' on
+// pushes to main. See docs/architecture/cloudflare.md.
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "sweetwater-signal-study-dev",
@@ -30,13 +31,15 @@
   },
   "env": {
     "preview": {
-      "name": "sweetwater-signal-study-preview",
+      // A Worker of its own, so a preview never replaces production.
+      "name": "traffic-preview",
       "workers_dev": true,
       "preview_urls": true,
       "vars": { "ENVIRONMENT": "preview" },
     },
     "production": {
-      "name": "sweetwater-signal-study",
+      // The existing Worker, served at https://traffic.bart-a2f.workers.dev.
+      "name": "traffic",
       // No custom domain or route is configured. Add one here (routes) only when the owner of the domain authorizes it.
       "workers_dev": true,
       "preview_urls": false,

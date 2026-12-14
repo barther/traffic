@@ -146,8 +146,9 @@ Two legacy display defects found during the port are preserved and documented: K
   merged, the owner's Cloudflare Workers Builds connection deployed `main` (`881830c`) as the Worker `traffic` at
   https://traffic.bart-a2f.workers.dev, with the default (development) configuration. The smoke, no-script and flat-map
   browser tests and the API test pass against that URL (`BASE_URL=https://traffic.bart-a2f.workers.dev WITH_API=1`).
-  The repository's deploy workflow stays inert until the owner sets `DEPLOY_ENABLED` and the two secrets; it was
-  skipped on that push.
+  The repository's deploy workflow stayed inert (it was skipped on that push). It has since been replaced by a preview
+  deployment after CI and a manual, approved promotion to production (`docs/architecture/cloudflare.md`), both inert
+  until the owner enables them; the production cutover from Workers Builds has not been performed.
 - **Known issues are not fixed.** By design: each needs its own reviewed change (see `docs/engineering/known-issues.md`).
 - **The timing search (`grid`), `validate` and `plans` were not published.** They are not among the published
   datasets; the regression suite reproduces the legacy grid and the archived ranking exactly, and `plans` (the legacy

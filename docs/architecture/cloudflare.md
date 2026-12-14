@@ -102,51 +102,116 @@ cannot make the working tree dirty (which would stop study results from being pu
 
 ## Environments
 
-`wrangler.jsonc` defines the default (development, `sweetwater-signal-study-dev`), `preview`
-(`sweetwater-signal-study-preview`, workers.dev and preview URLs) and `production` (`sweetwater-signal-study`,
-workers.dev only). They differ in the Worker name, the `ENVIRONMENT` variable and `preview_urls` (`true` for preview,
-`false` for production; the default environment sets neither `workers_dev` nor `preview_urls`, so Wrangler's defaults
-apply). The rest of the configuration (entry point, compatibility date, static assets, `run_worker_first`,
-observability) is the same for all three.
+`wrangler.jsonc` defines three environments. They differ in the Worker name, the `ENVIRONMENT` variable (reported by
+`/api/health` and `/api/version`) and `preview_urls`; the rest of the configuration (entry point, compatibility date,
+static assets, `run_worker_first`, observability) is the same.
+
+| Environment  | Worker                        | Deployed by                                                              | URLs                                     |
+| ------------ | ----------------------------- | ------------------------------------------------------------------------ | ---------------------------------------- |
+| default      | `sweetwater-signal-study-dev` | `npx wrangler dev` locally; until the cutover, Workers Builds (below)    | Wrangler's defaults                      |
+| `preview`    | `traffic-preview`             | `deploy-preview.yml`, after CI succeeds on a push to `main`              | workers.dev and preview URLs             |
+| `production` | `traffic`                     | `promote-production.yml` only: started by hand, after CI, after approval | workers.dev only (`preview_urls: false`) |
+
+The production Worker is the existing Worker `traffic` (https://traffic.bart-a2f.workers.dev). The preview Worker is a
+separate Worker, so a preview never replaces production.
 
 ## Deployment
 
-### Cloudflare Workers Builds (set up by the owner)
+GitHub Actions is the authority for what is deployed:
+
+1. **CI** (`.github/workflows/ci.yml`) runs on every pull request and every push to `main`: type check, lint, format,
+   unit, integration, safety and validation tests, the build and a dry-run bundle of the Worker; the regression parity
+   suite; and the browser smoke test. It uses no secrets.
+2. **Deploy preview** (`.github/workflows/deploy-preview.yml`) runs when a CI run completes. It deploys only when that
+   run succeeded and was a push to `main` of this repository, and it deploys exactly the commit CI tested
+   (`workflow_run.head_sha`) to `traffic-preview`, with `--env preview`. GitHub runs it from the copy on `main`, so a
+   branch cannot change it before it is merged.
+3. **Promote to production** (`.github/workflows/promote-production.yml`) runs only when started by hand from the
+   Actions tab, on `main` (runs started on another branch are skipped). Its first job, without credentials, resolves
+   the commit (the input `sha`, or the latest commit of `main`), checks that `main` contains it and that a CI run of a
+   push to `main` succeeded for that exact commit, and fails otherwise. Its second job uses the GitHub environment
+   `production`, so it waits for a required reviewer to approve before it receives the credentials, then builds that
+   commit and deploys it to `traffic` with `--env production`. Nothing deploys production automatically. Rolling back
+   is promoting an earlier commit of `main` (one whose CI succeeded).
+
+Both deploying workflows do nothing unless the repository variable `DEPLOY_ENABLED` is `true`, and a deploy job needs
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as secrets of its own environment (`preview` or `production`).
+Without them a preview deploy is skipped with a notice and a promotion fails before deploying. Only the deploy step
+receives the credentials; `npm ci` and the build do not. `tests/integration/worker.test.ts` checks these conditions.
+
+The deploy jobs build the commit again rather than reuse CI's build: the build is the same `npm ci` and
+`npm run build` CI ran on that commit, and `build-info.json` (served at `/build-info.json` and reported by
+`/api/version`) records the commit it was built from, so what each Worker serves can be checked against the run that
+deployed it.
+
+### Until the cutover: Cloudflare Workers Builds
 
 The owner has connected the GitHub repository to Cloudflare Workers Builds. That connection lives in the Cloudflare
 dashboard, not in this repository. On a push to `main` it runs `npm ci` and `npm run build`, then `npx wrangler deploy`,
-and serves the result as the Worker `traffic` at https://traffic.bart-a2f.workers.dev. The first such deployment was
-the merge of the migration, `881830c`.
+and serves the result as the Worker `traffic`. The first such deployment was the merge of the migration, `881830c`.
+Until it is disconnected it keeps doing so, whatever the workflows above do:
 
-Its build log shows how this differs from the environments above:
-
-- The deploy command names no environment, so it deploys the default (development) configuration, and `/api/health`
-  and `/api/version` report `"environment": "development"`.
+- The deploy command names no environment, so it deploys the default configuration, and `/api/health` and
+  `/api/version` report `"environment": "development"`.
 - Workers Builds replaces the configured name `sweetwater-signal-study-dev` with the connected Worker's name,
-  `traffic`, and says it will open a pull request to change the name in `wrangler.jsonc`.
+  `traffic`, and says it will open a pull request to change the name in `wrangler.jsonc`. Such a pull request should
+  be closed: the production Worker is named in `env.production`, and the default configuration is for local use.
 - The default configuration sets neither `workers_dev` nor `preview_urls`, so Wrangler enables both.
 
-No route or custom domain is configured. Settings for this connection, such as the deploy command, which branches
-build, and whether other branches upload preview versions, are changed in the Cloudflare dashboard.
+While it is connected, a promotion to `traffic` would be replaced by the next push to `main`. The production cutover
+is therefore: disconnect Workers Builds, then promote. It has not been performed.
 
-### The repository's deploy workflow (not enabled)
+### What the owner sets up
 
-`.github/workflows/deploy.yml` deploys only when the repository
-variable `DEPLOY_ENABLED` is `true` and the secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set, and
-only from `main`. Pushes to `main` then deploy to `DEPLOY_TARGET` (`preview` unless set to `production`); a manual run
-chooses the target. GitHub lets a manual run (`workflow_dispatch`) be started on any branch and offers no branch filter
-for it, so both jobs also require `github.ref` to be `refs/heads/main`, and a run started elsewhere is skipped.
-`tests/integration/worker.test.ts` checks these conditions. A branch could still edit them in its own copy of the
-workflow, so before enabling deployment configure the GitHub environments `preview` and `production` with a
-deployment branch rule that allows only `main`, and with required reviewers.
+These are settings in GitHub and Cloudflare that only the owner can change; nothing in this repository changes them.
+Steps 1 to 4 enable preview deployments and change nothing in production. Step 5 is the production cutover.
 
-Store `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` as **environment secrets** of `preview` and `production`,
-never as repository secrets. GitHub applies an environment's branch rule and required reviewers only to that
-environment's own secrets. A repository secret is available to every workflow run in the repository, so a workflow
-edited on another branch could read it without passing either rule. Give each environment its own token, each with
-only the "Workers Scripts: Edit" permission on the one account. The deploy job names its environment
-(`environment:`), so it reads the secrets of the environment it deploys to and no others. Adding a custom domain or route is a change to
-`wrangler.jsonc` that needs the domain owner's authorization.
+**1. Cloudflare: the preview Worker.** An API token can be limited to one Worker only once that Worker exists, and
+creating a Worker needs account-wide access. Create `traffic-preview` once, so that no token needs that access: in the
+Cloudflare dashboard, **Workers & Pages** > **Create application** > **Start with Hello World**, named
+`traffic-preview` (the first preview deployment replaces its code), or from a checkout signed in with
+`npx wrangler login`, `npm run deploy:preview`. This is the only new Cloudflare resource; it is a Worker on the free
+plan with no bindings.
 
-Manual deployment by someone authorized: `npm run deploy:preview` or `npm run deploy:production` with the two
-variables in the environment.
+**2. Cloudflare: two API tokens.** Under **Manage Account** > **Account API Tokens**, create two account-owned tokens,
+each scoped to **Specified Workers** with the role **Editor**: one for `traffic-preview` only, one for `traffic` only.
+Editor can deploy a Worker but not delete it or touch any other Worker, so the preview token cannot deploy production.
+Neither needs Workers Routes, KV, R2 or zone permissions: no route, custom domain or binding is configured. Note the
+account id (the dashboard's account home, or `npx wrangler whoami`).
+
+**3. GitHub: environments and secrets.** In the repository's **Settings** > **Environments**:
+
+- `preview`: **Deployment branches and tags** > **Selected branches and tags**, add `main`. Environment secrets
+  `CLOUDFLARE_API_TOKEN` (the `traffic-preview` token) and `CLOUDFLARE_ACCOUNT_ID`.
+- `production`: the same branch rule (`main` only); **Required reviewers**, the people who may approve a production
+  deployment (if the owner is the only reviewer and also starts promotions, leave **Prevent self-review** off);
+  environment secrets `CLOUDFLARE_API_TOKEN` (the `traffic` token) and `CLOUDFLARE_ACCOUNT_ID`. The production
+  secrets can wait until the cutover; until then a promotion fails before deploying.
+
+Store the Cloudflare credentials only as environment secrets, never as repository secrets: GitHub applies an
+environment's branch rule and required reviewers only to that environment's own secrets, and a repository secret is
+readable by any workflow run, including one edited on another branch. Delete any repository secrets named
+`CLOUDFLARE_API_TOKEN` or `CLOUDFLARE_ACCOUNT_ID` (Settings > Secrets and variables > Actions), and the repository
+variable `DEPLOY_TARGET` if it was set: no workflow reads it any more.
+
+**4. GitHub: enable and protect `main`.** Under **Settings** > **Secrets and variables** > **Actions** > **Variables**,
+add the repository variable `DEPLOY_ENABLED` with the value `true`. Under **Settings** > **Rules** (or **Branches**),
+protect `main`: require a pull request before merging, and require the status checks of CI to pass ("Typecheck, lint,
+unit tests, build", "Regression parity with the legacy engine", "Browser smoke test"). From then on each push to `main`
+that passes CI is deployed to `traffic-preview` (https://traffic-preview.bart-a2f.workers.dev).
+
+**5. The production cutover (not performed).** When the owner decides:
+
+1. In the Cloudflare dashboard, **Workers & Pages** > `traffic` > **Settings** > **Builds** > **Disconnect**. Existing
+   deployments keep serving; pushes to `main` stop deploying to `traffic`.
+2. Add the production secrets (step 3) if they are not set.
+3. In GitHub, **Actions** > **Promote to production** > **Run workflow** on `main`, with the commit to promote (empty
+   for the latest commit of `main`), then approve the deployment when the `production` environment asks.
+4. Check https://traffic.bart-a2f.workers.dev/api/version: `environment` is `production` and the commit is the one
+   promoted. Production then also stops offering preview URLs (`preview_urls: false`).
+
+To undo the cutover, promote the earlier commit, or reconnect Workers Builds in the dashboard (which then deploys the
+default configuration on the next push, as before).
+
+No route or custom domain is configured. Adding one is a change to `wrangler.jsonc` that needs the domain owner's
+authorization, and the production token would then also need **Workers Routes: Edit** on that zone.

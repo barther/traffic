@@ -1,0 +1,76 @@
+# Preview deployment. After the CI workflow succeeds on a push to main, deploys that same commit to the preview Worker
+# (wrangler.jsonc env.preview: 'traffic-preview'). It never deploys production; production is deployed only by
+# promote-production.yml.
+#
+# Inert unless the repository variable DEPLOY_ENABLED is 'true' and the GitHub environment 'preview' holds the secrets
+# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (environment secrets, never repository secrets). GitHub runs a
+# workflow_run workflow from the copy of this file on the default branch, so a branch cannot change what it does before
+# it is merged. See docs/architecture/cloudflare.md, which also lists the owner's settings in GitHub and Cloudflare.
+name: Deploy preview
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+env:
+  WRANGLER_SEND_METRICS: 'false'
+
+concurrency:
+  group: deploy-preview
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy to preview
+    # Only a successful CI run of a push to main of this repository. The branch filter alone would also match a pull
+    # request whose head branch is called main.
+    if: vars.DEPLOY_ENABLED == 'true' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main' && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: preview
+    # The Cloudflare credentials are not job-level environment: only the deploy step receives them, so `npm ci`
+    # (third-party install scripts) and the build never see them.
+    env:
+      SHA: ${{ github.event.workflow_run.head_sha }}
+    steps:
+      - name: Check credentials
+        id: creds
+        # Presence only: each variable is 'true' or 'false', never the secret itself.
+        env:
+          HAS_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN != '' }}
+          HAS_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+        run: |
+          if [ "$HAS_API_TOKEN" != 'true' ] || [ "$HAS_ACCOUNT_ID" != 'true' ]; then
+            echo "::notice::Deployment is enabled but the preview environment lacks CLOUDFLARE_API_TOKEN or CLOUDFLARE_ACCOUNT_ID; skipping."
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.creds.outputs.ok == 'true'
+        uses: actions/checkout@v5
+        with:
+          # The commit CI passed, not whatever main points to now.
+          ref: ${{ github.event.workflow_run.head_sha }}
+      - if: steps.creds.outputs.ok == 'true'
+        uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - if: steps.creds.outputs.ok == 'true'
+        run: npm ci
+      - if: steps.creds.outputs.ok == 'true'
+        run: npm run build
+      - if: steps.creds.outputs.ok == 'true'
+        name: Record the deployed commit
+        run: echo "Deployed $SHA to preview (Worker traffic-preview)." >> "$GITHUB_STEP_SUMMARY"
+      - if: steps.creds.outputs.ok == 'true'
+        name: wrangler deploy --env preview
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy --env preview
