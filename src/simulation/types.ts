@@ -246,7 +246,10 @@ export interface Train {
   arriveAt: number;
   len: number;
   speed: number;
+  /** The tracks have been checked as the train arrived (1.0.0: the single sample 0.4 s before arrival). */
   checked: boolean;
+  /** A vehicle was on the tracks in the 0.4 s before arrival (versions that correct KI-27). */
+  margin?: boolean;
 }
 
 export interface Preempt {
@@ -292,6 +295,11 @@ export interface Counters {
   protBad: number;
   unverified: number;
   falseClear: number;
+  /**
+   * Trains with a vehicle on the tracks in the last 0.4 s before they arrived, which had left the tracks when the train
+   * reached the crossing (versions that correct KI-27; absent in 1.0.0, where such a vehicle stops the run).
+   */
+  trackMargin?: number;
 }
 
 export interface LogEntry {

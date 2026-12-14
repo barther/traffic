@@ -346,9 +346,21 @@ vehicle still on the tracks at the sample counts as a train strike even if it wo
 that the run goes on.
 
 In the published rail scenarios nothing was missed: in all 54 runs (18 rows, three seeds each), no vehicle was on the
-tracks at any step from a train's arrival until it had cleared, at either stage. Checking occupancy throughout each
-train's passage, and separating an advance-warning margin from actual occupancy, would change simulated results and
-belongs in its own versioned change.
+tracks at any step from a train's arrival until it had cleared, at either stage.
+
+**Corrected in 2.0.0** (`checkTracks` in `src/signals/preemption.ts`). The tracks are checked at every step from 0.4 s
+before a train arrives until it has cleared the crossing (`trainClearAt`, its last unit plus 8 m). A vehicle on them
+once the train has arrived is a train strike and stops the run, as the single sample did. The 0.4 s before arrival is
+kept as an advance margin, separate from occupancy: a vehicle on the tracks then is counted once per train
+(`S.counters.trackMargin`, reported by the study as `trackMargin`) and stops the run only if it is still there when the
+train arrives. What counts as on the tracks is unchanged: a vehicle on the southbound or northbound path overlapping the
+rails (Temple Street turns join Sweetwater beyond them). Both criteria in `tests/safety/model-checks.test.ts` pass on
+2.0.0 and still fail on 1.0.0.
+
+Measured effect, 2.0.0 with only this correction against the published 1.0.0 results: the rail study's 18 rows are
+identical except the added `trackMargin` (0 in every row; no run stopped), and all 272 cells of the scorecard (every
+test at every stage, and stage 2 at every recall setting) are identical. Sets without trains cannot change: the check
+runs only while a train is announced; their rows gain `trackMargin: 0`.
 
 ## KI-28: an untimed release under detector failure
 
@@ -431,6 +443,7 @@ Changes that can alter a simulated result, with the simulation version (`src/sim
 them. A fix to an issue above goes here too, with the issue's ID, and the issue's entry says what changed. Changes that
 only add an entry to this list, or correct its text, do not appear here.
 
-| Simulation version | Change                                                                                                                                                                                | Issues |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 1.0.0              | Behaviour-preserving TypeScript migration of the legacy engine (legacy core SHA-256 `bf0256c6...`). No simulated result changed; `tests/regression` proves it. No issue was resolved. | —      |
+| Simulation version     | Change                                                                                                                                                                                | Issues |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1.0.0                  | Behaviour-preserving TypeScript migration of the legacy engine (legacy core SHA-256 `bf0256c6...`). No simulated result changed; `tests/regression` proves it. No issue was resolved. | —      |
+| 2.0.0 (in development) | The tracks are checked at every step while a train is at the crossing; a vehicle there only in the 0.4 s before arrival is counted (`trackMargin`), not a strike.                     | KI-27  |

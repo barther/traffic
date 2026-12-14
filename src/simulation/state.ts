@@ -77,6 +77,7 @@ export function reset(sim: Sim): void {
     protBad: 0,
     unverified: 0,
     falseClear: 0,
+    ...(sim.B.has('KI-27') ? { trackMargin: 0 } : {}),
   };
   S.zoneAlarm = false;
   S.zoneHold = null;

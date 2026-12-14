@@ -4,7 +4,7 @@ import { gateOn, trainClearAt } from './crossing.ts';
 import { log } from '../simulation/state.ts';
 import { occ, sbDirAny, zoneSouthBusy } from '../simulation/occupancy.ts';
 import { RAIL } from '../simulation/parameters.ts';
-import type { Sim, Wants } from '../simulation/types.ts';
+import type { Sim, Train, Wants } from '../simulation/types.ts';
 
 /** Announces a train (dir 1 eastbound, -1 westbound; omitted: alternate) and starts preemption. */
 export function addTrain(sim: Sim, dir?: number | null): boolean {
@@ -50,7 +50,8 @@ export function updatePreempt(sim: Sim): void {
   let i: number;
   for (i = 0; i < S.trains.length; i++) {
     const tr = S.trains[i];
-    if (!tr.checked && t >= tr.arriveAt - 0.4) {
+    if (sim.B.has('KI-27')) checkTracks(sim, tr);
+    else if (!tr.checked && t >= tr.arriveAt - 0.4) {
       tr.checked = true;
       const foul = occ(sim, 'SB', K.trkN, K.trkS) || occ(sim, 'NB', K.nbTrkA, K.nbTrkB);
       if (foul) {
@@ -80,6 +81,37 @@ export function updatePreempt(sim: Sim): void {
     }
   }
   S.trains = S.trains.filter((tr) => t < tr.arriveAt + (tr.len + 130) / tr.speed);
+}
+
+/** A vehicle on the tracks, either direction (Temple Street turns join Sweetwater beyond them). */
+function onTracks(sim: Sim): boolean {
+  const K = sim.K;
+  return occ(sim, 'SB', K.trkN, K.trkS) || occ(sim, 'NB', K.nbTrkA, K.nbTrkB);
+}
+
+/**
+ * The tracks while a train passes (KI-27, versions that correct it): checked at every step from 0.4 s before the
+ * train arrives until it has cleared the crossing. A vehicle on them once the train has arrived is a train strike and
+ * stops the run. One there in the 0.4 s before arrival, the advance margin of the legacy single sample, is counted once
+ * per train (trackMargin) and stops the run only if it is still there when the train arrives.
+ */
+function checkTracks(sim: Sim, tr: Train): void {
+  const S = sim.S;
+  const t = S.t;
+  if (t < tr.arriveAt - 0.4 || t >= trainClearAt(tr) || S.halt) return;
+  tr.checked = true;
+  if (!onTracks(sim)) return;
+  if (t < tr.arriveAt) {
+    if (!tr.margin) {
+      tr.margin = true;
+      S.counters.trackMargin = (S.counters.trackMargin ?? 0) + 1;
+      log(sim, 'A vehicle was on the tracks less than 0.4 s before the train arrived.', 'bad');
+    }
+    return;
+  }
+  S.halt =
+    'A vehicle was on the tracks while the train was at the crossing. This is the outcome the blocked-exit and clearance tests are written to catch.';
+  log(sim, 'Vehicle on the tracks while the train was at the crossing. Simulation stopped.', 'bad');
 }
 
 /**

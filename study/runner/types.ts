@@ -100,6 +100,8 @@ export interface RunResult {
   falseClear: number;
   hard: number;
   empty: number;
+  /** Trains with a vehicle on the tracks only in the 0.4 s before they arrived (versions that correct KI-27). */
+  trackMargin?: number;
   /**
    * Version 1.0.0 (the legacy measurement, KI-31): seconds from the gates rising until the waiting count is back within
    * 2 of the count when the train was called, one per recovery observed, -1 for one still open when the run ended. A
@@ -203,6 +205,8 @@ export interface SetResult {
   halts: number;
   conflicts: number;
   growth: number[];
+  /** Summed over the runs (versions that correct KI-27). */
+  trackMargin?: number;
   /** Per run (version 1.0.0; see RunResult.recovery). */
   recovery?: number[][];
   /** Per run (versions that correct KI-31). */

@@ -274,6 +274,8 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
   r.protBad = +(C.protBad - (b.protBad || 0)).toFixed(1);
   r.unverified = C.unverified - (b.unverified || 0);
   r.falseClear = C.falseClear - (b.falseClear || 0);
+  // Versions that correct KI-27: vehicles on the tracks only in the advance margin before a train (absent in 1.0.0).
+  if (C.trackMargin !== undefined) r.trackMargin = C.trackMargin - (b.trackMargin || 0);
   r.hard = C.hard - (b.hard || 0);
   r.empty = C.empty - (b.empty || 0);
   r.recovery = recov;
@@ -358,6 +360,7 @@ export function aggregateSet(o: RunOptions, rs: RunResult[]): SetResult {
     'hard',
   ] as const;
   for (const k of sums) out[k] = +rs.reduce((a, r) => a + r[k], 0).toFixed(1);
+  if (rs.some((r) => r.trackMargin !== undefined)) out.trackMargin = rs.reduce((a, r) => a + (r.trackMargin ?? 0), 0);
   out.halts = rs.filter((r) => r.halt).length;
   out.conflicts = rs.filter((r) => r.conflict).length;
   out.growth = rs[0].growth.map((_, j) => +(rs.reduce((a, r) => a + (r.growth[j] || 0), 0) / n).toFixed(0));

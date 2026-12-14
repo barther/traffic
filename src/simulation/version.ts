@@ -9,14 +9,17 @@
 // Every correction is a separate switch, so its effect can be measured on its own; a version is a fixed set of them.
 
 /** The corrections of the correctness release, by known issue. */
-export const CORRECTIONS = {} as const satisfies Record<string, string>;
+export const CORRECTIONS = {
+  'KI-27':
+    'The tracks are checked at every step from 0.4 s before a train arrives until it has cleared the crossing. A vehicle on them once the train has arrived stops the run; one there only in the 0.4 s before arrival is counted (trackMargin) and the run goes on.',
+} as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
 
 /** The behaviour versions the engine can run, each with the corrections it applies. */
 export const SIMULATION_VERSIONS = {
   '1.0.0': [] as CorrectionId[],
-  '2.0.0': [] as CorrectionId[],
+  '2.0.0': ['KI-27'] as CorrectionId[],
 } as const;
 
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;

@@ -39,6 +39,8 @@ export interface RailRow {
   holdSec: number;
   falseClear: number;
   unverified: number;
+  /** Summed over the runs (versions that correct KI-27). */
+  trackMargin?: number;
   delayAll: Stat;
   left: Stat;
   lead: number;
@@ -71,6 +73,9 @@ export function railAggregate(
     holdSec: +rs.reduce((a, r) => a + r.holdSec, 0).toFixed(1),
     falseClear: rs.reduce((a, r) => a + r.falseClear, 0),
     unverified: rs.reduce((a, r) => a + r.unverified, 0),
+    ...(rs.some((r) => r.trackMargin !== undefined)
+      ? { trackMargin: rs.reduce((a, r) => a + (r.trackMargin ?? 0), 0) }
+      : {}),
     delayAll: stat(rs.map((r) => r.delayAll)),
     left: stat(rs.map((r) => r.left)),
     lead: Math.max(...rs.map((r) => r.lead)),

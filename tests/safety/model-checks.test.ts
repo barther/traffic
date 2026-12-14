@@ -53,10 +53,34 @@ describe('the train arrival check', () => {
     v.x = (K.trkN + K.trkS) / 2 + v.len / 2;
     v.v = 0;
     v.stall = { x: v.x, until: 1e9 };
-    while (sim.S.t < sim.trainClearAt(tr)) sim.step();
+    // A run that has stopped does not advance its clock.
+    while (sim.S.t < sim.trainClearAt(tr) && !sim.S.halt) sim.step();
     expect(v.x > K.trkN && v.x - v.len < K.trkS).toBe(true);
     expect(sim.S.halt).toBeTruthy();
   });
+
+  criterion(
+    'KI-27',
+    'a vehicle that has left the tracks when the train arrives is no train strike; it is counted against the advance margin',
+    (version) => {
+      const sim = createSim({ version }) as Loose;
+      sim.setStage(1);
+      sim.addTrain(1);
+      const tr = sim.S.trains[0];
+      const K = sim.K;
+      while (sim.S.t < tr.arriveAt - 1) sim.step();
+      // A vehicle stands on the tracks from 1 s before the train arrives and is gone 0.2 s before it does.
+      const v = sim.add('SB', 'car');
+      v.x = (K.trkN + K.trkS) / 2 + v.len / 2;
+      v.v = 0;
+      v.stall = { x: v.x, until: 1e9 };
+      while (sim.S.t < tr.arriveAt - 0.2 && !sim.S.halt) sim.step();
+      sim.S.veh.splice(sim.S.veh.indexOf(v), 1);
+      while (sim.S.t < sim.trainClearAt(tr) && !sim.S.halt) sim.step();
+      expect(sim.S.halt).toBeNull();
+      expect(sim.S.counters.trackMargin).toBe(1);
+    },
+  );
 });
 
 describe('detector failure at stage 4', () => {
