@@ -257,3 +257,34 @@ describe('a halted run', () => {
     for (const h of heads) expect(h).toBe(heads[3]);
   });
 });
+
+describe('brake lights', () => {
+  it('are on while a vehicle slows and while it stands, and off while it keeps its speed or speeds up', () => {
+    const sim = createSim({ version: '3.0.1' });
+    sim.setStage(1);
+    sim.S.flags.traffic = 3;
+    sim.S.profile = '2023PM';
+    const live = createLiveView(sim, paths, crossing, site.roadway);
+    const was = new Map<number, { v: number; t: number }>();
+    let slowing = 0;
+    let moving = 0;
+    for (let i = 0; i < 20 * 300; i++) {
+      sim.step();
+      // Two frames of one step: the second shows what the first did.
+      live.view(0.5);
+      for (const d of live.view(1).vehicles) {
+        const v = sim.S.veh.find((o) => o.id === d.id)!;
+        const before = was.get(d.id);
+        was.set(d.id, { v: v.v, t: sim.S.t });
+        if (before === undefined) continue;
+        const accel = (v.v - before.v) / (sim.S.t - before.t);
+        expect(d.braking, `#${d.id} at ${v.v} m/s, ${accel} m/s²`).toBe(v.v < 0.05 || accel < -0.3);
+        if (v.v >= 0.05 && accel < -0.3) slowing++;
+        if (v.v >= 0.05 && accel >= 0) moving++;
+      }
+    }
+    // Both happened, many times over.
+    expect(slowing).toBeGreaterThan(100);
+    expect(moving).toBeGreaterThan(100);
+  }, 120_000);
+});

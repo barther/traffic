@@ -64,6 +64,9 @@ function turnSignal(v: Vehicle): 'left' | 'right' | null {
   return LEFT.has(k) ? 'left' : RIGHT.has(k) ? 'right' : null;
 }
 
+/** Deceleration beyond which a moving vehicle's brake lights are drawn on, m/s² (as the scene's own default). */
+const BRAKING = -0.3;
+
 /** Distance over which a vehicle that changed path is eased onto the new line, metres. */
 const EASE = JOIN_EASE;
 
@@ -134,6 +137,8 @@ export function createLiveView(
    * path) is then not this vehicle's and is forgotten.
    */
   const vehicleOf = new Map<number, Vehicle>();
+  /** Each vehicle's speed at the last simulated time it was seen, and its acceleration up to then (brake lights). */
+  const motion = new Map<number, { t: number; v: number; accel: number }>();
   const consists = new Map<string, readonly ConsistUnit[]>();
   let worst: LiveView['worstJoin'] = null;
   // The Temple Street right turn under the unified signal, in a version that gives it the proposed right-turn lane
@@ -239,6 +244,7 @@ export function createLiveView(
       vehicleOf.set(v.id, v);
       engineOn.delete(v.id);
       legs.delete(v.id);
+      motion.delete(v.id);
     }
     const on = engineOn.get(v.id);
     engineOn.set(v.id, v.path);
@@ -340,6 +346,19 @@ export function createLiveView(
     });
   }
 
+  /**
+   * Whether the vehicle's brake lights are on: while it slows by more than BRAKING (over the simulated time since it
+   * was last seen at an earlier time; several frames can show one step) and while it stands.
+   */
+  function braking(v: Vehicle): boolean {
+    const m = motion.get(v.id);
+    let accel = 0;
+    if (m && S.t === m.t) accel = m.accel;
+    else if (m && S.t > m.t) accel = (v.v - m.v) / (S.t - m.t);
+    motion.set(v.id, { t: S.t, v: v.v, accel });
+    return v.v < 0.05 || accel < BRAKING;
+  }
+
   function vehicle(v: Vehicle): VehicleView | null {
     if (!paths[v.path]) return null;
     track(v);
@@ -357,6 +376,7 @@ export function createLiveView(
       length: v.len,
       width: v.T.w,
       speed: v.v,
+      braking: braking(v),
       position: { x: lead.x - Math.cos(lead.heading) * back, y: lead.y - Math.sin(lead.heading) * back },
       heading: lead.heading,
       turnSignal: turnSignal(v),
@@ -414,6 +434,7 @@ export function createLiveView(
           engineOn.delete(id);
           legs.delete(id);
           vehicleOf.delete(id);
+          motion.delete(id);
         }
       // Trains are placed between steps by the driver's fraction of a step. A halted engine takes no more steps (its
       // time stands still while the driver's fraction keeps cycling), so the trains stand where the engine stopped.
