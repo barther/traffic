@@ -8,7 +8,11 @@
 // preserved legacy defect; see docs/engineering/known-issues.md (KI-01, KI-02) and
 // tests/regression/known-defects.test.ts. Under a lefts-prohibited plan at stage 4 the southbound and northbound left
 // faces likewise show flashing yellow arrows for lefts the engine removes or holds (KI-24).
-import type { Sim, TurnDef } from '../simulation/types.ts';
+//
+// Versions that correct KI-40 (3.0.1) close that difference from the display's side: each step the movements held
+// here (heldMovements) are written beside the head states, and displayedIndications() shows red on their faces. The
+// rules a vehicle obeys are the same in every version.
+import type { HeldMovements, Sim, TurnDef } from '../simulation/types.ts';
 
 /** A green arrow is protected only while it is displayed (US 78 lefts: ML; northbound left: NLA). */
 export function arrowProtected(sim: Sim, tc: TurnDef): boolean {
@@ -64,8 +68,32 @@ export function movementPermission(sim: Sim, key: string): MovementPermission {
   if (arrowProtected(sim, tc)) return 'protected';
   if (permissiveOnThroughGreen(sim, tc)) return 'permissive';
   if (tc.yieldSB && H.NLA.s === 'F') return 'permissive';
-  if (tc.head !== 'ML' && H[tc.head].s === 'G') return 'permitted';
+  // KI-40 (versions that correct it): the southbound turns are served by the southbound head of the stage, which
+  // under the unified signal is TS, north of Temple Street; the turn table names XS, which stays red at stage 4, so
+  // this summary called them stopped while they ran. And the southbound left, which yields to northbound traffic on
+  // its green ball, is permissive, as its flashing yellow arrow face says.
+  const fixed = !!sim.B && sim.B.has('KI-40');
+  const head = fixed && tc.head === 'XS' && sim.S.stage === 4 ? 'TS' : tc.head;
+  if (fixed && key === 'SL' && H[head].s === 'G') return 'permissive';
+  if (tc.head !== 'ML' && H[head].s === 'G') return 'permitted';
   return 'stop';
+}
+
+/**
+ * The movements the engine holds whatever their heads show, as of now (HeldMovements): the two turns toward the
+ * railroad while turnLocked holds them, and under the unified signal the lefts a plan prohibits or protects
+ * (heldByPlan). Versions that correct KI-40 write it into the state each step for the displayed indications.
+ */
+export function heldMovements(sim: Sim): HeldMovements {
+  const { S, K, TURN } = sim;
+  const st4 = S.stage === 4;
+  return {
+    t: S.t,
+    EL: !!TURN.EL && turnLocked(sim, TURN.EL),
+    WR: !!TURN.WR && turnLocked(sim, TURN.WR),
+    SL: st4 && !!(K.noSBL || K.noSL),
+    NL: st4 && !!K.nlProt,
+  };
 }
 
 /** Permissions of every US 78 turning movement. */

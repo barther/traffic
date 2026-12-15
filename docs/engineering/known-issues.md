@@ -44,43 +44,44 @@ How the issues are tested:
   that does. The criteria were written, and shown to fail on their final assertion on both versions, before any
   correction.
 
-| ID    | Issue                                                                                                                                                                         | Kind                | Tests                                                                       |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | --------------------------------------------------------------------------- |
-| KI-01 | Eastbound US 78 left shows a flashing yellow arrow during railroad preemption and during a stage-4 zone hold while the engine prohibits it                                    | Preserved defect    | `tests/regression/known-defects.test.ts`                                    |
-| KI-02 | Displayed indications are inconsistent with internal movement permissions during railroad preemption and during a stage-4 zone hold (westbound right held under a green ball) | Preserved defect    | `tests/regression/known-defects.test.ts`                                    |
-| KI-03 | Incomplete stalled-vehicle and blockage recovery                                                                                                                              | Engineering failure | `tests/safety/rail-scenarios.test.ts`                                       |
-| KI-04 | Detector-failure fallback limitations                                                                                                                                         | Engineering failure | `tests/safety/rail-scenarios.test.ts`                                       |
-| KI-05 | Prohibited movements are removed from demand instead of rerouted                                                                                                              | Model limitation    | `tests/validation/model-integrity.test.ts`                                  |
-| KI-06 | Physical geometry is unverified                                                                                                                                               | Unverified input    | —                                                                           |
-| KI-07 | Westbound left-turn storage length is unverified                                                                                                                              | Unverified input    | geometry sensitivity study                                                  |
-| KI-08 | Railroad timing assumptions are unverified                                                                                                                                    | Unverified input    | —                                                                           |
-| KI-09 | Existing-condition results do not match the GDOT capacity table                                                                                                               | Calibration         | `tests/validation/gdot-comparison.test.ts`                                  |
-| KI-10 | The 90-second lead-vehicle waiting criterion is not met                                                                                                                       | Engineering failure | `tests/safety/*`                                                            |
-| KI-11 | Geometry and timing were optimized separately, not jointly                                                                                                                    | Study gap           | —                                                                           |
-| KI-12 | Split phasing with longer turn bays has not been evaluated                                                                                                                    | Study gap           | —                                                                           |
-| KI-13 | No independent validation against observed traffic                                                                                                                            | Validation gap      | —                                                                           |
-| KI-14 | Pedestrians and accessibility are not modelled                                                                                                                                | Scope gap           | —                                                                           |
-| KI-15 | No independent implementation (for example SUMO) to cross-check the model                                                                                                     | Validation gap      | —                                                                           |
-| KI-16 | Geometry options do not move positions the legacy engine wrote as literals                                                                                                    | Preserved quirk     | `tests/regression` (runs with `wlBay`, `trackShift`)                        |
-| KI-17 | The page and the study apply timing plans with different `swMax` rules; the page does not reset `nbMax`                                                                       | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/regression/traces.test.ts`       |
-| KI-18 | The best plans come from a timing search run before later model corrections                                                                                                   | Study gap           | `tests/regression/study-calculations.test.ts`                               |
-| KI-19 | A replicated set with scripted events applies the events to its first seed only                                                                                               | Preserved quirk     | `tests/regression/sets-events.test.ts`, `tests/safety/model-checks.test.ts` |
-| KI-20 | The scorecard and a watched test can disagree after a timing plan is chosen                                                                                                   | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/regression/traces.test.ts`       |
-| KI-21 | The unified signal as proposed (southbound lefts allowed) does not keep its track clearance zone clear                                                                        | Engineering failure | `tests/safety/baseline.test.ts`                                             |
-| KI-22 | The drawn crossing gate arms come down 2 s after the engine counts the gates as down                                                                                          | Preserved defect    | `tests/regression/known-defects.test.ts`                                    |
-| KI-23 | The label column of the "Performance in this run" list collapses, so its labels wrap one word per line                                                                        | Preserved quirk     | `tests/browser/smoke.spec.ts`, `tests/browser/legacy-parity.spec.ts`        |
-| KI-24 | Under a lefts-prohibited plan at stage 4 the southbound and northbound left faces show flashing yellow arrows for lefts the engine removes or holds                           | Preserved defect    | `tests/regression/known-defects.test.ts`                                    |
-| KI-25 | The overhead map and the 3D view draw the layout at literal coordinates copied from the legacy page, not from the geometry data                                               | Preserved quirk     | —                                                                           |
-| KI-26 | Stops in the track clearance zone are counted only under the unified signal; at stages 1 to 3 the published zone-stop fields are 0 by construction                            | Model limitation    | `tests/integration/worker.test.ts`                                          |
-| KI-27 | The check for a vehicle on the tracks when a train arrives is a single sample, 0.4 s before arrival                                                                           | Model limitation    | `tests/safety/model-checks.test.ts`                                         |
-| KI-28 | Under detector failure the unified signal can release Sweetwater straight from US 78, without the timed clearance and without counting it                                     | Engineering failure | `tests/safety/model-checks.test.ts`                                         |
-| KI-29 | The zone alarm does not see a northbound vehicle standing on the tracks                                                                                                       | Engineering failure | `tests/safety/model-checks.test.ts`                                         |
-| KI-30 | The stalled-vehicle scorecard test passes without checking that the waiting Temple Street vehicle was served                                                                  | Preserved defect    | `tests/safety/model-checks.test.ts`                                         |
-| KI-31 | When a second train is called before the queue has recovered from the first, the first train's recovery is reported as ending at that call                                    | Study gap           | `tests/safety/model-checks.test.ts`                                         |
-| KI-32 | Moving the recall slider while the scorecard is still running leaves the other stages' cells pending                                                                          | Preserved quirk     | `tests/browser/scorecard-queue.spec.ts`                                     |
-| KI-33 | The page's controls stay live during a watched test; a vehicle sent meanwhile becomes the one the test judges                                                                 | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/browser/watch-controls.spec.ts`  |
-| KI-34 | The engine cannot tell where a turn lane opens from where it is full width: a vehicle in the taper does not hold the through lane                                             | Model limitation    | `tests/safety/model-checks.test.ts`, `tests/unit/taper-rule.test.ts`        |
-| KI-35 | The engine runs one made-up train at one speed per direction; the observed trains differ widely in length and speed                                                           | Model limitation    | `tests/unit/train-observations.test.ts`                                     |
+| ID    | Issue                                                                                                                                                                         | Kind                | Tests                                                                        |
+| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ---------------------------------------------------------------------------- |
+| KI-01 | Eastbound US 78 left shows a flashing yellow arrow during railroad preemption and during a stage-4 zone hold while the engine prohibits it                                    | Preserved defect    | `tests/regression/known-defects.test.ts`                                     |
+| KI-02 | Displayed indications are inconsistent with internal movement permissions during railroad preemption and during a stage-4 zone hold (westbound right held under a green ball) | Preserved defect    | `tests/regression/known-defects.test.ts`                                     |
+| KI-03 | Incomplete stalled-vehicle and blockage recovery                                                                                                                              | Engineering failure | `tests/safety/rail-scenarios.test.ts`                                        |
+| KI-04 | Detector-failure fallback limitations                                                                                                                                         | Engineering failure | `tests/safety/rail-scenarios.test.ts`                                        |
+| KI-05 | Prohibited movements are removed from demand instead of rerouted                                                                                                              | Model limitation    | `tests/validation/model-integrity.test.ts`                                   |
+| KI-06 | Physical geometry is unverified                                                                                                                                               | Unverified input    | —                                                                            |
+| KI-07 | Westbound left-turn storage length is unverified                                                                                                                              | Unverified input    | geometry sensitivity study                                                   |
+| KI-08 | Railroad timing assumptions are unverified                                                                                                                                    | Unverified input    | —                                                                            |
+| KI-09 | Existing-condition results do not match the GDOT capacity table                                                                                                               | Calibration         | `tests/validation/gdot-comparison.test.ts`                                   |
+| KI-10 | The 90-second lead-vehicle waiting criterion is not met                                                                                                                       | Engineering failure | `tests/safety/*`                                                             |
+| KI-11 | Geometry and timing were optimized separately, not jointly                                                                                                                    | Study gap           | —                                                                            |
+| KI-12 | Split phasing with longer turn bays has not been evaluated                                                                                                                    | Study gap           | —                                                                            |
+| KI-13 | No independent validation against observed traffic                                                                                                                            | Validation gap      | —                                                                            |
+| KI-14 | Pedestrians and accessibility are not modelled                                                                                                                                | Scope gap           | —                                                                            |
+| KI-15 | No independent implementation (for example SUMO) to cross-check the model                                                                                                     | Validation gap      | —                                                                            |
+| KI-16 | Geometry options do not move positions the legacy engine wrote as literals                                                                                                    | Preserved quirk     | `tests/regression` (runs with `wlBay`, `trackShift`)                         |
+| KI-17 | The page and the study apply timing plans with different `swMax` rules; the page does not reset `nbMax`                                                                       | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/regression/traces.test.ts`        |
+| KI-18 | The best plans come from a timing search run before later model corrections                                                                                                   | Study gap           | `tests/regression/study-calculations.test.ts`                                |
+| KI-19 | A replicated set with scripted events applies the events to its first seed only                                                                                               | Preserved quirk     | `tests/regression/sets-events.test.ts`, `tests/safety/model-checks.test.ts`  |
+| KI-20 | The scorecard and a watched test can disagree after a timing plan is chosen                                                                                                   | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/regression/traces.test.ts`        |
+| KI-21 | The unified signal as proposed (southbound lefts allowed) does not keep its track clearance zone clear                                                                        | Engineering failure | `tests/safety/baseline.test.ts`                                              |
+| KI-22 | The drawn crossing gate arms come down 2 s after the engine counts the gates as down                                                                                          | Preserved defect    | `tests/regression/known-defects.test.ts`                                     |
+| KI-23 | The label column of the "Performance in this run" list collapses, so its labels wrap one word per line                                                                        | Preserved quirk     | `tests/browser/smoke.spec.ts`, `tests/browser/legacy-parity.spec.ts`         |
+| KI-24 | Under a lefts-prohibited plan at stage 4 the southbound and northbound left faces show flashing yellow arrows for lefts the engine removes or holds                           | Preserved defect    | `tests/regression/known-defects.test.ts`                                     |
+| KI-25 | The overhead map and the 3D view draw the layout at literal coordinates copied from the legacy page, not from the geometry data                                               | Preserved quirk     | —                                                                            |
+| KI-26 | Stops in the track clearance zone are counted only under the unified signal; at stages 1 to 3 the published zone-stop fields are 0 by construction                            | Model limitation    | `tests/integration/worker.test.ts`                                           |
+| KI-27 | The check for a vehicle on the tracks when a train arrives is a single sample, 0.4 s before arrival                                                                           | Model limitation    | `tests/safety/model-checks.test.ts`                                          |
+| KI-28 | Under detector failure the unified signal can release Sweetwater straight from US 78, without the timed clearance and without counting it                                     | Engineering failure | `tests/safety/model-checks.test.ts`                                          |
+| KI-29 | The zone alarm does not see a northbound vehicle standing on the tracks                                                                                                       | Engineering failure | `tests/safety/model-checks.test.ts`                                          |
+| KI-30 | The stalled-vehicle scorecard test passes without checking that the waiting Temple Street vehicle was served                                                                  | Preserved defect    | `tests/safety/model-checks.test.ts`                                          |
+| KI-31 | When a second train is called before the queue has recovered from the first, the first train's recovery is reported as ending at that call                                    | Study gap           | `tests/safety/model-checks.test.ts`                                          |
+| KI-32 | Moving the recall slider while the scorecard is still running leaves the other stages' cells pending                                                                          | Preserved quirk     | `tests/browser/scorecard-queue.spec.ts`                                      |
+| KI-33 | The page's controls stay live during a watched test; a vehicle sent meanwhile becomes the one the test judges                                                                 | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/browser/watch-controls.spec.ts`   |
+| KI-34 | The engine cannot tell where a turn lane opens from where it is full width: a vehicle in the taper does not hold the through lane                                             | Model limitation    | `tests/safety/model-checks.test.ts`, `tests/unit/taper-rule.test.ts`         |
+| KI-35 | The engine runs one made-up train at one speed per direction; the observed trains differ widely in length and speed                                                           | Model limitation    | `tests/unit/train-observations.test.ts`                                      |
+| KI-40 | A signal face shows "go" for a movement the engine holds (KI-01, KI-02 and KI-24 on the site engine), and the summary of permissions misreads the southbound turns at stage 4 | Display defect      | `tests/unit/face-permission.test.ts`, `tests/site/signal-compliance.test.ts` |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -633,6 +634,68 @@ Not covered: eight observations are a small sample with no dates or times, so th
 long or slow trains come; trains that stop, switch or change speed at the crossing; and a second train on the
 adjacent track (the site has one track).
 
+## KI-40: a face shows "go" for a movement the engine holds
+
+KI-01, KI-02 and KI-24 are one defect seen in three places: the displayed indications are derived from the head
+states alone, while the engine also holds movements by rules the heads do not carry (the turn lock of railroad
+preemption and of a zone hold; a plan's prohibited or protected lefts). On the site engine a fourth case was found
+with the same instrument: `movementPermission()` read the southbound turns' permission from the head the turn table
+names (`XS`), which stays red under the unified signal, so it called the southbound right and left stopped for as long
+as their real head (`TS`) was green.
+
+Measured on 3.0.0 (the compliance observer, `src/site/compliance.ts`; 24 runs of 62 minutes: four stages, the 2023 AM
+and PM hours, seeds 20261212, 71 and 72, a train every 15 minutes; 24.8 simulated hours in all), seconds during which
+a face showed a green or flashing indication for a movement the engine did not allow:
+
+| Stage | Eastbound left flashing while held (preemption) | Westbound right under a green ball while held (preemption) | Both, during a zone hold | Southbound right and left called stopped while running |
+| ----- | ----------------------------------------------- | ---------------------------------------------------------- | ------------------------ | ------------------------------------------------------ |
+| 1     | 5,038 s                                         | 5,038 s                                                    |                          |                                                        |
+| 2     | 4,559 s                                         | 4,559 s                                                    |                          |                                                        |
+| 3     | 4,177 s                                         | 4,177 s                                                    |                          |                                                        |
+| 4     | 5,642 s                                         | 5,642 s                                                    | 52 s                     | 3,866 s                                                |
+
+No vehicle turned on those indications: the engine held every one of them (0 unauthorized entries in 53,550
+crossings). What a viewer saw was a flashing yellow arrow, or a green ball over the right-turn lane, with a queue
+standing under it for the length of a train.
+
+**Corrected in 3.0.1** (in development), as a switch of its own that changes no vehicle. Each step the engine writes
+the movements it holds beside the head states (`S.held`, from `heldMovements()` in `src/signals/permissions.ts`), and
+`displayedIndications()` shows them:
+
+- `EBL`, the face over the eastbound left lane, shows red while the turn lock holds that turn (yellow while its
+  clearance runs). `WBL`, the face over the westbound left lane, which turns away from the railroad and is never
+  locked, is unchanged.
+- `WBR`, the face over the westbound right-turn lane, shows red while the turn lock holds that turn. This is the
+  model's way of displaying the hold. It stands for whatever a field design would use (a red right-turn face, a
+  blank-out NO RIGHT TURN sign): assumed equipment, not an observed one.
+- `SBL` stays red under a plan that prohibits the southbound left (`K.noSBL`, `K.noSL`), and `NLA` shows red in place
+  of its flashing arrow under a plan that lets the northbound left turn only on its green arrow (`K.nlProt`).
+- `movementPermission()` reads the southbound turns from the head that serves them at the stage, and calls the
+  southbound left permissive on its green ball, as its flashing yellow arrow face says.
+
+`ML` and `M`, the two faces of the earlier page, are not changed, and in every other version `EBL`, `WBL` and `WBR`
+are `ML`, `ML` and `M`: 1.0.0, 2.0.0 and 3.0.0 keep the defects, and `tests/regression/known-defects.test.ts` still
+demonstrates them there. `tests/unit/face-permission.test.ts` shows the switch changing no vehicle (3.0.0 with and
+without it, to the bit), each discrepancy on 3.0.0, and none on 3.0.1 during preemption at every stage, during a zone
+hold, and under the plans.
+
+**Observed indication and assumed permission.** The requester reports having seen the eastbound left's face flash
+yellow while a train occupied the crossing (a report, not a measurement; see
+[site reconstruction](site-reconstruction.md), "The flashing yellow arrow"). No controller record is in hand. Two
+readings are possible and the model keeps both, each consistent in itself on 3.0.1:
+
+| Reading                                                             | What is displayed during preemption                                                           | What drivers are taken to do                                                                                       | Status                                                                                           |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| The turn lock (default, every stage; the unified signal's own lock) | Red on the eastbound left's face and over the westbound right-turn lane                       | Held for as long as the train is called                                                                            | An assumed controller behaviour and an assumed display. It contradicts the reported observation. |
+| `K.preemptPermissive` (scenario, stages 1 to 3)                     | The flashing yellow arrow and the green ball, as reported for the eastbound left by requester | Turn after yielding when there is a gap and room beyond; with the gates down there is no room, so they are held up | The indication is the reported one; that drivers may turn on it is an assumed driver permission. |
+
+Which reading is the default for the existing signal is the owner's decision; the default was not changed here.
+
+Not corrected: the earlier page's signal panel has one lamp for both US 78 left faces (`ML`) and still shows it
+flashing during preemption, which is right for the westbound face and wrong for the eastbound one; and the site scene
+shows the corrected faces only once its heads read `EBL`, `WBL` and `WBR` (the table of faces is in
+[the compliance note](site-3.0.1-compliance.md)).
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -653,3 +716,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.0 (in development) | The engine's geometry is a property of each simulation, built for the geometry set of its version. No result of 1.0.0 or 2.0.0 changes (`tests/regression`). 3.0.0 runs on the site geometry set (`data/geometry/site-geometry.json`), so every result of 3.0.0 differs from 2.0.0's. | KI-06, KI-07, KI-16 |
 | 3.0.0 (in development) | A vehicle in the taper of a turn lane holds the through lane until its rear has passed the point where the lane is full width.                                                                                                                                                        | KI-34               |
 | 3.0.0 (in development) | Every train is one of the observed trains, drawn whole (direction, speed and length together) from a seeded stream of its own.                                                                                                                                                        | KI-35               |
+| 3.0.1 (in development) | The faces over the eastbound left lane and the westbound right-turn lane show red while the engine holds those turns, and the left faces of the unified signal follow a plan that prohibits or protects a left. No vehicle's behaviour changes.                                       | KI-40               |

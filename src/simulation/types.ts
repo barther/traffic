@@ -419,6 +419,21 @@ export interface Flags {
   external: boolean;
 }
 
+/**
+ * The movements the engine holds whatever their heads show, as of one step (versions that correct KI-40): the turns
+ * toward the railroad while the turn lock holds them (EL, WR), and under the unified signal the southbound left a
+ * plan prohibits (SL) and the northbound left a plan lets turn only on its green arrow (NL). Written with the head
+ * states (src/signals/indications.ts) from the rules in src/signals/permissions.ts; read by the displayed indications.
+ */
+export interface HeldMovements {
+  /** S.t of the step it was written in. */
+  t: number;
+  EL: boolean;
+  WR: boolean;
+  SL: boolean;
+  NL: boolean;
+}
+
 export interface SimState {
   stage: number;
   recallMin: number;
@@ -469,6 +484,8 @@ export interface SimState {
   swEnd: number;
   perf: Perf;
   heads: Heads;
+  /** Movements held whatever their heads show (versions that correct KI-40; absent otherwise). */
+  held?: HeldMovements;
 }
 
 /**

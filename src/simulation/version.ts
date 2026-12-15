@@ -43,6 +43,8 @@ export const CORRECTIONS = {
     'A vehicle that has moved into a turn lane keeps holding the through lane until its rear has passed the point where the turn lane is full width, not the point where it opens; a full bay therefore queues back through its taper, blocking the through lane, and then in the through lane. Where the geometry does not separate the two points (the model set), nothing changes.',
   'KI-35':
     'Every train is one of the observed trains (data/scenarios/train-observations.json), drawn whole from a seeded stream of its own: its direction, speed and length stay together. A train asked for in a direction is drawn from the observations of that direction. The legacy engine ran one made-up consist at one speed per direction.',
+  'KI-40':
+    'A face never shows "go" for a movement the engine holds: while the turn lock holds the eastbound left and the westbound right (railroad preemption, a zone hold) their faces show red, and under a plan that prohibits or protects a left at the unified signal its face does not flash. What vehicles do is unchanged; what is displayed, and the summary of permissions at the unified signal, change.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -53,7 +55,19 @@ export const SIMULATION_VERSIONS = {
   '2.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33'] as CorrectionId[],
   '3.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33', 'KI-34', 'KI-35'] as CorrectionId[],
   // 3.0.0's corrections, then its own (appended as each is made).
-  '3.0.1': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33', 'KI-34', 'KI-35'] as CorrectionId[],
+  '3.0.1': [
+    'KI-19',
+    'KI-27',
+    'KI-28',
+    'KI-29',
+    'KI-30',
+    'KI-31',
+    'KI-32',
+    'KI-33',
+    'KI-34',
+    'KI-35',
+    'KI-40',
+  ] as CorrectionId[],
 } as const;
 
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;

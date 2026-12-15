@@ -3,6 +3,7 @@
 import { CONF, CONF4, STAGE_HEADS, UNIFIED_HEADS } from './phases.ts';
 import { boxBusy, mainBusy, turnBusy } from '../simulation/occupancy.ts';
 import { sbConflict } from '../simulation/conflicts.ts';
+import { heldMovements } from './permissions.ts';
 import type { Sim, SignalState, Wants } from '../simulation/types.ts';
 
 /**
@@ -72,4 +73,7 @@ export function updateArrows(sim: Sim): void {
     a.s = s;
     a.since = t;
   }
+  // KI-40 (versions that correct it): what the engine holds whatever the heads show is state too, written here with
+  // the heads so that the displayed indications can show it (src/signals/display.ts).
+  if (sim.B.has('KI-40')) S.held = heldMovements(sim);
 }
