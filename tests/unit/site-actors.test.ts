@@ -187,6 +187,8 @@ describe('lines', () => {
 });
 
 describe('equipment placements', () => {
+  // The faces the rule-placed heads carry. EBL, WBL and WBR (the faces over single lanes, which differ from ML and M
+  // only where KI-40 is corrected) are for the heads of the rebuilt equipment and are not asked of these.
   const faces = Object.keys(
     displayedIndications({
       heads: Object.fromEntries(
@@ -194,7 +196,7 @@ describe('equipment placements', () => {
       ) as never,
       stage: 4,
     }),
-  );
+  ).filter((k) => !['EBL', 'WBL', 'WBR'].includes(k));
 
   it('by rule alone: everything is estimated, gates stand 4.5 m from the track, every face has a head', () => {
     const all = estimatePlacements(roadway, track);

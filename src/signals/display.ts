@@ -18,8 +18,21 @@ import type { SignalState, SimState } from '../simulation/types.ts';
 export interface DisplayedIndications {
   /** US 78 through ball. */
   M: SignalState;
-  /** US 78 left-turn arrow faces (flashing yellow arrow derived from the through ball). */
+  /**
+   * US 78 left-turn arrow face as the legacy page drew it, one state for both directions (flashing yellow arrow
+   * derived from the through ball). The earlier page's panel and views read this; a head over a lane reads EBL or WBL.
+   */
   ML: SignalState;
+  /**
+   * The left-turn arrow face over the eastbound left lane (toward the railroad) and over the westbound left lane.
+   * Both show ML.
+   */
+  EBL: SignalState;
+  WBL: SignalState;
+  /**
+   * The face over the westbound right-turn lane (toward the railroad). It shows M.
+   */
+  WBR: SignalState;
   /** Southbound ball: XS at stages 1 to 3, TS at stage 4. */
   SB: SignalState;
   /** Southbound left arrow face: flashing yellow arrow while the southbound ball is green. */
@@ -61,13 +74,19 @@ export function nlaFace(S: Pick<SimState, 'heads'>): SignalState {
 export function displayedIndications(S: Pick<SimState, 'heads' | 'stage'>): DisplayedIndications {
   const H = S.heads;
   const st4 = S.stage === 4;
+  const ml = mlFace(S);
+  const sbl = sbArrowFace(S);
+  const nla = nlaFace(S);
   return {
     M: H.M.s,
-    ML: mlFace(S),
+    ML: ml,
+    EBL: ml,
+    WBL: ml,
+    WBR: H.M.s,
     SB: sbBall(S),
-    SBL: sbArrowFace(S),
+    SBL: sbl,
     XN: H.XN.s,
-    NLA: nlaFace(S),
+    NLA: nla,
     TL: st4 ? H.TL.s : '',
     TR: st4 ? H.TR.s : '',
   };
