@@ -153,6 +153,20 @@ export function sharedEntry(sim: Sim, path: string): { path: string; turn: strin
   return null;
 }
 
+/**
+ * Whether a point of a vehicle's body on the southbound path or the right turn is to be laid in the right-hand file
+ * of the flare: the vehicle is in that file (inFlareFile), or was until it finished its right turn a moment ago and
+ * its rear is still on the turn. For placing a body on the ground only; who follows whom is inFlareFile's.
+ */
+export function laidInFlareFile(
+  sim: Sim,
+  v: { path: string; turn?: string; from?: string; T?: { w: number } },
+): boolean {
+  const flare = sim.G.flare;
+  if (!flare || !v.T) return false;
+  return inFlareFile(sim, v) || (v.from === 'SR' && v.T.w + flare.margin <= flare.width);
+}
+
 /** The nearest vehicle on a path beyond minX. */
 export function nearest(sim: Sim, path: string, minX: number): Vehicle | null {
   const S = sim.S;

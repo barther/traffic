@@ -60,6 +60,73 @@ describe('the live view of the 3.0.0 engine on the site', () => {
     }, 120_000);
   }
 
+  // 3.0.1 lays a vehicle by its axle points (and a tractor and semitrailer as two bodies): through every change of
+  // path no body jumps and none turns faster than its travel along a curve of the site allows.
+  for (const [version, stage] of [
+    ['3.0.1', 1],
+    ['3.0.1', 4],
+    ['3.0.0', 1],
+  ] as const)
+    it(`${version}, stage ${stage}: no body jumps or rotates abruptly, through every change of path`, () => {
+      const sim = createSim({ version });
+      sim.setStage(stage);
+      sim.S.seed = 5;
+      sim.S.flags.traffic = 3;
+      sim.S.profile = '2023AM';
+      if (stage === 1) sim.K.abreast = true;
+      const live = createLiveView(sim, paths, crossing, site.roadway);
+      const before = new Map<string, { x: number; y: number; heading: number }>();
+      const worst = { jump: 0, turn: 0, still: 0, perMetre: 0, jumpAt: '', turnAt: '', perMetreAt: '' };
+      const changes = new Set<string>();
+      const on = new Map<number, string>();
+      for (let i = 0; i < 20 * 600; i++) {
+        if (i === 20 * 200) sim.addTrain(1);
+        sim.step();
+        live.view();
+        for (const f of live.footprints()) {
+          const v = sim.S.veh.find((o) => o.id === f.id)!;
+          if (on.has(v.id) && on.get(v.id) !== v.path) changes.add(`${on.get(v.id)}>${v.path}`);
+          on.set(v.id, v.path);
+          // Beyond the end of the lane model a vehicle is on the straight continuation of its path.
+          if (v.x > paths[v.path].length || (v.path === v.origin && v.x - v.len < 0)) {
+            f.bodies.forEach((_b, k) => before.delete(`${f.id}.${k}`));
+            continue;
+          }
+          f.bodies.forEach((b, k) => {
+            const key = `${f.id}.${k}`;
+            const was = before.get(key);
+            before.set(key, { x: b.x, y: b.y, heading: b.heading });
+            if (!was) return;
+            const travel = v.v * sim.K.dt;
+            const jump = Math.hypot(b.x - was.x, b.y - was.y) - travel * 1.5;
+            const turn = Math.abs(Math.atan2(Math.sin(b.heading - was.heading), Math.cos(b.heading - was.heading)));
+            const at = `#${f.id} ${f.type} body ${k} on ${v.path} at ${v.x.toFixed(1)} m, ${sim.S.t.toFixed(2)} s`;
+            if (jump > worst.jump) Object.assign(worst, { jump, jumpAt: at });
+            if (turn > worst.turn) Object.assign(worst, { turn, turnAt: at });
+            if (v.v < 0.01 && turn > worst.still) Object.assign(worst, { still: turn });
+            if (travel > 0.05 && turn / travel > worst.perMetre)
+              Object.assign(worst, { perMetre: turn / travel, perMetreAt: at });
+          });
+        }
+      }
+      // The run took vehicles through the turns, the lane openings and both Temple Street junctions.
+      expect(changes.size).toBeGreaterThanOrEqual(version === '3.0.1' ? 18 : 14);
+      if (version === '3.0.0') {
+        // The before: laid by the middle of its length with the heading of the line there, a vehicle turns up to
+        // 11 degrees in one step where the line bends, and a standing one can turn. Kept as a measurement.
+        expect(worst.turn, JSON.stringify(worst)).toBeGreaterThan(0.15);
+        expect(worst.still, JSON.stringify(worst)).toBeGreaterThan(0.005);
+        return;
+      }
+      // No jump: beyond its own travel in a step no body moves more than a hand's breadth.
+      expect(worst.jump, JSON.stringify(worst)).toBeLessThan(0.25);
+      // No abrupt rotation: at most 6 degrees in a step of 0.05 s, none while standing, and never more per metre
+      // travelled than the tightest turn of the site gives a body laid as a chord of it (0.4 rad a metre).
+      expect(worst.turn, JSON.stringify(worst)).toBeLessThan(0.105);
+      expect(worst.still, JSON.stringify(worst)).toBeLessThan(0.002);
+      expect(worst.perMetre, JSON.stringify(worst)).toBeLessThan(0.4);
+    }, 240_000);
+
   it('a vehicle is drawn at the centre of its length on the line of its path, heading along it', () => {
     const sim = createSim({ version: '3.0.0' });
     sim.setStage(1);

@@ -29,7 +29,7 @@
 // have gone.
 import data from '../../data/geometry/site-ground.json' with { type: 'json' };
 import { bodySpecs, layBodies, type Rect } from './bodies.ts';
-import { inFlareFile, trMergeU } from './routing.ts';
+import { inFlareFile, laidInFlareFile, trMergeU } from './routing.ts';
 import type { LeaderStub, Sim, Vehicle } from './types.ts';
 
 /** A path's line on the ground: points in site metres with the distance along the path at each. */
@@ -231,7 +231,7 @@ function pointAt(sim: Sim, v: Vehicle, c: number): Point {
   // The side-by-side scenario: the right-hand file stands to the right of the southbound line between the track and
   // the stop bar, and comes back to the line of its turn as it makes it (as the scene draws it).
   const flare = sim.G.flare;
-  if (flare && K.abreast && (path === 'SB' || path === 'SR') && inFlareFile(sim, v)) {
+  if (flare && K.abreast && (path === 'SB' || path === 'SR') && laidInFlareFile(sim, v)) {
     let w: number;
     if (d <= K.xLine) w = smooth((d - K.trkN) / (flare.from + 2 - K.trkN));
     else if (path === 'SR') w = 1 - smooth((d - K.xLine) / (sim.TURN.SR!.end - K.xLine));

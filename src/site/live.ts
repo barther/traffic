@@ -16,7 +16,7 @@ import { displayedIndications, flasherPhase, gateArmTarget } from '../signals/di
 import { bodySpecs, layBodies, type Rect } from '../simulation/bodies.ts';
 import type { Simulation } from '../simulation/engine.ts';
 import { JOIN_EASE } from '../simulation/ground.ts';
-import { inFlareFile } from '../simulation/routing.ts';
+import { inFlareFile, laidInFlareFile } from '../simulation/routing.ts';
 import { buildConsist, TRAIN_OBSERVATIONS, type ConsistUnit } from '../simulation/train-observations.ts';
 import type { Train, Vehicle } from '../simulation/types.ts';
 import { headingOfBearing, type SiteView, type TrainView, type VehicleView } from './actors/types.ts';
@@ -197,7 +197,10 @@ export function createLiveView(
   function flareShift(v: Vehicle, path: SitePath, d: number): number {
     const flare = sim.G.flare;
     if (!flareLane || !flare || !sim.K.abreast || !flareLane.spec.markedEdge) return 0;
-    if ((path.id !== 'SB' && path.id !== 'SR') || !inFlareFile(sim.context, v)) return 0;
+    if (path.id !== 'SB' && path.id !== 'SR') return 0;
+    // Under the axles rule the rear of a vehicle that has just finished its right turn is still laid in the file it
+    // turned from; the 3.0.0 rule drops it onto the line at once, as that page drew it.
+    if (!(rule === 'axles' ? laidInFlareFile(sim.context, v) : inFlareFile(sim.context, v))) return 0;
     const K = sim.K;
     const smooth = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
     let w: number;
