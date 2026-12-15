@@ -100,6 +100,7 @@ How the issues are tested:
 | KI-51 | A study's cycle count and zone-hold time included the warm-up                                                                                                                      | Study gap           | `tests/unit/state-transitions.test.ts`                                       |
 | KI-52 | The site scene removed a departing train while its last cars were still on the drawn track                                                                                         | Preserved quirk     | `tests/unit/site-live.test.ts`                                               |
 | KI-53 | After a restart or a change of stage the site scene could draw a vehicle on the path of an earlier vehicle with the same id                                                        | Corrected (drawing) | `tests/unit/site-live.test.ts`                                               |
+| KI-54 | While a run was halted the site scene moved its trains back and forth by up to a step's travel                                                                                     | Corrected (drawing) | `tests/unit/site-live.test.ts`                                               |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1285,6 +1286,17 @@ intersection detector came from the same poses.
 **Corrected in the 3.0.x scene** (drawing only; no switch, no result changes): the live view keeps the engine's
 vehicle object for each id, and forgets what it kept for an id when the id comes back on another vehicle. Tested in
 `tests/unit/site-live.test.ts` (a view kept across a restart draws every vehicle where a fresh view does).
+
+## KI-54: trains moved back and forth while a run was halted
+
+The site scene places a train between steps by the driver's fraction of a step (simulated time less the part of a
+step still to come). A halted engine (`S.halt`, after a strike) takes no more steps, but the driver keeps running and
+its fraction keeps cycling, so every train was drawn sliding back and forth by up to its travel in one step, about a
+metre, twenty times a second, for as long as the run stood halted.
+
+**Corrected in the 3.0.x scene** (drawing only; no switch, no result changes): while the engine is halted its trains
+are drawn at its present time. Tested in `tests/unit/site-live.test.ts`. The earlier page's 3D renderer
+(`src/rendering/three/render.ts`) places trains the same way, as the legacy page did, and is left as it is.
 
 ## Change log
 

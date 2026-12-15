@@ -242,3 +242,18 @@ describe('a restart or a change of stage', () => {
       }
     });
 });
+
+describe('a halted run', () => {
+  it('draws its trains where the engine stopped, whatever the fraction of a step the driver passes', () => {
+    const sim = createSim({ version: '3.0.1' });
+    sim.setStage(1);
+    const live = createLiveView(sim, paths, crossing, site.roadway);
+    sim.addTrain(1);
+    sim.advance(60);
+    expect(live.view(1).trains.length).toBe(1);
+    // The engine halts (as it does on a strike) and takes no more steps; the driver's fraction keeps cycling.
+    sim.S.halt = 'test halt';
+    const heads = [0, 0.3, 0.7, 1].map((alpha) => live.view(alpha).trains[0].head);
+    for (const h of heads) expect(h).toBe(heads[3]);
+  });
+});

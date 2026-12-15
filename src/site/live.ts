@@ -415,7 +415,9 @@ export function createLiveView(
           legs.delete(id);
           vehicleOf.delete(id);
         }
-      const t = S.t - (1 - alpha) * sim.K.dt;
+      // Trains are placed between steps by the driver's fraction of a step. A halted engine takes no more steps (its
+      // time stands still while the driver's fraction keeps cycling), so the trains stand where the engine stopped.
+      const t = S.halt ? S.t : S.t - (1 - alpha) * sim.K.dt;
       // A train is drawn from the engine's record of it while the engine keeps one, and from what that record said
       // (direction, speed, arrival) after the engine has let it go, until its last car has left the drawn track: the
       // engine forgets a train once its tail is 130 m past the crossing, still well inside the site. A train is drawn
