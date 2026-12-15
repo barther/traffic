@@ -23,7 +23,10 @@ function git(args: string[]): string | null {
   }
 }
 
-const commit = process.env.GITHUB_SHA || git(['rev-parse', 'HEAD']) || null;
+// The commit checked out is the one built. GITHUB_SHA is only a fallback for a build without git: in a workflow run
+// or a manual dispatch it names the tip of the default branch, not the commit the workflow checked out to deploy
+// (deploy-preview.yml builds workflow_run.head_sha, promote-production.yml the commit asked for).
+const commit = git(['rev-parse', 'HEAD']) || process.env.GITHUB_SHA || null;
 // Any change to tracked files and any untracked file that is not ignored makes the tree dirty. Empty output means a
 // clean tree (false); null means git could not tell (not a repository, or git missing).
 const dirty = git(['status', '--porcelain', '--untracked-files=normal']);

@@ -54,7 +54,9 @@ model), both resolved through `data/reference/sources.json`, so the timing plans
 Dataset ids are looked up as own properties only, so a name such as `constructor` or `__proto__` is an unknown dataset
 (404).
 
-`gitDirty` is `true` when the build's working tree had changes to tracked files or untracked files that are not
+`gitCommit` is the commit checked out for the build (`git rev-parse HEAD`); the workflows check out the commit they
+deploy, which is not always the tip of `main`, so `GITHUB_SHA` is used only when git cannot be run. `gitDirty` is
+`true` when the build's working tree had changes to tracked files or untracked files that are not
 ignored, `false` when it was clean, and `null` only when git could not be run (`scripts/build/write-build-info.ts`).
 
 ## Headers
