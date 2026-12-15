@@ -1,4 +1,5 @@
 // Simulation state: creation, reset and the event log. Field names are the legacy engine's (see types.ts).
+import { newLedger } from './movements.ts';
 import type { Heads, HeadKey, PhaseStat, Sim, SimState } from './types.ts';
 import synthetic from '../../data/traffic/synthetic-streams.json' with { type: 'json' };
 
@@ -123,6 +124,8 @@ export function reset(sim: Sim): void {
   h.M.s = 'G';
   h.TN.s = 'G';
   S.heads = h;
+  // KI-39: the account of demand by movement starts again with the run.
+  if (sim.B.has('KI-39')) S.mv = newLedger();
 }
 
 /** Appends to the event log, keeping the last 60 entries. */

@@ -7,8 +7,8 @@ it, and what is still to do. It is a status, kept current as the work proceeds.
 
 **3.0.0 is in development.** The engine runs it on the reconstructed geometry (`createSim({ version: '3.0.0' })`:
 2.0.0's rules on the site geometry set, plus the switches described below), and the page runs that engine and draws
-it in the reconstructed scene: it is what the page opens when its address names no version (`PAGE_SIMULATION_VERSION`;
-the others are linked from every page). What moves there is simulated: model
+it in the reconstructed scene. When its address names no version the page opens 3.0.1, which is 3.0.0 with the
+corrections of the physical-correctness review (`PAGE_SIMULATION_VERSION`; the others are linked from every page). What moves there is simulated: model
 output on a geometry that has not been calibrated or validated, and the page says so. No study has been run on 3.0.0
 and it has no baselines. Simulations 1.0.0 and 2.0.0 keep the schematic model geometry; their baselines and every
 published result are untouched (the regression suite proves it), and 2.0.0 remains the default of the study runner and

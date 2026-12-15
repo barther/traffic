@@ -2,7 +2,7 @@
 // decisions are replaced by wantPreempt.
 import { gateOn, trainClearAt } from './crossing.ts';
 import { log } from '../simulation/state.ts';
-import { occ, sbDirAny, zoneSouthBusy } from '../simulation/occupancy.ts';
+import { occ, onTrackZone, sbDirAny, zoneSouthBusy } from '../simulation/occupancy.ts';
 import { RAIL } from '../simulation/parameters.ts';
 import { rgen } from '../simulation/random.ts';
 import { FT, MPH, sampleObservation, TRAIN_OBSERVATIONS } from '../simulation/train-observations.ts';
@@ -119,6 +119,8 @@ export function updatePreempt(sim: Sim): void {
 /** A vehicle on the tracks, either direction (Temple Street turns join Sweetwater beyond them). */
 function onTracks(sim: Sim): boolean {
   const K = sim.K;
+  // KI-48 (versions that correct it): every vehicle with any part on the tracks, on whatever path it now is.
+  if (sim.B.has('KI-48')) return sim.S.veh.some((o) => onTrackZone(sim, o));
   return occ(sim, 'SB', K.trkN, K.trkS) || occ(sim, 'NB', K.nbTrkA, K.nbTrkB);
 }
 

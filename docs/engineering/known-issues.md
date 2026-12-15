@@ -12,7 +12,7 @@ runner's `--simulation`, the page's `?simulation=`):
 - **1.0.0** is the migrated legacy engine, defects included. It stays selectable for good: it reproduces the legacy
   engine and every result published under it, and the regression suite runs on it whatever the default is.
 - **2.0.0** is the correctness release and the default of the study runner, the API and the scorecard (the page opens
-  3.0.0 when its address names no version): 1.0.0 plus a correction for each issue it lists in the
+  3.0.1 when its address names no version): 1.0.0 plus a correction for each issue it lists in the
   [change log](#change-log) (KI-19, KI-27 to KI-33). Each correction is a separate switch (`CORRECTIONS` in
   `src/simulation/version.ts`), so its effect can be measured on its own, and the issue's entry says what changed.
 - **3.0.0** is in development and is not released: 2.0.0's rules on the geometry of the reconstructed site
@@ -82,6 +82,10 @@ How the issues are tested:
 | KI-33 | The page's controls stay live during a watched test; a vehicle sent meanwhile becomes the one the test judges                                                                      | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/browser/watch-controls.spec.ts`   |
 | KI-34 | The engine cannot tell where a turn lane opens from where it is full width: a vehicle in the taper does not hold the through lane                                                  | Model limitation    | `tests/safety/model-checks.test.ts`, `tests/unit/taper-rule.test.ts`         |
 | KI-35 | The engine runs one made-up train at one speed per direction; the observed trains differ widely in length and speed                                                                | Model limitation    | `tests/unit/train-observations.test.ts`                                      |
+| KI-36 | Two paths that are one lane on the ground are two lanes in the engine (eastbound right, northbound left, the Temple Street right turn at stage 4)                                  | Model limitation    | `tests/site/occupancy.test.ts`, `tests/unit/site-shared-lanes.test.ts`       |
+| KI-37 | Vehicles on different paths do not see each other on the ground: in a taper, where a turn joins or crosses a lane, where a long vehicle swings                                     | Model limitation    | `tests/site/occupancy.test.ts`, `tests/unit/site-ground.test.ts`             |
+| KI-38 | Under synthetic traffic five of the sixteen movements never occur (southbound left, right and into Temple; northbound right and into Temple)                                       | Model limitation    | `tests/site/movements.test.ts`, `tests/unit/site-movements.test.ts`          |
+| KI-39 | Demand is not accounted for by movement, and an arrival refused by a prohibited-lefts plan is dropped uncounted (see KI-05)                                                        | Model limitation    | `tests/site/movements.test.ts`, `tests/unit/site-movements.test.ts`          |
 | KI-40 | A signal face shows "go" for a movement the engine holds (KI-01, KI-02 and KI-24 on the site engine), and the summary of permissions misreads the southbound turns at stage 4      | Display defect      | `tests/unit/face-permission.test.ts`, `tests/site/signal-compliance.test.ts` |
 | KI-41 | A vehicle that must yield does not yield to traffic that is physically in the way: a standing queue released by the same green, a vehicle across its path, a turn it cannot finish | Model limitation    | `tests/unit/yield-rules.test.ts`, `tests/site/signal-compliance.test.ts`     |
 | KI-42 | At the existing signal a southbound driver keeping Temple Street clear stops 2.6 m past the bar painted north of it                                                                | Model limitation    | `tests/unit/yield-rules.test.ts`                                             |
@@ -90,6 +94,11 @@ How the issues are tested:
 | KI-45 | Vehicle models were drawn wider (trucks by up to 1.25 m) and taller than the simulated vehicles; an articulated vehicle was placed as one rigid body                               | Display defect      | `tests/unit/site-fleet-fit.test.ts`, `tests/browser/site-vehicles.spec.ts`   |
 | KI-46 | The site scene drew the existing signal at US 78 on four mast arms of 12 to 19 m; it hangs from span wire                                                                          | Corrected (drawing) | `tests/site/signal-infrastructure.test.ts`                                   |
 | KI-47 | The proposed Temple Street signal was drawn with its southbound head 2 m beyond its stop line and no northbound repeater; stage 4 kept the interior stop bars                      | Corrected (drawing) | `tests/unit/site-signals.test.ts`, `tests/browser/site-signals.spec.ts`      |
+| KI-48 | A turning tractor-trailer with its trailer still on the tracks was not on the tracks for the train-arrival check                                                                   | Engineering failure | `tests/unit/state-transitions.test.ts`                                       |
+| KI-49 | A timing plan chosen on the page applied only to later arrivals: a left made before a lefts-prohibited plan turned on the red arrow                                                | Preserved quirk     | `tests/unit/state-transitions.test.ts`                                       |
+| KI-50 | A study lost a train the engine refused, and sampled train calls every 5 s, so two trains close together were taken for one                                                        | Study gap           | `tests/unit/state-transitions.test.ts`                                       |
+| KI-51 | A study's cycle count and zone-hold time included the warm-up                                                                                                                      | Study gap           | `tests/unit/state-transitions.test.ts`                                       |
+| KI-52 | The site scene removed a departing train while its last cars were still on the drawn track                                                                                         | Preserved quirk     | `tests/unit/site-live.test.ts`                                               |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -651,6 +660,154 @@ Not covered: eight observations are a small sample with no dates or times, so th
 long or slow trains come; trains that stop, switch or change speed at the crossing; and a second train on the
 adjacent track (the site has one track).
 
+## KI-36: one lane on the ground, two lanes in the engine
+
+The legacy engine gives the eastbound right and the northbound left a path of their own from the edge of the model,
+and under the unified signal the Temple Street right turn too. In the schematic model those were separate lanes of 54
+and 80 m. On the reconstructed site the eastbound right-turn lane and the northbound left-turn lane each open 237 m
+from the edge of the lane model, and Temple Street has one lane: for that distance the two paths are the same lane,
+and their vehicles drove through each other. Two arrival streams entered that one lane at the same place, so a vehicle
+could enter inside another. In 30 simulated minutes of the 2023 AM hour at the existing signal (seed 20261212) the
+footprint detector found 226 pairs of overlapping vehicles on 3.0.0, 189 of them an eastbound through vehicle with an
+eastbound right, and 26 vehicles that entered inside another; among them the two northbound vehicles at one place at
+158.05 s that the requester's review reported.
+
+**Corrected in 3.0.1** (in development), as a switch of its own:
+
+- The eastbound right and the northbound left enter on their through path (`EB0`, `NB`) carrying their turn, and
+  leave it where their turn lane opens (`SWITCH.ER`, `SWITCH.NL`), as the other US 78 turns always have. Before the
+  opening they are vehicles of the through lane: they follow and are followed, and a queue for either holds the
+  other. KI-34 then applies to their tapers too.
+- Under the unified signal a Temple Street right turn enters on the one Temple Street lane and leaves it where the
+  proposed right-turn lane opens (`SWITCH.TR`). The proposal states neither the lane's length nor its taper. The
+  length is the model's own (there the right turn has a lane for the whole modelled approach, 97.5 m to the stop
+  line); the 20 m taper is an assumption of 3.0.1 (`proposed` in `data/geometry/site-geometry.json`). The scene draws
+  the vehicle in the proposed lane, displaced from the existing one as the engine's joining point already was.
+- The arrival streams are unchanged: the same vehicles arrive at the same times from the same draws. Arrivals of two
+  streams that enter one lane wait in one line for it, the longest-waiting first (`spawnAuto`), and a vehicle keeps the
+  stream it came from (`Vehicle.stream`). A vehicle added to a path by name (the page's buttons, a scorecard test) is
+  placed the same way (`sharedEntry`, `src/simulation/routing.ts`).
+
+Measured effect, the same run on 3.0.1 with this correction alone: 13 overlapping pairs in place of 226, none entered
+inside another, and the eastbound mean delay rose from 34.9 s to 46.5 s, because right turns now wait in the through
+queue until their lane opens. One seed; a check that the switch does what it says, not a study.
+
+Not covered: the length of the proposed Temple Street right-turn lane is an assumption until the proposal states
+one.
+
+## KI-37: vehicles of different paths do not see each other on the ground
+
+The engine is one-dimensional. A vehicle is a distance along a path and sees the vehicle ahead on that path, and a
+vehicle of another path only where a rule names both paths. Nothing told it where anyone was on the ground. On the
+site geometry that left, after KI-36:
+
+- a vehicle in the taper of a turn lane driving through the corner of a through vehicle standing beside the taper
+  (KI-34 covers only the other direction);
+- a turning vehicle and the vehicles of the lane it joins or crosses kept apart only by the signal phases and by gap
+  rules whose distances are the model's (a westbound left and an eastbound through vehicle released by the same green
+  met in the middle of the intersection, which is 24.5 m long on the site and was 14.5 m in the model);
+- a vehicle entering a junction while one of another phase was still clearing it;
+- the body of a long vehicle on a turn sweeping through vehicles standing at the stop lines beside it;
+- the vehicle ahead on a vehicle's own path chosen by its front, so that a car in a bay hid a longer vehicle beyond
+  it whose rear was nearer, and the vehicle behind stopped inside that one.
+
+**Corrected in 3.0.1** (in development), as a switch of its own (`src/simulation/ground.ts`):
+
+- The engine reads the line of every path on the ground (`data/geometry/site-ground.json`, generated from the same
+  paths the scene draws) and lays each vehicle's body on it (`src/simulation/bodies.ts`,
+  `data/traffic/vehicle-bodies.json`): a rigid vehicle as the chord of its line through two axle points, a tractor
+  and semitrailer as two bodies, the trailer pulled by its kingpin.
+- Every vehicle looks along its own route, its body laid at each half metre it would come to, for the first place
+  where it would touch the body of a vehicle of another path or the space a moving one needs to stop in at the
+  hardest braking the model allows. A body met heading the same way is followed, at its speed along this line;
+  anything else is not entered: the vehicle slows so as to stop short of it. This is car following with the leader
+  found on the ground, and it feeds every rule that asks for room ahead (the room beyond the track, beyond Temple
+  Street, beyond US 78).
+- A vehicle that has crossed its stop line into a junction holds its whole way through it, until its rear has left,
+  against every vehicle not committed before it. A vehicle at its stop line does not enter while anything stands in,
+  or is committed to pass through, the way it would take as far as its rear leaving the junction; it waits at the
+  line. Northbound, the bar before the track is 1.5 m beyond the US 78 intersection, so for a vehicle heading north
+  out of US 78 the junction ends where its rear is clear of the track.
+- A vehicle held at its stop line this way is not waited for by a driver judging a gap (`heldBack`,
+  `src/simulation/conflicts.ts`); otherwise the two wait for each other.
+- The vehicle ahead on a vehicle's own path is the one whose rear is nearest (`leaderOf`).
+- The side-by-side scenario (`K.abreast`) keeps its rule for who may use the flare; the two files are then kept
+  apart on the ground like vehicles of two paths, so two vehicles stand abreast only where both bodies fit with the
+  side clearance.
+
+Side clearances are assumptions (`occupancy` in `data/geometry/site-geometry.json`): 0.3 m in all from a moving
+vehicle or from the way one will take, 0.05 m from a standing one.
+
+Who goes first is not decided by this rule. The signals and the gap rules decide that as before; this keeps whoever
+goes out of whoever is in the way. A model geometry has no ground, and there the switch does nothing.
+
+**What it cannot do.** The engine does not steer. Every vehicle stays on the one line of its path, which is the same
+for a motorcycle and a tractor-trailer, so a vehicle too long for a turn sweeps wherever that line takes it: it
+cannot take the wider line a driver would. A trailer is pulled by its kingpin and tracks inside its tractor (the same
+placement the scene draws, `src/site/actors/articulation.ts`); the rear axle of a rigid vehicle is kept on the line.
+Where a long vehicle's body on its line meets a place another vehicle stands at its own stop line, the long vehicle
+waits at its stop line until that place is free. `node scripts/site/swept-path-audit.ts` lists those places: a bus
+turning right from northbound Sweetwater against the westbound left-turn stop line; a tractor-trailer turning left
+from eastbound US 78 against the southbound stop bar, left from westbound US 78 or from northbound Sweetwater against
+the opposite left-turn stop line, left from southbound Sweetwater against the westbound left-turn stop line, and left
+into Temple Street against the Temple Street stop line; under the unified signal a bus or a tractor-trailer turning
+right out of Temple Street against the proposed southbound stop line. It also lists where a body passes over a
+located object of the site: the tractor-trailer turning right from northbound Sweetwater passes over the pole on the
+south-east corner, and under the unified signal the one turning right out of Temple Street over the pole on the
+north-east corner there; turning right from westbound US 78 it folds through about 70 degrees and its outline passes
+0.2 m from the gate mast south-east of the crossing. Those waits and sweeps are an outcome of one line per path on
+this geometry. They are not a finding about the intersection, and they cost delay: with tractor-trailers held this
+way the eastbound mean delay of the 2023 AM run at the existing signal is 166 s, against 35 s on 3.0.0.
+
+## KI-38: synthetic traffic leaves five movements out
+
+The two synthetic settings, Light and Heavy, are the legacy engine's stress tests
+(`data/traffic/synthetic-streams.json`, `data/traffic/demand-mix.json`). Their southbound stream goes straight
+through US 78 and nowhere else, their northbound stream likewise, and a Temple Street left turn always goes through.
+So under synthetic traffic no vehicle ever turns left or right from southbound Sweetwater at US 78 (`SL`, `SR`),
+left from it into Temple Street (`TW`), right from northbound Sweetwater at US 78 (`NR`) or right from it into Temple
+Street (`TE`): five of the sixteen movements. The documented demand is a different matter and is not changed: the
+GDOT design hours give the southbound left onto US 78 20 vehicles an hour in the 2023 AM hour and none in the 2023 PM
+hour, and the simulation sends exactly that (`data/traffic/gdot-design-hour-volumes.json`, position 10 of each
+profile; every PM profile to 2053 has 0, every AM profile 20 to 30).
+
+| Profile         | Southbound left onto US 78, as the data has it                     |
+| --------------- | ------------------------------------------------------------------ |
+| 2023 AM         | 20 vehicles an hour (GDOT design hour, kept exactly)               |
+| 2023 PM         | 0 (GDOT design hour, kept exactly: the movement does not occur)    |
+| Synthetic Light | 0 before 3.0.1; about 14 an hour in 3.0.1, an assumed share of 10% |
+| Synthetic Heavy | 0 before 3.0.1; about 55 an hour in 3.0.1, the same assumed share  |
+
+**Corrected in 3.0.1** (in development), as a switch of its own (`spawnAuto`, `src/simulation/demand.ts`): each
+synthetic arrival takes one more draw, from a stream of its own (`M`), and by assumed shares
+(`data/traffic/synthetic-movements.json`) may take one of the turns the legacy streams never make: southbound 15%
+right and 10% left at US 78 and 5% left into Temple Street; northbound 20% right at US 78 and 10% right into Temple
+Street; 20% of the turns from US 78 onto northbound Sweetwater go on into Temple Street; of Temple Street lefts 20%
+turn right and 15% left at US 78. The arrival times, headways, vehicle types and legacy turns are the legacy
+streams' own, draw for draw. A plan that prohibits southbound lefts now applies to synthetic traffic as it does to
+the documented demand. Every share is an assumption made so that the movement occurs at all: none is a count, and
+synthetic traffic is not the traffic of this intersection. 1.0.0, 2.0.0 and 3.0.0 keep the legacy streams exactly.
+
+Not covered: the synthetic streams still carry no trucks (cars, 5 to 6% buses, 6% motorcycles southbound), as in the
+legacy engine.
+
+## KI-39: demand is not accounted for by movement
+
+The engine counts vehicles served by approach and arrivals waiting at the edge. It keeps no account by movement, so
+nothing says how many vehicles asked for, say, the southbound left and what became of each. And an arrival that a
+prohibited-lefts plan refuses is drawn and then dropped with no count kept (KI-05): it is in neither the served nor
+the unserved figures.
+
+**Corrected in 3.0.1** (in development), as a switch of its own (`src/simulation/movements.ts`): every arrival is
+given its route, the movements it will make, when it is generated, and is counted for each of them as requested; and
+then as restricted (refused by a configured prohibition), waiting at the edge of the model, admitted, diverted (a
+Temple Street left that gave up at the stop sign and turned right), completed or in progress, so that for every
+movement requested = restricted + waiting + admitted and admitted = completed + diverted + in progress, and unserved
+is waiting plus in progress. A vehicle sent by hand is counted the same way. A vehicle that left the simulation with
+a movement unfinished would be listed, and none is (`unaccounted`). The account only reads the simulation: no vehicle
+moves differently, and a restricted arrival is still not rerouted (KI-05 stands; what changes is that it is counted).
+The 3.0.1 page shows the account and sends single vehicles on any route (`src/site/movement-panel.ts`).
+
 ## KI-40: a face shows "go" for a movement the engine holds
 
 KI-01, KI-02 and KI-24 are one defect seen in three places: the displayed indications are derived from the head
@@ -1055,6 +1212,66 @@ the bar at the track is no longer drawn; whether a stop line is required ahead o
 design question for the owner and the railroad. The stop sign drawn at stages 1 to 3 is not visible in the public
 imagery; its position is estimated and the page says so.
 
+## KI-48: a turning tractor-trailer's trailer on the tracks was not seen
+
+The train-arrival check (`onTracks`, `src/signals/preemption.ts`) and the count of vehicles stopped on the tracks read
+the southbound and northbound paths only. A vehicle moves onto its turning path at the US 78 stop line (the southbound
+right and left) or where it turns into Temple Street; a 22.4 m tractor-trailer that has done so still has its trailer
+across the tracks for a few seconds, and was on none of the paths read. Reproduced on 3.0.0
+(`tests/unit/state-transitions.test.ts`): a lone southbound semi turning right at stage 2 has its trailer on the tracks
+for more than a second after leaving the southbound path, unseen; stalled there, a train passes through it without
+stopping the run.
+
+**Corrected in 3.0.1** (switch KI-48): a vehicle is on the tracks if any part of it is, on whatever path it now is
+(`onTrackZone`, `src/simulation/occupancy.ts`: the part of the vehicle still on Sweetwater Road, behind the point where its turn left it, `onSweetwater`). The
+stalled semi stops the run as a train strike, and a turning vehicle standing with its rear on the tracks is counted as
+stopped on the tracks. The detection loops and the unified signal's zone already read the turning paths.
+
+## KI-49: a timing plan chosen with vehicles on the road
+
+The page applies a timing plan the moment it is chosen (`applyPlan`, `src/ui/controls.ts`), but a plan's movement
+prohibitions act on demand: a lefts-prohibited plan removes new southbound lefts (KI-05) and leaves the lefts already
+on the road. Reproduced on 3.0.1 without the switch: a southbound left generated before the plan was chosen went on to
+turn on the red arrow, and the compliance observer, which read the face's head and not the controller's permission,
+classified it as permissive.
+
+**Corrected in 3.0.1** (switch KI-49): choosing a plan on the page restarts the stage under it, as choosing a stage
+does, so a plan's prohibitions apply to every vehicle. The compliance observer (`src/site/compliance.ts`) now records
+an entry into a movement the controller prohibits as unauthorized, whatever the face shows. The pages of 1.0.0 to
+3.0.0 change the plan under the running engine as before. The study runner sets a plan before a run starts and is not
+affected.
+
+## KI-50: trains lost or merged in a study
+
+The study runner called `addTrain()` for each train event and ignored its answer. The engine refuses a train while
+another is being served, so a train due during a long one was silently lost: in a stage-1 run with trains asked for at
+60 s and 90 s, 3.0.0 records one train. And train calls and the rising of the gates were looked for only at the
+five-second samples, so a train called within five seconds of the previous one's release was taken for the same train.
+
+**Corrected in 3.0.1** (switch KI-50): a refused train waits and is called as soon as the crossing is free, in the order
+asked; each run reports how many trains were asked for, called, kept waiting and for how long in all, and how many
+were still waiting at the end (`trainCalls`). Each train's call and release are recorded at the step they happen. The
+same run on 3.0.1 records two trains, the second called less than five seconds after the first one's gates rose. On a
+single track a second train cannot occupy the crossing with the first; when it really arrives behind it is not
+observed, and the wait is reported, not hidden.
+
+## KI-51: the warm-up counted in a study
+
+A study run warms up (five minutes by default) before it measures. Most measures start from a baseline taken at the
+end of the warm-up, but the count of Sweetwater cycles and the time the zone was held did not: a run measured for one
+second after a five-minute warm-up reported the cycles of the warm-up.
+
+**Corrected in 3.0.1** (switch KI-51): both start at the end of the warm-up. The same one-second run reports no cycle.
+
+## KI-52: a departing train vanished on the site
+
+The engine forgets a train once its tail is 130 m past the crossing (`updatePreempt`), and the site scene drew only
+the trains the engine kept, so a long train vanished with up to 14 of its cars still on the drawn track.
+
+**Corrected in the 3.0.x scene** (drawing only; no switch, no result changes): the scene keeps drawing a train from
+its direction, speed and arrival after the engine has let it go, in simulated time, until its last car has left the
+drawn track; a restart or a stage change clears it.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1075,7 +1292,15 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.0 (in development) | The engine's geometry is a property of each simulation, built for the geometry set of its version. No result of 1.0.0 or 2.0.0 changes (`tests/regression`). 3.0.0 runs on the site geometry set (`data/geometry/site-geometry.json`), so every result of 3.0.0 differs from 2.0.0's.       | KI-06, KI-07, KI-16 |
 | 3.0.0 (in development) | A vehicle in the taper of a turn lane holds the through lane until its rear has passed the point where the lane is full width.                                                                                                                                                              | KI-34               |
 | 3.0.0 (in development) | Every train is one of the observed trains, drawn whole (direction, speed and length together) from a seeded stream of its own.                                                                                                                                                              | KI-35               |
+| 3.0.1 (in development) | A path that is one lane on the ground with another is that lane in the engine: the eastbound right, the northbound left and, at stage 4, the Temple Street right turn leave it where their own lane opens.                                                                                  | KI-36               |
+| 3.0.1 (in development) | Vehicles keep their bodies apart on the ground whatever path each is on, and a vehicle does not enter a junction while the way through it is not free.                                                                                                                                      | KI-37               |
+| 3.0.1 (in development) | Synthetic traffic makes every movement, by assumed shares of turns; arrival times, headways and vehicle types are unchanged.                                                                                                                                                                | KI-38               |
+| 3.0.1 (in development) | Demand is accounted for by movement, restricted demand included. No vehicle moves differently.                                                                                                                                                                                              | KI-39               |
 | 3.0.1 (in development) | The faces over the eastbound left lane and the westbound right-turn lane show red while the engine holds those turns, and the left faces of the unified signal follow a plan that prohibits or protects a left. No vehicle's behaviour changes.                                             | KI-40               |
 | 3.0.1 (in development) | A vehicle that must yield yields to traffic that could reach the conflict point within the gap or is still on it, a turning vehicle takes the gap its own length needs, and nobody drives into a vehicle across its path. The site geometry set states every crossing of two paths (1.2.0). | KI-41               |
 | 3.0.1 (in development) | At the existing signal a southbound driver who leaves Temple Street clear stops at the bar painted north of it.                                                                                                                                                                             | KI-42               |
 | 3.0.1 (in development) | The crossing stays closed to road vehicles until the gate arms are up again after a train (8 s from the release of preemption, an assumed time), and a train called while they are going up closes it again at once.                                                                        | KI-44               |
+| 3.0.1 (in development) | A vehicle with any part on the tracks is on them, whatever path it is on: a turning tractor-trailer with its trailer across is seen by the train-arrival check.                                                                                                                             | KI-48               |
+| 3.0.1 (in development) | Choosing a timing plan on the page restarts the stage under it.                                                                                                                                                                                                                             | KI-49               |
+| 3.0.1 (in development) | A study loses no train the engine refuses: it waits and is called when the crossing is free; train calls and releases are recorded at the step they happen.                                                                                                                                 | KI-50               |
+| 3.0.1 (in development) | A study's cycle count and zone-hold time start at the end of the warm-up.                                                                                                                                                                                                                   | KI-51               |

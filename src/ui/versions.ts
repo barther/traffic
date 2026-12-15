@@ -11,8 +11,8 @@ import {
 
 /** What each version is, in a few words, for the reader choosing one. */
 export const VERSION_LABELS: Readonly<Record<SimulationVersion, string>> = {
-  '3.0.1': 'reconstructed site, corrections in progress',
-  '3.0.0': 'reconstructed site',
+  '3.0.1': 'reconstructed site, corrected',
+  '3.0.0': 'reconstructed site, before the corrections',
   '2.0.0': 'schematic model, corrected',
   '1.0.0': 'schematic model, as published',
 };

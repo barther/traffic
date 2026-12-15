@@ -1,9 +1,11 @@
 // Vehicles: entry onto a path and movement each step (legacy add, moveVehicles, stoodInZone).
+import { committed, legHistory, noteLeg } from './ground.ts';
 import { behaviorStep } from './kinematics.ts';
 import { served } from './metrics.ts';
-import { inBox, inZone, whereOf } from './occupancy.ts';
+import { admitted, follow, left } from './movements.ts';
+import { inBox, inZone, onTrackZone, whereOf } from './occupancy.ts';
 import { rgen } from './random.ts';
-import { APP, GRP, leaderOf, lineOf, trMergeU, turnStep } from './routing.ts';
+import { APP, GRP, leaderOf, lineOf, pathChanged, sharedEntry, trMergeU, turnStep } from './routing.ts';
 import { log } from './state.ts';
 import type { AddOptions, Sim, Vehicle, VehicleTypeName } from './types.ts';
 
@@ -14,6 +16,13 @@ import type { AddOptions, Sim, Vehicle, VehicleTypeName } from './types.ts';
 export function add(sim: Sim, path: string, type: VehicleTypeName, o?: AddOptions | null): Vehicle | null {
   const S = sim.S;
   o = o || {};
+  // KI-36: a movement whose path shares a lane with another from the edge of the model enters on that lane's path
+  // and carries its turn, so that it queues with the traffic it shares the lane with.
+  const lane = sharedEntry(sim, path);
+  if (lane) {
+    path = lane.path;
+    o = { ...o, turn: o.turn || lane.turn };
+  }
   const T = sim.TYPES[type];
   let rear = 1e9;
   const u = leaderOf(sim, { path, x: -0.01 });
@@ -54,8 +63,16 @@ export function add(sim: Sim, path: string, type: VehicleTypeName, o?: AddOption
     app: APP[path],
     t0: S.t,
   };
+  // Where a vehicle sent by hand is to go beyond its first turn (an arrival is given these by the demand).
+  if (o.us) {
+    v.us = o.us;
+    if (path === 'SB' && !v.turn) v.turn = o.us;
+  }
+  if (o.toT) v.toT = true;
   S.veh.push(v);
   if (o.tracked) S.tracked = v;
+  // KI-39: counted as admitted for every movement of its route.
+  if (S.mv) admitted(sim, v, o.route, o);
   return v;
 }
 
@@ -98,9 +115,11 @@ export function moveVehicles(sim: Sim): void {
   let i: number;
   let v: Vehicle;
   const dl = S.stage === 4 ? K.tLine : K.rrLine;
+  const ground = sim.B.has('KI-37') && !!sim.G.ground;
   for (i = 0; i < S.veh.length; i++) {
     v = S.veh[i];
     const x0 = v.x;
+    const p0 = v.path;
     const { lim, d } = behaviorStep(sim, v);
     v.x += v.v * dt;
     if (v.x > lim && d >= 0) {
@@ -206,10 +225,18 @@ export function moveVehicles(sim: Sim): void {
         v.everStopped = true;
         if (!S.pre) v.waitClear += dt;
       }
-      if (S.stage < 4 && v.turn === 'R' && v.x > K.tStop + 0.05) v.path = 'TR';
-      else if (v.x >= K.tlEnd) {
+      if (S.stage < 4 && v.turn === 'R' && v.x > K.tStop + 0.05) {
+        v.path = 'TR';
+        pathChanged(sim);
+      }
+      // KI-36, unified signal: a right turn leaves the one Temple Street lane where the proposed right-turn lane opens.
+      else if (S.stage === 4 && v.turn === 'R' && sim.SWITCH.TR && v.x >= sim.SWITCH.TR.at) {
+        v.path = 'TR';
+        pathChanged(sim);
+      } else if (v.x >= K.tlEnd) {
         v.x = K.tlMerge + (v.x - K.tlEnd);
         v.path = 'SB';
+        pathChanged(sim);
         v.released = true;
         v.cautious = false;
         v.turn = v.us || '';
@@ -222,16 +249,40 @@ export function moveVehicles(sim: Sim): void {
       if (v.x >= K.trEnd) {
         v.x = trMergeU(sim) + (v.x - K.trEnd);
         v.path = 'NB';
+        pathChanged(sim);
         v.nbDone = true;
         C.nbServed++;
       }
     }
+    // KI-48: a vehicle that has begun a turn at US 78 or into Temple Street with its rear still on the tracks, and
+    // stands there, is stopped on the tracks like one on SB or NB (those two are counted above).
+    if (v.path !== 'SB' && v.path !== 'NB' && sim.B.has('KI-48')) {
+      if (still && onTrackZone(sim, v)) {
+        v.onTrk += dt;
+        if (v.onTrk >= 2 && !v.blk) {
+          v.blk = true;
+          C.blockages++;
+          log(sim, 'A turning vehicle is stopped with its rear on the tracks.', 'bad');
+        }
+      } else v.onTrk = 0;
+    }
     turnStep(sim, v, x0);
+    if (ground) {
+      // KI-37: keep where the vehicle came from while part of it is still there, and forget it once it is not.
+      if (v.path !== p0) noteLeg(sim, v, p0);
+      if (v.legs?.length && (v.legs[0].to !== v.path || v.x - v.len > v.legs[0].at + legHistory(v))) v.legs.length = 0;
+      // Committed from the step it crosses its stop line until its rear has left the junction.
+      if (committed(sim, v) > 0) v.cT ??= t;
+      else if (v.cT !== undefined) v.cT = undefined;
+    }
+    // KI-39: which movements of its route the vehicle has now made.
+    if (S.mv) follow(sim, v, p0);
   }
   // Trip time: from arrival at the edge of the model (queueing off the edge included) to leaving it. Start and end are
   // the same at every stage, so it compares arrangements whose stop lines are in different places.
   S.veh = S.veh.filter((q) => {
     const keep = q.x - q.len < pathEnd(sim, q.path);
+    if (!keep) left(sim, q);
     if (!keep && q.t0 != null && q.app) {
       const TP = S.perf.trip || (S.perf.trip = {});
       const tp = TP[q.app] || (TP[q.app] = { n: 0, s: 0 });

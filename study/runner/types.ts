@@ -114,6 +114,11 @@ export interface RunResult {
   /** Congestion episodes of two or more trains whose recoveries overlapped (versions that correct KI-31). */
   episodes?: CongestionEpisode[];
   cycles: number;
+  /**
+   * Versions that correct KI-50: the trains the run asked for, how many were called, how many had to wait for the
+   * crossing to be free first and for how long in all (s), and how many were still waiting when the run ended.
+   */
+  trainCalls?: { asked: number; called: number; deferred: number; deferredSec: number; waitingAtEnd: number };
   stalls: number;
   holdSec: number;
 }
@@ -212,4 +217,6 @@ export interface SetResult {
   /** Per run (versions that correct KI-31). */
   trains?: TrainRecovery[][];
   episodes?: CongestionEpisode[][];
+  /** Per run (versions that correct KI-50; see RunResult.trainCalls). */
+  trainCalls?: (RunResult['trainCalls'] | null)[];
 }

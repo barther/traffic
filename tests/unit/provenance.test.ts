@@ -33,6 +33,11 @@ const FILE_LEVEL_ONLY = [
 ];
 
 const VOLUMES_FILE = 'data/traffic/gdot-design-hour-volumes.json';
+/**
+ * The lines of the paths on the ground (simulation 3.0.1): each line is three lists of numbers (distance, east,
+ * north) and records its provenance on the object that holds them, which the test of every geometry entry checks.
+ */
+const GROUND_FILE = 'data/geometry/site-ground.json';
 /** The year of the concept report's existing-condition volumes; every later year in the report is a forecast. */
 const EXISTING_YEAR = '2023';
 
@@ -40,7 +45,7 @@ const EXISTING_YEAR = '2023';
  * Engine input files that record their provenance per entry on objects without a `value` key, so that the values the
  * engine reads keep their shape. Each has its own completeness test below. Adding a file here is a reviewed decision.
  */
-const PER_ENTRY = [VOLUMES_FILE];
+const PER_ENTRY = [VOLUMES_FILE, GROUND_FILE];
 
 describe('source provenance of data/', () => {
   it('finds the recorded provenance', () => expect(entries.length).toBeGreaterThan(100));
@@ -93,6 +98,14 @@ describe('source provenance of data/', () => {
       .filter((e) => !e.unit || !e.condition || !e.confidence || e.sources.length === 0)
       .map((e) => `${e.file} ${e.path}`);
     expect(bad).toEqual([]);
+  });
+
+  it('every line of the ground file, and its flare file, records its provenance', () => {
+    const ground = files.find((f) => f.file === GROUND_FILE)!.json as { lines: Record<string, unknown> };
+    const recorded = entries.filter((e) => e.file === GROUND_FILE).map((e) => e.path);
+    expect(recorded).toEqual(
+      expect.arrayContaining([...Object.keys(ground.lines).map((k) => `lines.${k}`), 'flareFile']),
+    );
   });
 
   it('every controller default records its confidence', () => {

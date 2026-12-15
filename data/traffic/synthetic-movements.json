@@ -1,0 +1,62 @@
+{
+  "id": "synthetic-movements",
+  "version": "1.0.0",
+  "description": "Turn shares of the synthetic Light and Heavy arrival streams of simulation 3.0.1 (traffic settings 1 and 2), added so that every movement the geometry permits can occur under synthetic traffic. The legacy streams (data/traffic/synthetic-streams.json, data/traffic/demand-mix.json) send no southbound vehicle left or right at US 78 or into Temple Street, no northbound vehicle right at US 78 or into Temple Street, and no Temple Street left turn anywhere but straight through US 78; simulations 1.0.0, 2.0.0 and 3.0.0 keep them exactly and do not read this file. In 3.0.1 the arrival times, the headways, the vehicle types and the legacy turns of every stream are unchanged: each arrival takes one more uniform draw in [0, 1), from a stream of its own (M), and that draw is compared with the thresholds here. A key ending in Below is the threshold the draw is compared with (draw < value); thresholds tested one after another on the same draw are cumulative. Every share is an assumption made so that the movement occurs at all. None is a count, a forecast or a calibration, and synthetic traffic is not the traffic of this intersection: the documented design hours (data/traffic/gdot-design-hour-volumes.json) are.",
+  "sources": ["site-model-assumption"],
+  "SB": {
+    "rightBelow": {
+      "value": 0.15,
+      "basis": "assumed",
+      "sources": ["site-model-assumption"],
+      "description": "Southbound Sweetwater: turns right onto westbound US 78 when the draw is below this (15%). At the stream's mean headways that is about 21 vehicles an hour Light and 83 Heavy"
+    },
+    "leftBelow": {
+      "value": 0.25,
+      "basis": "assumed",
+      "sources": ["site-model-assumption"],
+      "description": "Southbound Sweetwater: turns left onto eastbound US 78 when the same draw is below this (cumulative after rightBelow: 10%; about 14 vehicles an hour Light and 55 Heavy). The legacy streams send none"
+    },
+    "templeBelow": {
+      "value": 0.3,
+      "basis": "assumed",
+      "sources": ["site-model-assumption"],
+      "description": "Southbound Sweetwater: turns left into Temple Street when the same draw is below this (cumulative: 5%; about 7 vehicles an hour Light and 28 Heavy). Every other southbound vehicle goes through US 78"
+    }
+  },
+  "NB": {
+    "rightBelow": {
+      "value": 0.2,
+      "basis": "assumed",
+      "sources": ["site-model-assumption"],
+      "description": "Northbound Sweetwater (through and right lane): turns right onto eastbound US 78 when the draw is below this (20%; about 21 vehicles an hour Light and 96 Heavy)"
+    },
+    "templeBelow": {
+      "value": 0.3,
+      "basis": "assumed",
+      "sources": ["site-model-assumption"],
+      "description": "Northbound Sweetwater: goes through US 78 and turns right into Temple Street when the same draw is below this (cumulative: 10%; about 10 vehicles an hour Light and 48 Heavy)"
+    }
+  },
+  "US78": {
+    "templeBelow": {
+      "value": 0.2,
+      "basis": "assumed",
+      "sources": ["site-model-assumption"],
+      "description": "A vehicle that turns from US 78 onto northbound Sweetwater (eastbound left, westbound right) goes on to turn right into Temple Street when the draw is below this (20% of those turns)"
+    }
+  },
+  "TP": {
+    "rightBelow": {
+      "value": 0.2,
+      "basis": "assumed",
+      "sources": ["site-model-assumption"],
+      "description": "A Temple Street left turn (onto southbound Sweetwater) turns right onto westbound US 78 when the draw is below this (20% of Temple Street lefts)"
+    },
+    "leftBelow": {
+      "value": 0.35,
+      "basis": "assumed",
+      "sources": ["site-model-assumption"],
+      "description": "A Temple Street left turn turns left onto eastbound US 78 when the same draw is below this (cumulative: 15% of Temple Street lefts). Every other Temple Street left goes through US 78 southbound"
+    }
+  }
+}

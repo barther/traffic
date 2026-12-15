@@ -4,6 +4,8 @@
 // and the regression suite compares the full state object field by field with the original engine, so renaming
 // internal fields is deliberately left for a later, separately reviewed change. See docs/architecture/state.md for a
 // glossary of every field.
+import type { Box, Ground, Leg, Shape } from './ground.ts';
+import type { Movement, MovementLedger } from './movements.ts';
 import type { Behavior } from './version.ts';
 
 /** Signal head state. 'F' (flashing yellow arrow) is used only by the northbound left arrow head NLA. */
@@ -179,6 +181,11 @@ export interface LeaderStub {
   len: number;
   v: number;
   path: string;
+  /**
+   * For a leader found on the ground (KI-37): where this vehicle's front bumper would be on meeting the first thing
+   * in its way that is not a vehicle to follow, which may lie beyond the leader. Absent: there is none in sight.
+   */
+  block?: number;
 }
 
 export type Leader = Vehicle | LeaderStub;
@@ -241,12 +248,39 @@ export interface Vehicle {
   stopDone?: boolean;
   stopT?: number;
   headT?: number;
+  /**
+   * The arrival stream the vehicle came from (versions with KI-36), where that is no longer its entry path: an
+   * eastbound right enters on EB0 and comes from stream ER.
+   */
+  stream?: string;
+  /** The movements of its route the vehicle has still to make, in order (versions with KI-39). */
+  route?: Movement[];
+  /** The changes of path the vehicle has made, latest first, while part of it is still behind the join (KI-37). */
+  legs?: Leg[];
+  /** Where the vehicle is on the ground, kept until it moves (KI-37). */
+  _g?: Shape;
+  /** The vehicle waited this step to give way to traffic with priority (KI-37; set by limitFor). */
+  yielding?: boolean;
+  /** The vehicle's body laid at marks along its route, kept while the route stays the same (KI-37). */
+  _marks?: { key: string; at: Map<number, Box[]> };
+  /** What the vehicle last found in its way on the ground, kept while it stands (KI-37). */
+  _look?: { t: number; x: number; path: string; reach: number; found: LeaderStub | null };
+  /** When the vehicle was last kept at its stop line because the way through the junction was not free (KI-37). */
+  _held?: number;
+  /** When the vehicle entered the junction it is in: set while it is committed to its way through it (KI-37). */
+  cT?: number;
 }
 
 export interface AddOptions {
   cautious?: boolean;
   tracked?: boolean;
   turn?: string;
+  /** The turn the vehicle will make at US 78 once it has joined southbound Sweetwater from Temple Street (SR, SL). */
+  us?: string;
+  /** The vehicle will turn right into Temple Street after turning onto northbound Sweetwater from US 78. */
+  toT?: boolean;
+  /** The movements of an arrival already counted as requested (versions with KI-39); absent for a vehicle sent by hand. */
+  route?: readonly Movement[];
 }
 
 /** An arrival waiting off the edge of the model (or about to enter). */
@@ -259,6 +293,8 @@ export interface PendingArrival {
   cautious?: boolean;
   us?: string;
   lr?: string;
+  /** The movements the arrival will make (versions with KI-39). */
+  route?: Movement[];
 }
 
 export interface Train {
@@ -484,6 +520,8 @@ export interface SimState {
   swEnd: number;
   perf: Perf;
   heads: Heads;
+  /** The account of demand by movement (versions with KI-39; absent otherwise). */
+  mv?: MovementLedger;
   /** Movements held whatever their heads show (versions that correct KI-40; absent otherwise). */
   held?: HeldMovements;
 }
@@ -575,6 +613,31 @@ export interface SimGeometry extends FixedPoints {
    */
   readonly flare?: { readonly from: number; readonly width: number; readonly margin: number };
   /**
+   * The line of every path on the ground, for versions that keep the bodies of vehicles on different paths apart
+   * (KI-37), and the side clearance, in all, a driver is taken to keep from a vehicle of another path. Absent in a
+   * geometry set that has no ground (the model set, which is a schematic), where those versions do nothing more.
+   */
+  readonly ground?: Ground;
+  readonly sideClearance?: number;
+  /** The same clearance from a vehicle of another path that is standing. */
+  readonly standingClearance?: number;
+  /** Where the two turns into Temple Street leave the outline of its junction, along the TE and TW paths. */
+  readonly teJunctionEnd?: number;
+  readonly twJunctionEnd?: number;
+  /**
+   * The proposed right-turn lane of Temple Street under the unified signal: where it opens and where it is full
+   * width, as distances along the Temple Street approach (the TL and TR paths share them). Read only by versions with
+   * KI-36, at stage 4: before `open`, left and right turns share the one existing lane. Absent in a geometry set that
+   * does not state it (the model set), where the right turn keeps a path of its own for the whole approach. The
+   * engine reads the two distances; the displacement is for whoever places the lane on the ground.
+   */
+  readonly templeRight?: {
+    readonly open: number;
+    readonly full: number;
+    /** The displacement of the proposed lane and its turn from the existing ones, site metres east and north. */
+    readonly shift: readonly [number, number];
+  };
+  /**
    * Every point where two paths cross, by path: the other path, the distance along this one and along the other, and
    * the distance short of the crossing at which a vehicle on each is clear of the other. Read only by the rules of KI-41 that nobody drives into a vehicle standing across its path. Absent in a
    * geometry set that does not state them (the model set), where that rule does nothing.
@@ -595,4 +658,12 @@ export interface Sim {
   SWITCH: SwitchTable;
   /** Random stream state by stream key (legacy RS). */
   rs: Record<string, number>;
+  /**
+   * The vehicles by path, for finding the vehicle ahead without looking at every vehicle (routing.ts, byPath). Kept
+   * by the engine, rebuilt at each step and whenever a vehicle changes path (pathChanged) or the list of vehicles
+   * changes. Holds nothing the results depend on.
+   */
+  idx?: { gen: number; t: number; veh: Vehicle[]; len: number; at: Map<Vehicle, number>; by: Map<string, Vehicle[]> };
+  /** Bumped whenever the engine moves a vehicle onto another path. */
+  gen?: number;
 }

@@ -99,6 +99,8 @@ describe('detector failure at stage 4', () => {
       expect(r.unverified).toBeGreaterThan(0);
       expect(direct).toBe(0);
     },
+    // Twenty minutes on the site versions take over a minute on a loaded machine.
+    300_000,
   );
 });
 

@@ -9,6 +9,49 @@ import type { Sim, Vehicle } from './types.ts';
 
 type Positioned = Pick<Vehicle, 'path' | 'x' | 'len'>;
 
+/**
+ * The part of a vehicle that is still on Sweetwater Road, whichever path it is on (KI-48): the direction, and the
+ * distances along the southbound or northbound path of the rear bumper and of the far end of that part. A vehicle on
+ * SB or NB lies wholly on it. A turn that left SB or NB at its switch point (SR and SL from SB, NR from NB) shares
+ * its distances up to that point and is on the curve beyond it, so only what is behind the switch point is on
+ * Sweetwater Road. A turn into Temple Street (TW from SB, TE from NB) is measured from the point where it left (fx):
+ * only the part of the vehicle still behind that point is on Sweetwater Road, and none once its rear has passed it.
+ * null for a vehicle with no part on Sweetwater Road.
+ */
+export function onSweetwater(sim: Sim, o: Vehicle): { dir: 'SB' | 'NB'; rear: number; front: number } | null {
+  const p = o.path;
+  if (p === 'SB' || p === 'NB') return { dir: p, rear: o.x - o.len, front: o.x };
+  if (p === 'SR' || p === 'SL' || p === 'NR') {
+    const at = sim.SWITCH[p]?.at;
+    if (at === undefined || o.x - o.len >= at) return null;
+    return { dir: p === 'NR' ? 'NB' : 'SB', rear: o.x - o.len, front: Math.min(o.x, at) };
+  }
+  if (p === 'TW' || p === 'TE') {
+    const from = o.fx ?? sim.SWITCH[p]?.at;
+    if (from === undefined || o.x - o.len >= 0) return null;
+    return { dir: p === 'TW' ? 'SB' : 'NB', rear: from + o.x - o.len, front: from };
+  }
+  return null;
+}
+
+/**
+ * Whether any part of a vehicle is on the tracks (between the edges of the track zone of its direction). With KI-48
+ * the part of a vehicle still on Sweetwater Road counts, on whatever path the vehicle now is: a tractor-trailer that
+ * has begun to turn at US 78 or into Temple Street still has its trailer across the tracks. Without it only vehicles
+ * on SB and NB count, as before.
+ */
+export function onTrackZone(sim: Sim, o: Vehicle): boolean {
+  const K = sim.K;
+  if (!sim.B.has('KI-48')) {
+    if (o.path === 'SB') return o.x > K.trkN && o.x - o.len < K.trkS;
+    if (o.path === 'NB') return o.x > K.nbTrkA && o.x - o.len < K.nbTrkB;
+    return false;
+  }
+  const on = onSweetwater(sim, o);
+  if (!on) return false;
+  return on.dir === 'SB' ? on.front > K.trkN && on.rear < K.trkS : on.front > K.nbTrkA && on.rear < K.nbTrkB;
+}
+
 /** Is any vehicle on `path` overlapping the open interval (a, b)? */
 export function occ(sim: Sim, path: string, a: number, b: number): boolean {
   const veh = sim.S.veh;

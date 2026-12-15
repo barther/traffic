@@ -43,6 +43,14 @@ export const CORRECTIONS = {
     'A vehicle that has moved into a turn lane keeps holding the through lane until its rear has passed the point where the turn lane is full width, not the point where it opens; a full bay therefore queues back through its taper, blocking the through lane, and then in the through lane. Where the geometry does not separate the two points (the model set), nothing changes.',
   'KI-35':
     'Every train is one of the observed trains (data/scenarios/train-observations.json), drawn whole from a seeded stream of its own: its direction, speed and length stay together. A train asked for in a direction is drawn from the observations of that direction. The legacy engine ran one made-up consist at one speed per direction.',
+  'KI-36':
+    'A path that is one lane on the ground with another is that lane in the engine. The eastbound right and the northbound left enter on their through path and leave it where their turn lane opens, like the other US 78 turns; under the unified signal a Temple Street right turn shares the one existing lane until the proposed right-turn lane opens. Arrivals of two streams that enter one lane enter it one behind the other.',
+  'KI-37':
+    'A vehicle knows where it and the others are on the ground (data/geometry/site-ground.json) and keeps its body out of theirs whatever path each is on: looking along its own line, it follows the body of a vehicle of another path that it would meet heading the same way, and does not enter the body of any other or the space a moving one needs to stop in. The vehicle ahead on its own path is the one whose rear is nearest, not the one whose front is.',
+  'KI-38':
+    'Under synthetic traffic every movement the geometry permits can occur: southbound vehicles also turn right and left at US 78 and left into Temple Street, northbound vehicles also turn right at US 78 and into Temple Street, turns from US 78 onto northbound Sweetwater can go on into Temple Street, and Temple Street lefts also turn at US 78, by assumed shares (data/traffic/synthetic-movements.json). Arrival times, headways and vehicle types are the legacy streams unchanged, and a plan that prohibits southbound lefts applies to synthetic traffic too.',
+  'KI-39':
+    'Demand is accounted for by movement: every arrival is counted as requested for each movement of its route, and then as restricted (refused by a configured prohibition, which the legacy engine dropped uncounted), waiting at the edge, admitted, diverted, completed or in progress. No vehicle moves differently.',
   'KI-40':
     'A face never shows "go" for a movement the engine holds: while the turn lock holds the eastbound left and the westbound right (railroad preemption, a zone hold) their faces show red, and under a plan that prohibits or protects a left at the unified signal its face does not flash. What vehicles do is unchanged; what is displayed, and the summary of permissions at the unified signal, change.',
   'KI-41':
@@ -51,6 +59,14 @@ export const CORRECTIONS = {
     'At the existing signal a southbound driver who leaves the mouth of Temple Street clear stops at the bar painted north of it. The rule stopped such a driver where a left into Temple Street begins, 2.6 m past that bar on the site, so vehicles stood over a painted stop bar.',
   'KI-44':
     'The crossing stays closed to road vehicles until the gate arms are up again after a train (gateRise seconds from the release of preemption, data/timing/railroad.json), and a train called while they are still going up closes it again at once. The legacy engine reopened the crossing the moment preemption was released, with the arms still down.',
+  'KI-48':
+    'A vehicle is on the tracks if any part of it is, on whatever path it now is: a tractor-trailer that has begun to turn at US 78 or into Temple Street with its trailer still across the tracks is seen by the train-arrival check and counted when it stands there. The legacy checks read the southbound and northbound paths only.',
+  'KI-49':
+    'Choosing a timing plan on the page restarts the stage under it, so that a plan which prohibits a movement applies to every vehicle, not only to the arrivals after the change: a left generated before a lefts-prohibited plan was chosen went on to turn on the red arrow.',
+  'KI-50':
+    'The study runner loses no train: a train called while another is being served (which the engine refuses) waits and is called as soon as the crossing is free, and how long it waited is reported (trainCalls). Each train is recorded when it is called and when its gates rise at the step it happens, not at the next five-second sample, so two trains close together are not taken for one.',
+  'KI-51':
+    'What a study reports starts with the measured period: the number of Sweetwater cycles and the time the zone is held no longer include the warm-up.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -72,10 +88,20 @@ export const SIMULATION_VERSIONS = {
     'KI-33',
     'KI-34',
     'KI-35',
+    // Physical occupancy and demand (docs/engineering/site-3.0.1-occupancy.md).
+    'KI-36',
+    'KI-37',
+    'KI-38',
+    'KI-39',
     'KI-40',
     'KI-41',
     'KI-42',
     'KI-44',
+    // From the review of the combined 3.0.1: state transitions.
+    'KI-48',
+    'KI-49',
+    'KI-50',
+    'KI-51',
   ] as CorrectionId[],
 } as const;
 
@@ -99,12 +125,12 @@ export const VERSION_GEOMETRY: Readonly<Record<SimulationVersion, GeometrySetNam
 export const SIMULATION_VERSION: SimulationVersion = '2.0.0';
 
 /**
- * The version the interactive page opens when its address names none: the simulation on the reconstructed site. It
- * is still in development (IN_DEVELOPMENT): the page says so, and nothing run on it is published. Every other version
+ * The version the interactive page opens when its address names none: the simulation on the reconstructed site, with
+ * the corrections of the physical-correctness review (3.0.1). It is still in development (IN_DEVELOPMENT): the page says so, and nothing run on it is published. Every other version
  * stays one click away (?simulation=<version>), and the study runner, the API and the published results are not
  * affected by this choice.
  */
-export const PAGE_SIMULATION_VERSION: SimulationVersion = '3.0.0';
+export const PAGE_SIMULATION_VERSION: SimulationVersion = '3.0.1';
 
 /**
  * Versions still in development: their set of corrections can still change, so nothing run on them is published
