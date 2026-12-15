@@ -201,6 +201,11 @@ const arrow = (face: keyof DisplayedIndications, left = 0): FaceSpec => ({ face,
  * the ball of the control it repeats, so the two cannot show different indications: 'SB' is the unified signal's
  * southbound head at stage 4 (TS) and the US 78 southbound head at stages 1 to 3 (XS), by display.ts, not by this
  * table. tests/unit/site-signals.test.ts checks the pairing.
+ *
+ * A head over a lane that carries one turn reads the face of that turn (EBL, WBL, WBR; KI-40), not the shared ML or
+ * M: while the engine holds the eastbound left or the westbound right (a train, a zone hold) that face shows the
+ * hold, so the driver under it is not shown "go" for a movement that is held. The eastbound right lane turns away
+ * from the crossing, is never held, and reads the through ball.
  */
 export const SIGNAL_HEADS: readonly HeadGroup[] = [
   {
@@ -209,7 +214,7 @@ export const SIGNAL_HEADS: readonly HeadGroup[] = [
     installation: 'us78-sweetwater',
     condition: 'existing',
     lanes: [
-      { lane: 'us78w-eb-left', faces: [arrow('ML')] },
+      { lane: 'us78w-eb-left', faces: [arrow('EBL')] },
       { lane: 'us78w-eb-through', faces: [ball('M')] },
       { lane: 'us78w-eb-right', faces: [ball('M')] },
     ],
@@ -220,9 +225,9 @@ export const SIGNAL_HEADS: readonly HeadGroup[] = [
     installation: 'us78-sweetwater',
     condition: 'existing',
     lanes: [
-      { lane: 'us78e-wb-left', faces: [arrow('ML')] },
+      { lane: 'us78e-wb-left', faces: [arrow('WBL')] },
       { lane: 'us78e-wb', faces: [ball('M')] },
-      { lane: 'us78e-wb-right', faces: [ball('M')] },
+      { lane: 'us78e-wb-right', faces: [ball('WBR')] },
     ],
   },
   {

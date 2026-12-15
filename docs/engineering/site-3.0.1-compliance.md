@@ -330,12 +330,10 @@ entered by Temple Street or by a turn from US 78 does: in three runs of arrangem
 
 ## What is not done
 
-- The table of heads of the site scene (`SIGNAL_HEADS`, `src/site/actors/placements.ts`) agrees with the table above
-  except for three faces, which read the legacy keys: the eastbound left lane (`ML`, should be `EBL`), the westbound
-  left lane (`ML`, should be `WBL`, the same indication) and the westbound right-turn lane (`M`, should be `WBR`).
-  Until the first and the third are changed the scene shows KI-01 and KI-02 as before even on 3.0.1: a flashing
-  arrow and a green ball over turns the engine holds. The earlier page's panel has one lamp for both US 78 left
-  faces.
+- The earlier page's panel has one lamp for both US 78 left faces. The heads of the site scene do not: the table of
+  heads (`SIGNAL_HEADS`, `src/site/actors/placements.ts`) reads `EBL` over the eastbound left lane, `WBL` over the
+  westbound left lane and `WBR` over the westbound right-turn lane, as the table above requires, so on 3.0.1 the
+  scene shows the hold over a turn the engine holds.
 - The engine's clamp (a vehicle brought to rest in one step) is counted, not corrected.
 - Vehicles entering the crossing between the call of a train and the moment the crossing closes are counted
   (`rail-warning`), not judged: when the lights flash and when the arms move is the crossing sequence's matter
