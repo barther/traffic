@@ -71,6 +71,8 @@ export const CORRECTIONS = {
     'The zone alarm ends a Sweetwater or Temple Street green that is running when it is raised: the controller goes at once to the clearance, and from it to US 78. The legacy controller read the alarm only in the clearance state and at US 78, so a green it came during ran its course, up to the longest green of the movement, into the zone the alarm had just locked out.',
   'KI-56':
     'At stages 1 to 3 a left out of Temple Street waiting at the red southbound signal at US 78 is held there like any southbound left, and no longer stops a northbound right turn on red into the eastbound lane. KI-41 as first made treated only a vehicle that had come down Sweetwater Road as held, so a Temple Street left at the red signal kept the northbound right waiting for as long as it stood there.',
+  'KI-57':
+    'At the existing signal a southbound driver who leaves the mouth of Temple Street clear and can no longer stop at the bar painted north of it stops where drivers stopped before KI-42, 2.6 m on, if it still can. KI-42 as first made gave that driver the bar or nothing, so a driver 0.5 to 3 m short of the bar at 5 to 7 m/s ran past both and stopped in the mouth of Temple Street.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -109,6 +111,7 @@ export const SIMULATION_VERSIONS = {
     // From the review of 3.0.1 against the code after it.
     'KI-55',
     'KI-56',
+    'KI-57',
   ] as CorrectionId[],
 } as const;
 

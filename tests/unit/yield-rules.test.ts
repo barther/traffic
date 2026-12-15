@@ -1,10 +1,11 @@
-// KI-41, KI-42 and KI-56, each on its own: the same engine and geometry (3.0.0) with the one correction added, against
-// 3.0.0 as it is. Staged situations with no other traffic, so that each shows one rule.
+// KI-41, KI-42, KI-56 and KI-57, each on its own: the same engine and geometry (3.0.0) with the one correction added,
+// against 3.0.0 as it is. Staged situations with no other traffic, so that each shows one rule.
 //
 //   KI-41  a vehicle that must yield yields to traffic that is physically in the way: a queue released by the same
 //          green, a vehicle across the path, a long vehicle's own clearing time, a turn that cannot be completed.
 //   KI-42  a southbound driver who leaves Temple Street clear stops at the bar painted north of it.
 //   KI-56  a left out of Temple Street held at the red southbound signal does not stop a northbound right on red.
+//   KI-57  a driver too late for that bar stops where drivers stopped before KI-42, not in the mouth of Temple Street.
 import { describe, expect, it } from 'vitest';
 import { loadSite } from '../../scripts/geometry/site-geometry.ts';
 import { covers, gapNeeded, reach, timeToDrive, toClear } from '../../src/simulation/conflicts.ts';
@@ -39,9 +40,9 @@ function place(sim: Simulation, path: string, x: number, type: VehicleTypeName =
   return v;
 }
 
-describe('KI-41, KI-42 and KI-56 are switches of 3.0.1', () => {
+describe('KI-41, KI-42, KI-56 and KI-57 are switches of 3.0.1', () => {
   it('3.0.1 applies each and no earlier version applies any', () => {
-    for (const id of ['KI-41', 'KI-42', 'KI-56'] as const) {
+    for (const id of ['KI-41', 'KI-42', 'KI-56', 'KI-57'] as const) {
       expect(behaviorOf('3.0.1').has(id)).toBe(true);
       for (const v of ['1.0.0', '2.0.0', '3.0.0'] as const) expect(behaviorOf(v).has(id)).toBe(false);
     }
@@ -316,6 +317,44 @@ describe('KI-42: where a southbound driver stops to leave Temple Street clear (s
   it('with KI-42: a driver turning left into Temple Street still pulls up to the turn', () => {
     const r = arrive(['KI-42'], 'TW');
     expect(r.v.path === 'TW' || r.v.x > r.K.tLine + 2).toBe(true);
+  });
+
+  /** The same queue, and a southbound car already close to the bar and moving: `short` metres short at `speed`. */
+  function late(add: CorrectionId[], short: number, speed: number) {
+    const sim = engine(1, add);
+    const K = sim.K;
+    const first = place(sim, 'SB', K.rrLine);
+    first.stall = { x: K.rrLine, until: 1e9 };
+    place(sim, 'SB', K.rrLine - 6.8);
+    place(sim, 'SB', K.rrLine - 13.6);
+    const v = place(sim, 'SB', K.tLine - short);
+    v.v = speed;
+    sim.advance(30);
+    return { v, K, G: sim.G, hard: sim.S.counters.hard };
+  }
+
+  for (const [short, speed] of [
+    [2, 6],
+    [3, 7],
+  ])
+    it(`KI-42 alone: a driver ${short} m short of the bar at ${speed} m/s, too late for it, stops in the mouth of Temple Street`, () => {
+      const r = late(['KI-42'], short, speed);
+      expect(r.v.x - r.G.twWaitPoint).toBeGreaterThan(1);
+    });
+
+  for (const [short, speed] of [
+    [2, 6],
+    [3, 7],
+  ])
+    it(`with KI-57: the same driver stops where drivers stopped before KI-42 (${short} m, ${speed} m/s)`, () => {
+      const r = late(['KI-42', 'KI-57'], short, speed);
+      expect(r.v.x).toBeCloseTo(r.G.twWaitPoint, 2);
+      expect(r.hard).toBe(0);
+    });
+
+  it('with KI-57: a driver with room to stop still stops at the bar', () => {
+    const r = late(['KI-42', 'KI-57'], 10, 10);
+    expect(r.v.x).toBeCloseTo(r.K.tLine, 2);
   });
 });
 

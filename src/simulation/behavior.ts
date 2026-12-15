@@ -329,7 +329,14 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     // north of it (K.tLine, the north end of the boxed lane), not at the point where a left into Temple Street begins,
     // which is past that bar. A driver turning left there still pulls up to the turn, and one already past the bar
     // stops where the rule always stopped it.
-    const atBar = sim.B.has('KI-42') && !st4 && v.turn !== 'TW' && v.x <= K.tLine + 0.2;
+    // KI-57 (versions that correct it): a driver who can no longer stop at the bar stops where the rule stopped
+    // drivers before KI-42, if it still can, rather than at neither.
+    const atBar =
+      sim.B.has('KI-42') &&
+      !st4 &&
+      v.turn !== 'TW' &&
+      v.x <= K.tLine + 0.2 &&
+      (!sim.B.has('KI-57') || hold(sim, v, K.tLine + 0.2));
     const kc = atBar ? K.tLine : sim.G.twWaitPoint;
     if (
       !st4 &&

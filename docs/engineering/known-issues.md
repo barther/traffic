@@ -103,6 +103,7 @@ How the issues are tested:
 | KI-54 | While a run was halted the site scene moved its trains back and forth by up to a step's travel                                                                                     | Corrected (drawing) | `tests/unit/site-live.test.ts`                                               |
 | KI-55 | The zone alarm did not end a Sweetwater or Temple Street green that was running when it was raised                                                                                 | Engineering failure | `tests/safety/model-checks.test.ts`                                          |
 | KI-56 | A left out of Temple Street held at the red southbound signal stopped a northbound right on red (stages 1 to 3)                                                                    | Model limitation    | `tests/unit/yield-rules.test.ts`                                             |
+| KI-57 | At the existing signal a southbound driver too late to stop at the bar north of Temple Street stopped in its mouth                                                                 | Model limitation    | `tests/unit/yield-rules.test.ts`                                             |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1347,6 +1348,24 @@ on red waits the whole minute behind a Temple Street left at the red signal and 
 KI-56 it turns as soon behind either. In the 2023 AM and PM hours at each of stages 1 to 3 (seed 71) it never acts: a
 northbound right waited on red at 678 to 8,366 steps an hour, and never behind a Temple Street left at the red signal.
 
+## KI-57: a driver too late for the bar north of Temple Street stopped in its mouth
+
+KI-42 moved the stop of a southbound driver who leaves the mouth of Temple Street clear (stages 1 to 3) from the point
+where a left into Temple Street begins (`G.twWaitPoint`, 2.6 m past the bar on the site) back to the bar painted north
+of it (`K.tLine`). It chose the bar for every driver not yet past it, whether or not the driver could still stop
+there, and the stop is made only if it can be (`hold`). A driver who could no longer stop at the bar but could still
+stop at the earlier point therefore stopped at neither: 0.5 to 3 m short of the bar at 5 to 7 m/s, the driver ran
+on and came to rest 4.6 m past the bar, in the mouth of Temple Street, which the rule is there to keep clear. Found by
+an external review of the code after 3.0.1.
+
+**Corrected in 3.0.1** (switch KI-57): the bar applies to a driver who can still stop at it; one who cannot stops at
+the earlier point if it still can. Tested in `tests/unit/yield-rules.test.ts`: with KI-42 alone the late driver stops
+more than a metre past the earlier point; with KI-57 at it, with no hard stop, and a driver with room still stops at
+the bar. In the 2023 AM and PM hours at each of stages 1 to 3 (seed 71): without KI-57 one southbound vehicle came to
+rest in the mouth (stage 1, AM), with it none; the vehicles that came to rest at the earlier point rather than at the
+bar went from 0 to 3 an hour more, each one too late for the bar or queued behind one that was; a run's counters
+differ in three of the six hours.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1381,3 +1400,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | A study's cycle count and zone-hold time start at the end of the warm-up.                                                                                                                                                                                                                   | KI-51               |
 | 3.0.1 (in development) | The zone alarm ends a Sweetwater or Temple Street green that is running when it is raised; the controller goes to the clearance, and from it to US 78.                                                                                                                                      | KI-55               |
 | 3.0.1 (in development) | At stages 1 to 3 a left out of Temple Street held at the red southbound signal no longer stops a northbound right on red.                                                                                                                                                                   | KI-56               |
+| 3.0.1 (in development) | A southbound driver too late to stop at the bar north of Temple Street stops where drivers stopped before KI-42, not in the mouth of Temple Street.                                                                                                                                         | KI-57               |
