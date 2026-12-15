@@ -497,10 +497,8 @@ export function aggregateSet(o: RunOptions, rs: RunResult[]): SetResult {
   if (rs.some((r) => r.trains)) {
     out.trains = rs.map((r) => r.trains ?? []);
     out.episodes = rs.map((r) => r.episodes ?? []);
-  }
-  // Versions that correct KI-50: each run's train calls, so that a train that waited, or was still waiting, is seen.
-  if (rs.some((r) => r.trainCalls)) {
-    out.trainCalls = rs.map((r) => r.trainCalls ?? null);
   } else out.recovery = rs.map((r) => r.recovery as number[]);
+  // Versions that correct KI-50: each run's train calls, so that a train that waited, or was still waiting, is seen.
+  if (rs.some((r) => r.trainCalls)) out.trainCalls = rs.map((r) => r.trainCalls ?? null);
   return out;
 }
