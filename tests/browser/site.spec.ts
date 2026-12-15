@@ -129,10 +129,10 @@ async function settle(page: Page, frames = 3): Promise<SiteState> {
   }
 }
 
-test('the default page downloads nothing of the site', async ({ page }) => {
+test('the page of the schematic model (2.0.0) downloads nothing of the site', async ({ page }) => {
   const requested: string[] = [];
   page.on('request', (r) => requested.push(r.url()));
-  await page.goto('/');
+  await page.goto('/?simulation=2.0.0');
   await page.waitForFunction(() => (globalThis.sweetwater?.sim.S.t ?? 0) > 40);
   expect(requested.filter((u) => /\/site\/|\/models\/|viewer-|model-assets/.test(u))).toEqual([]);
   expect(await site(page)).toBeUndefined();
@@ -160,13 +160,16 @@ test('the 3.0.0 page runs its simulation on the site and draws the engine, sayin
   await expect(page.locator('#site-notice')).toContainText('in development');
   await expect(page.locator('#site-notice')).toContainText('model output, not observations');
   await expect(page.locator('#site-notice')).toContainText('nothing here is a published or validated result');
-  // The controls and the dashboard of the simulation are there; the acceptance tests and the earlier versions'
-  // published findings are not.
+  // The controls and the dashboard of the simulation are there, and the acceptance tests are not. The published
+  // study findings are, under the label that says which version produced them (not this one).
   await expect(page.locator('.stages')).toBeVisible();
   await expect(page.locator('#pause')).toBeVisible();
   await expect(page.locator('#perf')).toBeVisible();
   await expect(page.locator('#score')).toBeHidden();
-  await expect(page.locator('.wrap > .panel').nth(1)).toBeHidden();
+  await expect(page.locator('#study-version')).toBeVisible();
+  await expect(page.locator('#study-version')).toContainText('published results of simulation 1.0.0');
+  await expect(page.locator('#study-version')).toContainText('not results of the reconstructed-site simulation');
+  await expect(page.locator('.wrap > .panel').nth(1)).toBeVisible();
   // What is drawn is the engine: the same vehicles, one for one, each on the pavement of the site; signal faces lit.
   await page.evaluate(() => globalThis.sweetwater!.app.setPaused(true));
   let s = await settle(page, 4);
@@ -408,7 +411,11 @@ test('a scripted view is drawn as given, with models, level of detail and releas
   shown = await page.evaluate(() => globalThis.sweetwaterSite!.debug.equipment());
   for (const [id, lit] of Object.entries(shown.heads)) {
     const face = id.split('-').pop()!;
-    expect(lit, id).toBe({ M: 'G', ML: '', SB: 'R', SBL: 'R', XN: 'R', NLA: 'R', TL: 'R', TR: 'R' }[face]);
+    // The heads over the US 78 turn lanes read their own turn's face (EBL, WBL, WBR): in this view no turn is held,
+    // so the left-turn faces flash with ML and the westbound right shows the through ball.
+    expect(lit, id).toBe(
+      { M: 'G', EBL: '', WBL: '', WBR: 'G', SB: 'R', SBL: 'R', XN: 'R', NLA: 'R', TL: 'R', TR: 'R' }[face],
+    );
   }
   // With Temple Street faces in the view, the unified signal's heads are there.
   expect(shown).toMatchObject({ flasher: 1, proposed: true });

@@ -94,8 +94,9 @@ stopped and resumed and give the same results on any number of threads. Existing
 Datasets are promoted to `study/results/published/` (served by the site) only by `npm run study -- publish`. See
 [running studies](docs/engineering/studies.md).
 
-The engine runs simulation version 2.0.0 by default, the correctness release; 1.0.0, which reproduces the legacy
-engine, stays selectable (`--simulation 1.0.0`, `?simulation=1.0.0`). The published datasets were produced by 1.0.0
+The study runner and the API run simulation version 2.0.0 by default, the correctness release; 1.0.0, which
+reproduces the legacy engine, stays selectable (`--simulation 1.0.0`, `?simulation=1.0.0`). The interactive page opens
+simulation 3.0.0, the reconstructed site (in development), and links every other version. The published datasets were produced by 1.0.0
 and stay as published; the studies re-run on 2.0.0 are a separate corrected result set (`study/results/corrected/`).
 See [known issues](docs/engineering/known-issues.md) for what each version changes.
 
@@ -192,8 +193,9 @@ regression baseline and the engineering limits of the study, including:
   [regression parity](docs/architecture/regression-parity.md), [legacy inventory](docs/architecture/legacy-inventory.md)
 - [Known issues](docs/engineering/known-issues.md), [running studies](docs/engineering/studies.md)
 - [Site reconstruction](docs/engineering/site-reconstruction.md): simulation 3.0.0, in development: the real
-  intersection rebuilt from public lidar and orthoimagery, with the engine running on that geometry
-  (`?simulation=3.0.0`; nothing run on it is validated or published)
+  intersection rebuilt from public lidar and orthoimagery, with the engine running on that geometry. The page opens
+  it by default; every version is linked from the page (`?simulation=<version>`). Nothing run on it is validated or
+  published
 - [Signal equipment of the 3.0.1 scene](docs/engineering/site-3.0.1-signals.md): what the scene draws of the signals,
   their span wire and the Temple Street stop control, and what is established, reported, estimated and assumed.
 - [Reference geometry](docs/engineering/reference-geometry.md): interchangeable reference datasets and their overlay

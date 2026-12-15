@@ -159,7 +159,7 @@ const EQUIPMENT_NOTICE = {
     'Signal heads, crossing gates and the stop sign stand at estimated positions and are dark: no simulation drives them.',
 };
 const LIVE_NOTICE =
-  'Simulation 3.0.0, in development. The place is the reconstructed site, built from public lidar, public orthoimagery and agency drawings. The vehicles, the signal indications, the gates and the trains are simulated on that geometry: model output, not observations of the real intersection, and nothing here is a published or validated result. Trains are drawn from eight observed trains; when one comes is chosen on this page, not observed. The acceptance tests and the published study findings are not on this page: they belong to the earlier versions, which run on the schematic model geometry.';
+  'Simulation 3.0.0, in development. The place is the reconstructed site, built from public lidar, public orthoimagery and agency drawings. The vehicles, the signal indications, the gates and the trains are simulated on that geometry: model output, not observations of the real intersection, and nothing here is a published or validated result. Trains are drawn from eight observed trains; when one comes is chosen on this page, not observed. The acceptance tests are not on this page, and the study results further down are of the earlier versions, on the schematic model geometry, not of this one.';
 const LIVE_EQUIPMENT_NOTICE = {
   located:
     'The crossing gates and the poles stand where the lidar and the image show them; the signal heads, their supports and the stop sign stand at estimated positions.',

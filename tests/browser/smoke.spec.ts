@@ -10,7 +10,7 @@ import { kvLayout, simTime, watch } from './support.ts';
 test.describe('the page', () => {
   test('loads and runs under the CSP with no errors and no outside requests', async ({ page, baseURL }) => {
     const problems = await watch(page, baseURL!);
-    const response = await page.goto('/');
+    const response = await page.goto('/?simulation=2.0.0');
     expect(response?.status()).toBe(200);
     const csp = response?.headers()['content-security-policy'] ?? '';
     expect(csp, 'the server sends the production Content-Security-Policy').toContain("script-src 'self'");
@@ -28,7 +28,7 @@ test.describe('the page', () => {
 
   test('the controls drive the simulation', async ({ page, baseURL }) => {
     const problems = await watch(page, baseURL!);
-    await page.goto('/');
+    await page.goto('/?simulation=2.0.0');
     await page.waitForFunction(() => (globalThis.sweetwater?.sim.S.t ?? 0) > 40);
     for (const stage of [1, 2, 3, 4]) {
       await page.locator(`#stage-${stage}`).click();
@@ -80,7 +80,7 @@ test.describe('the page', () => {
   // at most and every label wraps one word per line (the legacy page renders the same at 1400 px). Fixing the layout
   // is a separate change; this fails when it lands.
   test('KI-23: the performance list labels wrap one word per line, as in the legacy page', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/?simulation=2.0.0');
     await page.waitForFunction(() => (globalThis.sweetwater?.sim.S.t ?? 0) > 5);
     const kv = await kvLayout(page);
     expect(kv.multiWord).toBeGreaterThan(5);

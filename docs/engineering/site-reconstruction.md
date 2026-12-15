@@ -6,12 +6,14 @@ coordinate frame at true scale. This note records what has been built, what it r
 it, and what is still to do. It is a status, kept current as the work proceeds.
 
 **3.0.0 is in development.** The engine runs it on the reconstructed geometry (`createSim({ version: '3.0.0' })`:
-2.0.0's rules on the site geometry set, plus the switches described below), and the page opened with
-`?simulation=3.0.0` runs that engine and draws it in the reconstructed scene. What moves there is simulated: model
+2.0.0's rules on the site geometry set, plus the switches described below), and the page runs that engine and draws
+it in the reconstructed scene: it is what the page opens when its address names no version (`PAGE_SIMULATION_VERSION`;
+the others are linked from every page). What moves there is simulated: model
 output on a geometry that has not been calibrated or validated, and the page says so. No study has been run on 3.0.0
 and it has no baselines. Simulations 1.0.0 and 2.0.0 keep the schematic model geometry; their baselines and every
-published result are untouched (the regression suite proves it), and 2.0.0 remains the default. Nothing run on 3.0.0
-can be published (`IN_DEVELOPMENT`, `src/simulation/version.ts`).
+published result are untouched (the regression suite proves it), and 2.0.0 remains the default of the study runner and
+the API. Nothing run on 3.0.0 can be published (`IN_DEVELOPMENT`, `src/simulation/version.ts`); the study results the
+page shows are labelled with the version that produced them (1.0.0).
 
 ![Simulated traffic on the reconstructed intersection, looking north-west](img/site-live-oblique.jpg)
 
@@ -460,14 +462,21 @@ arrive.
 
 ## The page
 
-`?simulation=3.0.0` runs the 3.0.0 engine with the controls, dashboard, event log and performance table of the
-earlier page, and draws it in the reconstructed scene (`src/site/app.ts`). The scene reads the engine through one
+The page (with no version in its address, or `?simulation=3.0.0`) runs the 3.0.0 engine with the controls,
+dashboard, event log and performance table of the earlier page, and draws it in the reconstructed scene (`src/site/app.ts`). The scene reads the engine through one
 module (`src/site/live.ts`) and writes nothing: a vehicle is drawn where the engine has it along its path, by the
 middle of its length; signal faces are `displayedIndications`, the gates the crossing sequence
 (`crossingSequence`, [the crossing in 3.0.1](site-3.0.1-crossing.md)), a function of simulated time alone. The
 start-up is the earlier page's (the 2023 PM hour) with a 120 s warm-up, because the approaches are 300 to 435 m long.
 Six cameras: overhead, oblique, crossing, free, driver (from a selected vehicle, or riding a lane when none is
 selected) and follow. `?simulation=3.0.0&site=only` shows the place alone and starts no simulation.
+
+It draws in Safari, on the Mac and on iPhone, as in Chromium. The pavement's mottling, one shade every half metre, is
+painted from one small image per roadway tile: painted as one rectangle per cell (about 100,000 a tile inside the
+pavement's outline), WebKit, which replays canvas drawing when the canvas is first read, spent minutes on the first
+frame. On a touch-only device the roadway around the intersection is painted at 10 pixels a metre instead of 20, to
+stay within mobile Safari's canvas memory. `tests/browser/default-page.spec.ts` runs in WebKit (desktop and iPhone)
+with `PW_WEBKIT=1` where Playwright's WebKit is installed.
 
 Vehicle and rail models load progressively: the low-detail set first, the detailed model of a vehicle close to the
 camera on demand, a plain box far away. Frame times were measured on software rendering only (about 0.4 to 0.7 s a

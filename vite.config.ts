@@ -15,6 +15,26 @@ const STUDY_CONTENT = [
   { mount: '<template id="study-assumptions"></template>', file: 'src/ui/study/assumptions.html' },
 ];
 
+/**
+ * The label above the study findings: which simulation version produced the published results the findings report,
+ * read from the index of published results (every dataset records its version). It is written into the HTML, so it
+ * reads without JavaScript, and it is the same on every version's page: the results are of the version that produced
+ * them, whichever version the page above runs.
+ */
+export function studyVersionLabel(): string {
+  const index = JSON.parse(readFileSync(new URL('study/results/published/index.json', import.meta.url), 'utf8')) as {
+    datasets: { id: string; simulationVersion?: string }[];
+  };
+  const versions = [...new Set(index.datasets.map((d) => d.simulationVersion ?? 'unknown'))].sort();
+  const named = versions.map((v) => `<a href="/?simulation=${v}">simulation ${v}</a>`).join(' and ');
+  return (
+    `<p class="study-version" id="study-version">The study results below are the published results of ${named}, ` +
+    'run on the schematic model of the intersection. They are not results of the reconstructed-site simulation ' +
+    '(3.0.x), which has no published results. Simulation 2.0.0 re-ran them as a separate corrected result set ' +
+    '(docs/findings/2.0.0-discrepancy-report.md in the repository).</p>'
+  );
+}
+
 function studyContent(): Plugin {
   return {
     name: 'sweetwater-study-content',
@@ -24,7 +44,8 @@ function studyContent(): Plugin {
         for (const { mount, file } of STUDY_CONTENT) {
           if (html.split(mount).length !== 2) throw new Error(`index.html must contain ${mount} exactly once`);
           const content = readFileSync(new URL(file, import.meta.url), 'utf8').trimEnd();
-          html = html.replace(mount, () => content);
+          const label = file.endsWith('findings.html') ? studyVersionLabel() + '\n' : '';
+          html = html.replace(mount, () => label + content);
         }
         return html;
       },

@@ -6,9 +6,17 @@ import '@fontsource/overpass/800.css';
 import '@fontsource/overpass-mono/400.css';
 import '@fontsource/overpass-mono/600.css';
 import './styles/app.css';
+import './styles/versions.css';
 import { createApp, type App } from './app.ts';
 import type { Simulation } from './simulation/engine.ts';
-import { IN_DEVELOPMENT, isSimulationVersion, SIMULATION_VERSION } from './simulation/version.ts';
+import {
+  isSimulationVersion,
+  PAGE_SIMULATION_VERSION,
+  SIMULATION_VERSION,
+  VERSION_GEOMETRY,
+  type SimulationVersion,
+} from './simulation/version.ts';
+import { mountVersionLinks } from './ui/versions.ts';
 
 declare global {
   /**
@@ -21,38 +29,73 @@ declare global {
 
 const root = document.querySelector<HTMLElement>('.wrap');
 if (!root) throw new Error('Page markup missing (.wrap)');
-// ?simulation=<version> runs the page on another behaviour version of the engine (1.0.0 reproduces the legacy engine,
-// defects included). An unknown version is ignored: the page runs the default.
-const asked = new URLSearchParams(location.search).get('simulation');
+const params = new URLSearchParams(location.search);
+// ?simulation=<version> opens the page on that behaviour version of the engine (1.0.0 reproduces the legacy engine,
+// defects included). With none named the page opens PAGE_SIMULATION_VERSION, the simulation on the reconstructed site,
+// except for the review aids that exist only on the earlier page (?overlay=, ?models=check), which keep opening it on
+// SIMULATION_VERSION as they always did. An unknown version is ignored.
+const asked = params.get('simulation');
 if (asked !== null && !isSimulationVersion(asked))
-  console.warn(`Unknown simulation version '${asked}': running the default, ${SIMULATION_VERSION}.`);
-// ?simulation=3.0.0 opens the version in development: the simulation on the geographic reconstruction of the site
-// (docs/engineering/site-reconstruction.md), drawn in the reconstructed scene. The page says that the version is in
-// development and that what moves on it is simulated. ?site=only shows the place alone and starts no simulation.
-if (isSimulationVersion(asked) && IN_DEVELOPMENT.includes(asked)) {
-  const version = asked;
-  if (new URLSearchParams(location.search).get('site') === 'only')
+  console.warn(`Unknown simulation version '${asked}': running the default, ${PAGE_SIMULATION_VERSION}.`);
+const earlierAid = params.has('overlay') || params.get('models') === 'check';
+let version: SimulationVersion = isSimulationVersion(asked)
+  ? asked
+  : earlierAid
+    ? SIMULATION_VERSION
+    : PAGE_SIMULATION_VERSION;
+// The reconstructed site is drawn with WebGL and has no flat-map fallback. When the version was not asked for and the
+// browser provides no WebGL, the page opens the earlier version instead, which falls back to the flat map, and says
+// so. A version asked for by name is opened as asked (its page explains what is missing).
+let fellBack = false;
+if (VERSION_GEOMETRY[version] === 'site' && !isSimulationVersion(asked) && !webglAvailable()) {
+  fellBack = true;
+  version = SIMULATION_VERSION;
+}
+mountVersionLinks(root, version);
+// The geographic versions (3.0.x) run on the reconstructed site, drawn in its own scene (docs/engineering/
+// site-reconstruction.md); the page says that the version is in development and that what moves on it is simulated.
+// ?site=only shows the place alone and starts no simulation.
+if (VERSION_GEOMETRY[version] === 'site') {
+  const site = version;
+  if (params.get('site') === 'only')
     void import('./site/viewer.ts').then((m) => {
       Object.assign(globalThis, { sweetwaterSite: m.mountSiteViewer(root) });
     });
   else
     void import('./site/app.ts').then((m) => {
-      const app = m.createSiteApp(root, version);
+      const app = m.createSiteApp(root, site);
       Object.assign(globalThis, { sweetwater: { sim: app.sim, app }, sweetwaterSite: app.viewer });
     });
 } else {
-  startPage(root);
+  startPage(root, version);
+  if (fellBack) {
+    const note = document.createElement('p');
+    note.id = 'version-fallback';
+    note.className = 'version-note';
+    note.textContent = `This browser does not provide WebGL, which the reconstructed site of simulation ${PAGE_SIMULATION_VERSION} needs. The page shows simulation ${SIMULATION_VERSION} on the flat map instead.`;
+    root.querySelector('#versions')?.after(note);
+  }
 }
 
-function startPage(root: HTMLElement): void {
+/** Whether a WebGL context can be made here. The probe context is released at once. */
+function webglAvailable(): boolean {
+  try {
+    const canvas = document.createElement('canvas');
+    const gl = canvas.getContext('webgl2') ?? canvas.getContext('webgl');
+    if (!gl) return false;
+    gl.getExtension('WEBGL_lose_context')?.loseContext();
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function startPage(root: HTMLElement, version: SimulationVersion): void {
   // ?overlay=<dataset> draws a reference dataset over the 3D view: the id of one shipped with the page, or "local" to
   // choose a file on this computer (docs/engineering/reference-geometry.md). It is a review aid; the simulation reads no
   // reference dataset.
   const overlay = new URLSearchParams(location.search).get('overlay');
-  const app = createApp(root, {
-    version: isSimulationVersion(asked) ? asked : undefined,
-    overlay: overlay || undefined,
-  });
+  const app = createApp(root, { version, overlay: overlay || undefined });
   globalThis.sweetwater = { sim: app.sim, app };
   // ?models=check loads every converted visualization model, draws a frame of each and releases it again
   // (docs/engineering/model-assets.md). A test and review aid, downloaded only when asked for: the simulation does not
