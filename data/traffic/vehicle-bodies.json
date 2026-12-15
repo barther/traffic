@@ -1,7 +1,7 @@
 {
   "id": "vehicle-bodies",
-  "version": "1.0.0",
-  "description": "How a simulated vehicle, which the engine knows only as a length and a width at a distance along a path, is laid on the ground as one or two rigid bodies: by the scene of the 3.0.1 page, by the footprint-intersection detector and by the 3.0.1 engine where it keeps vehicles of different paths apart on the ground (KI-37) (src/simulation/bodies.ts). A rigid vehicle is laid as the chord of the line it follows through two points that stand for its axles; a tractor and semitrailer as two bodies hinged at the kingpin, the trailer's rear end on the line. Positions are measured back from the front bumper. The overall lengths and widths are the engine's (data/traffic/vehicle-types.json) and are not restated here. Simulations 1.0.0, 2.0.0 and 3.0.0 do not read this file. Model assumptions, not measurements of any vehicle.",
+  "version": "1.1.0",
+  "description": "How a simulated vehicle, which the engine knows only as a length and a width at a distance along a path, is laid on the ground as one or two rigid bodies: by the scene of the 3.0.1 page, by the footprint-intersection detector and by the 3.0.1 engine where it keeps vehicles of different paths apart on the ground (KI-37) (src/simulation/bodies.ts). A rigid vehicle is laid as the chord of the line it follows through two points that stand for its axles; a tractor and semitrailer as two bodies, the tractor with its two axles on the line and the trailer pulled by its kingpin with its axles never sliding sideways. Positions are measured back from the front bumper. The overall lengths and widths are the engine's (data/traffic/vehicle-types.json) and are not restated here. The figures of the combination are those of the model the scene draws, fitted to the simulated length (articulationOf, src/site/actors/fleet.ts), to the centimetre, so that the bodies the engine reserves are the bodies drawn; tests/unit/site-ground.test.ts fails if the two drift apart. Version 1.1.0 took those figures and that rule for the trailer in place of 1.0.0's own. Simulations 1.0.0, 2.0.0 and 3.0.0 do not read this file. Model assumptions, not measurements of any vehicle.",
   "sources": ["site-model-assumption", "gdot-concept-report"],
   "rigid": {
     "frontPoint": {
@@ -19,39 +19,46 @@
   },
   "semi": {
     "steerAxle": {
-      "value": 1.2,
+      "value": 1.35,
       "unit": "m",
       "basis": "assumed",
       "sources": ["site-model-assumption"],
-      "description": "Tractor and semitrailer (22.4 m, the concept report's WB-67 at 73.5 ft): the tractor's steering axle, behind the front bumper"
+      "description": "Tractor and semitrailer (22.4 m, the concept report's WB-67 at 73.5 ft): the tractor's steering axle, behind the front bumper. On the line."
+    },
+    "driveAxles": {
+      "value": 7.31,
+      "unit": "m",
+      "basis": "assumed",
+      "sources": ["site-model-assumption"],
+      "description": "The middle of the tractor's driving axles, behind the front bumper. On the line, a wheelbase behind the steering axle measured straight."
     },
     "kingpin": {
-      "value": 7.15,
+      "value": 7.41,
       "unit": "m",
       "basis": "assumed",
       "sources": ["site-model-assumption"],
-      "description": "The kingpin, over the tractor's driving axles, behind the front bumper: the hinge between tractor and trailer, and the tractor's rear point on the line"
+      "description": "The kingpin, behind the front bumper: the hinge between tractor and trailer, carried by the tractor"
     },
     "tractorRear": {
-      "value": 8.35,
+      "value": 8.73,
       "unit": "m",
       "basis": "assumed",
       "sources": ["site-model-assumption"],
       "description": "Rear end of the tractor's frame, behind the front bumper (under the trailer)"
     },
     "trailerFront": {
-      "value": 6.25,
-      "unit": "m",
-      "basis": "assumed",
-      "sources": ["site-model-assumption", "gdot-concept-report"],
-      "description": "Front end of the trailer, behind the front bumper: the overall length (22.4 m) less a 53 ft (16.15 m) trailer. The trailer's length is the usual one for a WB-67 and is an assumption here; the concept report gives the overall length only."
-    },
-    "trailerRearPoint": {
-      "value": 22.4,
+      "value": 5.92,
       "unit": "m",
       "basis": "assumed",
       "sources": ["site-model-assumption"],
-      "description": "The trailer's rear point on the line, behind the front bumper: its rear end (the overall length). The trailer is the chord from the kingpin, where the tractor carries it, to this point on the line the tractor drove, so its tail never swings outside the line. The axles of a real trailer cut further inside a tight turn than this chord does (several metres for this combination on the tightest turns of the site); that off-tracking is not modelled."
+      "description": "Front end of the trailer, behind the front bumper. The trailer is 16.48 m long, about 54 ft; the concept report gives the overall length of the combination only."
+    },
+    "trailerAxles": {
+      "value": 19.11,
+      "unit": "m",
+      "basis": "assumed",
+      "sources": ["site-model-assumption"],
+      "description": "The middle of the trailer's axles, behind the front bumper when the combination stands straight. The trailer is pulled by its kingpin and its axles do not slide sideways, so in a turn they track inside the line the tractor drove (a tractrix), as a real trailer's do. The combination still follows the one line of its path: it cannot take the wider line a driver would."
     }
   }
 }

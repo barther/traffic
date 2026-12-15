@@ -1,4 +1,6 @@
 node_modules/
+# Worktrees of parallel work, when a tool keeps them inside the checkout.
+.claude/worktrees/
 dist/
 coverage/
 test-results/

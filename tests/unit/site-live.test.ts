@@ -3,7 +3,8 @@
 // the engine's own trains; signals and gates passed through from signals/display.ts.
 import { describe, expect, it } from 'vitest';
 import { loadSite } from '../../scripts/geometry/site-geometry.ts';
-import { displayedIndications, flasherPhase, gateArmTarget } from '../../src/signals/display.ts';
+import { crossingSequence } from '../../src/signals/crossing-sequence.ts';
+import { displayedIndications } from '../../src/signals/display.ts';
 import { createSim } from '../../src/simulation/engine.ts';
 import { TRAIN_OBSERVATIONS, FT } from '../../src/simulation/train-observations.ts';
 import { createLiveView, sitePaths } from '../../src/site/live.ts';
@@ -158,8 +159,11 @@ describe('the live view of the 3.0.0 engine on the site', () => {
     expect(t.head - crossing).toBeLessThanOrEqual(4 + 1e-9);
     expect(t.units.reduce((s, u) => s + u.length, 0)).toBeCloseTo(o.lengthFt * FT, 6);
     expect(t.units.filter((u) => u.type !== 'locomotive').length).toBe(o.cars);
-    // Signals and gates are the display functions' output, unchanged.
+    // Signals are the display functions' output and the gates the crossing sequence's, unchanged: with the train at
+    // the crossing the arms are down.
     expect(view.signals).toEqual(displayedIndications(sim.S));
-    expect(view.gates).toEqual({ armTarget: gateArmTarget(sim.S), flasher: flasherPhase(sim.S) });
+    const sequence = crossingSequence(sim.S);
+    expect(view.gates).toEqual({ arm: sequence.arm, flasher: sequence.flasher, phase: sequence.phase });
+    expect(view.gates).toMatchObject({ arm: 1, phase: 'occupied' });
   });
 });

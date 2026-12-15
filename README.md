@@ -194,6 +194,8 @@ regression baseline and the engineering limits of the study, including:
 - [Site reconstruction](docs/engineering/site-reconstruction.md): simulation 3.0.0, in development: the real
   intersection rebuilt from public lidar and orthoimagery, with the engine running on that geometry
   (`?simulation=3.0.0`; nothing run on it is validated or published)
+- [Signal equipment of the 3.0.1 scene](docs/engineering/site-3.0.1-signals.md): what the scene draws of the signals,
+  their span wire and the Temple Street stop control, and what is established, reported, estimated and assumed.
 - [Reference geometry](docs/engineering/reference-geometry.md): interchangeable reference datasets and their overlay
   (`?overlay=synthetic`, `?overlay=local`), kept apart from the simulation engine
 - [Assumptions](docs/assumptions/README.md) and the [assumption register](docs/assumptions/register.md)

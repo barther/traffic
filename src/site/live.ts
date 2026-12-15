@@ -3,8 +3,9 @@
 // This is the only place where the 3.0.0 scene meets the engine, and it only reads. A vehicle is where the engine has
 // it, as a distance along one of the sixteen paths, and the path is the line the engine's geometry was derived from
 // (src/site/paths.ts builds both from the lane model), so the vehicle is drawn where the simulation takes it to be:
-// nothing here moves, delays or steers one. Signal faces are displayedIndications(S), the gates gateArmTarget(S) and
-// flasherPhase(S), as on the earlier page: nothing here decides what a signal shows.
+// nothing here moves, delays or steers one. Signal faces are displayedIndications(S); the gate arms and flashers
+// are crossingSequence(S), a function of the simulation state at S.t: nothing here decides what a signal shows, and
+// neither the gates nor the trains have any time but simulated time.
 //
 // What is added here is appearance only and is said to be: a train is drawn with a consist made up to its observed
 // car count and length (its actual cars are unknown), a vehicle is drawn by the middle of its length (the engine's
@@ -12,14 +13,16 @@
 // vehicle is eased across over a few metres.
 import movements from '../../data/site/movements.json' with { type: 'json' };
 import railroad from '../../data/site/railroad.json' with { type: 'json' };
-import { displayedIndications, flasherPhase, gateArmTarget } from '../signals/display.ts';
-import { bodySpecs, layBodies, type Rect } from '../simulation/bodies.ts';
+import { crossingSequence } from '../signals/crossing-sequence.ts';
+import { displayedIndications } from '../signals/display.ts';
+import { articulated, bodySpecs, combination, layBodies, type Rect } from '../simulation/bodies.ts';
 import type { Simulation } from '../simulation/engine.ts';
-import { JOIN_EASE } from '../simulation/ground.ts';
+import { JOIN_EASE, legHistory } from '../simulation/ground.ts';
 import { inFlareFile, laidInFlareFile } from '../simulation/routing.ts';
 import { buildConsist, TRAIN_OBSERVATIONS, type ConsistUnit } from '../simulation/train-observations.ts';
 import type { Train, Vehicle } from '../simulation/types.ts';
-import { headingOfBearing, type SiteView, type TrainView, type VehicleView } from './actors/types.ts';
+import { articulatedBodies } from './actors/articulation.ts';
+import { headingOfBearing, type GateView, type SiteView, type TrainView, type VehicleView } from './actors/types.ts';
 import type { Footprint } from './footprints.ts';
 import {
   buildPaths,
@@ -96,21 +99,6 @@ export interface LiveView {
   /** The widest gap, metres, between the end of a path and the place on the next where the engine continues, so far. */
   readonly worstJoin: { path: string; from: string; gap: number } | null;
 }
-
-/**
- * A vehicle of the view with the bodies of an articulated combination, front first: the centre of each body's
- * footprint, its heading (radians counter-clockwise from east), length and width. Present only for a vehicle of more
- * than one body (the tractor and semitrailer), under the 'axles' rule. The scene's own type gains the same optional
- * field; until it does, this states it here.
- */
-export type ArticulatedView = VehicleView & {
-  readonly bodies?: readonly {
-    readonly position: { readonly x: number; readonly y: number };
-    readonly heading: number;
-    readonly length: number;
-    readonly width: number;
-  }[];
-};
 
 /** One change of path a vehicle has made: the same place as a distance on the path left and on the path joined. */
 interface Leg {
@@ -289,7 +277,7 @@ export function createLiveView(
   function prune(v: Vehicle): void {
     const chain = legs.get(v.id);
     if (!chain?.length) return;
-    if (chain[0].to !== v.path || v.x - v.len > chain[0].at + EASE) legs.delete(v.id);
+    if (chain[0].to !== v.path || v.x - v.len > chain[0].at + legHistory(v)) legs.delete(v.id);
   }
 
   /** The 3.0.0 rule: the middle of the vehicle's length on the line, heading along the line there. */
@@ -306,9 +294,22 @@ export function createLiveView(
     return { x: p.x, y: p.y, heading, length: v.len, width: v.T.w };
   }
 
-  /** The rectangles a vehicle occupies: by the rule in force, from the simulated length and width. */
+  /**
+   * The rectangles a vehicle occupies: by the rule in force, from the simulated length and width. A tractor and
+   * semitrailer is placed by the scene's own function (articulatedBodies) with the figures the engine uses
+   * (combination, src/simulation/bodies.ts): the two bodies drawn are the two the detector tests and the engine
+   * reserves.
+   */
   function bodiesOf(v: Vehicle): Rect[] {
     if (rule === 'tangent') return [tangent(v)];
+    if (articulated(v.type))
+      return articulatedBodies(combination(v.len, v.T.w), (d) => locate(v, d), v.x).map((b) => ({
+        x: b.position.x,
+        y: b.position.y,
+        heading: b.heading,
+        length: b.length,
+        width: b.width,
+      }));
     return layBodies(bodySpecs(v.type, v.len), v.T.w, (back) => {
       const p = locate(v, v.x - back);
       const h = headingOfBearing(p.bearing);
@@ -316,7 +317,7 @@ export function createLiveView(
     });
   }
 
-  function vehicle(v: Vehicle): ArticulatedView | null {
+  function vehicle(v: Vehicle): VehicleView | null {
     if (!paths[v.path]) return null;
     track(v);
     prune(v);
@@ -370,6 +371,12 @@ export function createLiveView(
     };
   }
 
+  /** The gate arms and flashers: the crossing sequence at the engine's present time, whatever the frame. */
+  function gates(): GateView {
+    const c = crossingSequence(S);
+    return { arm: c.arm, flasher: c.flasher, phase: c.phase };
+  }
+
   return {
     view(alpha = 1) {
       const vehicles: VehicleView[] = [];
@@ -404,7 +411,7 @@ export function createLiveView(
         vehicles,
         trains,
         signals: displayedIndications(S),
-        gates: { armTarget: gateArmTarget(S) as 0 | 1, flasher: flasherPhase(S) },
+        gates: gates(),
       };
     },
     footprints() {

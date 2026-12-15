@@ -1,5 +1,5 @@
 // Vehicles: entry onto a path and movement each step (legacy add, moveVehicles, stoodInZone).
-import { committed, JOIN_EASE, noteLeg } from './ground.ts';
+import { committed, legHistory, noteLeg } from './ground.ts';
 import { behaviorStep } from './kinematics.ts';
 import { served } from './metrics.ts';
 import { admitted, follow, left } from './movements.ts';
@@ -251,7 +251,7 @@ export function moveVehicles(sim: Sim): void {
     if (ground) {
       // KI-37: keep where the vehicle came from while part of it is still there, and forget it once it is not.
       if (v.path !== p0) noteLeg(sim, v, p0);
-      if (v.legs?.length && (v.legs[0].to !== v.path || v.x - v.len > v.legs[0].at + JOIN_EASE)) v.legs.length = 0;
+      if (v.legs?.length && (v.legs[0].to !== v.path || v.x - v.len > v.legs[0].at + legHistory(v))) v.legs.length = 0;
       // Committed from the step it crosses its stop line until its rear has left the junction.
       if (committed(sim, v) > 0) v.cT ??= t;
       else if (v.cT !== undefined) v.cT = undefined;

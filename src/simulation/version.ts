@@ -51,6 +51,8 @@ export const CORRECTIONS = {
     'Under synthetic traffic every movement the geometry permits can occur: southbound vehicles also turn right and left at US 78 and left into Temple Street, northbound vehicles also turn right at US 78 and into Temple Street, turns from US 78 onto northbound Sweetwater can go on into Temple Street, and Temple Street lefts also turn at US 78, by assumed shares (data/traffic/synthetic-movements.json). Arrival times, headways and vehicle types are the legacy streams unchanged, and a plan that prohibits southbound lefts applies to synthetic traffic too.',
   'KI-39':
     'Demand is accounted for by movement: every arrival is counted as requested for each movement of its route, and then as restricted (refused by a configured prohibition, which the legacy engine dropped uncounted), waiting at the edge, admitted, diverted, completed or in progress. No vehicle moves differently.',
+  'KI-44':
+    'The crossing stays closed to road vehicles until the gate arms are up again after a train (gateRise seconds from the release of preemption, data/timing/railroad.json), and a train called while they are still going up closes it again at once. The legacy engine reopened the crossing the moment preemption was released, with the arms still down.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -77,6 +79,7 @@ export const SIMULATION_VERSIONS = {
     'KI-37',
     'KI-38',
     'KI-39',
+    'KI-44',
   ] as CorrectionId[],
 } as const;
 

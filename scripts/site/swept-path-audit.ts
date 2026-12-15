@@ -14,6 +14,7 @@
  * assumptions (data/traffic/vehicle-bodies.json). It is not a swept-path analysis of the real intersection, and the
  * off-tracking of a real trailer, which cuts further inside a turn than a chord of the line, is not in it.
  */
+import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createSim, type Simulation } from '../../src/simulation/engine.ts';
 import { bodiesAt, touching, type Box } from '../../src/simulation/ground.ts';
@@ -29,6 +30,38 @@ export interface SweptConflict {
    * meet at any clearance tried.
    */
   clearance: number;
+}
+
+/** A body laid on its line passes over a located object of the site (data/site/equipment.json). */
+export interface SweptObject {
+  movement: string;
+  type: VehicleTypeName;
+  /** What the object is and where (site metres). */
+  object: string;
+  xy: [number, number];
+  /** How far inside the body's outline the object's position comes, at most, metres. */
+  inside: number;
+}
+
+interface Item {
+  type: string;
+  xy: [number, number];
+}
+
+/** The located objects of the site that stand on the ground (signal heads hang over the road and are left out). */
+function objects(): Item[] {
+  const file = fileURLToPath(new URL('../../data/site/equipment.json', import.meta.url));
+  const data = JSON.parse(readFileSync(file, 'utf8')) as { items: Item[] };
+  return data.items.filter((i) => i.type !== 'traffic-signal-heads');
+}
+
+/** How far inside a rectangle a point is (the distance to its nearest side); 0 when it is outside. */
+function insideOf(b: Box, x: number, y: number): number {
+  const dx = x - b.x;
+  const dy = y - b.y;
+  const along = Math.abs(dx * b.ux + dy * b.uy);
+  const across = Math.abs(-dx * b.uy + dy * b.ux);
+  return Math.max(0, Math.min(b.length / 2 - along, b.width / 2 - across));
 }
 
 export const CLEARANCES = [0, 0.05, 0.1, 0.2, 0.3, 0.6] as const;
@@ -104,6 +137,28 @@ const SAME_LANE: [string, string][] = [
   ['TR', 'Temple'],
 ];
 
+/** Where a vehicle's body, laid on the line of its movement, passes over a located object of the site. */
+export function sweptObjects(stage: number): SweptObject[] {
+  const sim = createSim({ version: '3.0.1' });
+  sim.setStage(stage);
+  const out: SweptObject[] = [];
+  const items = objects();
+  for (const type of TYPES)
+    for (const [name, path, turn, from, to] of movements(sim)) {
+      const v = ghost(sim, path, type, from, turn);
+      const worst = new Map<Item, number>();
+      for (let s = from - 10; s <= to + v.len; s += 0.25)
+        for (const b of bodiesAt(sim.context, v, s))
+          for (const item of items) {
+            const d = insideOf(b, item.xy[0], item.xy[1]);
+            if (d > (worst.get(item) ?? 0)) worst.set(item, d);
+          }
+      for (const [item, inside] of worst)
+        out.push({ movement: name, type, object: item.type, xy: item.xy, inside: Math.round(inside * 100) / 100 });
+    }
+  return out;
+}
+
 export function sweptPathAudit(stage: number): SweptConflict[] {
   const sim = createSim({ version: '3.0.1' });
   sim.setStage(stage);
@@ -143,6 +198,13 @@ export function report(stage: number): string {
         `  ${f.movement.padEnd(4)} against ${f.standing.padEnd(32)} ${f.clearance === 0 ? 'touches' : `within ${f.clearance} m`}`,
       );
   }
+  const over = sweptObjects(stage);
+  lines.push('', 'Bodies that pass over the position of a located object of the site (data/site/equipment.json):');
+  if (!over.length) lines.push('  none');
+  for (const o of over)
+    lines.push(
+      `  ${o.type.padEnd(5)} ${o.movement.padEnd(4)} over ${o.object} at (${o.xy.join(', ')}), ${o.inside.toFixed(2)} m inside its outline`,
+    );
   return lines.join('\n');
 }
 

@@ -1,20 +1,25 @@
 // KI-37: the engine knows where vehicles are on the ground (src/simulation/ground.ts) and keeps the body of each out
 // of the body of another whatever path each is on. These are the fast checks of the pieces; the sustained runs that
 // count overlaps are in tests/site/occupancy.test.ts.
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import ground from '../../data/geometry/site-ground.json' with { type: 'json' };
 import site from '../../data/geometry/site-geometry.json' with { type: 'json' };
 import { setUp, siteContext } from '../../scripts/site/footprint-audit.ts';
 import { sweptPathAudit } from '../../scripts/site/swept-path-audit.ts';
+import { combination, layCombination } from '../../src/simulation/bodies.ts';
 import { createSim, type Simulation } from '../../src/simulation/engine.ts';
 import { bodiesAt, committed, junctionOf, touching, type Box } from '../../src/simulation/ground.ts';
 import { leaderOf } from '../../src/simulation/routing.ts';
 import type { Vehicle } from '../../src/simulation/types.ts';
 import { behaviorOf } from '../../src/simulation/version.ts';
+import { articulatedBodies } from '../../src/site/actors/articulation.ts';
+import { articulationOf, type Manifest } from '../../src/site/actors/fleet.ts';
 import { findOverlaps } from '../../src/site/footprints.ts';
 import { createLiveView } from '../../src/site/live.ts';
 import { pose, shiftedPath } from '../../src/site/paths.ts';
 import { corrects } from '../support/corrections.ts';
+import { ROOT } from '../support/legacy.ts';
 
 const { site: loaded, paths, crossing } = siteContext();
 
@@ -98,6 +103,56 @@ describe('the ground the engine reads', () => {
       expect(worst.off, JSON.stringify(worst)).toBeLessThan(0.06);
       expect(worst.turn, JSON.stringify(worst)).toBeLessThan(0.02);
     }, 240_000);
+});
+
+describe('the tractor and semitrailer', () => {
+  it('has the figures of the model the scene draws, to the centimetre', () => {
+    const manifest = JSON.parse(readFileSync(`${ROOT}/public/models/manifest.json`, 'utf8')) as Manifest;
+    const drawn = articulationOf('semi', manifest)!;
+    const mine = combination(22.4, 2.6);
+    const flat = (a: typeof mine): number[] => [
+      a.length,
+      a.width,
+      a.tractor.front,
+      a.tractor.rear,
+      a.trailer.front,
+      a.trailer.rear,
+      a.kingpin,
+      a.frontAxle,
+      a.rearAxles,
+      a.trailerAxles,
+    ];
+    flat(drawn).forEach((x, i) => expect(Math.abs(x - flat(mine)[i]), `figure ${i}`).toBeLessThan(0.0051));
+  });
+
+  it('is laid by the engine exactly as the scene lays it: tractor on the line, trailer pulled by its kingpin', () => {
+    // A line with a tight right turn, as a function of distance: 60 m straight, a quarter circle of 9 m, straight.
+    const R = 9;
+    const line = (d: number): { x: number; y: number } => {
+      if (d <= 60) return { x: d, y: 0 };
+      const a = Math.min(d - 60, (Math.PI / 2) * R) / R;
+      const over = Math.max(0, d - 60 - (Math.PI / 2) * R);
+      return { x: 60 + R * Math.sin(a), y: -R * (1 - Math.cos(a)) - over };
+    };
+    let folded = 0;
+    for (let front = 40; front <= 130; front += 0.7) {
+      const theirs = articulatedBodies(combination(22.4, 2.6), line, front);
+      const mine = layCombination(22.4, 2.6, (back) => line(front - back));
+      mine.forEach((b, k) => {
+        expect(Math.hypot(b.x - theirs[k].position.x, b.y - theirs[k].position.y)).toBeLessThan(1e-6);
+        expect(Math.abs(b.heading - theirs[k].heading)).toBeLessThan(1e-6);
+        expect([b.length, b.width]).toEqual([theirs[k].length, theirs[k].width]);
+      });
+      folded = Math.max(
+        folded,
+        Math.abs(Math.atan2(Math.sin(mine[0].heading - mine[1].heading), Math.cos(mine[0].heading - mine[1].heading))),
+      );
+    }
+    // In the turn the trailer lags the tractor by tens of degrees and comes straight again after it.
+    expect(folded).toBeGreaterThan(0.6);
+    const after = layCombination(22.4, 2.6, (back) => line(200 - back));
+    expect(Math.abs(after[0].heading - after[1].heading)).toBeLessThan(0.01);
+  });
 });
 
 describe('KI-37 is a switch of 3.0.1', () => {

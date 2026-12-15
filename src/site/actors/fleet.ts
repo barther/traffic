@@ -1,11 +1,15 @@
 // Which converted model (public/models, docs/engineering/model-assets.md) draws which simulated vehicle or rail unit,
-// and at what scale. Pure tables and arithmetic: no rendering, no loading.
+// and how it is made to fit. Pure tables and arithmetic: no rendering, no loading.
 //
 // The models are generic visual proxies. The simulation's dimensions stay authoritative: a road vehicle's model is
-// scaled uniformly so that its length is the simulated length, and its width then is whatever the model's proportions
-// give (fleetTable() says by how much that differs from the simulated width). A rail unit's model is stretched along
-// the track only, to the unit's length over couplers.
+// deformed, once, so that it is as long and as wide as the simulated vehicle (fit.ts says how; fleetTable() says what
+// each model takes). Until 3.0.1 a model was scaled evenly to the simulated length and its width was whatever its
+// proportions gave: the tractor and trailer was drawn 1.06 m wider than the 2.6 m the engine gives it, the van
+// standing for a single-unit truck 1.25 m wider (KI-45). A rail unit's model is stretched along the track only, to
+// the unit's length over couplers.
+import vehicleTypes from '../../../data/traffic/vehicle-types.json' with { type: 'json' };
 import type { VehicleTypeName } from '../../simulation/types.ts';
+import { fitModel, type Fit, type FitSpec, type ModelBox } from './fit.ts';
 
 /** The parts of public/models/manifest.json used here. */
 export interface ManifestModel {
@@ -46,6 +50,22 @@ export interface FleetModel {
   tint: TintMode;
   /** Palette the paint is taken from (tint 'paint'). */
   palette?: readonly PaintColour[];
+  /**
+   * What the fit needs to know about the model, in metres of the model, measured on its light file
+   * (tests/unit/site-fleet-fit.test.ts checks each figure against the file). Left out: scaled evenly along its length
+   * and across its overall width.
+   */
+  fit?: FitSpec;
+  /** Positions along an articulated model (as FitSpec.kingpin: metres of the model, forward of its middle). */
+  articulated?: {
+    /** Rear end of the towing unit and front end of the trailer (they overlap over the fifth wheel). */
+    tractorRear: number;
+    trailerFront: number;
+    /** The steered axle, the middle of the towing unit's driven axles, the middle of the trailer's axles. */
+    frontAxle: number;
+    rearAxles: number;
+    trailerAxles: number;
+  };
   /** Said in the table when the model is not really a vehicle of the simulated type. */
   mismatch?: string;
 }
@@ -93,31 +113,75 @@ export const FLEET: Readonly<Record<VehicleTypeName, readonly FleetModel[]>> = {
     { model: 'family-sedan', label: 'Sedan', share: 0.32, tint: 'paint', palette: CAR_PAINT },
     { model: 'suv', label: 'SUV', share: 0.3, tint: 'paint', palette: CAR_PAINT },
     { model: 'pickup-truck', label: 'Pickup', share: 0.24, tint: 'paint', palette: CAR_PAINT },
-    { model: 'hatchback', label: 'Hatchback', share: 0.14, tint: 'paint', palette: CAR_PAINT },
+    {
+      model: 'hatchback',
+      label: 'Hatchback',
+      share: 0.14,
+      tint: 'paint',
+      palette: CAR_PAINT,
+      // A 4.1 m car drawn 4.6 m long: the two wheel arches keep their shape, the doors and overhangs take the rest.
+      fit: {
+        keep: [
+          [-1.8, -0.96],
+          [0.8, 1.64],
+        ],
+      },
+    },
   ],
-  moto: [{ model: 'cruiser-motorcycle', label: 'Motorcycle (cruiser)', share: 1, tint: 'shade' }],
+  // Its wheels are at the two ends of its length: the side view keeps its shape, the handlebars give the width.
+  moto: [{ model: 'cruiser-motorcycle', label: 'Motorcycle (cruiser)', share: 1, tint: 'shade', fit: { side: true } }],
   bus: [
-    { model: 'city-bus', label: 'City bus', share: 0.5, tint: 'paint', palette: BUS_PAINT },
-    { model: 'school-bus', label: 'School bus', share: 0.5, tint: 'none' },
+    // The body is 2.6 m wide; the mirrors on their arms reach 2.8 m, and 0.4 m ahead of the windscreen.
+    { model: 'city-bus', label: 'City bus', share: 0.5, tint: 'paint', palette: BUS_PAINT, fit: { bodyHalf: 1.3 } },
+    {
+      model: 'school-bus',
+      label: 'School bus',
+      share: 0.5,
+      tint: 'none',
+      // Its wheels are part of its one mesh: the two axles keep their shape so that the wheels stay round.
+      fit: {
+        keep: [
+          [-2.9, -1.7],
+          [3.9, 5.1],
+        ],
+      },
+    },
   ],
+  // An articulated dump truck was half of this mix until 3.0.1. It is an off-road hauler that steers by bending in the
+  // middle: no single-unit road truck, and nothing that stays inside a rigid footprint. It is no longer drawn (KI-45).
   su: [
     {
       model: 'delivery-van',
-      label: 'Delivery van',
-      share: 0.5,
+      label: 'Long van (a delivery van, lengthened)',
+      share: 1,
       tint: 'paint',
       palette: VAN_PAINT,
-      mismatch: 'a 6 m van enlarged to the 9.1 m single-unit truck: far too wide and tall; no box truck model exists',
-    },
-    {
-      model: 'dump-truck',
-      label: 'Articulated dump truck',
-      share: 0.5,
-      tint: 'shade',
-      mismatch: 'an off-road articulated hauler, wider than a road truck; no box truck model exists',
+      // The body is 2.03 m wide between mirrors that reach 2.46 m. Kept: the cab with the front axle, and the rear
+      // wheel arch; the load space between and behind them is lengthened.
+      fit: {
+        bodyHalf: 1.015,
+        keep: [
+          [-2.15, -1.15],
+          [0.6, 2.975],
+        ],
+      },
+      mismatch:
+        'a 6 m delivery van made 1.23 times larger across and up, its load space lengthened 1.9 times, to stand for the 9.1 m single-unit truck; no box truck model exists',
     },
   ],
-  semi: [{ model: 'semi-truck', label: 'Tractor and van trailer', share: 1, tint: 'shade' }],
+  semi: [
+    {
+      model: 'semi-truck',
+      label: 'Tractor and van trailer',
+      share: 1,
+      tint: 'shade',
+      // Tractor and trailer are 2.65 m wide; the tractor's mirrors reach 3.27 m. The model's trailer is a 13.7 m
+      // three-axle trailer: lengthened about the kingpin, it makes up the 22.4 m of the design vehicle.
+      fit: { bodyHalf: 1.33, kingpin: 2.43 },
+      articulated: { tractorRear: 1.08, trailerFront: 3.67, frontAxle: 8.63, rearAxles: 2.53, trailerAxles: -7.28 },
+      mismatch: 'the trailer is a three-axle trailer of European outline, lengthened to 16.5 m',
+    },
+  ],
 };
 
 /** A well-mixed 32-bit hash of an integer id and a salt, in [0, 1). Deterministic: no Math.random anywhere here. */
@@ -170,6 +234,33 @@ export function fileOf(manifest: Manifest, model: string, lod: Lod): ManifestMod
   return hit;
 }
 
+/** The simulated length and width of each vehicle type, metres (data/traffic/vehicle-types.json). */
+export const SIMULATED: Readonly<Record<VehicleTypeName, { len: number; w: number }>> = vehicleTypes.types;
+
+/** The entry of the mix a model belongs to, and the simulated type it draws; null for a model that draws no vehicle. */
+export function fleetEntry(model: string): { type: VehicleTypeName; entry: FleetModel } | null {
+  for (const type of Object.keys(FLEET) as VehicleTypeName[]) {
+    const entry = FLEET[type].find((m) => m.model === model);
+    if (entry) return { type, entry };
+  }
+  return null;
+}
+
+/**
+ * The fit of a road vehicle model to the simulated vehicle it draws, given the overall size of the file at hand (the
+ * two levels of detail of a model differ by millimetres); null for a model that draws no road vehicle.
+ */
+export function fitOf(
+  model: string,
+  box: ModelBox,
+  types: Readonly<Record<VehicleTypeName, { len: number; w: number }>> = SIMULATED,
+): Fit | null {
+  const found = fleetEntry(model);
+  if (!found) return null;
+  const T = types[found.type];
+  return fitModel(box, { length: T.len, width: T.w }, found.entry.fit);
+}
+
 export interface FleetRow {
   type: VehicleTypeName;
   model: string;
@@ -177,29 +268,45 @@ export interface FleetRow {
   share: number;
   simLength: number;
   simWidth: number;
+  /** Overall size of the model as supplied; its width includes mirrors. */
   modelLength: number;
-  /** Overall width of the model, mirrors included. */
   modelWidth: number;
-  /** Uniform scale that makes the model's length the simulated length. */
-  scale: number;
-  /** Overall width of the model as drawn. */
+  modelHeight: number;
+  /** Width of the model's body proper (equal to modelWidth where the mirrors count as part of the width). */
+  modelBodyWidth: number;
+  /** Factors of the fit: across (and up, and on the wheels), along the length, along its kept stretches or trailer. */
+  across: number;
+  along: number;
+  kept: number | null;
+  trailer: number | null;
+  /** The greatest stretch of any part of the length relative to the cross-section: 1 is the model's own shape. */
+  distortion: number;
+  /** What is drawn: the body is simLength by simWidth; mirrors folded to a stub stand out by mirrorStub a side. */
+  drawnLength: number;
   drawnWidth: number;
-  /** drawnWidth - simWidth, metres. */
-  widthExcess: number;
+  mirrorStub: number;
   drawnHeight: number;
+  /** drawnWidth - simWidth and drawnLength - simLength, metres: zero by construction. */
+  widthExcess: number;
+  lengthExcess: number;
   mismatch: string;
 }
 
 /** Model against simulated dimensions, per model of the mix (measured at lod2, the file every vehicle starts with). */
 export function fleetTable(
   manifest: Manifest,
-  types: Readonly<Record<VehicleTypeName, { len: number; w: number }>>,
+  types: Readonly<Record<VehicleTypeName, { len: number; w: number }>> = SIMULATED,
 ): FleetRow[] {
   const rows: FleetRow[] = [];
   for (const type of Object.keys(FLEET) as VehicleTypeName[])
     for (const m of FLEET[type]) {
       const f = fileOf(manifest, m.model, 'lod2');
-      const scale = types[type].len / f.size.length;
+      const fit = fitOf(m.model, f.size, types)!;
+      const along = [
+        fit.sz,
+        ...(m.fit?.keep?.length ? [fit.kept] : []),
+        ...(m.fit?.kingpin !== undefined ? [fit.trailer] : []),
+      ];
       rows.push({
         type,
         model: m.model,
@@ -209,14 +316,76 @@ export function fleetTable(
         simWidth: types[type].w,
         modelLength: f.size.length,
         modelWidth: f.size.width,
-        scale,
-        drawnWidth: f.size.width * scale,
-        widthExcess: f.size.width * scale - types[type].w,
-        drawnHeight: f.size.height * scale,
+        modelHeight: f.size.height,
+        modelBodyWidth: m.fit?.bodyHalf !== undefined ? m.fit.bodyHalf * 2 : f.size.width,
+        across: fit.sx,
+        along: fit.sz,
+        kept: m.fit?.keep?.length ? fit.kept : null,
+        trailer: m.fit?.kingpin !== undefined ? fit.trailer : null,
+        distortion: Math.max(...[...along, fit.sy].map((a) => Math.max(a / fit.sx, fit.sx / a))),
+        drawnLength: fit.drawn.length,
+        drawnWidth: fit.drawn.bodyWidth,
+        mirrorStub: (fit.drawn.width - fit.drawn.bodyWidth) / 2,
+        drawnHeight: fit.drawn.height,
+        widthExcess: fit.drawn.bodyWidth - types[type].w,
+        lengthExcess: fit.drawn.length - types[type].len,
         mismatch: m.mismatch ?? '',
       });
     }
   return rows;
+}
+
+/** A body of an articulated vehicle as drawn, metres along the vehicle from its front bumper back. */
+export interface ArticulatedBody {
+  /** Front and rear end of the body. */
+  front: number;
+  rear: number;
+  length: number;
+}
+
+export interface Articulation {
+  /** Overall length and width of the combination, metres: the simulated vehicle's. */
+  length: number;
+  width: number;
+  tractor: ArticulatedBody;
+  trailer: ArticulatedBody;
+  /** Metres behind the front bumper: the kingpin, the steered axle, the tractor's rear axles, the trailer's axles. */
+  kingpin: number;
+  frontAxle: number;
+  rearAxles: number;
+  trailerAxles: number;
+}
+
+/**
+ * The two bodies of an articulated vehicle type as the scene draws them, by distance behind the front bumper (the
+ * engine's position of a vehicle), or null for a type drawn as one body. A footprint of the combination is these two
+ * rectangles of the simulated width, the trailer turning about the kingpin. The figures follow from the model and its
+ * fit; the simulation knows only the overall length and width.
+ */
+export function articulationOf(
+  type: VehicleTypeName,
+  manifest: Manifest,
+  types: Readonly<Record<VehicleTypeName, { len: number; w: number }>> = SIMULATED,
+): Articulation | null {
+  const m = FLEET[type].find((x) => x.articulated && x.fit?.kingpin !== undefined);
+  if (!m?.articulated) return null;
+  const fit = fitOf(m.model, fileOf(manifest, m.model, 'lod2').size, types)!;
+  const L = types[type].len;
+  // Distance behind the front bumper of a point of the model.
+  const behind = (z: number, trailer = false): number => L / 2 - fit.z(z, trailer);
+  const a = m.articulated;
+  const tractor = { front: 0, rear: behind(a.tractorRear) };
+  const trailer = { front: behind(a.trailerFront, true), rear: L };
+  return {
+    length: L,
+    width: types[type].w,
+    tractor: { ...tractor, length: tractor.rear - tractor.front },
+    trailer: { ...trailer, length: trailer.rear - trailer.front },
+    kingpin: behind(m.fit!.kingpin!),
+    frontAxle: behind(a.frontAxle),
+    rearAxles: behind(a.rearAxles),
+    trailerAxles: behind(a.trailerAxles, true),
+  };
 }
 
 // ---------------------------------------------------------------------------------------------------------------

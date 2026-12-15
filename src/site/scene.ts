@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { Ground, insideRing, RAIL_TOP } from './actors/ground.ts';
 import type { SiteData, Polygon, Polyline } from './data.ts';
 import { locate, stationOf, type PavementSymbol } from './roadway.ts';
+import { stageArrangement } from './stage.ts';
 import { gradientAt, heightAt, type TerrainGrid } from './terrain.ts';
 
 /** Scene Y of a site height: the scene is lowered so that the crossing is near Y = 0 (keeps depth precision). */
@@ -24,6 +25,12 @@ export interface SiteScene {
   /** Layers that can be shown or hidden. */
   layers: Record<SiteLayer, THREE.Object3D>;
   stats: Record<string, number>;
+  /**
+   * Paints the roadway as it is at a plan stage (src/site/stage.ts): under the unified signal the stop bars inside
+   * the unified intersection are not there. Returns the stage and the number of stop bars now painted when that
+   * changed what is painted, otherwise null. No stage: the existing arrangement.
+   */
+  setStage(stage: number | null | undefined): { stage: number; stopBars: number } | null;
 }
 
 export type SiteLayer = 'ortho' | 'roadway' | 'rail' | 'buildings' | 'vegetation';
@@ -102,20 +109,53 @@ function hash(i: number, j: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
+interface Box {
+  x0: number;
+  y0: number;
+  x1: number;
+  y1: number;
+}
+
 /**
  * Paints one tile of the roadway layer: asphalt inside the roadway polygons, with wear and patching, then the
- * markings. Everything outside the polygons is left transparent, so the orthoimage shows there.
+ * markings. Everything outside the polygons is left transparent, so the orthoimage shows there. The stop bars of the
+ * lanes in `hidden` are left out. With `again`, a tile already painted is painted once more inside a part of it only
+ * (whole pixels, cleared first): the same painting, so the part comes out as if the whole tile had been repainted.
  */
 function paintRoadway(
   data: SiteData,
-  box: { x0: number; y0: number; x1: number; y1: number },
+  box: Box,
   pxPerM: number,
+  hidden: readonly string[],
+  again?: { canvas: HTMLCanvasElement; part: Box },
 ): HTMLCanvasElement {
-  const cv = document.createElement('canvas');
-  cv.width = Math.round((box.x1 - box.x0) * pxPerM);
-  cv.height = Math.round((box.y1 - box.y0) * pxPerM);
+  const cv = again?.canvas ?? document.createElement('canvas');
+  if (!again) {
+    cv.width = Math.round((box.x1 - box.x0) * pxPerM);
+    cv.height = Math.round((box.y1 - box.y0) * pxPerM);
+  }
   const ctx = cv.getContext('2d');
   if (!ctx) throw new Error('2D canvas unavailable');
+  ctx.save();
+  // The part to paint, in metres: the whole tile, or the part asked for grown to whole pixels.
+  let part = box;
+  if (again) {
+    const px0 = Math.max(0, Math.floor((again.part.x0 - box.x0) * pxPerM));
+    const px1 = Math.min(cv.width, Math.ceil((again.part.x1 - box.x0) * pxPerM));
+    const py0 = Math.max(0, Math.floor((box.y1 - again.part.y1) * pxPerM));
+    const py1 = Math.min(cv.height, Math.ceil((box.y1 - again.part.y0) * pxPerM));
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.beginPath();
+    ctx.rect(px0, py0, px1 - px0, py1 - py0);
+    ctx.clip();
+    ctx.clearRect(px0, py0, px1 - px0, py1 - py0);
+    part = {
+      x0: box.x0 + px0 / pxPerM,
+      x1: box.x0 + px1 / pxPerM,
+      y0: box.y1 - py1 / pxPerM,
+      y1: box.y1 - py0 / pxPerM,
+    };
+  }
   // Site metres to canvas pixels: x east to the right, y north up.
   ctx.setTransform(pxPerM, 0, 0, -pxPerM, -box.x0 * pxPerM, box.y1 * pxPerM);
   const trace = (ring: Polyline, close: boolean): void => {
@@ -139,8 +179,10 @@ function paintRoadway(
   for (const poly of R.pavement) for (const ring of poly) trace(ring, true);
   ctx.clip('evenodd');
   const cell = 0.5;
-  for (let y = box.y0; y < box.y1; y += cell)
-    for (let x = box.x0; x < box.x1; x += cell) {
+  // The cells of the tile that reach into the part painted (the same cells whatever the part).
+  const first = (from: number, at: number): number => from + Math.floor((at - from) / cell) * cell;
+  for (let y = first(box.y0, part.y0); y < part.y1; y += cell)
+    for (let x = first(box.x0, part.x0); x < part.x1; x += cell) {
       const n = hash(Math.round(x / cell), Math.round(y / cell));
       ctx.fillStyle = n > 0.5 ? `rgba(255,255,255,${(n - 0.5) * 0.045})` : `rgba(0,0,0,${(0.5 - n) * 0.06})`;
       ctx.fillRect(x, y, cell, cell);
@@ -158,7 +200,7 @@ function paintRoadway(
   }
   ctx.setLineDash([]);
   fillAll(
-    R.stopBars.map((b) => [b.ring]),
+    R.stopBars.filter((b) => !hidden.includes(b.lane)).map((b) => [b.ring]),
     '#e8e6df',
   );
   // Pavement symbols, drawn in their own frame: +y along the direction of travel, x to the driver's right.
@@ -235,6 +277,7 @@ function paintRoadway(
     }
     ctx.restore();
   }
+  ctx.restore();
   return cv;
 }
 
@@ -259,8 +302,22 @@ function transverseLines(R: SiteData['roadway'], sym: PavementSymbol): number[][
   return sym.transverseLineStations.map(([s0, s1]) => [sign * (s0 - centre), sign * (s1 - centre)]);
 }
 
-function roadwayLayer(data: SiteData, baseZ: number, maxAnisotropy: number): THREE.Group {
+/** A painted tile of the roadway layer, kept so that a part of it can be painted again. */
+interface RoadwayTile {
+  box: Box;
+  pxPerM: number;
+  canvas: HTMLCanvasElement;
+  texture: THREE.CanvasTexture;
+}
+
+function roadwayLayer(
+  data: SiteData,
+  baseZ: number,
+  maxAnisotropy: number,
+  hidden: readonly string[],
+): { group: THREE.Group; tiles: RoadwayTile[] } {
   const group = new THREE.Group();
+  const tiles: RoadwayTile[] = [];
   const R = data.roadway;
   const TILE = 160;
   // Bounds of everything paved, so that tiles with no roadway in them are not made at all.
@@ -276,9 +333,12 @@ function roadwayLayer(data: SiteData, baseZ: number, maxAnisotropy: number): THR
       // Full detail (5 cm a pixel) around the intersection, a third of it further out.
       const core = Math.max(Math.abs(box.x0), Math.abs(box.x1), Math.abs(box.y0), Math.abs(box.y1)) <= 160;
       const fine = data.terrainFine;
-      const tex = new THREE.CanvasTexture(paintRoadway(data, box, core ? 20 : 7));
+      const pxPerM = core ? 20 : 7;
+      const canvas = paintRoadway(data, box, pxPerM, hidden);
+      const tex = new THREE.CanvasTexture(canvas);
       tex.encoding = THREE.sRGBEncoding;
       tex.anisotropy = maxAnisotropy;
+      tiles.push({ box, pxPerM, canvas, texture: tex });
       // The sheet is made only where there is something painted on it: a mask of the paved polygons, one pixel a
       // cell, and every cell that has pavement in it or in a cell beside it.
       const step = core ? 0.5 : 1;
@@ -318,7 +378,7 @@ function roadwayLayer(data: SiteData, baseZ: number, maxAnisotropy: number): THR
       mesh.renderOrder = 1;
       group.add(mesh);
     }
-  return group;
+  return { group, tiles };
 }
 
 /**
@@ -816,9 +876,41 @@ export function buildSiteScene(data: SiteData, renderer: THREE.WebGLRenderer): S
   const surface = new Ground(data, baseZ);
   const buildings = buildingLayer(data, baseZ, (x, y) => sample(x, y, 2));
   const vegetation = vegetationLayer(data, surface, baseZ, (x, y) => sample(x, y, 1));
+  // The roadway is painted as it is at one plan stage and painted again, where it differs, when the stage changes.
+  let arrangement = stageArrangement(null);
+  const roadway = roadwayLayer(data, baseZ, maxAniso, arrangement.hiddenStopBars);
+  const painted = (hidden: readonly string[]): number =>
+    data.roadway.stopBars.filter((b) => !hidden.includes(b.lane)).length;
+  const setStage = (stage: number | null | undefined): { stage: number; stopBars: number } | null => {
+    const next = stageArrangement(stage);
+    const was = arrangement;
+    arrangement = next;
+    const changed = data.roadway.stopBars.filter(
+      (b) => was.hiddenStopBars.includes(b.lane) !== next.hiddenStopBars.includes(b.lane),
+    );
+    if (!changed.length)
+      return was.stage === next.stage ? null : { stage: next.stage, stopBars: painted(next.hiddenStopBars) };
+    for (const bar of changed) {
+      // The bar and half a metre round it, in every tile it reaches into.
+      const xs = bar.ring.map((p) => p[0]);
+      const ys = bar.ring.map((p) => p[1]);
+      const part = {
+        x0: Math.min(...xs) - 0.5,
+        x1: Math.max(...xs) + 0.5,
+        y0: Math.min(...ys) - 0.5,
+        y1: Math.max(...ys) + 0.5,
+      };
+      for (const t of roadway.tiles) {
+        if (part.x1 <= t.box.x0 || part.x0 >= t.box.x1 || part.y1 <= t.box.y0 || part.y0 >= t.box.y1) continue;
+        paintRoadway(data, t.box, t.pxPerM, next.hiddenStopBars, { canvas: t.canvas, part });
+        t.texture.needsUpdate = true;
+      }
+    }
+    return { stage: next.stage, stopBars: painted(next.hiddenStopBars) };
+  };
   const layers: Record<SiteLayer, THREE.Object3D> = {
     ortho: ground,
-    roadway: roadwayLayer(data, baseZ, maxAniso),
+    roadway: roadway.group,
     rail: trackLayer(data, surface, baseZ),
     buildings: buildings.group,
     vegetation: vegetation.group,
@@ -840,8 +932,9 @@ export function buildSiteScene(data: SiteData, renderer: THREE.WebGLRenderer): S
       tracks: data.tracks.length,
       lanes: data.roadway.lanes.length,
       markings: data.roadway.markings.length,
-      stopBars: data.roadway.stopBars.length,
+      stopBars: painted(arrangement.hiddenStopBars),
       symbols: data.roadway.symbols.length,
     },
+    setStage,
   };
 }

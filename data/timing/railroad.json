@@ -1,8 +1,8 @@
 {
   "id": "railroad",
-  "version": "1.0.1",
-  "description": "Railroad preemption and train assumptions. The train consist and speeds were reported by the requester (basis 'reported'); the number of locomotives, the gap between units and the preemption warning and gate times are modelling assumptions. Not verified against railroad or crossing-equipment records.",
-  "sources": ["requester-report", "legacy-model"],
+  "version": "1.1.0",
+  "description": "Railroad preemption, crossing-sequence and train assumptions. The train consist and speeds were reported by the requester (basis 'reported'); the number of locomotives, the gap between units, the preemption warning and gate times and every time of the crossing sequence (how long the flashers run before the arms move, how long the arms take to come down and to go up) are modelling assumptions. Not verified against railroad or crossing-equipment records.",
+  "sources": ["requester-report", "legacy-model", "site-model-assumption", "cfr-49-part-234"],
   "parameters": {
     "warn": {
       "value": 28,
@@ -23,14 +23,35 @@
       "unit": "s",
       "basis": "assumed",
       "sources": ["legacy-model"],
-      "description": "Stages 1 to 3: gates count as down this long after preemption starts"
+      "description": "Stages 1 to 3: the crossing is closed to road vehicles this long after preemption starts. The legacy engine calls this the gates being down (gateOn); it uses it only to stop vehicles at the gate lines, so in the crossing sequence (simulation 3.0.x, KI-44) it is the moment the arms start to come down, after the flashers have run for lightsLead"
     },
     "unifiedGateDelay": {
       "value": 12,
       "unit": "s",
       "basis": "assumed",
       "sources": ["legacy-model"],
-      "description": "Unified signal: gates count as down this long after preemption starts"
+      "description": "Unified signal: the crossing is closed to road vehicles this long after preemption starts (advance preemption: the signal is called before the crossing's own warning starts). As gateDelay: the moment the arms start to come down"
+    },
+    "lightsLead": {
+      "value": 3,
+      "unit": "s",
+      "basis": "assumed",
+      "sources": ["site-model-assumption", "cfr-49-part-234"],
+      "description": "Crossing sequence (simulation 3.0.x, KI-44): the flashers operate this long before the gate arms start to come down. Assumed, at the federal minimum for such equipment (49 CFR 234.223: not less than 3 s); how the equipment at this crossing is set is not known. With gateDelay 3 s the flashers start when preemption starts at stages 1 to 3; under the unified signal they start 9 s after it"
+    },
+    "gateDescent": {
+      "value": 12,
+      "unit": "s",
+      "basis": "assumed",
+      "sources": ["site-model-assumption", "cfr-49-part-234"],
+      "description": "Crossing sequence (simulation 3.0.x, KI-44): the gate arms take this long to come down from upright to horizontal, at a constant rate. Assumed, of the order usual for a gate of this kind; not timed at this crossing. With the delays above the arms are horizontal 13 s (stages 1 to 3) and 10 s (unified signal) before the train arrives, where the federal minimum is 5 s (49 CFR 234.223)"
+    },
+    "gateRise": {
+      "value": 8,
+      "unit": "s",
+      "basis": "assumed",
+      "sources": ["site-model-assumption"],
+      "description": "Crossing sequence (simulation 3.0.x, KI-44): the gate arms take this long to go up, at a constant rate, starting when preemption is released (3 s after the last car has cleared, a literal of the legacy engine). The flashers run until the arms are up. From 3.0.1 the engine keeps the crossing closed to road vehicles until then. Assumed; not timed at this crossing"
     }
   },
   "train": {

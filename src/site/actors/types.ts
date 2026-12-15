@@ -3,22 +3,37 @@
 // This is the whole interface between the simulation and the 3.0.0 scene. The scene never reads the engine: whoever
 // owns the engine fills a SiteView from it once per step (or per frame) and hands it to Actors.update(view, dt). The
 // view is read-only: nothing in src/site/actors writes to it, and nothing in it is computed here. In particular the
-// signal faces are the output of displayedIndications(S) and the gates of gateArmTarget(S) and flasherPhase(S)
-// (src/signals/display.ts); the renderer shows them and decides nothing.
+// signal faces are the output of displayedIndications(S) (src/signals/display.ts) and the gates of
+// crossingSequence(S) (src/signals/crossing-sequence.ts); the renderer shows them and decides nothing.
 //
 // Frame: the site frame (docs/engineering/site-reconstruction.md), x metres east, y metres north, z metres NAVD88.
 // Headings are radians counter-clockwise from east, the direction of travel: atan2(north, east).
+import type { CrossingPhase } from '../../signals/crossing-sequence.ts';
 import type { DisplayedIndications } from '../../signals/display.ts';
 import type { VehicleTypeName } from '../../simulation/types.ts';
 
 export type { DisplayedIndications } from '../../signals/display.ts';
 export type { SignalState, VehicleTypeName } from '../../simulation/types.ts';
 
+/** One body of an articulated vehicle (a tractor, its semitrailer): a rectangle on the road. */
+export interface VehicleBodyView {
+  /** Centre of the body's rectangle. */
+  readonly position: { readonly x: number; readonly y: number };
+  /** Direction the body points, radians counter-clockwise from east. */
+  readonly heading: number;
+  /** Length and width of the rectangle, metres. */
+  readonly length: number;
+  readonly width: number;
+}
+
 export interface VehicleView {
   /** Identity of the vehicle for as long as it exists (Vehicle.id). The model and colour drawn follow from it. */
   readonly id: number;
   readonly type: VehicleTypeName;
-  /** Length and width of the simulated vehicle, metres. The model is scaled to this length. */
+  /**
+   * Length and width of the simulated vehicle, metres. The model is fitted to both (fleet.ts): what is drawn fills
+   * this footprint and does not stand out of it.
+   */
   readonly length: number;
   readonly width: number;
   /** Speed along the heading, m/s. */
@@ -37,6 +52,15 @@ export interface VehicleView {
   /** Brake lights. Left out: lit while accel < -0.3 m/s², or, with no accel either, while the vehicle stands. */
   readonly braking?: boolean;
   readonly turnSignal?: 'left' | 'right' | null;
+  /**
+   * An articulated vehicle as its bodies, from the front: the towing unit, then the trailer, each where it stands on
+   * the road (the trailer tracks inside the towing unit in a turn). When given, the scene draws the towing unit in
+   * the first rectangle and the trailer in the second, and `position` and `heading` above are not used to place the
+   * model. Left out: the model is placed whole by `position` and `heading`, and its trailer follows its kingpin from
+   * frame to frame, which is only right on a straight. articulationOf() (fleet.ts) gives the two bodies' lengths and
+   * where the kingpin is.
+   */
+  readonly bodies?: readonly VehicleBodyView[];
 }
 
 /** One unit of a train: an entry of buildConsist(observation).units (src/simulation/train-observations.ts). */
@@ -65,12 +89,20 @@ export interface TrainView {
   readonly track?: number;
 }
 
-/** The crossing's warning devices, as src/signals/display.ts gives them. */
+/**
+ * The crossing's warning devices at the view's time, as the crossing sequence gives them
+ * (crossingSequence(S), src/signals/crossing-sequence.ts): a function of the simulation state alone.
+ */
 export interface GateView {
-  /** gateArmTarget(S): 1 arms down, 0 arms up. The scene eases the arms toward it and adds nothing else. */
-  readonly armTarget: 0 | 1;
-  /** flasherPhase(S): which of the two flashers is lit (0 or 1), or -1 when both are dark. */
+  /**
+   * Where the arms are: 0 upright, 1 horizontal, in between the fraction of their travel. The scene puts them
+   * there and adds nothing: no easing, no time of its own.
+   */
+  readonly arm: number;
+  /** Which of the two flashers is lit (0 or 1), or -1 when both are dark. */
   readonly flasher: number;
+  /** The phase of the sequence, for the page and for tests. Not drawn. */
+  readonly phase?: CrossingPhase;
 }
 
 export interface SiteView {

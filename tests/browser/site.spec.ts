@@ -51,7 +51,7 @@ interface View {
   }[];
   trains: { units: { type: string; length: number }[]; head: number; direction: number }[];
   signals: Record<string, string> | null;
-  gates: { armTarget: number; flasher: number } | null;
+  gates: { arm: number; flasher: number; phase?: string } | null;
 }
 interface Drawn {
   id: number;
@@ -63,6 +63,8 @@ interface Drawn {
   z: number;
   scale: number;
   length: number;
+  drawnLength: number;
+  drawnWidth: number;
 }
 interface Unit {
   unit: number;
@@ -86,7 +88,9 @@ interface Hook {
     vehicles(): Drawn[];
     units(): Unit[];
     equipment(): { heads: Record<string, string>; proposed: boolean; arm: number; flasher: number; gates: number };
-    fleetTable(): Promise<{ type: string; model: string; scale: number; simLength: number; modelLength: number }[]>;
+    fleetTable(): Promise<
+      { type: string; model: string; drawnLength: number; drawnWidth: number; mirrorStub: number }[]
+    >;
     settleGates(): void;
     lookAt(x: number, y: number, range: number, bearing?: number, elevation?: number): void;
     select(id: number | null): void;
@@ -330,19 +334,15 @@ test('a scripted view is drawn as given, with models, level of detail and releas
   expect(empty.actors!.models).toMatchObject({ lod1: 0, lod2: 0 });
   expect(models.filter((m) => !/manifest\.json$|infrastructure\//.test(m))).toEqual([]);
 
-  await page.evaluate((v) => {
-    const d = globalThis.sweetwaterSite!.debug;
-    d.setSnapshot(v);
-    d.settleGates();
-  }, view);
+  await page.evaluate((v) => globalThis.sweetwaterSite!.debug.setSnapshot(v), view);
   let s = await settle(page, 4);
   expect(s.source).toBe('fixture');
   // The page says that what it shows is a fixture for as long as it shows it.
   await expect(page.locator('#site-fixture')).toBeVisible();
   await expect(page.locator('#site-fixture')).toContainText('No simulation is running');
 
-  // Vehicles: one drawn object for each in the view, where the view puts it, with a model of its type at the scale
-  // that makes its length the simulated length.
+  // Vehicles: one drawn object for each in the view, where the view puts it, with a model of its type fitted to the
+  // simulated length and width (so drawn at scale 1), mirror stubs apart.
   const drawn = await page.evaluate(() => globalThis.sweetwaterSite!.debug.vehicles());
   expect(drawn).toHaveLength(view.vehicles.length);
   expect(view.vehicles.length).toBeGreaterThan(25);
@@ -353,7 +353,12 @@ test('a scripted view is drawn as given, with models, level of detail and releas
     expect(Math.hypot(d.x - v.position.x, d.y - v.position.y)).toBeLessThan(1e-6);
     const row = table.find((r) => r.type === v.type && r.model === d.model);
     expect(row, `${v.type} drawn as ${d.model}`).toBeDefined();
-    if (d.drawnAs === 'lod1' || d.drawnAs === 'lod2') expect(Math.abs(d.scale / row!.scale - 1)).toBeLessThan(0.01);
+    if (d.drawnAs === 'lod1' || d.drawnAs === 'lod2') {
+      expect(Math.abs(d.scale - 1)).toBeLessThan(0.01);
+      expect(Math.abs(d.drawnLength - v.length)).toBeLessThan(0.02);
+      expect(Math.abs(d.drawnLength - row!.drawnLength)).toBeLessThan(0.02);
+      expect(Math.abs(d.drawnWidth - (row!.drawnWidth + 2 * row!.mirrorStub))).toBeLessThan(0.02);
+    }
     // Standing on the ground of the site, not at a fixed height.
     expect(d.z).toBeGreaterThan(300);
     expect(d.z).toBeLessThan(325);
@@ -393,7 +398,7 @@ test('a scripted view is drawn as given, with models, level of detail and releas
     expect(lit, id).toBe(view.signals![face]);
   }
   expect(shown).toMatchObject({ arm: 1, flasher: view.gates!.flasher, gates: 2, proposed: false });
-  expect(view.gates).toEqual({ armTarget: 1, flasher: 0 });
+  expect(view.gates).toMatchObject({ arm: 1, flasher: 0 });
   // Half a second later the flashing faces are dark and the other flasher is lit; steady faces are unchanged.
   await page.evaluate(() => {
     const d = globalThis.sweetwaterSite!.debug;

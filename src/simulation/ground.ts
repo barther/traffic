@@ -28,7 +28,7 @@
 // cuts the corner its line gives it; the rule keeps other vehicles out of where it will be, or holds it until they
 // have gone.
 import data from '../../data/geometry/site-ground.json' with { type: 'json' };
-import { bodySpecs, layBodies, type Rect } from './bodies.ts';
+import { articulated, bodySpecs, layBodies, layCombination, TRAILER_HISTORY, type Rect } from './bodies.ts';
 import { inFlareFile, laidInFlareFile, trMergeU } from './routing.ts';
 import type { LeaderStub, Sim, Vehicle } from './types.ts';
 
@@ -64,6 +64,15 @@ export function siteGround(): Ground {
  * the place it joined do not meet exactly, metres. The scene eases it over the same distance (src/site/live.ts).
  */
 export const JOIN_EASE = 8;
+
+/**
+ * How far past a join a vehicle's rear has to be for the line it came along to be forgotten, metres: where the two
+ * lines are eased together, and for a tractor and semitrailer as far back as the line still decides where the
+ * trailer is.
+ */
+export function legHistory(v: { type: string }): number {
+  return JOIN_EASE + (articulated(v.type) ? TRAILER_HISTORY : 0);
+}
 
 /** One change of path a vehicle has made: the same place as a distance on the path left and on the path joined. */
 export interface Leg {
@@ -263,7 +272,10 @@ export interface Box extends Rect {
 
 /** The rectangles a vehicle would occupy with its front bumper at distance `s` along its present path. */
 export function bodiesAt(sim: Sim, v: Vehicle, s: number): Box[] {
-  const rects = layBodies(bodySpecs(v.type, v.len), v.T.w, (back) => pointAt(sim, v, s - back)) as Box[];
+  const at = (back: number): Point => pointAt(sim, v, s - back);
+  const rects = (
+    articulated(v.type) ? layCombination(v.len, v.T.w, at) : layBodies(bodySpecs(v.type, v.len), v.T.w, at)
+  ) as Box[];
   for (const q of rects) {
     q.ux = Math.cos(q.heading);
     q.uy = Math.sin(q.heading);

@@ -85,6 +85,10 @@ How the issues are tested:
 | KI-37 | Vehicles on different paths do not see each other on the ground: in a taper, where a turn joins or crosses a lane, where a long vehicle swings                                | Model limitation    | `tests/site/occupancy.test.ts`, `tests/unit/site-ground.test.ts`            |
 | KI-38 | Under synthetic traffic five of the sixteen movements never occur (southbound left, right and into Temple; northbound right and into Temple)                                  | Model limitation    | `tests/site/movements.test.ts`, `tests/unit/site-movements.test.ts`         |
 | KI-39 | Demand is not accounted for by movement, and an arrival refused by a prohibited-lefts plan is dropped uncounted (see KI-05)                                                   | Model limitation    | `tests/site/movements.test.ts`, `tests/unit/site-movements.test.ts`         |
+| KI-44 | The crossing gates were drawn on real time, not simulated time, and the engine reopened the crossing to vehicles under arms that were still down                              | Model limitation    | `tests/site/crossing-gates.test.ts`, `tests/unit/crossing-sequence.test.ts` |
+| KI-45 | Vehicle models were drawn wider (trucks by up to 1.25 m) and taller than the simulated vehicles; an articulated vehicle was placed as one rigid body                          | Display defect      | `tests/unit/site-fleet-fit.test.ts`, `tests/browser/site-vehicles.spec.ts`  |
+| KI-46 | The site scene drew the existing signal at US 78 on four mast arms of 12 to 19 m; it hangs from span wire                                                                     | Corrected (drawing) | `tests/site/signal-infrastructure.test.ts`                                  |
+| KI-47 | The proposed Temple Street signal was drawn with its southbound head 2 m beyond its stop line and no northbound repeater; stage 4 kept the interior stop bars                 | Corrected (drawing) | `tests/unit/site-signals.test.ts`, `tests/browser/site-signals.spec.ts`     |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -176,6 +180,11 @@ preemption starts at the existing signal and 12 s after under the unified signal
 preemption) and the number of locomotives are model assumptions; the train length and speeds (115 cars, 25 mph
 westbound, 42 mph eastbound) are as reported by the requester (`data/timing/railroad.json`, basis `reported`). None
 has been checked against crossing-equipment settings or railroad records. Train frequency is unknown.
+
+The crossing sequence of simulation 3.0.x (KI-44) adds three assumed times to the same file: how long the flashers
+run before the arms move (3 s), how long the arms take to come down (12 s) and to go up (8 s). They are of the order
+usual for such equipment and are kept within the federal minimums for it (49 CFR 234.223 and 234.225, source
+`cfr-49-part-234`), which are limits for any crossing and say nothing about how this one is set.
 
 ## KI-09: existing-condition calibration discrepancies
 
@@ -312,6 +321,10 @@ treats them as down. The drawn timing is also fixed in code: changing the gate d
 moves the engine's gates and not the drawing. It affects only what the page shows, never a simulated result.
 `tests/regression/known-defects.test.ts` demonstrates it at every stage and checks that the legacy page carries both
 rules. Making the drawing follow `gateOn()` is a display change for its own reviewed commit.
+
+On simulation 3.0.x this issue no longer applies: the site scene does not read `gateArmTarget()` at all. It draws the
+crossing sequence (KI-44), in which the arms start to come down at the moment `gateOn()` turns true. The earlier
+page (1.0.0 and 2.0.0) and its two renderers are unchanged, and so is the demonstration of this issue.
 
 ## KI-23: the performance list's labels wrap one word per line
 
@@ -693,7 +706,7 @@ site geometry that left, after KI-36:
 - The engine reads the line of every path on the ground (`data/geometry/site-ground.json`, generated from the same
   paths the scene draws) and lays each vehicle's body on it (`src/simulation/bodies.ts`,
   `data/traffic/vehicle-bodies.json`): a rigid vehicle as the chord of its line through two axle points, a tractor
-  and semitrailer as two bodies hinged at the kingpin.
+  and semitrailer as two bodies, the trailer pulled by its kingpin.
 - Every vehicle looks along its own route, its body laid at each half metre it would come to, for the first place
   where it would touch the body of a vehicle of another path or the space a moving one needs to stop in at the
   hardest braking the model allows. A body met heading the same way is followed, at its speed along this line;
@@ -718,16 +731,23 @@ vehicle or from the way one will take, 0.05 m from a standing one.
 Who goes first is not decided by this rule. The signals and the gap rules decide that as before; this keeps whoever
 goes out of whoever is in the way. A model geometry has no ground, and there the switch does nothing.
 
-**What it cannot do.** The engine does not steer. Every vehicle stays on the one line of its path, so a vehicle too
-long for a turn cuts the corner its line gives it, and the off-tracking of a real trailer or rear axle, which cuts
-further inside a curve than a chord of the line, is not modelled. Where a long vehicle's body on its line meets a
-place another vehicle stands at its own stop line, the long vehicle waits at its stop line until that place is free:
-`node scripts/site/swept-path-audit.ts` lists those places (a bus turning right from northbound Sweetwater against
-the westbound left-turn stop line; a tractor-trailer turning right from westbound US 78 against the westbound through
-stop line, left from southbound Sweetwater against the westbound left-turn stop line, left from northbound Sweetwater
-against the eastbound left-turn stop line, and left into Temple Street against the Temple Street stop line; under the
-unified signal a bus turning right out of Temple Street against the proposed southbound stop line). Those waits are
-an outcome of one line per path on this geometry, not a finding about the intersection.
+**What it cannot do.** The engine does not steer. Every vehicle stays on the one line of its path, which is the same
+for a motorcycle and a tractor-trailer, so a vehicle too long for a turn sweeps wherever that line takes it: it
+cannot take the wider line a driver would. A trailer is pulled by its kingpin and tracks inside its tractor (the same
+placement the scene draws, `src/site/actors/articulation.ts`); the rear axle of a rigid vehicle is kept on the line.
+Where a long vehicle's body on its line meets a place another vehicle stands at its own stop line, the long vehicle
+waits at its stop line until that place is free. `node scripts/site/swept-path-audit.ts` lists those places: a bus
+turning right from northbound Sweetwater against the westbound left-turn stop line; a tractor-trailer turning left
+from eastbound US 78 against the southbound stop bar, left from westbound US 78 or from northbound Sweetwater against
+the opposite left-turn stop line, left from southbound Sweetwater against the westbound left-turn stop line, and left
+into Temple Street against the Temple Street stop line; under the unified signal a bus or a tractor-trailer turning
+right out of Temple Street against the proposed southbound stop line. It also lists where a body passes over a
+located object of the site: the tractor-trailer turning right from northbound Sweetwater passes over the pole on the
+south-east corner, and under the unified signal the one turning right out of Temple Street over the pole on the
+north-east corner there; turning right from westbound US 78 it folds through about 70 degrees and its outline passes
+0.2 m from the gate mast south-east of the crossing. Those waits and sweeps are an outcome of one line per path on
+this geometry. They are not a finding about the intersection, and they cost delay: with tractor-trailers held this
+way the eastbound mean delay of the 2023 AM run at the existing signal is 166 s, against 35 s on 3.0.0.
 
 ## KI-38: synthetic traffic leaves five movements out
 
@@ -778,6 +798,212 @@ a movement unfinished would be listed, and none is (`unaccounted`). The account 
 moves differently, and a restricted arrival is still not rerouted (KI-05 stands; what changes is that it is counted).
 The 3.0.1 page shows the account and sends single vehicles on any route (`src/site/movement-panel.ts`).
 
+## KI-44: the crossing gates ran on real time, and the engine reopened the crossing under lowered arms
+
+Simulation 3.0.0 had three unconnected timings for the crossing gates. The engine's `gateOn()`
+(`src/signals/crossing.ts`) closes the crossing to road vehicles 3 s after a train is called (12 s under the unified
+signal). `gateArmTarget()` (`src/signals/display.ts`) flipped the drawn arms' target 2 s later (KI-22). The site
+scene (`src/site/actors/equipment.ts`) then moved the arms toward that target at one ninth of their travel per second
+of real time, capped at a quarter of a second per frame, from the frame times `src/site/viewer.ts` gave it. So the
+arms' position depended on the playback speed and the frame rate, kept moving while the simulation was paused, and
+at 12x a train reached the crossing with the arms half way down. Measured on the 3.0.0 page (stage 1, an eastbound
+train, headless Chromium drawing 3 to 4 frames a second): at 1x the arms were down 8.7 simulated seconds after the
+call, at 4x 19.6 s after it, and at 12x they were 53 % down when the train arrived, 28 s after it
+([the crossing in 3.0.1](site-3.0.1-crossing.md) has the table, and what the same rule gives at 60 frames a second).
+
+**Corrected in 3.0.1 (in development), the picture.** One function of the simulation state gives the whole sequence
+(`crossingSequence(S)`, `src/signals/crossing-sequence.ts`): its phase, whether the flashers run and which is lit,
+and where the arms are from 0 (up) to 1 (down). It is derived from `S.pre`, `S.preEndT`, `S.trains`, `S.stage` and
+the times of `data/timing/railroad.json`, holds no state and reads no clock. The site scene draws exactly that
+(`GateView` in `src/site/actors/types.ts`, filled by `src/site/live.ts`): the arms are put where the sequence has them
+at the engine's time, with no easing. Pausing therefore freezes them, a restart puts them up, and 1x, 4x and 12x
+show the same arm position at the same simulated time. This applies to the page of 3.0.0 as well as 3.0.1: it is
+what the page draws, not a rule of the engine. The trains were already drawn by simulated time alone.
+
+What `gateOn()` means was settled first. The legacy engine calls it "gates down", but uses it for one thing: from
+that moment a vehicle that can still stop does not pass the gate line. At stages 1 to 3 it comes 3 s after the call,
+when no gate can be down (the flashers must run at least 3 s before an arm moves), and under the unified signal the
+engine lets vehicles between Temple Street and the track go on until then. Drawn as "arms down at `gateOn()`", the
+arms would come down in under 3 s at stages 1 to 3, and vehicles would drive under moving arms at stage 4. The
+sequence therefore takes `gateOn()` for what the engine uses it as: the crossing closes to road vehicles, which is
+the moment the arms **start** down. The flashers start `lightsLead` (3 s) before, the arms take `gateDescent` (12 s)
+to come down, and are down 13 s (stages 1 to 3) or 10 s (unified signal) before the train arrives. No engine rule
+changed for this: on 3.0.0, in the 64 train passages of the runs below, no vehicle's front passed a gate line later
+than 0.95 s after `gateOn()`, when an arm that takes 12 s has moved 8 % of its travel.
+
+**Corrected in 3.0.1, the engine (the switch `KI-44`).** The legacy engine reopens the crossing the moment
+preemption is released, 3 s after the last car has cleared: a driver standing at the gate line starts at once. With
+arms that need `gateRise` (8 s) to go up, vehicles drove under arms that had barely moved. In 3.0.1 `gateOn()` stays
+true until the arms are up, and a train called while they are still going up closes the crossing again at once (the
+arms turn back from where they are; the flashers never stopped). Sustained runs at the 2023 PM hour, the eight
+observed trains in turn, seeds 11 and 23 (`tests/site/crossing-gates.test.ts`; fronts passing a gate line with the
+arms more than a quarter down, of all vehicles that passed one):
+
+| Stage | 3.0.0                                              | 3.0.1                                        |
+| ----- | -------------------------------------------------- | -------------------------------------------- |
+| 1     | 13 of 579, the lowest arm 74 % down                | 0 of 518; the lowest arm at a front 9 % down |
+| 2     | 15 of 579, 75 % down                               | 0 of 538; 6 % down                           |
+| 3     | 13 of 568, 74 % down                               | 0 of 541; 15 % down                          |
+| 4     | 0 of 613; one truck under an arm 17 % down, rising | 0 of 620; the same truck, 17 % down          |
+
+On 3.0.0 every one of those passed while the arms were going up, the earliest 2.0 s after the release. On 3.0.1 what
+still passes with the arms not up does so in the first 1.9 s of the descent (a driver too close to the stop line to
+stop when the crossing closes), and the lowest an arm came over a vehicle's body was 19 % down, over a car. At stage
+4 nobody stands at the gates when they go up (the unified signal holds southbound traffic north of Temple Street),
+so the correction changes little there; the one vehicle in the table turned in from US 78 6.6 s after the release,
+a movement the engine holds during preemption and not during the rise.
+
+It changes simulated results on 3.0.1 only (1.0.0, 2.0.0 and 3.0.0 keep the legacy rule; `tests/regression` is
+unchanged): vehicles at the gates start up to 8 s later after every train. One hour at 2023 PM with a train every
+12 minutes, 3.0.0 to 3.0.1, same seeds:
+
+| Stage | Seeds                  | What moved                                                                                                                        |
+| ----- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | 11, 23, 101 to 106 (8) | Northbound mean delay 96.4 to 103.8 s, higher in 7 of the 8 seeds (mean difference 7.4 s, standard deviation 8.1 s)               |
+| 1     | the same               | Southbound mean delay higher in 7 of the 8 (by 1 to 42 s), lower by 126 s in the eighth: mean 220.6 to 224.8 s                    |
+| 1     | the same               | All traffic 192.3 to 189.9 s (higher in 4 of 8); served 1735 to 1740 a run; vehicles stopped on the tracks 5 in both sets of runs |
+| 3     | 11, 23                 | All traffic 263.6 to 227.0 s and 234.4 to 252.8 s; stopped on the tracks 0 and 1 to 0 and 2                                       |
+| 4     | 11, 23                 | All traffic 298.4 to 298.5 s and 330.8 to 330.8 s, the same 1668 and 1639 served                                                  |
+
+At the existing signal the approaches that cross the track wait a little longer after each train (the northbound
+figure is consistent across seeds; the southbound one is not separated from the variation between runs), and the
+whole-intersection figures move both ways by amounts of the size of the difference between seeds. Stage 3 has two
+seeds only: they show a change, not its direction. Under the unified signal nothing stands at the gates when they
+go up, and the hour is unchanged to a tenth of a second.
+
+Not covered, and stated: every time of the sequence is an assumption until the railroad's or the signal agency's
+records are available (KI-08). The quarter-of-travel criterion is not a clearance for a 4.1 m trailer, which an arm
+would reach from about a tenth of its travel: a long vehicle that cannot stop when the crossing closes is under the
+arm as it comes down, as on a real crossing; none was in these runs. The turns from US 78 toward the crossing at
+stage 4 are not held during the rise. The 3 s between the last car clearing and the release is a literal of the
+legacy engine (`updatePreempt`). A train is not accepted while another is being served (`addTrain`), which on this
+single track is right; a second track is not modelled (KI-35). Trains keep one speed.
+
+## KI-45: drawn vehicles were wider and taller than the simulated vehicles
+
+The site scene scaled each vehicle model evenly so that its length was the simulated length, and its width and
+height were whatever the model's proportions gave. The tractor and trailer was drawn 3.66 m wide and 4.69 m tall for
+a simulated 2.6 m wide vehicle; the delivery van standing for the 9.1 m single-unit truck 3.75 m wide and 3.90 m
+tall for 2.5 m; the other half of the single-unit trucks was an articulated off-road dump truck, 3.15 m wide; the
+hatchback 0.28 m too wide; the pickup 0.08 m too narrow. Spacing and footprint checks use the simulated length and
+width, so a drawn truck overlapped a lane it was not simulated to be in. An articulated vehicle was placed as one
+rigid body by the middle of its 22.4 m, so in a turn the tractor stood metres off its path.
+
+**Corrected in 3.0.1 (in development).** Display only: no simulated result changes, and it applies to the page of
+3.0.0 as well. Each model is made to fit the simulated footprint once, when it is loaded
+(`src/site/actors/fit.ts`, `template.ts`): its body is scaled to the simulated width and by the same factor in
+height; its length is made the simulated length, with named stretches (a cab, a wheel arch) kept in proportion and
+the rest taking up the difference; wheels are moved with the body and stay round. Mirrors that stand out beyond a
+truck's or a bus's body are folded in to a stub 5 cm wide, so nothing is drawn further than 5 cm outside the
+simulated width. `fleetTable()` (`src/site/actors/fleet.ts`, and `sweetwaterSite.debug.fleetTable()` on the page) says
+what each model takes:
+
+| Type (simulated)        | Model               | Across and up | Along                                 | Drawn height | What that does to it                                           |
+| ----------------------- | ------------------- | ------------- | ------------------------------------- | ------------ | -------------------------------------------------------------- |
+| car (4.6 × 2.0 m)       | sedan               | × 0.95        | × 0.94                                | 1.38 m       | within 2 % of its own proportions                              |
+| car                     | SUV                 | × 0.93        | × 0.99                                | 1.59 m       | 6 % longer for its width                                       |
+| car                     | pickup              | × 0.90        | × 0.87                                | 1.64 m       | 4 % shorter for its width                                      |
+| car                     | hatchback           | × 0.99        | wheel arches × 0.99, the rest × 1.22  | 1.44 m       | a 4.1 m car drawn 4.6 m long: doors and overhangs 24 % longer  |
+| motorcycle (2.2 × 0.9)  | cruiser             | × 1.00 across | × 0.91, and up                        | 1.18 m       | side view kept; handlebars 10 % wide for it                    |
+| bus (12 × 2.5 m)        | city bus            | × 0.96        | × 0.97                                | 2.98 m       | its own proportions; mirrors folded                            |
+| bus                     | school bus          | × 1.00        | axles × 1.00, the rest × 1.09         | 3.10 m       | an 11.2 m bus drawn 12 m long                                  |
+| single unit (9.1 × 2.5) | delivery van        | × 1.23        | cab and rear arch × 1.23, load × 1.92 | 3.14 m       | a 6 m van enlarged, its load space 56 % longer; mirrors folded |
+| semi (22.4 × 2.6 m)     | tractor and trailer | × 0.98        | tractor × 0.98, trailer × 1.21        | 4.10 m       | the 13.7 m trailer lengthened to 16.5 m; mirrors folded        |
+
+There is still no model of a box truck: the single-unit truck is a lengthened van, and the table says so. The
+articulated dump truck is no longer drawn: it is not a road truck, and it steers by bending in the middle, which no
+rigid footprint contains.
+
+The tractor and trailer is two bodies. `articulationOf('semi')` gives them as the scene draws them, by distance
+behind the front bumper: tractor 0 to 8.73 m, trailer 5.92 to 22.4 m, kingpin at 7.41 m, trailer axles at 19.11 m,
+each 2.6 m wide. `articulatedBodies()` (`src/site/actors/articulation.ts`) places them on a line as a function of
+the front bumper's distance along it alone: the tractor's axles on the line, the trailer pulled by its kingpin with
+axles that do not slide sideways, so that it tracks inside in a turn (its axles 3.6 m inside the line through a
+quarter turn of 18 m radius, 2.4 m on 30 m). A view that gives
+a vehicle's `bodies` (`VehicleView`) has it drawn as them, each body in its rectangle. A view that gives only the one
+pose gets the earlier picture: the model placed whole, its trailer following its kingpin from frame to frame, which
+is right only on a straight. Giving the bodies is the business of whoever builds the view from the engine's paths
+(`src/site/live.ts`).
+
+`tests/unit/site-fleet-fit.test.ts` prepares every model as the page does and measures one instance vertex by
+vertex: length within 1 cm of the simulated length, each side of the body within 2.5 cm of the footprint's side and
+never beyond it, mirror stubs no more than 5 cm out, wheels round and on the ground, heights no more than 1.9 m
+(car), 1.4 m (motorcycle), 3.4 m (bus), 3.6 m (single unit) and 4.15 m (tractor and trailer); the two bodies of the
+tractor and trailer drawn through a turn stay within their rectangles. `tests/browser/site-vehicles.spec.ts` reads
+the drawn sizes back from the running page.
+
+Drawn so along the engine's own path for the westbound right turn onto Sweetwater Road, the combination folds
+through 68 degrees and its trailer sweeps over the corner between US 78 and the track, where a gate mast stands: the
+line of that path is one a car follows. That is a finding about the path and about what the engine lets a 22.4 m
+vehicle do there, shown by the drawing, not something the drawing can put right.
+
+Not covered: the models remain generic proxies of other vehicles' proportions, and what the fit does to each is in
+the table. Lamps and indicators of a bent tractor and trailer are placed for the straight vehicle. The simulation
+itself moves every vehicle as one length along one path: that a long vehicle sweeps a wider path in a turn is drawn
+(given the bodies) and can be checked by a footprint detector, but it is not a rule of the engine.
+
+## KI-46: the existing signal was drawn on mast arms
+
+The equipment of the site scene (`src/site/actors/placements.ts`) drew the existing traffic signal at US 78 and
+Sweetwater Road on mast arms. The equipment file (`data/site/equipment.json` 1.0.0) recorded the support as unresolved,
+which was true of the public sources: no wire or arm gives a lidar return or a recognisable shadow. The rule then
+assumed an arm from the nearest pole for each approach. As placed on the base commit of 3.0.1 that was four arms of
+18.2, 11.9, 19.1 and 13.4 m, two of them from a pole whose recorded height is 7.3 m, with every head on a hanger at one
+fixed height. No cantilever of that length stands there, and the requester reports from local observation that the
+signal is wire-hung between roadside poles.
+
+**Corrected in the 3.0.1 scene.** A drawing correction: no engine rule changes, there is no switch, and no simulated
+result of any version can change.
+
+- The file (2.0.0) records the support type as span wire, basis `reported`, source `requester-site-observation`.
+- It records the arrangement drawn (`installations`), which is **estimated**, not reported and not measured: two wires
+  on the diagonals of the intersection, between the three poles the public sources show (north-west and north-east by
+  their shadows, south-east in the lidar) and one pole added on the south-west corner, where no source shows one. This
+  is the simplest arrangement of wires between roadside poles that passes over both groups of objects the lidar shows
+  hanging above the pavement (0.3 m and 0.0 m from the two wires). A box span or another pair of poles cannot be
+  excluded.
+- Each head hangs from a messenger wire that sags 5 % of its span, over the continuation of the lane it controls, with
+  its lowest part at least 5.2 m above the lidar ground under it; a tether wire runs below. Sag, clearance and tether
+  are assumptions recorded in the file (`spanWire`). The two poles located by their shadows are recorded as 7.3 and
+  7.1 m tall (within 15 %), too low to carry such a wire: they are drawn 8.9 and 9.4 m tall and their placements say so.
+  That conflict is unresolved.
+
+`tests/unit/site-signals.test.ts` holds the placements to this (support type, every head on its wire, facing,
+clearance, distance from the railroad's equipment), `tests/site/signal-infrastructure.test.ts` states the acceptance
+criterion "existing signal support type: span wire", and `tests/browser/site-signals.spec.ts` checks the scene the
+page builds. What is established, reported and assumed is set out in
+[the signal equipment of the 3.0.1 scene](site-3.0.1-signals.md).
+
+## KI-47: the proposed Temple Street signal was misplaced and incomplete
+
+At stage 4 the scene drew the proposed unified signal's Temple Street equipment as two mast arms placed by extending a
+lane's centre line to the far side of the Temple Street junction outline and 2 m beyond it. For the southbound entry
+control that outline ends at the stop line, so its one head hung 2.0 m beyond the stop line and 5.75 m up: a driver
+stopped at the line would have had to look 66 degrees up to see it. The northbound repeater at Temple Street was not
+drawn at all. The scene decided that stage 4 was on by finding Temple Street indications in the view, not from the
+stage, and the stop bars inside the unified intersection stayed painted at stage 4.
+
+**Corrected in the 3.0.1 scene.** A drawing correction: no engine rule changes, there is no switch, and no simulated
+result of any version can change.
+
+- The proposed equipment is one span of wire across Sweetwater Road south of Temple Street, between two proposed
+  poles, carrying the southbound entry control (two faces, 14.3 and 15.6 m beyond the stop line north of Temple
+  Street), the northbound repeater and the two Temple Street faces (15.3 and 18.7 m beyond that stop line). Its
+  positions are **conceptual design assumptions**, recorded as such in the equipment file (condition `proposed`, basis
+  `assumed`) and said to be on the page. No design of this signal exists in the sources.
+- Which head shows which face is one table for every stage (`SIGNAL_HEADS`). A repeater has the same key of
+  `displayedIndications` as the entry control it repeats, so a pair cannot show different indications; the southbound
+  faces at US 78 are the southbound repeater at stage 4 and the southbound control at stages 1 to 3.
+- What stands follows the view's plan stage (`src/site/stage.ts`): at stage 4 the proposed signal, no Temple Street
+  stop sign, and no stop bar inside the unified intersection (the southbound bars at the track and at US 78, the
+  northbound bar before the track). The Temple Street bar stays, as that approach's signal stop line: the engine stops
+  Temple Street traffic at the same line at every stage. Pressing a stage button changes the scene without a reload.
+
+Not covered: the engine still holds vehicles before the track when the gates are down at stage 4, at the place where
+the bar at the track is no longer drawn; whether a stop line is required ahead of the gates under the proposal is a
+design question for the owner and the railroad. The stop sign drawn at stages 1 to 3 is not visible in the public
+imagery; its position is estimated and the page says so.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -802,3 +1028,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | Vehicles keep their bodies apart on the ground whatever path each is on, and a vehicle does not enter a junction while the way through it is not free.                                                                                                                                | KI-37               |
 | 3.0.1 (in development) | Synthetic traffic makes every movement, by assumed shares of turns; arrival times, headways and vehicle types are unchanged.                                                                                                                                                          | KI-38               |
 | 3.0.1 (in development) | Demand is accounted for by movement, restricted demand included. No vehicle moves differently.                                                                                                                                                                                        | KI-39               |
+| 3.0.1 (in development) | The crossing stays closed to road vehicles until the gate arms are up again after a train (8 s from the release of preemption, an assumed time), and a train called while they are going up closes it again at once.                                                                  | KI-44               |

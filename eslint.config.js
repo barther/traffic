@@ -71,6 +71,8 @@ export default tseslint.config(
   {
     ignores: [
       'legacy/**',
+      // Worktrees of parallel work, when a tool keeps them inside the checkout: each is linted in its own checkout.
+      '.claude/**',
       'dist/**',
       'coverage/**',
       'node_modules/**',

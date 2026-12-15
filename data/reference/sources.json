@@ -73,6 +73,12 @@
       "used_for": "data/scenarios/train-observations.json: the trains a simulation 3.0.0 run can draw from, each used whole",
       "verified": "As reported. No dates, times or method of measurement were supplied; not checked against railroad records"
     },
+    "requester-site-observation": {
+      "title": "Roadside equipment at the US 78 and Sweetwater Road intersection as the requester has seen it locally, reported December 2026",
+      "kind": "personal-report",
+      "used_for": "data/site/equipment.json: that the existing traffic signal hangs from span wire between roadside poles and is not on mast arms",
+      "verified": "As reported. No photograph, drawing or measurement of it is held in this repository; not checked against agency records or signal plans"
+    },
     "rail-equipment-typical": {
       "title": "Typical lengths over couplers of North American freight equipment types (round figures in general circulation)",
       "kind": "reference-values",
@@ -102,6 +108,12 @@
       "kind": "agency-data",
       "used_for": "Route identification and inventory attributes of the site reconstruction where cited",
       "verified": "Inventory points are approximate; not used for dimensions"
+    },
+    "cfr-49-part-234": {
+      "title": "49 CFR Part 234, Grade Crossing Safety (Federal Railroad Administration): sections 234.223, Gate arm, and 234.225, Activation of warning system",
+      "kind": "agency-document",
+      "used_for": "The federal minimums the assumed times of the crossing sequence are kept within (data/timing/railroad.json: lightsLead, gateDescent): a gate arm starts down not less than 3 s after the flashing lights begin to operate and is horizontal at least 5 s before a normal train movement arrives (234.223); a warning system gives not less than 20 s of warning for the normal operation of through trains (234.225)",
+      "verified": "The three figures were read from the text of the two sections as published by the eCFR (ecfr.gov, title 49 as of 1 January 2024) on 14 December 2026. They are minimums for the maintenance of any such equipment, not a record of how the equipment at crossing 726570V is set: no time of this crossing comes from here, and every one stays an assumption"
     }
   },
   "basis": {
