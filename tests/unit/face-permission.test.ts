@@ -159,6 +159,42 @@ describe('after a train, under the unified signal, while the gate arms go up (KI
   });
 });
 
+describe('KI-61: after a train, the unified signal releases the movements over the track once the arms are up', () => {
+  /** Stage 4 in the 2023 PM hour, a train in each direction: the greens over the track that came up during the rise. */
+  function greens(remove: 'KI-61'[]) {
+    const out: string[] = [];
+    let after = 0;
+    for (const dir of [1, -1]) {
+      const sim = traffic(engineWith('3.0.1', { remove }), 4);
+      sim.advance(300);
+      sim.addTrain(dir);
+      const was: Record<string, string> = {};
+      for (let i = 0; i < 20 * 300; i++) {
+        sim.step();
+        const S = sim.S;
+        for (const k of ['TS', 'XN', 'TL'] as const) {
+          const up = S.heads[k].s === 'G' && was[k] !== 'G' && S.preEndT != null && S.t >= S.preEndT;
+          if (up && gateOn(sim.context))
+            out.push(`${k} ${(S.preEndT! + CROSSING_TIMING.gateRise - S.t).toFixed(2)} s early`);
+          else if (up) after++;
+          was[k] = S.heads[k].s;
+        }
+      }
+    }
+    return { out, after };
+  }
+
+  it('without KI-61: Sweetwater or Temple Street gets its green while the arms are still rising', () => {
+    expect(greens(['KI-61']).out.length).toBeGreaterThan(0);
+  }, 60_000);
+
+  it('with KI-61: none does; they get it after', () => {
+    const r = greens([]);
+    expect(r.out).toEqual([]);
+    expect(r.after).toBeGreaterThan(0);
+  }, 60_000);
+});
+
 describe('during a zone hold of the unified signal (a vehicle standing in the clear zone)', () => {
   function hold(version: SimulationVersion) {
     const sim = traffic(createSim({ version }), 4);

@@ -79,6 +79,8 @@ export const CORRECTIONS = {
     'The northbound left arrow clears through its yellow when its protected interval ends, even while the northbound through green is still up, and only then may flash yellow: green, yellow, then red or flashing yellow. The legacy arrow went from green to flashing yellow for as long as the through green outlasted the protected phase, a step at least, so a protected turn became permissive with no yellow.',
   'KI-60':
     'A vehicle that must hold because another is across its path ahead holds at the nearest such point it can still stop for, the hold points of every crossing ahead compared, and a vehicle too long to stand short of a crossing beyond the track looks ahead to the bar before the track. The legacy rule took the first occupied crossing of the list, which is ordered by where the paths meet and not by where a vehicle holds, and looked only as far ahead as the crossing itself.',
+  'KI-61':
+    'Under the unified signal, after a train, the controller holds the phases that send traffic over the track (Sweetwater both ways and the Temple Street left) in the all-red until the gate arms are up, as the turns from US 78 toward the crossing are held (KI-44). The legacy controller released them as soon as US 78 had cleared, 3 to 6 s before the arms were up, with the flashers still running. An assumption of this model about the proposed controller, not a documented feature of it.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -121,6 +123,7 @@ export const SIMULATION_VERSIONS = {
     'KI-58',
     'KI-59',
     'KI-60',
+    'KI-61',
   ] as CorrectionId[],
 } as const;
 

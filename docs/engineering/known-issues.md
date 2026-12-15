@@ -107,6 +107,7 @@ How the issues are tested:
 | KI-58 | With the northbound left protected only, the end of its arrow stopped every northbound left dead at its line                                                                       | Model limitation    | `tests/unit/arrow-end.test.ts`                                               |
 | KI-59 | The northbound left arrow went from green straight to flashing yellow when its protected interval ended                                                                            | Display defect      | `tests/unit/arrow-end.test.ts`                                               |
 | KI-60 | A driver held for the first vehicle across its path in the list of crossings, not the nearest, and a combination truck saw one beyond the track too late                           | Model limitation    | `tests/unit/across-ahead.test.ts`                                            |
+| KI-61 | After a train the unified signal gave Sweetwater or Temple Street its green 3 to 6 s before the gate arms were up                                                                  | Model limitation    | `tests/unit/face-permission.test.ts`                                         |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1441,6 +1442,30 @@ rules gave different points on 223 to 874 vehicle-steps an hour, but in each of 
 or neither point could be stopped for: every vehicle was at the same place at every step, and the counters were the
 same. Tested in `tests/unit/across-ahead.test.ts`.
 
+## KI-61: greens over the track before the arms were up
+
+When preemption ends at stage 4 the controller goes to its clearance state (`CLR`, `ctl4`,
+`src/signals/controller.ts`) and, once US 78 has cleared, releases the phase that was next: Sweetwater (`SW`, `SWN`)
+or Temple Street (`TEMPLE`). It did not look at the gate arms. With KI-44 the arms take `gateRise` (8 s, an assumed
+time) to go up after the release, the flashers run until they are up, and the crossing stays closed to road vehicles
+for that time. So after every train the southbound and northbound heads, or the Temple Street left, turned green while
+the arms were still rising: in the 2023 AM and PM hours on 3.0.1 (seeds 71, 815 and 20261212, a train each way), 2.9
+to 6.0 s before they were up, after each of the twelve trains. No vehicle drove under the arms (KI-44 holds them at
+the gate line), but the signal showed green toward a crossing whose flashers were running, and the turns from US 78
+toward the crossing are already held for that time (`turnLocked`, KI-44). Found by an external review of the code
+after 3.0.1. The arms' rise is KI-44's, so only 3.0.1 has it.
+
+**Corrected in 3.0.1** (switch KI-61): the clearance state releases Sweetwater or Temple Street only once the arms
+are up; until then it stays in all-red (US 78 is released at once if it is next, or if the zone is held). In the same
+twelve passages no green over the track comes up during the rise. This is an assumption of this model about the
+proposed controller, not a documented feature of it: whether the real controller would wait for the arms (a gate-up
+input, or a timed hold after the preemption ends) is for the signal agency to say (KI-08). It costs 3 to 6 s of
+all-red after each train. In one hour with a train every 12 minutes (2023 AM and PM, seeds 11 and 23, the default
+plan) the delay to all traffic went from 323.2 to 331.6 s, 507.5 to 405.4 s, 411.2 to 412.1 s and 399.6 to 409.8 s,
+and the vehicles served from 1316 to 1303, 1239 to 1310, 1506 to 1381 and 1458 to 1454: both ways, by amounts of the
+size of the difference between seeds, so four pairs do not separate the effect from the variation between runs.
+Tested in `tests/unit/face-permission.test.ts`.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1479,3 +1504,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | With the northbound left protected only, a driver who can no longer stop when its arrow ends goes on rather than being stopped dead.                                                                                                                                                        | KI-58               |
 | 3.0.1 (in development) | The northbound left arrow clears through its yellow when its protected interval ends. No vehicle's behaviour changes.                                                                                                                                                                       | KI-59               |
 | 3.0.1 (in development) | A vehicle that must hold for a vehicle across its path holds at the nearest such point it can still stop for, and a long vehicle looks ahead to the bar before the track.                                                                                                                   | KI-60               |
+| 3.0.1 (in development) | After a train, the unified signal releases Sweetwater or Temple Street only once the gate arms are up (an assumption about the proposed controller).                                                                                                                                        | KI-61               |

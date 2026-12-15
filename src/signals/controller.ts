@@ -2,6 +2,7 @@
 // not set indications: indications.ts turns the wants into head states, honouring yellow, all-red and occupancy
 // interlocks. (Legacy mainDone, setPh, ctl13, go, leaveMain, ctl4.)
 import { clearFor } from './clearance.ts';
+import { gateOn } from './crossing.ts';
 import { log } from '../simulation/state.ts';
 import {
   occ,
@@ -270,9 +271,12 @@ export function ctl4(sim: Sim, c: Calls): Wants {
         if (nx === 'SW' && !sw) nx = tem ? 'TEMPLE' : 'MAIN';
         if (nx === 'TEMPLE' && !tem) nx = 'MAIN';
         if (hz) nx = 'MAIN';
-        // With the zone watch failed the controller cannot verify the north end, so it falls back on a fixed clearance
-        // time and says so.
-        if (clearFor(sim, nx, false) && (!f || el >= K.faultClear)) {
+        // KI-61 (versions that correct it): after a train, the phases that send traffic over the track (Sweetwater
+        // both ways, and the Temple Street left) wait in the all-red until the arms are up, as the turns from US 78
+        // toward it do (turnLocked, KI-44). The legacy controller released them
+        // as soon as US 78 had cleared, 3 to 6 s before the arms were up, with the flashers still running.
+        const forArms = nx !== 'MAIN' && sim.B.has('KI-61') && gateOn(sim);
+        if (!forArms && clearFor(sim, nx, false) && (!f || el >= K.faultClear)) {
           if (f) C.unverified++;
           if (!clearFor(sim, nx, true)) {
             C.falseClear++;
@@ -287,7 +291,7 @@ export function ctl4(sim: Sim, c: Calls): Wants {
             S.lastL = t;
           }
           go(sim, nx);
-        } else if ((who = standing(sim))) {
+        } else if (!forArms && (who = standing(sim))) {
           if (!hz) raiseZoneHold(sim, who);
           else hz.where = whereOf(sim, who);
           if (!zoneSouthBusy(sim)) go(sim, 'MAIN');
