@@ -4,11 +4,29 @@
 // shows.
 import { gateOn } from '../signals/crossing.ts';
 import { arrowProtected, permissiveOnThroughGreen, turnLocked } from '../signals/permissions.ts';
-import { nbNearTemple, nbOncoming, oppBusy, sbOncoming } from './conflicts.ts';
+import {
+  acrossAhead,
+  nbNearTemple,
+  nbOncoming,
+  oppBusy,
+  sbOncoming,
+  southboundLeftComing,
+  stillCrossing,
+  templeInTheWay,
+  templeLeftFits,
+} from './conflicts.ts';
 import { crossing, exitRoom, occ, oppInBox, turningLeft } from './occupancy.ts';
 import { leaderOf, nearest, trMergeU } from './routing.ts';
 import { log } from './state.ts';
 import type { Head, Leader, Sim, TurnDef, Vehicle, VehicleType } from './types.ts';
+
+/**
+ * Sweetwater traffic crossing US 78. KI-41 (versions that correct it): only for as long as it is still in the way,
+ * short of the last crossing of its path, not for as long as any of it is inside the junction outline.
+ */
+function inBoxStill(sim: Sim, sbOnly: boolean): boolean {
+  return sim.B.has('KI-41') ? stillCrossing(sim, sbOnly) : crossing(sim, sbOnly);
+}
 
 /**
  * Must the vehicle stop for this head at this line? Red: yes. Yellow: decided once per yellow interval, by whether
@@ -55,6 +73,8 @@ export function nrOK(sim: Sim, v: Vehicle): boolean {
   const S = sim.S;
   const K = sim.K;
   if (!fullStop(sim, v, K.nbLine)) return false;
+  // KI-41 (versions that correct it): a southbound left about to turn into the same lane.
+  if (sim.B.has('KI-41') && southboundLeftComing(sim)) return false;
   const H = S.heads;
   let i: number;
   let o: Vehicle;
@@ -138,6 +158,8 @@ export function rtorTemple(sim: Sim, v: Vehicle): boolean {
 export function templeBlocked(sim: Sim, v: Vehicle, ignoreQueue: boolean): boolean {
   const S = sim.S;
   const K = sim.K;
+  // KI-41 (versions that correct it): traffic that could be at the turn before the driver is through it.
+  if (sim.B.has('KI-41') && templeInTheWay(sim, v)) return true;
   for (let i = 0; i < S.veh.length; i++) {
     const o = S.veh[i];
     if (o.path === 'NB' && o.x > K.nbTrkA - 3 && o.x < trMergeU(sim) + 2) return true;
@@ -249,8 +271,8 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     // of 4.5 s.
     if (v.turn === 'TW' && v.x <= sim.G.twTurnPoint) {
       if (st4 && K.twHold && v.x <= K.tLine + 0.2) {
-        if (nbNearTemple(sim, 3) && hold(sim, v, K.tLine)) cap(K.tLine);
-      } else if (nbNearTemple(sim) && hold(sim, v, sim.G.twWaitPoint)) cap(sim.G.twWaitPoint);
+        if (nbNearTemple(sim, 3, v) && hold(sim, v, K.tLine)) cap(K.tLine);
+      } else if (nbNearTemple(sim, 0, v) && hold(sim, v, sim.G.twWaitPoint)) cap(sim.G.twWaitPoint);
     }
     if (
       !st4 &&
@@ -312,6 +334,9 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     if (sb && !rt) follow(sr - T.gap + off, sb);
     if (v.x <= K.tStop + 0.2) {
       room = rt || !sb || sr - T.gap - T.len >= K.tlMerge + 1 || sb.v > 3;
+      // KI-41 (versions that correct it): under stop control, a vehicle too long to stand between the northbound lane
+      // and the bar at the track starts the left only when it will not have to stop at that bar.
+      if (room && !rt && !st4 && sim.B.has('KI-41') && !templeLeftFits(sim, v)) room = false;
       if (
         (st4 ? sigStop(H.TL, K.tStop, v) || (hold(sim, v, K.tStop) && !exitRoom(sim, v, 'S')) : stopHold(sim, v)) ||
         !room
@@ -347,7 +372,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       // Whatever the signal shows, nobody turns across a vehicle that is physically in the way.
       let yieldTo =
         (tc.yieldSB
-          ? (prot ? crossing(sim, true) : sbOncoming(sim)) || occ(sim, 'SR', K.xLine + 0.3, 1e9)
+          ? (prot ? inBoxStill(sim, true) : sbOncoming(sim, v)) || occ(sim, 'SR', K.xLine + 0.3, 1e9)
           : prot && oppInBox(sim, v)) && hold(sim, v, tc.stop);
       const tt = (tc.end - v.x) / Math.max(v.v, 3.5);
       const mate = v.path === 'WR' ? 'EL' : v.path === 'ER' ? 'WL' : '';
@@ -373,7 +398,12 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       const bt = nearest(sim, v.turn, v.x);
       if (bt) follow(bt.x - bt.len - T.gap, bt);
     }
-    if (v.x <= line + 0.2 && (sigStop(H.M, line, v) || (crossing(sim, false) && hold(sim, v, line)))) cap(line);
+    if (v.x <= line + 0.2 && (sigStop(H.M, line, v) || (inBoxStill(sim, false) && hold(sim, v, line)))) cap(line);
+  }
+  // KI-41 (versions that correct it): nobody drives into a vehicle that is across its path, whatever the signal shows.
+  if (sim.B.has('KI-41')) {
+    const hp = acrossAhead(sim, v);
+    if (hp !== null && hold(sim, v, hp)) cap(hp);
   }
   return lim;
 }

@@ -37,7 +37,7 @@
 import { gateOn } from '../signals/crossing.ts';
 import { displayedIndications, type DisplayedIndications } from '../signals/display.ts';
 import { movementPermission, turnLocked } from '../signals/permissions.ts';
-import { nbNearTemple, nbOncoming } from '../simulation/conflicts.ts';
+import { acrossAhead, nbNearTemple, nbOncoming } from '../simulation/conflicts.ts';
 import type { Simulation } from '../simulation/engine.ts';
 import { exitRoom, inBox, inZone } from '../simulation/occupancy.ts';
 import type { HeadKey, Sim, SignalState, Vehicle, VehicleTypeName } from '../simulation/types.ts';
@@ -609,6 +609,7 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
         if (L && 'id' in L && L.v < 0.05) return behind(L);
         return 'no receiving space beyond the track';
       }
+      if (acrossAhead(sim, v) !== null) return 'a vehicle is across the lane ahead';
     } else if (v.path === 'TL' || v.path === 'TR') return 'Temple Street turn waiting to join Sweetwater Road';
     else if (sim.TURN[v.path]) return 'turn waiting for its receiving lane';
     return 'unexplained';

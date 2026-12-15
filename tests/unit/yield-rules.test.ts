@@ -1,0 +1,285 @@
+// KI-41 on its own: the same engine and geometry (3.0.0) with the one correction added, against
+// 3.0.0 as it is. Staged situations with no other traffic, so that each shows one rule.
+//
+//   KI-41  a vehicle that must yield yields to traffic that is physically in the way: a queue released by the same
+//          green, a vehicle across the path, a long vehicle's own clearing time, a turn that cannot be completed.
+import { describe, expect, it } from 'vitest';
+import { loadSite } from '../../scripts/geometry/site-geometry.ts';
+import { covers, gapNeeded, reach, timeToDrive, toClear } from '../../src/simulation/conflicts.ts';
+import type { Simulation } from '../../src/simulation/engine.ts';
+import type { Vehicle, VehicleTypeName } from '../../src/simulation/types.ts';
+import { behaviorOf, type CorrectionId } from '../../src/simulation/version.ts';
+import { observeCompliance } from '../../src/site/compliance.ts';
+import { engineWith } from '../site/support/behavior.ts';
+
+const paths = loadSite().paths;
+
+/**
+ * 3.0.0 at a stage with no arrivals, with the corrections named. US 78 keeps its green for the whole test (its
+ * minimum is put out of reach), so the left arrows and the Sweetwater heads stay red.
+ */
+function engine(stage: number, add: CorrectionId[] = []): Simulation {
+  const sim = engineWith('3.0.0', { add });
+  sim.setStage(stage);
+  sim.S.flags.external = true;
+  sim.K.mainMin = 1e6;
+  return sim;
+}
+
+/** Puts a vehicle on a path at a position, at rest. */
+function place(sim: Simulation, path: string, x: number, type: VehicleTypeName = 'car', turn = ''): Vehicle {
+  const entry = sim.TURN[path] ? (path === 'NL' || path === 'ER' ? path : sim.SWITCH[path]!.from) : path;
+  const v = sim.add(entry, type, turn ? { turn } : null)!;
+  v.path = path;
+  v.x = x;
+  v.v = 0;
+  if (sim.TURN[path]) v.turn = '';
+  return v;
+}
+
+describe('KI-41 is a switch of 3.0.1', () => {
+  it('3.0.1 applies it and no earlier version does', () => {
+    expect(behaviorOf('3.0.1').has('KI-41')).toBe(true);
+    for (const v of ['1.0.0', '2.0.0', '3.0.0'] as const) expect(behaviorOf(v).has('KI-41')).toBe(false);
+  });
+
+  it('the model geometry states no crossings, so the rule that reads them does nothing there', () => {
+    expect(engineWith('2.0.0', {}).G.crossings).toBeUndefined();
+    const G = engine(1).G;
+    expect(Object.keys(G.crossings!).sort()).toEqual(['EB0', 'EL', 'NB', 'NL', 'SB', 'SL', 'TL', 'TW', 'WB0', 'WL']);
+    // Each crossing is known to both paths, with the two distances exchanged.
+    for (const [a, list] of Object.entries(G.crossings!))
+      for (const c of list)
+        expect(G.crossings![c.path].find((x) => x.path === a)).toEqual({
+          path: a,
+          at: c.otherAt,
+          otherAt: c.at,
+          clear: c.otherClear,
+          otherClear: c.clear,
+        });
+    // How far short of a crossing a vehicle is clear of the other path depends on the angle: 1.55 m where the paths
+    // are square to each other, more than 4 m where a turn sweeps along the lane it crosses.
+    const clears = Object.values(G.crossings!).flatMap((list) => list.map((c) => c.clear));
+    expect(Math.min(...clears)).toBeCloseTo(1.55, 2);
+    expect(Math.max(...clears)).toBeGreaterThan(4);
+    expect(Math.max(...clears)).toBeLessThan(5);
+  });
+});
+
+describe('the physics the rules ask about', () => {
+  const sim = engine(1);
+  const car = (v: number): Vehicle => ({ ...place(sim, 'WB0', 100), v }) as Vehicle;
+
+  it('reach: how far a vehicle could be in a time, accelerating as hard as its type can', () => {
+    // From rest a car covers a t²/2 for as long as it is below its top speed: 2.2 m/s² and 11 m/s.
+    expect(reach(car(0), 2)).toBeCloseTo(4.4, 6);
+    expect(reach(car(0), 5)).toBeCloseTo(27.5, 6);
+    expect(reach(car(0), 7)).toBeCloseTo(27.5 + 22, 6);
+    // At top speed it is speed times time, which is all the gap rules ever counted.
+    expect(reach(car(11), 4.5)).toBeCloseTo(49.5, 6);
+    expect(reach(car(5), 4.5)).toBeGreaterThan(5 * 4.5);
+  });
+
+  it('timeToDrive is its inverse, and a combination truck needs more than twice the gap the rules gave every vehicle', () => {
+    for (const v of [0, 3, 8])
+      for (const t of [1, 3, 6]) expect(timeToDrive(car(v), reach(car(v), t))).toBeCloseTo(t, 6);
+    const semi = place(sim, 'NL', sim.TURN.NL!.stop, 'semi');
+    const auto = place(sim, 'NL', sim.TURN.NL!.stop, 'car');
+    // How far each has to go to be clear of the southbound lane it crosses: to the crossing, its length, a sweep.
+    const nl = sim.G.crossings!.NL.find((c) => c.path === 'SB')!;
+    const cross = nl.at - sim.TURN.NL!.stop;
+    expect(toClear(sim.context, auto, 'NL', 'SB')).toBeCloseTo(cross + auto.len + nl.clear, 6);
+    expect(toClear(sim.context, semi, 'NL', 'SB')).toBeCloseTo(cross + semi.len + nl.clear, 6);
+    // A car needs about the gap the rules always gave it; the truck more than twice that.
+    const forCar = gapNeeded(sim.context, auto, toClear(sim.context, auto, 'NL', 'SB'));
+    expect(forCar).toBeGreaterThanOrEqual(sim.K.gapLeft);
+    expect(forCar).toBeLessThan(sim.K.gapLeft + 1);
+    expect(gapNeeded(sim.context, semi, toClear(sim.context, semi, 'NL', 'SB'))).toBeGreaterThan(2 * sim.K.gapLeft);
+    expect(gapNeeded(sim.context, undefined, 40)).toBe(sim.K.gapLeft);
+    expect(gapNeeded(sim.context, auto, undefined)).toBe(sim.K.gapLeft);
+    // A turn into Temple Street is measured from where it leaves Sweetwater Road.
+    const sb = place(sim, 'SB', sim.G.twWaitPoint, 'car', 'TW');
+    const tw = sim.G.crossings!.TW.find((c) => c.path === 'NB')!;
+    expect(toClear(sim.context, sb, 'TW', 'NB')).toBeCloseTo(
+      sim.SWITCH.TW!.at - sim.G.twWaitPoint + tw.at + sb.len + tw.clear,
+      6,
+    );
+  });
+
+  it('covers: a vehicle is on its own path from bumper to bumper, and on the path it has just left', () => {
+    const s = engine(1);
+    const K = s.K;
+    const v = place(s, 'SB', K.tlMerge + 3, 'semi');
+    v.origin = 'TL';
+    // Its front is 3 m past the join; the rest of its 22.4 m is still on the Temple Street turn.
+    expect(covers(s.context, v, 'SB', K.tlMerge + 1, 1)).toBe(true);
+    expect(covers(s.context, v, 'TL', K.tlEnd - 10, 1)).toBe(true);
+    expect(covers(s.context, v, 'TL', K.tlEnd - 25, 1)).toBe(false);
+    const short = place(s, 'SB', K.tlMerge + 8, 'car');
+    short.origin = 'TL';
+    expect(covers(s.context, short, 'TL', K.tlEnd - 1, 0.5)).toBe(false);
+  });
+});
+
+describe('KI-41: a permissive left and the queue the same green releases', () => {
+  /** An eastbound left at its stop line and a westbound car at its own, US 78 green, the left arrow red. */
+  function pair(add: CorrectionId[]) {
+    const sim = engine(1, add);
+    const o = observeCompliance(sim, paths);
+    const left = place(sim, 'EL', sim.TURN.EL!.stop);
+    const through = place(sim, 'WB0', sim.K.xWB);
+    let turnedAt = -1;
+    let passedAt = -1;
+    for (let i = 0; i < 20 * 40; i++) {
+      o.step();
+      if (turnedAt < 0 && left.x > sim.TURN.EL!.stop + 0.3) turnedAt = sim.S.t;
+      if (passedAt < 0 && through.x - through.len > sim.G.wbConflictForEL) passedAt = sim.S.t;
+    }
+    return { o, turnedAt, passedAt };
+  }
+
+  it('3.0.0: the left starts beside the standing car and the two meet in the intersection', () => {
+    const r = pair([]);
+    expect(r.turnedAt).toBeGreaterThan(0);
+    expect(r.turnedAt).toBeLessThan(r.passedAt);
+    expect(r.o.yieldFailures).toHaveLength(1);
+    const f = r.o.yieldFailures[0];
+    expect([f.a.movement, f.a.entry, f.b.movement, f.b.entry]).toEqual(['EB:EL', 'permissive', 'WB:through', 'green']);
+    expect(f.depth).toBeGreaterThan(0.5);
+  });
+
+  it('with KI-41: the left waits until the car has passed, then turns; nothing overlaps', () => {
+    const r = pair(['KI-41']);
+    expect(r.passedAt).toBeGreaterThan(0);
+    expect(r.turnedAt).toBeGreaterThan(r.passedAt - 1);
+    expect(r.o.yieldFailures).toHaveLength(0);
+    expect(r.o.counts().unauthorized).toBe(0);
+  });
+});
+
+describe('KI-41: nobody drives into a vehicle that is across its path', () => {
+  /** A vehicle broken down in the middle of its left turn, across the westbound lanes, and a westbound car on green. */
+  function across(add: CorrectionId[]) {
+    const sim = engine(1, add);
+    const o = observeCompliance(sim, paths);
+    const cross = sim.G.crossings!.EL.find((c) => c.path === 'WB0')!;
+    const stuck = place(sim, 'EL', cross.at + 1.5, 'su');
+    stuck.stall = { x: stuck.x, until: 1e9 };
+    const through = place(sim, 'WB0', sim.K.xWB - 60);
+    let furthest = 0;
+    for (let i = 0; i < 20 * 40; i++) {
+      o.step();
+      furthest = Math.max(furthest, through.x);
+    }
+    return { sim, o, cross, through, furthest };
+  }
+
+  it('3.0.0: the car drives through the stopped truck', () => {
+    const r = across([]);
+    expect(r.furthest).toBeGreaterThan(r.cross.otherAt + 10);
+    expect(r.o.yieldFailures.length).toBeGreaterThan(0);
+  });
+
+  it('with KI-41: the car stops short of it and stays there', () => {
+    const r = across(['KI-41']);
+    expect(r.furthest).toBeLessThan(r.cross.otherAt - r.cross.otherClear);
+    expect(r.through.v).toBe(0);
+    expect(r.o.yieldFailures).toHaveLength(0);
+  });
+});
+
+describe('KI-41: a vehicle that has passed every crossing is in the way of nobody', () => {
+  /**
+   * A northbound car standing at the bar before the track, 1.5 m past the intersection: its rear is 3 m inside the
+   * junction outline and 5 m past the last lane that crosses its path. An eastbound car waits at its stop line on
+   * green, and a southbound left waits at its own for the signal.
+   */
+  function standing(add: CorrectionId[]) {
+    const sim = engine(1, add);
+    sim.K.mainMin = 18;
+    const K = sim.K;
+    const nb = place(sim, 'NB', K.nbRR);
+    nb.stall = { x: K.nbRR, until: 1e9 };
+    const east = place(sim, 'EB0', K.xEB);
+    const left = place(sim, 'SB', K.xLine, 'car', 'SL');
+    let eastWent = -1;
+    let leftWent = -1;
+    let greenAgain = false;
+    let sawRed = false;
+    for (let i = 0; i < 20 * 150; i++) {
+      sim.step();
+      if (eastWent < 0 && east.x > K.xEB + 1) eastWent = sim.S.t;
+      if (leftWent < 0 && left.path !== 'SB') leftWent = sim.S.t;
+      if (sim.S.heads.M.s === 'R') sawRed = true;
+      else if (sawRed && sim.S.heads.M.s === 'G') greenAgain = true;
+    }
+    return { sim, nb, eastWent, leftWent, greenAgain, sawRed };
+  }
+
+  it('the standing car is inside the outline and past the last crossing of its path', () => {
+    const { sim, nb } = standing([]);
+    const last = Math.max(...sim.G.crossings!.NB.filter((c) => c.at < sim.K.nbBoxEnd).map((c) => c.at));
+    expect(nb.x - nb.len).toBeLessThan(sim.K.nbBoxEnd);
+    expect(nb.x - nb.len - last).toBeGreaterThan(5);
+  });
+
+  it('3.0.0: the southbound left never turns, US 78 never gets its green back and the eastbound car never goes', () => {
+    const r = standing([]);
+    expect(r.eastWent).toBe(-1);
+    expect(r.leftWent).toBe(-1);
+    expect(r.sawRed).toBe(true);
+    expect(r.greenAgain).toBe(false);
+  });
+
+  it('with KI-41: the left turns on its green, US 78 gets its green back and the eastbound car goes', () => {
+    const r = standing(['KI-41']);
+    // Sweetwater is served first (the left is waiting on its detector), then US 78 gets its green back.
+    expect(r.leftWent).toBeGreaterThan(0);
+    expect(r.greenAgain).toBe(true);
+    expect(r.eastWent).toBeGreaterThan(r.leftWent);
+    expect(r.eastWent).toBeLessThan(60);
+  });
+});
+
+describe('KI-41: a left out of Temple Street that cannot be completed (stop control)', () => {
+  /** A vehicle at the Temple Street stop sign turning left while the southbound signal at US 78 is red. */
+  function temple(type: VehicleTypeName, add: CorrectionId[]) {
+    const sim = engine(1, add);
+    const o = observeCompliance(sim, paths);
+    const v = sim.add('TL', type, { turn: 'L' })!;
+    v.x = sim.K.tStop - 5;
+    // A northbound car that comes by once the Temple Street vehicle has had time to turn.
+    let nb: Vehicle | null = null;
+    let acrossFor = 0;
+    for (let i = 0; i < 20 * 150; i++) {
+      if (i === 20 * 45) nb = place(sim, 'NB', sim.K.nbBoxEnd + 1);
+      o.step();
+      const cross = sim.G.crossings!.TL.find((c) => c.path === 'NB')!;
+      if (v.v < 0.05 && covers(sim.context, v, 'TL', cross.at, cross.clear)) acrossFor += sim.K.dt;
+    }
+    return { sim, o, v, nb: nb!, acrossFor };
+  }
+
+  it('3.0.0: a combination truck turns, stops at the bar at the track with its trailer across the northbound lane, and a northbound car drives through it', () => {
+    const r = temple('semi', []);
+    expect(r.v.path).toBe('SB');
+    expect(r.v.x).toBeCloseTo(r.sim.K.rrLine, 1);
+    expect(r.acrossFor).toBeGreaterThan(30);
+    expect(r.o.yieldFailures.length).toBeGreaterThan(0);
+  });
+
+  it('with KI-41: the truck does not start a left it cannot finish; after a minute it turns right, as a blocked driver does', () => {
+    const r = temple('semi', ['KI-41']);
+    expect(r.acrossFor).toBe(0);
+    expect(r.o.yieldFailures).toHaveLength(0);
+    expect(['TR', 'NB']).toContain(r.v.path);
+    expect(r.sim.S.log.some((l) => /gave up on the left turn/.test(l.text))).toBe(true);
+  });
+
+  it('with KI-41: a bus, which can stand at that bar clear of the northbound lane, still turns left', () => {
+    const r = temple('bus', ['KI-41']);
+    expect(r.v.path).toBe('SB');
+    expect(r.acrossFor).toBe(0);
+    expect(r.o.yieldFailures).toHaveLength(0);
+  });
+});

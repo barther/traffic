@@ -2,7 +2,7 @@
 // updateArrows). This is the single authoritative signal state; displays read it through display.ts.
 import { CONF, CONF4, STAGE_HEADS, UNIFIED_HEADS } from './phases.ts';
 import { boxBusy, mainBusy, turnBusy } from '../simulation/occupancy.ts';
-import { sbConflict } from '../simulation/conflicts.ts';
+import { sbConflict, sweetwaterInTheWay } from '../simulation/conflicts.ts';
 import { heldMovements } from './permissions.ts';
 import type { Sim, SignalState, Wants } from '../simulation/types.ts';
 
@@ -41,7 +41,9 @@ export function updateHeads(sim: Sim, W: Wants, force: boolean): void {
           break;
         }
       }
-      if (ok && (k === 'M' || k === 'ML') && boxBusy(sim)) ok = false;
+      // KI-41 (versions that correct it): US 78 waits for Sweetwater traffic that is still in the way of it, not for
+      // the whole junction outline to be empty (a car waiting for the gates stands with its rear inside the outline).
+      if (ok && (k === 'M' || k === 'ML') && (sim.B.has('KI-41') ? sweetwaterInTheWay(sim) : boxBusy(sim))) ok = false;
       if (ok && k !== 'M' && mainBusy(sim)) ok = false;
       if (ok && turnBusy(sim, k)) ok = false;
       if (ok) {

@@ -45,6 +45,8 @@ export const CORRECTIONS = {
     'Every train is one of the observed trains (data/scenarios/train-observations.json), drawn whole from a seeded stream of its own: its direction, speed and length stay together. A train asked for in a direction is drawn from the observations of that direction. The legacy engine ran one made-up consist at one speed per direction.',
   'KI-40':
     'A face never shows "go" for a movement the engine holds: while the turn lock holds the eastbound left and the westbound right (railroad preemption, a zone hold) their faces show red, and under a plan that prohibits or protects a left at the unified signal its face does not flash. What vehicles do is unchanged; what is displayed, and the summary of permissions at the unified signal, change.',
+  'KI-41':
+    'A vehicle that must yield yields to traffic that is physically in the way: a conflicting vehicle that is standing or still gathering speed and could reach the conflict point within the gap, one still turning onto the lane being crossed or joined, and any part of a vehicle still on the conflict point; nobody drives into a vehicle across its path; and a vehicle that has passed every crossing of its path is in the way of nobody, though it stands inside the junction outline. The gap rules read a present speed and a single path, so lefts turned in front of a queue released by the same green and Temple Street drivers pulled out in front of vehicles turning onto Sweetwater Road.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -67,6 +69,7 @@ export const SIMULATION_VERSIONS = {
     'KI-34',
     'KI-35',
     'KI-40',
+    'KI-41',
   ] as CorrectionId[],
 } as const;
 

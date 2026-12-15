@@ -34,7 +34,15 @@ function entries(): [string, Entry][] {
     if ('value' in o) out.push([path, o as Entry]);
     else for (const [k, v] of Object.entries(o)) walk(v, path ? `${path}.${k}` : k);
   };
-  for (const section of ['parameters', 'pathLengths', 'perPath', 'turns', 'switches', 'fixedPoints'] as const)
+  for (const section of [
+    'parameters',
+    'pathLengths',
+    'perPath',
+    'crossings',
+    'turns',
+    'switches',
+    'fixedPoints',
+  ] as const)
     walk(siteData[section], section);
   return out;
 }
