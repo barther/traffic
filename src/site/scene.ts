@@ -425,6 +425,60 @@ function roadwayLayer(
   return { group, tiles };
 }
 
+/** A point of a track's centreline resampled for drawing: site position, terrain height, tangent and rail top. */
+export interface TrackPoint {
+  x: number;
+  y: number;
+  z: number;
+  tx: number;
+  ty: number;
+  top: number;
+}
+
+/**
+ * One rail of a track (side -1 right of travel, 1 left), as a box section swept along the centreline points, in scene
+ * coordinates (site y is -z). Every face is wound counter-clockwise seen from outside the rail, so its front faces
+ * (the only ones the rail material draws) are the outside of the rail.
+ */
+export function railGeometry(
+  pts: readonly TrackPoint[],
+  side: -1 | 1,
+  gauge: number,
+  baseZ: number,
+): THREE.BufferGeometry {
+  const pos: number[] = [];
+  const idx: number[] = [];
+  const W = 0.07;
+  const H = RAIL_TOP - 0.02;
+  pts.forEach((p, i) => {
+    // Left of travel is (-ty, tx).
+    const cx = p.x + (-p.ty * side * gauge) / 2;
+    const cy = p.y + (p.tx * side * gauge) / 2;
+    const base = p.z - baseZ + p.top - H;
+    // The section's corners: right of travel at the foot, left at the foot, left at the top, right at the top.
+    for (const [o, h] of [
+      [-W / 2, 0],
+      [W / 2, 0],
+      [W / 2, H],
+      [-W / 2, H],
+    ])
+      pos.push(cx + -p.ty * o, base + h, -(cy + p.tx * o));
+    if (i) {
+      const a = (i - 1) * 4;
+      const b = i * 4;
+      for (let s = 0; s < 4; s++) {
+        const s2 = (s + 1) % 4;
+        idx.push(a + s, a + s2, b + s2, a + s, b + s2, b + s);
+      }
+    }
+  });
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  g.setIndex(idx);
+  g.computeVertexNormals();
+  return g;
+}
+
 /**
  * The two rails and the ties of a track, along its centreline, standing on the terrain. Where the track lies in
  * pavement (the crossing) the rails are let into the road surface, flush with it, as at a real crossing.
@@ -437,7 +491,7 @@ function trackLayer(data: SiteData, ground: Ground, baseZ: number): THREE.Group 
   for (const track of data.tracks) {
     const line = track.centreline;
     // Resample every metre with heights and tangents.
-    const pts: { x: number; y: number; z: number; tx: number; ty: number; top: number }[] = [];
+    const pts: TrackPoint[] = [];
     for (let i = 1; i < line.length; i++) {
       const a = line[i - 1];
       const b = line[i];
@@ -451,37 +505,8 @@ function trackLayer(data: SiteData, ground: Ground, baseZ: number): THREE.Group 
         pts.push({ x, y, z: ground.terrain(x, y), tx, ty, top: ground.railTop(x, y, tx, ty) });
       }
     }
-    for (const side of [-1, 1]) {
-      const pos: number[] = [];
-      const idx: number[] = [];
-      const W = 0.07;
-      const H = RAIL_TOP - 0.02;
-      pts.forEach((p, i) => {
-        // Left of travel is (-ty, tx).
-        const cx = p.x + (-p.ty * side * GAUGE) / 2;
-        const cy = p.y + (p.tx * side * GAUGE) / 2;
-        const base = p.z - baseZ + p.top - H;
-        for (const [o, h] of [
-          [-W / 2, 0],
-          [W / 2, 0],
-          [W / 2, H],
-          [-W / 2, H],
-        ])
-          pos.push(cx + -p.ty * o, base + h, -(cy + p.tx * o));
-        if (i) {
-          const a = (i - 1) * 4;
-          const b = i * 4;
-          for (let s = 0; s < 4; s++) {
-            const s2 = (s + 1) % 4;
-            idx.push(a + s, b + s, b + s2, a + s, b + s2, a + s2);
-          }
-        }
-      });
-      const g = new THREE.BufferGeometry();
-      g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-      g.setIndex(idx);
-      g.computeVertexNormals();
-      const m = new THREE.Mesh(g, railMat);
+    for (const side of [-1, 1] as const) {
+      const m = new THREE.Mesh(railGeometry(pts, side, GAUGE, baseZ), railMat);
       m.castShadow = true;
       group.add(m);
     }
