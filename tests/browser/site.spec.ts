@@ -408,7 +408,11 @@ test('a scripted view is drawn as given, with models, level of detail and releas
   shown = await page.evaluate(() => globalThis.sweetwaterSite!.debug.equipment());
   for (const [id, lit] of Object.entries(shown.heads)) {
     const face = id.split('-').pop()!;
-    expect(lit, id).toBe({ M: 'G', ML: '', SB: 'R', SBL: 'R', XN: 'R', NLA: 'R', TL: 'R', TR: 'R' }[face]);
+    // The heads over the US 78 turn lanes read their own turn's face (EBL, WBL, WBR): in this view no turn is held,
+    // so the left-turn faces flash with ML and the westbound right shows the through ball.
+    expect(lit, id).toBe(
+      { M: 'G', EBL: '', WBL: '', WBR: 'G', SB: 'R', SBL: 'R', XN: 'R', NLA: 'R', TL: 'R', TR: 'R' }[face],
+    );
   }
   // With Temple Street faces in the view, the unified signal's heads are there.
   expect(shown).toMatchObject({ flasher: 1, proposed: true });
