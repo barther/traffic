@@ -25,6 +25,7 @@
     "test:validation": "vitest run tests/validation",
     "test:site": "vitest run tests/site",
     "test:browser": "playwright test",
+    "test:browser:scene": "playwright test tests/browser/site-crossing.spec.ts tests/browser/site-signals.spec.ts tests/browser/site-vehicles.spec.ts",
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "study": "node study/cli.ts",
     "study:validate": "node study/cli.ts validate",

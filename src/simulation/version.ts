@@ -105,8 +105,19 @@ export const VERSION_GEOMETRY: Readonly<Record<SimulationVersion, GeometrySetNam
   '3.0.1': 'site',
 };
 
-/** The version an engine runs when none is named: the page, the study runner and the API's default. */
+/**
+ * The version an engine runs when none is named: the default of the study runner, the API and the scorecard, and
+ * the version the published corrected results are of. The interactive page opens PAGE_SIMULATION_VERSION instead.
+ */
 export const SIMULATION_VERSION: SimulationVersion = '2.0.0';
+
+/**
+ * The version the interactive page opens when its address names none: the simulation on the reconstructed site. It
+ * is still in development (IN_DEVELOPMENT): the page says so, and nothing run on it is published. Every other version
+ * stays one click away (?simulation=<version>), and the study runner, the API and the published results are not
+ * affected by this choice.
+ */
+export const PAGE_SIMULATION_VERSION: SimulationVersion = '3.0.0';
 
 /**
  * Versions still in development: their set of corrections can still change, so nothing run on them is published
