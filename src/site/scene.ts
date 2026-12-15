@@ -109,7 +109,31 @@ function hash(i: number, j: number): number {
   return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
-interface Box {
+/** Size of a cell of the pavement's mottling, metres. */
+export const MOTTLE_CELL = 0.5;
+
+/**
+ * The mottling of the pavement of one tile as an image, a pixel a cell, rows from the north: cell (i, j) starts
+ * i cells east of box.x0 and j cells north of box.y0. A light cell is white and a dark one black, each with the faint
+ * alpha it is painted with (unpremultiplied, as ImageData holds it). The cells depend on their position on the site
+ * only, so a tile painted again comes out the same.
+ */
+export function mottleImage(box: Box, cell = MOTTLE_CELL): { nx: number; ny: number; data: Uint8ClampedArray } {
+  const nx = Math.ceil((box.x1 - box.x0) / cell);
+  const ny = Math.ceil((box.y1 - box.y0) / cell);
+  const data = new Uint8ClampedArray(nx * ny * 4);
+  for (let j = 0; j < ny; j++)
+    for (let i = 0; i < nx; i++) {
+      const n = hash(Math.round(box.x0 / cell) + i, Math.round(box.y0 / cell) + j);
+      const k = ((ny - 1 - j) * nx + i) * 4;
+      const v = n > 0.5 ? 255 : 0;
+      data[k] = data[k + 1] = data[k + 2] = v;
+      data[k + 3] = Math.round((n > 0.5 ? (n - 0.5) * 0.045 : (0.5 - n) * 0.06) * 255);
+    }
+  return { nx, ny, data };
+}
+
+export interface Box {
   x0: number;
   y0: number;
   x1: number;
@@ -137,8 +161,7 @@ function paintRoadway(
   const ctx = cv.getContext('2d');
   if (!ctx) throw new Error('2D canvas unavailable');
   ctx.save();
-  // The part to paint, in metres: the whole tile, or the part asked for grown to whole pixels.
-  let part = box;
+  // Painting again: only the part asked for, grown to whole pixels, is cleared and painted (the clip below).
   if (again) {
     const px0 = Math.max(0, Math.floor((again.part.x0 - box.x0) * pxPerM));
     const px1 = Math.min(cv.width, Math.ceil((again.part.x1 - box.x0) * pxPerM));
@@ -149,12 +172,6 @@ function paintRoadway(
     ctx.rect(px0, py0, px1 - px0, py1 - py0);
     ctx.clip();
     ctx.clearRect(px0, py0, px1 - px0, py1 - py0);
-    part = {
-      x0: box.x0 + px0 / pxPerM,
-      x1: box.x0 + px1 / pxPerM,
-      y0: box.y1 - py1 / pxPerM,
-      y1: box.y1 - py0 / pxPerM,
-    };
   }
   // Site metres to canvas pixels: x east to the right, y north up.
   ctx.setTransform(pxPerM, 0, 0, -pxPerM, -box.x0 * pxPerM, box.y1 * pxPerM);
@@ -178,15 +195,28 @@ function paintRoadway(
   ctx.beginPath();
   for (const poly of R.pavement) for (const ring of poly) trace(ring, true);
   ctx.clip('evenodd');
-  const cell = 0.5;
-  // The cells of the tile that reach into the part painted (the same cells whatever the part).
-  const first = (from: number, at: number): number => from + Math.floor((at - from) / cell) * cell;
-  for (let y = first(box.y0, part.y0); y < part.y1; y += cell)
-    for (let x = first(box.x0, part.x0); x < part.x1; x += cell) {
-      const n = hash(Math.round(x / cell), Math.round(y / cell));
-      ctx.fillStyle = n > 0.5 ? `rgba(255,255,255,${(n - 0.5) * 0.045})` : `rgba(0,0,0,${(0.5 - n) * 0.06})`;
-      ctx.fillRect(x, y, cell, cell);
-    }
+  // One cell of mottling every half metre, the same cells and the same shades whatever part of the tile is painted.
+  // They are made as one small image, a pixel a cell, and drawn once, scaled up without smoothing. Drawing each cell
+  // as a rectangle of its own (about 100,000 a tile, each inside the pavement clip) is fast in Chromium but not in
+  // WebKit, which keeps the drawing commands and replays them when the canvas is first read: Safari then spent
+  // minutes on the first frame, and mobile Safari ran out of memory.
+  const cell = MOTTLE_CELL;
+  const { nx, ny, data: cells } = mottleImage(box, cell);
+  const mottle = document.createElement('canvas');
+  mottle.width = nx;
+  mottle.height = ny;
+  const mctx = mottle.getContext('2d');
+  if (mctx) {
+    const img = mctx.createImageData(nx, ny);
+    img.data.set(cells);
+    mctx.putImageData(img, 0, 0);
+    // In canvas pixels: the image's top edge is the north edge of the top row of cells, which may lie above the tile.
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    const size = cell * pxPerM;
+    ctx.drawImage(mottle, 0, (box.y1 - box.y0 - ny * cell) * pxPerM, nx * size, ny * size);
+    mottle.width = mottle.height = 0;
+  }
   ctx.restore();
   ctx.lineCap = 'butt';
   ctx.lineJoin = 'round';
@@ -310,6 +340,19 @@ interface RoadwayTile {
   texture: THREE.CanvasTexture;
 }
 
+/**
+ * Detail of the painted roadway around the intersection, pixels a metre: 20 (5 cm) where a fine pointer is available,
+ * 10 on a touch-only device. The four core tiles are each 3,200 pixels square at 20 and are kept to be painted again
+ * when the plan stage changes (about 160 MB of canvas between them); mobile Safari caps the canvas memory of a page
+ * well below what a desktop browser allows, so a phone or tablet gets a quarter of that. The outer tiles stay at 7.
+ */
+const CORE_PX_PER_M =
+  typeof matchMedia === 'function' &&
+  matchMedia('(pointer: coarse)').matches &&
+  !matchMedia('(any-pointer: fine)').matches
+    ? 10
+    : 20;
+
 function roadwayLayer(
   data: SiteData,
   baseZ: number,
@@ -333,7 +376,7 @@ function roadwayLayer(
       // Full detail (5 cm a pixel) around the intersection, a third of it further out.
       const core = Math.max(Math.abs(box.x0), Math.abs(box.x1), Math.abs(box.y0), Math.abs(box.y1)) <= 160;
       const fine = data.terrainFine;
-      const pxPerM = core ? 20 : 7;
+      const pxPerM = core ? CORE_PX_PER_M : 7;
       const canvas = paintRoadway(data, box, pxPerM, hidden);
       const tex = new THREE.CanvasTexture(canvas);
       tex.encoding = THREE.sRGBEncoding;
@@ -360,6 +403,7 @@ function roadwayLayer(
         mctx.fill('nonzero');
         paved = mctx.getImageData(0, 0, mw, mh).data;
       }
+      mask.width = mask.height = 0;
       const keep = (i: number, j: number): boolean => {
         if (!paved) return true;
         for (let dj = -1; dj <= 1; dj++)
@@ -853,6 +897,8 @@ export function buildSiteScene(data: SiteData, renderer: THREE.WebGLRenderer): S
     sctx.drawImage(data.ortho, 0, 0);
     pixels = sctx.getImageData(0, 0, sampler.width, sampler.height);
   }
+  // Release the copy of the orthoimage now: mobile Safari counts a canvas against the page until it is collected.
+  sampler.width = sampler.height = 0;
   const sample = (x: number, y: number, r: number): THREE.Color | null => {
     if (!pixels) return null;
     let R = 0;
