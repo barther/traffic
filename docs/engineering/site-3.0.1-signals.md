@@ -114,7 +114,7 @@ between two proposed poles:
 
 - **`pole-temple-east`**, in the ground between Temple Street and the track: 3 m outside the south-east corner of the
   mouth of Temple Street.
-- **`pole-temple-west`**, about 4 m beyond the shoulder on the west side of Sweetwater Road: the span runs from the
+- **`pole-temple-west`**, about 5 m beyond the shoulder on the west side of Sweetwater Road: the span runs from the
   east pole over the point 17 m beyond the Temple Street stop line on that lane's line, so that the Temple Street
   faces hang straight ahead of that approach, and ends 4.5 m farther on.
 

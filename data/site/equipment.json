@@ -114,7 +114,7 @@
       "usda-naip",
       "usgs-lidar-ga-central-2018"
      ],
-     "note": "From the pole between the track and US 78 east of Sweetwater Road (located by its shadow) through the eastern group of objects read as signal heads, which lies over the continuation of the eastbound left-turn lane about 21 m beyond its stop line, to the added south-west pole. The eastbound faces are hung on this wire, and so are the northbound and southbound faces, whose lanes pass under it 13 to 23 m beyond their stop lines (under the other wire the northbound through lane passes less than 10 m beyond its stop line). Which wire carries which approach is an inference from those distances, not an observation."
+     "note": "From the pole between the track and US 78 east of Sweetwater Road (located by its shadow) through the eastern group of objects read as signal heads, which lies over the continuation of the eastbound left-turn lane about 21 m beyond its stop line, to the added south-west pole. The eastbound faces are hung on this wire, and so are the northbound and southbound faces, whose lanes pass under it 14 to 24 m beyond their stop lines (under the other wire the northbound through lane passes less than 10 m beyond its stop line). Which wire carries which approach is an inference from those distances, not an observation."
     }
    ]
   },
@@ -151,7 +151,7 @@
      "sources": [
       "site-model-assumption"
      ],
-     "note": "West of Sweetwater Road, about 4 m beyond the edge of its shoulder: 4.5 m beyond the point 17 m past the Temple Street stop line on that lane's line, so that the Temple Street faces hang straight ahead of that approach. About 12 m from the southbound gate mast; clear of the tree crowns the lidar shows. Assumed."
+     "note": "West of Sweetwater Road, about 5 m beyond the edge of its shoulder: 4.5 m beyond the point 17 m past the Temple Street stop line on that lane's line, so that the Temple Street faces hang straight ahead of that approach. About 17 m from the southbound gate mast; clear of the tree crowns the lidar shows. Assumed."
     }
    ],
    "spans": [
