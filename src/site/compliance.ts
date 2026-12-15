@@ -421,6 +421,10 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
     };
     if (tc && turnLocked(sim, tc))
       return out('unauthorized', 'entered while the engine holds the turn (preemption or zone hold)');
+    // The controller's permission for the movement the driver is making, whatever the face shows and whichever path
+    // the vehicle is on: a left onto US 78 under a plan that prohibits it is unauthorized, not permissive.
+    if (sim.TURN[intent] && movementPermission(sim, intent) === 'prohibited')
+      return out('unauthorized', `entered ${intent}, which the controller prohibits (the plan or a hold)`);
     if (line.path === 'EL' || line.path === 'WL') {
       if (h.s === 'G') return out('protected', 'green arrow');
       if (h.s === 'Y') return onYellow('ML');

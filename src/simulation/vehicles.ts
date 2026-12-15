@@ -3,9 +3,9 @@ import { committed, legHistory, noteLeg } from './ground.ts';
 import { behaviorStep } from './kinematics.ts';
 import { served } from './metrics.ts';
 import { admitted, follow, left } from './movements.ts';
-import { inBox, inZone, whereOf } from './occupancy.ts';
+import { inBox, inZone, onTrackZone, whereOf } from './occupancy.ts';
 import { rgen } from './random.ts';
-import { APP, GRP, leaderOf, lineOf, sharedEntry, trMergeU, turnStep } from './routing.ts';
+import { APP, GRP, leaderOf, lineOf, pathChanged, sharedEntry, trMergeU, turnStep } from './routing.ts';
 import { log } from './state.ts';
 import type { AddOptions, Sim, Vehicle, VehicleTypeName } from './types.ts';
 
@@ -225,12 +225,18 @@ export function moveVehicles(sim: Sim): void {
         v.everStopped = true;
         if (!S.pre) v.waitClear += dt;
       }
-      if (S.stage < 4 && v.turn === 'R' && v.x > K.tStop + 0.05) v.path = 'TR';
+      if (S.stage < 4 && v.turn === 'R' && v.x > K.tStop + 0.05) {
+        v.path = 'TR';
+        pathChanged(sim);
+      }
       // KI-36, unified signal: a right turn leaves the one Temple Street lane where the proposed right-turn lane opens.
-      else if (S.stage === 4 && v.turn === 'R' && sim.SWITCH.TR && v.x >= sim.SWITCH.TR.at) v.path = 'TR';
-      else if (v.x >= K.tlEnd) {
+      else if (S.stage === 4 && v.turn === 'R' && sim.SWITCH.TR && v.x >= sim.SWITCH.TR.at) {
+        v.path = 'TR';
+        pathChanged(sim);
+      } else if (v.x >= K.tlEnd) {
         v.x = K.tlMerge + (v.x - K.tlEnd);
         v.path = 'SB';
+        pathChanged(sim);
         v.released = true;
         v.cautious = false;
         v.turn = v.us || '';
@@ -243,9 +249,22 @@ export function moveVehicles(sim: Sim): void {
       if (v.x >= K.trEnd) {
         v.x = trMergeU(sim) + (v.x - K.trEnd);
         v.path = 'NB';
+        pathChanged(sim);
         v.nbDone = true;
         C.nbServed++;
       }
+    }
+    // KI-48: a vehicle that has begun a turn at US 78 or into Temple Street with its rear still on the tracks, and
+    // stands there, is stopped on the tracks like one on SB or NB (those two are counted above).
+    if (v.path !== 'SB' && v.path !== 'NB' && sim.B.has('KI-48')) {
+      if (still && onTrackZone(sim, v)) {
+        v.onTrk += dt;
+        if (v.onTrk >= 2 && !v.blk) {
+          v.blk = true;
+          C.blockages++;
+          log(sim, 'A turning vehicle is stopped with its rear on the tracks.', 'bad');
+        }
+      } else v.onTrk = 0;
     }
     turnStep(sim, v, x0);
     if (ground) {

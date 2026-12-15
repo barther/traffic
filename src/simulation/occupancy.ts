@@ -9,6 +9,41 @@ import type { Sim, Vehicle } from './types.ts';
 
 type Positioned = Pick<Vehicle, 'path' | 'x' | 'len'>;
 
+/**
+ * Where a vehicle lies along Sweetwater Road, whichever path it is on (KI-48): the direction and the position of its
+ * front bumper as a distance along the southbound or northbound path. A turn that left one of them at or past its
+ * stop line shares its distances (SR and SL from SB, NR from NB); a turn into Temple Street is measured from the point
+ * where it left (TW from SB, TE from NB: fx). null for a vehicle on no such path.
+ */
+export function alongSweetwater(sim: Sim, o: Vehicle): { dir: 'SB' | 'NB'; x: number } | null {
+  const p = o.path;
+  if (p === 'SB' || p === 'SR' || p === 'SL') return { dir: 'SB', x: o.x };
+  if (p === 'NB' || p === 'NR') return { dir: 'NB', x: o.x };
+  if (p === 'TW' || p === 'TE') {
+    const from = o.fx ?? sim.SWITCH[p]?.at;
+    if (from === undefined) return null;
+    return { dir: p === 'TW' ? 'SB' : 'NB', x: o.x + from };
+  }
+  return null;
+}
+
+/**
+ * Whether any part of a vehicle is on the tracks (between the edges of the track zone of its direction). With KI-48
+ * the whole vehicle counts, on whatever path it now is: a tractor-trailer that has begun to turn at US 78 or into
+ * Temple Street still has its trailer across the tracks. Without it only vehicles on SB and NB count, as before.
+ */
+export function onTrackZone(sim: Sim, o: Vehicle): boolean {
+  const K = sim.K;
+  if (!sim.B.has('KI-48')) {
+    if (o.path === 'SB') return o.x > K.trkN && o.x - o.len < K.trkS;
+    if (o.path === 'NB') return o.x > K.nbTrkA && o.x - o.len < K.nbTrkB;
+    return false;
+  }
+  const at = alongSweetwater(sim, o);
+  if (!at) return false;
+  return at.dir === 'SB' ? at.x > K.trkN && at.x - o.len < K.trkS : at.x > K.nbTrkA && at.x - o.len < K.nbTrkB;
+}
+
 /** Is any vehicle on `path` overlapping the open interval (a, b)? */
 export function occ(sim: Sim, path: string, a: number, b: number): boolean {
   const veh = sim.S.veh;

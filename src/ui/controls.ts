@@ -198,6 +198,9 @@ export function createControls(o: ControlsOptions): Controls {
   }
   plan.addEventListener('change', () => {
     applyPlan(K, plan.value);
+    // KI-49 (versions that correct it): the stage restarts under the plan chosen, so that a plan which prohibits a
+    // movement applies to every vehicle; the legacy page changed the plan under the vehicles already there.
+    if (sim.behavior.has('KI-49')) chooseStage(S.stage);
     sim.log('Timing plan: ' + plan.options[plan.selectedIndex].text + '.', 'ok');
   });
   const block = $<HTMLInputElement>('block');

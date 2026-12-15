@@ -140,6 +140,24 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
   let episode: CongestionEpisode | null = null;
   let stalls = 0;
   let holdSec = 0;
+  // KI-50 (versions that correct it): no train is lost. A train the engine refuses because another is being served
+  // waits here and is called as soon as the crossing is free; each train's call and the rising of its gates are
+  // recorded at the step they happen, not at the next five-second sample.
+  const lifecycle = !!sim.behavior?.has('KI-50');
+  const waitingTrains: { dir: number | null | undefined; since: number }[] = [];
+  const trainCalls = { asked: 0, called: 0, deferred: 0, deferredSec: 0, waitingAtEnd: 0 };
+  const callTrain = (dir: number | null | undefined, t: number): void => {
+    if (!lifecycle) {
+      sim.addTrain(dir);
+      return;
+    }
+    trainCalls.asked++;
+    if (!waitingTrains.length && sim.addTrain(dir)) trainCalls.called++;
+    else waitingTrains.push({ dir, since: t });
+  };
+  // KI-51 (versions that correct it): the cycles and the zone-hold time count from the end of the warm-up.
+  const fromWarm = !!sim.behavior?.has('KI-51');
+  let cyclesAtWarm = 0;
   const stalled: { v: Vehicle; for: number; at: number | null; end?: boolean }[] = [];
   const unserved = (): Record<string, number> => {
     const q: Record<string, number> = {};
@@ -160,7 +178,7 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
     for (const e of ev)
       if (!e.done && t >= warm + e.at) {
         e.done = true;
-        if (e.type === 'train') sim.addTrain(e.dir);
+        if (e.type === 'train') callTrain(e.dir, t);
         else if (e.type === 'block') S.flags.blocked = e.on;
         else if (e.type === 'fault') S.flags.fault = e.on;
         else if (e.type === 'stall') {
@@ -178,10 +196,20 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
       t >= warm &&
       Math.floor((t - warm) / o.trainEvery) !== Math.floor((t - dt - warm) / o.trainEvery)
     )
-      sim.addTrain();
+      callTrain(undefined, t);
+    // A train kept waiting is called once the crossing is free (preemption over), in the order asked.
+    if (lifecycle && waitingTrains.length && !S.pre) {
+      const w = waitingTrains[0];
+      if (sim.addTrain(w.dir)) {
+        waitingTrains.shift();
+        trainCalls.called++;
+        trainCalls.deferred++;
+        trainCalls.deferredSec += t - w.since;
+      }
+    }
     sim.step();
     if (S.halt) break;
-    if (S.zoneHold) holdSec += dt;
+    if (S.zoneHold && (!fromWarm || base !== null)) holdSec += dt;
     for (const q of stalled) {
       // the stall time starts when the vehicle has actually stopped in the zone
       if (q.at === null && q.v.x >= stallStoppedX && q.v.v < 0.1) {
@@ -195,21 +223,25 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
     }
     if (base === null && S.t >= warm) {
       base = Object.assign({}, S.counters) as unknown as Record<string, number>;
+      cyclesAtWarm = S.perf.ph.SW.n;
       S.perf.delay = {};
       S.perf.trip = {};
       S.perf.wait = {};
       S.perf.head = {};
     }
-    if (base && i % 100 === 0) {
+    const sample = base !== null && i % 100 === 0;
+    if (sample || (base && lifecycle && !!S.pre !== preWas)) {
       const q = unserved();
-      qN++;
-      for (const a of APPS) {
-        const n = q[a] || 0;
-        qSum[a] = (qSum[a] || 0) + n;
-        if (!(qMax[a] >= n)) qMax[a] = n;
+      if (sample) {
+        qN++;
+        for (const a of APPS) {
+          const n = q[a] || 0;
+          qSum[a] = (qSum[a] || 0) + n;
+          if (!(qMax[a] >= n)) qMax[a] = n;
+        }
+        const m = (S.t - warm) / 900;
+        if (m >= growth.length + 1) growth.push(tot(q));
       }
-      const m = (S.t - warm) / 900;
-      if (m >= growth.length + 1) growth.push(tot(q));
       // recovery after a train: time from the gates rising until the unserved count is back to what it was when the
       // train was called
       if (S.pre && !preWas) {
@@ -358,7 +390,12 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
     r.trains = trains.map(roundTimes);
     r.episodes = episodes.filter((e) => e.trains >= 2).map(roundTimes);
   } else r.recovery = recov;
-  r.cycles = P.ph.SW.n;
+  r.cycles = P.ph.SW.n - (fromWarm ? cyclesAtWarm : 0);
+  if (lifecycle) {
+    trainCalls.waitingAtEnd = waitingTrains.length;
+    trainCalls.deferredSec = +trainCalls.deferredSec.toFixed(1);
+    r.trainCalls = trainCalls;
+  }
   r.stalls = stalls;
   r.holdSec = +holdSec.toFixed(1);
   return r;
@@ -460,6 +497,10 @@ export function aggregateSet(o: RunOptions, rs: RunResult[]): SetResult {
   if (rs.some((r) => r.trains)) {
     out.trains = rs.map((r) => r.trains ?? []);
     out.episodes = rs.map((r) => r.episodes ?? []);
+  }
+  // Versions that correct KI-50: each run's train calls, so that a train that waited, or was still waiting, is seen.
+  if (rs.some((r) => r.trainCalls)) {
+    out.trainCalls = rs.map((r) => r.trainCalls ?? null);
   } else out.recovery = rs.map((r) => r.recovery as number[]);
   return out;
 }

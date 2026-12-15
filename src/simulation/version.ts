@@ -59,6 +59,14 @@ export const CORRECTIONS = {
     'At the existing signal a southbound driver who leaves the mouth of Temple Street clear stops at the bar painted north of it. The rule stopped such a driver where a left into Temple Street begins, 2.6 m past that bar on the site, so vehicles stood over a painted stop bar.',
   'KI-44':
     'The crossing stays closed to road vehicles until the gate arms are up again after a train (gateRise seconds from the release of preemption, data/timing/railroad.json), and a train called while they are still going up closes it again at once. The legacy engine reopened the crossing the moment preemption was released, with the arms still down.',
+  'KI-48':
+    'A vehicle is on the tracks if any part of it is, on whatever path it now is: a tractor-trailer that has begun to turn at US 78 or into Temple Street with its trailer still across the tracks is seen by the train-arrival check and counted when it stands there. The legacy checks read the southbound and northbound paths only.',
+  'KI-49':
+    'Choosing a timing plan on the page restarts the stage under it, so that a plan which prohibits a movement applies to every vehicle, not only to the arrivals after the change: a left generated before a lefts-prohibited plan was chosen went on to turn on the red arrow.',
+  'KI-50':
+    'The study runner loses no train: a train called while another is being served (which the engine refuses) waits and is called as soon as the crossing is free, and how long it waited is reported (trainCalls). Each train is recorded when it is called and when its gates rise at the step it happens, not at the next five-second sample, so two trains close together are not taken for one.',
+  'KI-51':
+    'What a study reports starts with the measured period: the number of Sweetwater cycles and the time the zone is held no longer include the warm-up.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -89,6 +97,11 @@ export const SIMULATION_VERSIONS = {
     'KI-41',
     'KI-42',
     'KI-44',
+    // From the review of the combined 3.0.1: state transitions.
+    'KI-48',
+    'KI-49',
+    'KI-50',
+    'KI-51',
   ] as CorrectionId[],
 } as const;
 

@@ -94,6 +94,11 @@ How the issues are tested:
 | KI-45 | Vehicle models were drawn wider (trucks by up to 1.25 m) and taller than the simulated vehicles; an articulated vehicle was placed as one rigid body                               | Display defect      | `tests/unit/site-fleet-fit.test.ts`, `tests/browser/site-vehicles.spec.ts`   |
 | KI-46 | The site scene drew the existing signal at US 78 on four mast arms of 12 to 19 m; it hangs from span wire                                                                          | Corrected (drawing) | `tests/site/signal-infrastructure.test.ts`                                   |
 | KI-47 | The proposed Temple Street signal was drawn with its southbound head 2 m beyond its stop line and no northbound repeater; stage 4 kept the interior stop bars                      | Corrected (drawing) | `tests/unit/site-signals.test.ts`, `tests/browser/site-signals.spec.ts`      |
+| KI-48 | A turning tractor-trailer with its trailer still on the tracks was not on the tracks for the train-arrival check                                                                   | Engineering failure | `tests/unit/state-transitions.test.ts`                                       |
+| KI-49 | A timing plan chosen on the page applied only to later arrivals: a left made before a lefts-prohibited plan turned on the red arrow                                                | Preserved quirk     | `tests/unit/state-transitions.test.ts`                                       |
+| KI-50 | A study lost a train the engine refused, and sampled train calls every 5 s, so two trains close together were taken for one                                                        | Study gap           | `tests/unit/state-transitions.test.ts`                                       |
+| KI-51 | A study's cycle count and zone-hold time included the warm-up                                                                                                                      | Study gap           | `tests/unit/state-transitions.test.ts`                                       |
+| KI-52 | The site scene removed a departing train while its last cars were still on the drawn track                                                                                         | Preserved quirk     | `tests/unit/site-live.test.ts`                                               |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1207,6 +1212,66 @@ the bar at the track is no longer drawn; whether a stop line is required ahead o
 design question for the owner and the railroad. The stop sign drawn at stages 1 to 3 is not visible in the public
 imagery; its position is estimated and the page says so.
 
+## KI-48: a turning tractor-trailer's trailer on the tracks was not seen
+
+The train-arrival check (`onTracks`, `src/signals/preemption.ts`) and the count of vehicles stopped on the tracks read
+the southbound and northbound paths only. A vehicle moves onto its turning path at the US 78 stop line (the southbound
+right and left) or where it turns into Temple Street; a 22.4 m tractor-trailer that has done so still has its trailer
+across the tracks for a few seconds, and was on none of the paths read. Reproduced on 3.0.0
+(`tests/unit/state-transitions.test.ts`): a lone southbound semi turning right at stage 2 has its trailer on the tracks
+for more than a second after leaving the southbound path, unseen; stalled there, a train passes through it without
+stopping the run.
+
+**Corrected in 3.0.1** (switch KI-48): a vehicle is on the tracks if any part of it is, on whatever path it now is
+(`onTrackZone`, `src/simulation/occupancy.ts`, which places the turning paths on Sweetwater Road's distances). The
+stalled semi stops the run as a train strike, and a turning vehicle standing with its rear on the tracks is counted as
+stopped on the tracks. The detection loops and the unified signal's zone already read the turning paths.
+
+## KI-49: a timing plan chosen with vehicles on the road
+
+The page applies a timing plan the moment it is chosen (`applyPlan`, `src/ui/controls.ts`), but a plan's movement
+prohibitions act on demand: a lefts-prohibited plan removes new southbound lefts (KI-05) and leaves the lefts already
+on the road. Reproduced on 3.0.1 without the switch: a southbound left generated before the plan was chosen went on to
+turn on the red arrow, and the compliance observer, which read the face's head and not the controller's permission,
+classified it as permissive.
+
+**Corrected in 3.0.1** (switch KI-49): choosing a plan on the page restarts the stage under it, as choosing a stage
+does, so a plan's prohibitions apply to every vehicle. The compliance observer (`src/site/compliance.ts`) now records
+an entry into a movement the controller prohibits as unauthorized, whatever the face shows. The pages of 1.0.0 to
+3.0.0 change the plan under the running engine as before. The study runner sets a plan before a run starts and is not
+affected.
+
+## KI-50: trains lost or merged in a study
+
+The study runner called `addTrain()` for each train event and ignored its answer. The engine refuses a train while
+another is being served, so a train due during a long one was silently lost: in a stage-1 run with trains asked for at
+60 s and 90 s, 3.0.0 records one train. And train calls and the rising of the gates were looked for only at the
+five-second samples, so a train called within five seconds of the previous one's release was taken for the same train.
+
+**Corrected in 3.0.1** (switch KI-50): a refused train waits and is called as soon as the crossing is free, in the order
+asked; each run reports how many trains were asked for, called, kept waiting and for how long in all, and how many
+were still waiting at the end (`trainCalls`). Each train's call and release are recorded at the step they happen. The
+same run on 3.0.1 records two trains, the second called less than five seconds after the first one's gates rose. On a
+single track a second train cannot occupy the crossing with the first; when it really arrives behind it is not
+observed, and the wait is reported, not hidden.
+
+## KI-51: the warm-up counted in a study
+
+A study run warms up (five minutes by default) before it measures. Most measures start from a baseline taken at the
+end of the warm-up, but the count of Sweetwater cycles and the time the zone was held did not: a run measured for one
+second after a five-minute warm-up reported the cycles of the warm-up.
+
+**Corrected in 3.0.1** (switch KI-51): both start at the end of the warm-up. The same one-second run reports no cycle.
+
+## KI-52: a departing train vanished on the site
+
+The engine forgets a train once its tail is 130 m past the crossing (`updatePreempt`), and the site scene drew only
+the trains the engine kept, so a long train vanished with up to 14 of its cars still on the drawn track.
+
+**Corrected in the 3.0.x scene** (drawing only; no switch, no result changes): the scene keeps drawing a train from
+its direction, speed and arrival after the engine has let it go, in simulated time, until its last car has left the
+drawn track; a restart or a stage change clears it.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1235,3 +1300,7 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | A vehicle that must yield yields to traffic that could reach the conflict point within the gap or is still on it, a turning vehicle takes the gap its own length needs, and nobody drives into a vehicle across its path. The site geometry set states every crossing of two paths (1.2.0). | KI-41               |
 | 3.0.1 (in development) | At the existing signal a southbound driver who leaves Temple Street clear stops at the bar painted north of it.                                                                                                                                                                             | KI-42               |
 | 3.0.1 (in development) | The crossing stays closed to road vehicles until the gate arms are up again after a train (8 s from the release of preemption, an assumed time), and a train called while they are going up closes it again at once.                                                                        | KI-44               |
+| 3.0.1 (in development) | A vehicle with any part on the tracks is on them, whatever path it is on: a turning tractor-trailer with its trailer across is seen by the train-arrival check.                                                                                                                             | KI-48               |
+| 3.0.1 (in development) | Choosing a timing plan on the page restarts the stage under it.                                                                                                                                                                                                                             | KI-49               |
+| 3.0.1 (in development) | A study loses no train the engine refuses: it waits and is called when the crossing is free; train calls and releases are recorded at the step they happen.                                                                                                                                 | KI-50               |
+| 3.0.1 (in development) | A study's cycle count and zone-hold time start at the end of the warm-up.                                                                                                                                                                                                                   | KI-51               |

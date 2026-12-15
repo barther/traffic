@@ -658,4 +658,12 @@ export interface Sim {
   SWITCH: SwitchTable;
   /** Random stream state by stream key (legacy RS). */
   rs: Record<string, number>;
+  /**
+   * The vehicles by path, for finding the vehicle ahead without looking at every vehicle (routing.ts, byPath). Kept
+   * by the engine, rebuilt at each step and whenever a vehicle changes path (pathChanged) or the list of vehicles
+   * changes. Holds nothing the results depend on.
+   */
+  idx?: { gen: number; t: number; veh: Vehicle[]; len: number; at: Map<Vehicle, number>; by: Map<string, Vehicle[]> };
+  /** Bumped whenever the engine moves a vehicle onto another path. */
+  gen?: number;
 }
