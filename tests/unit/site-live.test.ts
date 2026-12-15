@@ -169,3 +169,46 @@ describe('the live view of the 3.0.0 engine on the site', () => {
     expect(view.gates).toMatchObject({ arm: 1, phase: 'occupied' });
   });
 });
+
+describe('a departing train', () => {
+  it('stays drawn after the engine lets it go, until its last car has left the drawn track', () => {
+    const sim = createSim({ version: '3.0.1' });
+    sim.setStage(1);
+    sim.S.flags.external = true;
+    sim.addTrain(1);
+    const live = createLiveView(sim, paths, crossing, site.roadway);
+    const length = site.track.centreline.reduce(
+      (d, p, i, a) => (i ? d + Math.hypot(p[0] - a[i - 1][0], p[1] - a[i - 1][1]) : 0),
+      0,
+    );
+    let droppedWithTailAt: number | null = null;
+    let drawnAfterDrop = 0;
+    let lastTail = -Infinity;
+    for (let i = 0; i < 20 * 900; i++) {
+      sim.step();
+      const view = live.view();
+      if (sim.S.trains.length === 0 && droppedWithTailAt === null && view.trains.length) {
+        const tr = view.trains[0];
+        droppedWithTailAt = tr.head - tr.direction * tr.units.reduce((s, u) => s + u.length, 0);
+      }
+      if (droppedWithTailAt !== null && view.trains.length) {
+        drawnAfterDrop++;
+        const tr = view.trains[0];
+        lastTail = tr.head - tr.direction * tr.units.reduce((s, u) => s + u.length, 0);
+      }
+      if (droppedWithTailAt !== null && !view.trains.length) break;
+    }
+    // The engine let the train go with its tail still on the drawn track (the finding), and the view kept it.
+    expect(droppedWithTailAt).not.toBeNull();
+    expect(droppedWithTailAt!).toBeLessThan(length);
+    expect(drawnAfterDrop).toBeGreaterThan(20);
+    // It was let go only once its tail had passed the end of the track.
+    expect(lastTail).toBeGreaterThan(length - 1);
+    // A restart clears it at once.
+    sim.addTrain(1);
+    sim.advance(30);
+    expect(live.view().trains.length).toBe(1);
+    sim.reset();
+    expect(live.view().trains.length).toBe(0);
+  }, 120_000);
+});

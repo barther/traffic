@@ -141,6 +141,18 @@ export function createLiveView(
   /** The line a path runs on at the present stage. */
   const lineOf = (id: string): SitePath => (id === 'TR' && proposedRight && S.stage === 4 ? proposedRight : paths[id]);
 
+  /** Trains seen, kept until their last car has left the drawn track (see view()). */
+  const departing = new Map<string, Train>();
+  let lastT = -Infinity;
+  let lastStage = S.stage;
+  const trackLength = (() => {
+    const c = siteTrack().centreline;
+    let d = 0;
+    for (let i = 1; i < c.length; i++) d += Math.hypot(c[i][0] - c[i - 1][0], c[i][1] - c[i - 1][1]);
+    return d;
+  })();
+  const trainId = (tr: Train): string => `${tr.obs ?? 'train'}@${tr.arriveAt.toFixed(2)}`;
+
   function units(tr: Train): readonly ConsistUnit[] {
     const key = tr.obs ?? 'K';
     let u = consists.get(key);
@@ -392,17 +404,27 @@ export function createLiveView(
           legs.delete(id);
         }
       const t = S.t - (1 - alpha) * sim.K.dt;
-      const trains: TrainView[] = S.trains.map((tr) => {
+      // A train is drawn from the engine's record of it while the engine keeps one, and from what that record said
+      // (direction, speed, arrival) after the engine has let it go, until its last car has left the drawn track: the
+      // engine forgets a train once its tail is 130 m past the crossing, still well inside the site. A train is drawn
+      // where simulated time puts it, so this changes nothing the engine decides. A restart (time going back) or a
+      // stage change starts the record afresh.
+      if (S.t < lastT || S.stage !== lastStage) departing.clear();
+      lastT = S.t;
+      lastStage = S.stage;
+      for (const tr of S.trains) departing.set(trainId(tr), tr);
+      const trains: TrainView[] = [];
+      for (const [id, tr] of departing) {
         const direction = tr.dir > 0 ? 1 : -1;
-        return {
-          id: `${tr.obs ?? 'train'}@${tr.arriveAt.toFixed(2)}`,
-          units: units(tr),
-          // The head reaches the near edge of the crossing at arriveAt, as the engine's occupancy has it.
-          head: crossing + direction * ((t - tr.arriveAt) * tr.speed - HALF_CROSSING),
-          direction,
-          speed: tr.speed,
-        };
-      });
+        // The head reaches the near edge of the crossing at arriveAt, as the engine's occupancy has it.
+        const head = crossing + direction * ((t - tr.arriveAt) * tr.speed - HALF_CROSSING);
+        const tail = head - direction * tr.len;
+        if (!S.trains.includes(tr) && (direction > 0 ? tail > trackLength : tail < 0)) {
+          departing.delete(id);
+          continue;
+        }
+        trains.push({ id, units: units(tr), head, direction, speed: tr.speed });
+      }
       return {
         time: S.t,
         stage: S.stage,
