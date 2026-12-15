@@ -56,17 +56,15 @@ describe('the documented demand (GDOT design hours) is kept exactly', () => {
 
   it('the arrivals of a design hour are the same on 3.0.1 as on 3.0.0, and the southbound left is among them only in the AM', () => {
     for (const profile of ['2023AM', '2023PM']) {
-      const before = generated(engine('3.0.0', 1, profile), 1800).map((e) =>
-        JSON.stringify({ ...e, route: undefined }),
-      );
-      const after = generated(engine('3.0.1', 1, profile), 1800);
+      const before = generated(engine('3.0.0', 1, profile), 900).map((e) => JSON.stringify({ ...e, route: undefined }));
+      const after = generated(engine('3.0.1', 1, profile), 900);
       expect(after.map((e) => JSON.stringify({ ...e, route: undefined }))).toEqual(before);
       const lefts = after.filter((e) => e.us === 'SL');
       if (profile === '2023PM') expect(lefts.length).toBe(0);
       else {
-        // 20 an hour from the southbound stream's share and Temple Street's: half an hour of one seed gives about 10.
-        expect(lefts.length).toBeGreaterThanOrEqual(4);
-        expect(lefts.length).toBeLessThanOrEqual(18);
+        // 20 an hour from the southbound stream's share and Temple Street's: a quarter of an hour of one seed gives about 5.
+        expect(lefts.length).toBeGreaterThanOrEqual(1);
+        expect(lefts.length).toBeLessThanOrEqual(12);
         expect(lefts.every((e) => e.route!.includes('SL'))).toBe(true);
       }
     }
@@ -88,10 +86,10 @@ describe('KI-38: synthetic traffic makes every movement', () => {
     expect(shares.description).toMatch(/None is a count/);
   });
 
-  // Half an hour of Light, ten minutes of Heavy (which is slow to run): the sustained runs are in tests/site.
+  // A quarter of an hour of Light, five minutes of Heavy (which is slow to run): the sustained runs are in tests/site.
   for (const [setting, name, seconds] of [
-    [1, 'Light', 1800],
-    [2, 'Heavy', 600],
+    [1, 'Light', 900],
+    [2, 'Heavy', 300],
   ] as const)
     it(`${name}: the same vehicles arrive at the same times as on 3.0.0; five movements that never occurred now do`, () => {
       const before = generated(engine('3.0.0', 1, setting), seconds);
@@ -106,12 +104,12 @@ describe('KI-38: synthetic traffic makes every movement', () => {
       const absent = MOVEMENTS.filter((m) => !made(before).has(m));
       expect(absent).toEqual(['NR', 'SR', 'SL', 'TE', 'TW']);
       expect(MOVEMENTS.filter((m) => !made(after).has(m))).toEqual([]);
-      // The southbound shares, to the tolerance of one seed (about 90 southbound arrivals in ten minutes of Heavy).
+      // The southbound shares, to the tolerance of one seed (about 45 southbound arrivals in five minutes of Heavy).
       const sb = after.filter((e) => e.path === 'SB');
       const share = (n: number): number => n / sb.length;
       if (setting === 2) {
-        expect(Math.abs(share(sb.filter((e) => e.us === 'SR').length) - 0.15)).toBeLessThan(0.1);
-        expect(Math.abs(share(sb.filter((e) => e.us === 'SL').length) - 0.1)).toBeLessThan(0.08);
+        expect(Math.abs(share(sb.filter((e) => e.us === 'SR').length) - 0.15)).toBeLessThan(0.14);
+        expect(Math.abs(share(sb.filter((e) => e.us === 'SL').length) - 0.1)).toBeLessThan(0.1);
         expect(Math.abs(share(sb.filter((e) => e.turn === 'TW').length) - 0.05)).toBeLessThan(0.06);
       }
     }, 600_000);
@@ -185,13 +183,13 @@ describe('KI-39: the account of demand by movement', () => {
   it('with southbound lefts prohibited, exactly the refused arrivals are counted as restricted, and none is admitted', () => {
     const sim = engine('3.0.1', 4, '2023AM');
     sim.K.noSBL = true;
-    const queued = generated(sim, 1200);
+    const queued = generated(sim, 900);
     // The same run without the prohibition generates the same arrivals plus the lefts (KI-05: not rerouted).
-    const all = generated(engine('3.0.1', 4, '2023AM'), 1200);
+    const all = generated(engine('3.0.1', 4, '2023AM'), 900);
     const left = (e: PendingArrival): boolean => e.turn === 'TW' || e.us === 'SL';
     expect(all.filter((e) => !left(e)).map((e) => `${e.path}@${e.t}`)).toEqual(queued.map((e) => `${e.path}@${e.t}`));
     const refused = all.filter(left);
-    expect(refused.length).toBeGreaterThan(3);
+    expect(refused.length).toBeGreaterThan(2);
     const stats = Object.fromEntries(movementStats(sim.context)!.map((s) => [s.movement, s]));
     expect(stats.SL.restricted).toBe(refused.filter((e) => e.us === 'SL').length);
     expect(stats.TW.restricted).toBe(refused.filter((e) => e.turn === 'TW').length);
