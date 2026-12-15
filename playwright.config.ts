@@ -1,5 +1,8 @@
 // Browser smoke tests against the production build served by Vite's preview server (or BASE_URL when set, for
 // example `wrangler dev` on port 8787). Uses the preinstalled Chromium; never downloads browsers.
+//
+// PW_WEBKIT=1 adds the default page's spec in WebKit, as desktop Safari and as an iPhone, for a machine that has
+// Playwright's WebKit build (`npx playwright install webkit`, and on Linux `npx playwright install-deps webkit`).
 import { defineConfig, devices } from '@playwright/test';
 
 const baseURL = process.env.BASE_URL ?? 'http://127.0.0.1:4173';
@@ -18,7 +21,15 @@ export default defineConfig({
     screenshot: 'only-on-failure',
     viewport: { width: 1400, height: 1000 },
   },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  projects: [
+    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    ...(process.env.PW_WEBKIT
+      ? [
+          { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: /default-page\.spec\.ts/ },
+          { name: 'mobile-safari', use: { ...devices['iPhone 15'] }, testMatch: /default-page\.spec\.ts/ },
+        ]
+      : []),
+  ],
   webServer: process.env.BASE_URL
     ? undefined
     : {

@@ -3,7 +3,9 @@ body.site-mode:not(.site-live) .stages,
 body.site-mode:not(.site-live) .transport,
 body.site-mode:not(.site-live) .layout,
 body.site-mode:not(.site-live) .lower,
-body.site-mode:not(.site-live) .wrap > .panel {
+body.site-mode:not(.site-live) .wrap > .panel,
+body.site-mode:not(.site-live) .wrap > .assume,
+body.site-mode:not(.site-live) .study-version {
   display: none;
 }
 .mapbox.site {
@@ -70,14 +72,12 @@ body.site-mode:not(.site-live) .wrap > .panel {
   margin-bottom: 4px;
 }
 
-/* The 3.0.0 page with its simulation (src/site/app.ts) keeps the controls, the dashboard, the event log and the
-   performance table (the first panel after the event log). Hidden: the acceptance tests, which are not run on this
-   version; the detection overlays, which the site scene does not draw; and the published study findings and their
-   assumptions, which are results of the earlier versions on the model geometry and are not results of this one. */
+/* The 3.0.x page with its simulation (src/site/app.ts) keeps the controls, the dashboard, the event log, the
+   performance table and the published study findings, which are labelled with the version that produced them
+   (#study-version). Hidden: the acceptance tests, which are not run on these versions, and the detection overlays,
+   which the site scene does not draw. */
 body.site-live .lower > .panel:first-child,
-body.site-live .transport .ovl,
-body.site-live .wrap > .panel ~ .panel,
-body.site-live .wrap > .assume {
+body.site-live .transport .ovl {
   display: none;
 }
 body.site-live .lower {

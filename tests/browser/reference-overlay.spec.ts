@@ -69,7 +69,7 @@ test.describe('reference-geometry overlay', () => {
   test('the default page has no overlay and downloads no reference dataset', async ({ page }) => {
     const requested: string[] = [];
     page.on('request', (r) => requested.push(r.url()));
-    await page.goto('/');
+    await page.goto('/?simulation=2.0.0');
     await page.waitForFunction(() => (globalThis.sweetwater?.sim.S.t ?? 0) > 40);
     await expect(page.locator('#reference-overlay')).toHaveCount(0);
     expect(await overlayState(page)).toBeUndefined();
@@ -176,7 +176,7 @@ test.describe('reference-geometry overlay', () => {
   test('the engine reaches the same state with the overlay as without it', async ({ browser }) => {
     test.setTimeout(240_000);
     const plain = await browser.newPage();
-    await plain.goto('/');
+    await plain.goto('/?simulation=2.0.0');
     const expected = await stateAt(plain);
     await plain.close();
 

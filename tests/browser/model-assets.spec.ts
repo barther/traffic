@@ -48,7 +48,7 @@ test.describe('converted model assets', () => {
     page.on('response', (r) => {
       if (/\.js(\?|$)/.test(r.url())) scripts.push(r.text().catch(() => ''));
     });
-    await page.goto('/');
+    await page.goto('/?simulation=2.0.0');
     await page.waitForFunction(() => (globalThis.sweetwater?.sim.S.t ?? 0) > 40);
     await expect(page.locator('#model-check')).toHaveCount(0);
     expect(await modelCheck(page)).toBeUndefined();

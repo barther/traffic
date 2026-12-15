@@ -1,0 +1,35 @@
+/* The row of simulation versions under the header (src/ui/versions.ts) and the label of the published study
+   results (written into the page by vite.config.ts), on every version's page. */
+.versions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: baseline;
+  margin: 0 0 14px;
+  font-size: 14px;
+}
+.versions-lead {
+  font-weight: 600;
+  color: var(--muted);
+}
+.versions a {
+  color: var(--accent);
+}
+.versions a[aria-current='page'] {
+  color: inherit;
+  font-weight: 700;
+  text-decoration: none;
+}
+.version-note,
+.study-version {
+  margin: 0 0 14px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 8px;
+  font-size: 14px;
+  background: var(--surface);
+}
+.study-version {
+  margin-top: 20px;
+}
