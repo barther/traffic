@@ -1223,7 +1223,7 @@ for more than a second after leaving the southbound path, unseen; stalled there,
 stopping the run.
 
 **Corrected in 3.0.1** (switch KI-48): a vehicle is on the tracks if any part of it is, on whatever path it now is
-(`onTrackZone`, `src/simulation/occupancy.ts`, which places the turning paths on Sweetwater Road's distances). The
+(`onTrackZone`, `src/simulation/occupancy.ts`: the part of the vehicle still on Sweetwater Road, behind the point where its turn left it, `onSweetwater`). The
 stalled semi stops the run as a train strike, and a turning vehicle standing with its rear on the tracks is counted as
 stopped on the tracks. The detection loops and the unified signal's zone already read the turning paths.
 

@@ -67,6 +67,48 @@ describe('KI-48: a turning tractor-trailer with its trailer on the tracks', () =
   });
 });
 
+describe('KI-48: what is on Sweetwater Road of a vehicle that has turned', () => {
+  /** A vehicle sent alone at stage 2 to make a turn into Temple Street, stalled `at` metres along that street. */
+  function intoTemple(type: 'car' | 'semi', from: 'SB' | 'NB', at: number): { sim: Simulation; v: Vehicle } {
+    const sim = createSim({ version: '3.0.1' });
+    sim.setStage(2);
+    sim.S.flags.external = true;
+    for (const o of [...sim.S.veh]) o.x = 1e6;
+    sim.advance(1);
+    const v = sim.add(from, type, from === 'SB' ? { turn: 'TW' } : { turn: 'TE' })!;
+    const path = from === 'SB' ? 'TW' : 'TE';
+    for (let i = 0; i < 20 * 300 && v.path !== path; i++) sim.step();
+    expect(v.path).toBe(path);
+    // Stalled once on the Temple Street path (its distances start at the turn), so that it stops there.
+    v.stall = { x: at, until: 1e9 };
+    for (let i = 0; i < 20 * 60 && (v.v > 0.01 || v.x < at - 0.5); i++) sim.step();
+    expect(v.path).toBe(path);
+    expect(v.x).toBeCloseTo(at, 0);
+    return { sim, v };
+  }
+
+  it('a car stalled 30 m into Temple Street is not on the tracks, and a train passes without a strike', () => {
+    // The southbound left into Temple Street leaves Sweetwater Road before the tracks: nothing of it is on them.
+    const { sim, v } = intoTemple('car', 'SB', 30);
+    expect(onTrackZone(sim.context, v)).toBe(false);
+    const blockages = sim.S.counters.blockages;
+    sim.addTrain(1);
+    const clear = sim.trainClearAt(sim.S.trains[0]);
+    while (!sim.S.halt && sim.S.t < clear) sim.step();
+    expect(sim.S.halt).toBeFalsy();
+    expect(sim.S.counters.blockages).toBe(blockages);
+  });
+
+  it('a northbound tractor-trailer just into Temple Street, past the tracks, still has its trailer on them', () => {
+    // The northbound right into Temple Street leaves Sweetwater Road past the tracks: a 22.4 m combination stopped
+    // 3 m into the street has most of its trailer behind the turn, across the tracks; 30 m in, none of it.
+    const near = intoTemple('semi', 'NB', 3);
+    expect(onTrackZone(near.sim.context, near.v)).toBe(true);
+    const far = intoTemple('semi', 'NB', 30);
+    expect(onTrackZone(far.sim.context, far.v)).toBe(false);
+  });
+});
+
 describe('KI-49: a timing plan chosen with vehicles on the road', () => {
   it('a southbound left made before a lefts-prohibited plan was chosen is recorded as unauthorized, not permissive', () => {
     // The plan changed under the running engine, as the legacy page did (3.0.1's page restarts the stage instead).
