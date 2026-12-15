@@ -443,7 +443,10 @@ function claimOf(sim: Sim, b: Vehicle, g: Shape, whole: boolean): Claim {
   // A vehicle standing to give way (to oncoming traffic, to traffic on the road it is turning into) does not hold its
   // way through the junction against anyone: it holds only what it cannot avoid. Holding it would stop the very
   // traffic it is waiting for, which then holds it for good.
-  if (whole && g.held > g.reach && !b.yielding) return (g.way ??= bounded(laid(sim, b, g.held)));
+  // Nor does a broken-down vehicle standing where it stalled: it is going nowhere, and the way it would hold reaches
+  // across the junction and stops traffic that has nothing to wait for.
+  const broken = b.stall !== undefined && sim.S.t < b.stall.until && b.v <= MOVING;
+  if (whole && g.held > g.reach && !b.yielding && !broken) return (g.way ??= bounded(laid(sim, b, g.held)));
   return (g.sweep ??= bounded(laid(sim, b, g.reach)));
 }
 
