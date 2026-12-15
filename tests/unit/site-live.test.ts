@@ -80,7 +80,9 @@ describe('the live view of the 3.0.0 engine on the site', () => {
       const worst = { jump: 0, turn: 0, still: 0, perMetre: 0, jumpAt: '', turnAt: '', perMetreAt: '' };
       const changes = new Set<string>();
       const on = new Map<number, string>();
-      for (let i = 0; i < 20 * 600; i++) {
+      // Fifteen minutes at stage 4, where the unified signal serves some movements seldom enough that ten minutes
+      // do not always take a vehicle through each of the changes of path counted below.
+      for (let i = 0; i < 20 * (stage === 4 ? 900 : 600); i++) {
         if (i === 20 * 200) sim.addTrain(1);
         sim.step();
         live.view();

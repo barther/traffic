@@ -148,7 +148,8 @@ describe('KI-36 does not change the demand', () => {
       sim.setStage(4);
       const ledger = arrivalLedger(sim);
       for (let i = 0; i < 20 * 600; i++) ledger.step();
-      return { all: ledger.generated.map((e) => JSON.stringify(e)), sim };
+      // 3.0.1 also records each arrival's route (KI-39, the accounting by movement): that is added, not changed.
+      return { all: ledger.generated.map(({ route: _route, ...e }) => JSON.stringify(e)), sim };
     };
     const before = arrivals('3.0.0');
     const after = arrivals('3.0.1');
