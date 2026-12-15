@@ -444,12 +444,16 @@ arrive.
 - Buildings are flat-roofed masses and trees are generic crowns sized from the lidar. The orthoimage shows through
   outside the roadway, with its own shadows and parked vehicles.
 - Signal heads, their supports and the Temple Street stop sign stand at estimated positions; the imagery does not
-  show a stop sign there at all, and whether the signal hangs from span wire or mast arms is unresolved. The gate
-  masts, the railroad cabinet and the poles stand where the lidar and the image show them.
-- The models are generic: the tractor-trailer and the two single-unit stand-ins are drawn 0.6 to 1.1 m wider than
-  the simulated vehicles, the boxcar and tank car are European in outline, and hoppers, gondolas, well cars and
-  autoracks are drawn as one covered wagon. What each simulated type is drawn as, at what scale, is in
-  `src/site/actors/fleet.ts`.
+  show a stop sign there at all. The existing signal is drawn on span wire, as the requester reports it; no public
+  source shows the wires, so which poles they run between is a fit to the poles and the hanging objects the lidar and
+  the image do show. The proposed Temple Street signal drawn at stage 4 is a conceptual design assumption. The gate
+  masts, the railroad cabinet and the poles stand where the lidar and the image show them. See
+  [the signal equipment of the 3.0.1 scene](site-3.0.1-signals.md).
+- The models are generic: each road vehicle model is deformed to the simulated length and width (KI-45; until 3.0.1
+  the tractor-trailer and the two single-unit stand-ins were drawn 0.6 to 1.25 m wider than the simulated vehicles),
+  the single-unit truck is a lengthened van, the boxcar and tank car are European in outline, and hoppers, gondolas,
+  well cars and autoracks are drawn as one covered wagon. What each simulated type is drawn as, and what the fit does
+  to it, is in `src/site/actors/fleet.ts`.
 - The page of 3.0.0 runs no acceptance tests (their scripts are timed for the model's approach lengths) and shows no
   study findings (none exist for it).
 - No study has been run on 3.0.0, and the structural limits listed under "The engine on the site" apply.
@@ -459,7 +463,8 @@ arrive.
 `?simulation=3.0.0` runs the 3.0.0 engine with the controls, dashboard, event log and performance table of the
 earlier page, and draws it in the reconstructed scene (`src/site/app.ts`). The scene reads the engine through one
 module (`src/site/live.ts`) and writes nothing: a vehicle is drawn where the engine has it along its path, by the
-middle of its length; signal faces are `displayedIndications`, the gates `gateArmTarget` and `flasherPhase`. The
+middle of its length; signal faces are `displayedIndications`, the gates the crossing sequence
+(`crossingSequence`, [the crossing in 3.0.1](site-3.0.1-crossing.md)), a function of simulated time alone. The
 start-up is the earlier page's (the 2023 PM hour) with a 120 s warm-up, because the approaches are 300 to 435 m long.
 Six cameras: overhead, oblique, crossing, free, driver (from a selected vehicle, or riding a lane when none is
 selected) and follow. `?simulation=3.0.0&site=only` shows the place alone and starts no simulation.

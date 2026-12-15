@@ -62,8 +62,9 @@ describe('road vehicle models', () => {
     for (const list of Object.values(FLEET)) for (const m of list) expect(models.has(m.model), m.model).toBe(true);
     expect(FLEET.car.map((m) => m.model).sort()).toEqual(['family-sedan', 'hatchback', 'pickup-truck', 'suv']);
     expect(FLEET.bus.map((m) => m.model).sort()).toEqual(['city-bus', 'school-bus']);
-    expect(FLEET.su.map((m) => m.model).sort()).toEqual(['delivery-van', 'dump-truck']);
-    // The single-unit truck has no model of its kind: both stand-ins say so.
+    // The single-unit truck has no model of its kind: its stand-in says so. The articulated dump truck that was half
+    // of this mix until 3.0.1 is no road truck and is no longer drawn (KI-45).
+    expect(FLEET.su.map((m) => m.model).sort()).toEqual(['delivery-van']);
     for (const m of FLEET.su) expect(m.mismatch).toBeTruthy();
   });
 
@@ -83,18 +84,17 @@ describe('road vehicle models', () => {
     expect(neutral / n).toBeGreaterThan(0.7);
   });
 
-  it('each model is scaled so that its length is the simulated length; the width is what that gives', () => {
+  it('each model is fitted to the simulated length and width (tests/unit/site-fleet-fit.test.ts measures the result)', () => {
     const rows = fleetTable(manifest, TYPES);
-    expect(rows).toHaveLength(10);
+    expect(rows).toHaveLength(9);
     for (const r of rows) {
-      expect(r.modelLength * r.scale).toBeCloseTo(TYPES[r.type].len, 9);
-      expect(r.drawnWidth).toBeCloseTo(r.modelWidth * r.scale, 9);
-      expect(r.widthExcess).toBeCloseTo(r.drawnWidth - TYPES[r.type].w, 9);
+      expect(r.drawnLength).toBe(TYPES[r.type].len);
+      expect(r.drawnWidth).toBe(TYPES[r.type].w);
+      expect(r.widthExcess).toBe(0);
     }
-    // The worst misfit is the van enlarged to a single-unit truck, and the table says so plainly.
+    // The worst misfit is still the van standing for a single-unit truck, and the table says so plainly.
     const van = rows.find((r) => r.model === 'delivery-van')!;
-    expect(van.scale).toBeGreaterThan(1.5);
-    expect(van.widthExcess).toBeGreaterThan(1);
+    expect(van.distortion).toBeGreaterThan(1.4);
     expect(van.mismatch).toMatch(/no box truck/);
   });
 });
@@ -198,9 +198,10 @@ describe('equipment placements', () => {
     }),
   ).filter((k) => !['EBL', 'WBL', 'WBR'].includes(k));
 
-  it('by rule alone: everything is estimated, gates stand 4.5 m from the track, every face has a head', () => {
+  it('by rule alone: nothing is located, gates stand 4.5 m from the track, every face has a head', () => {
     const all = estimatePlacements(roadway, track);
-    for (const p of all) expect(p.basis, p.id).toBe('estimated');
+    // What exists is estimated; the unified signal's equipment, which does not exist, is assumed.
+    for (const p of all) expect(p.basis, p.id).toBe(p.condition === 'proposed' ? 'assumed' : 'estimated');
     const gates = all.filter((p): p is GatePlacement => p.type === 'gate');
     expect(gates).toHaveLength(2);
     for (const g of gates) {
@@ -221,7 +222,7 @@ describe('equipment placements', () => {
         .filter((h) => h.condition === 'proposed')
         .map((h) => h.face)
         .sort(),
-    ).toEqual(['SB', 'TL', 'TR']);
+    ).toEqual(['SB', 'SB', 'TL', 'TR', 'XN']);
     expect(all.filter((p) => p.type === 'stop-sign')).toHaveLength(1);
   });
 
@@ -251,16 +252,24 @@ describe('equipment placements', () => {
         expect(g!.armLength).toBeGreaterThan(3);
         expect(g!.armLength).toBeLessThan(10);
       }
+      // Every pole the file locates stands where the file has it, with the file's basis.
       const poles = located.filter((i) => i.type === 'pole' || i.type === 'utility-pole');
-      expect(found.placements.filter((p) => p.type === 'pole' && p.condition === 'existing')).toHaveLength(
-        poles.length,
-      );
-      // Nothing the rules add claims to be measured: heads are estimated, their arms unresolved, as the file says.
+      const drawn = found.placements.filter((p) => p.type === 'pole');
+      for (const m of poles) {
+        const p = drawn.find(
+          (x) => Math.hypot(x.xy[0] - m.xy[0] - registration.dx, x.xy[1] - m.xy[1] - registration.dy) < 1e-9,
+        );
+        expect(p, `pole at ${m.xy}`).toBeDefined();
+        expect(p!.basis).toBe(m.provenance?.basis);
+        expect(p!.condition).toBe('existing');
+      }
+      // Nothing the rules add claims to be measured: the heads of the existing signal and its span wires are
+      // estimated, those of the proposed signal assumed (tests/unit/site-signals.test.ts has the rest).
       const heads = found.placements.filter((p): p is HeadPlacement => p.type === 'signal-head');
       expect(new Set(heads.map((h) => h.face))).toEqual(new Set(faces));
-      for (const h of heads) expect(h.basis).toBe('estimated');
+      for (const h of heads) expect(h.basis).toBe(h.condition === 'proposed' ? 'assumed' : 'estimated');
       for (const p of found.placements)
-        if (p.type === 'span' && p.condition === 'existing') expect(p.basis).toBe('unresolved');
+        if (p.type === 'span') expect(p.basis).toBe(p.condition === 'proposed' ? 'assumed' : 'estimated');
       // The two groups the file reads as heads each have a head of the rule within a few metres.
       for (const g of located.filter((i) => i.type === 'traffic-signal-heads')) {
         const near = Math.min(
@@ -280,16 +289,16 @@ describe('equipment placements', () => {
 describe('the scripted fixture', () => {
   const crossing = track.crossingWith(roadway.alignments.sweetwater.points)!;
 
-  it('takes its faces and gates from the display functions', () => {
+  it('takes its faces from the display functions and its gates from the crossing sequence', () => {
     const quiet = fixtureView(roadway, crossing, { time: 12 });
     expect(quiet.trains).toHaveLength(0);
-    expect(quiet.gates).toEqual({ armTarget: 0, flasher: -1 });
+    expect(quiet.gates).toEqual({ arm: 0, flasher: -1, phase: 'idle' });
     expect(quiet.signals).toMatchObject({ M: 'R', ML: 'R', SB: 'G', SBL: 'F', XN: 'G', NLA: 'F', TL: '', TR: '' });
     const train = fixtureView(roadway, crossing, { time: 12.6, train: true, unified: true });
     expect(train.trains).toHaveLength(1);
     // Preemption as displayed: US 78 green with its left-turn faces flashing yellow (KI-01), gates down, flasher 1.
     expect(train.signals).toMatchObject({ M: 'G', ML: 'F', SB: 'R', XN: 'R', TL: 'R', TR: 'R' });
-    expect(train.gates).toEqual({ armTarget: 1, flasher: 1 });
+    expect(train.gates).toMatchObject({ arm: 1, flasher: 1 });
   });
 
   it('puts its vehicles on lanes, the same every time, with simulated dimensions', () => {
@@ -324,14 +333,14 @@ describe('the site scene reads the simulation and never runs it', () => {
       e.isDirectory() ? files(`${dir}/${e.name}`) : e.name.endsWith('.ts') ? [`${dir}/${e.name}`] : [],
     );
 
-  it('src/site/actors imports only types from the simulation, and only the display functions from the signals', () => {
+  it('src/site/actors imports only types from the simulation, and from the signals only the display functions and the crossing sequence', () => {
     const problems: string[] = [];
     for (const file of files('src/site/actors')) {
       const text = readFileSync(resolve(ROOT, file), 'utf8');
       for (const m of text.matchAll(/^(import|export)\s+(type\s+)?[^;]*?from\s+'([^']+)';/gms)) {
         const [, , typeOnly, from] = m;
         if (/\/simulation\//.test(from) && !typeOnly) problems.push(`${file}: value import from ${from}`);
-        if (/\/signals\//.test(from) && !typeOnly && !/\/signals\/display\.ts$/.test(from))
+        if (/\/signals\//.test(from) && !typeOnly && !/\/signals\/(display|crossing-sequence)\.ts$/.test(from))
           problems.push(`${file}: import from ${from}`);
       }
       // Nothing the renderer is handed is written to.

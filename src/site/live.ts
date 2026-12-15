@@ -3,8 +3,9 @@
 // This is the only place where the 3.0.0 scene meets the engine, and it only reads. A vehicle is where the engine has
 // it, as a distance along one of the sixteen paths, and the path is the line the engine's geometry was derived from
 // (src/site/paths.ts builds both from the lane model), so the vehicle is drawn where the simulation takes it to be:
-// nothing here moves, delays or steers one. Signal faces are displayedIndications(S), the gates gateArmTarget(S) and
-// flasherPhase(S), as on the earlier page: nothing here decides what a signal shows.
+// nothing here moves, delays or steers one. Signal faces are displayedIndications(S); the gate arms and flashers
+// are crossingSequence(S), a function of the simulation state at S.t: nothing here decides what a signal shows, and
+// neither the gates nor the trains have any time but simulated time.
 //
 // What is added here is appearance only and is said to be: a train is drawn with a consist made up to its observed
 // car count and length (its actual cars are unknown), a vehicle is drawn by the middle of its length (the engine's
@@ -12,12 +13,13 @@
 // vehicle is eased across over a few metres.
 import movements from '../../data/site/movements.json' with { type: 'json' };
 import railroad from '../../data/site/railroad.json' with { type: 'json' };
-import { displayedIndications, flasherPhase, gateArmTarget } from '../signals/display.ts';
+import { crossingSequence } from '../signals/crossing-sequence.ts';
+import { displayedIndications } from '../signals/display.ts';
 import type { Simulation } from '../simulation/engine.ts';
 import { inFlareFile } from '../simulation/routing.ts';
 import { buildConsist, TRAIN_OBSERVATIONS, type ConsistUnit } from '../simulation/train-observations.ts';
 import type { Train, Vehicle } from '../simulation/types.ts';
-import { headingOfBearing, type SiteView, type TrainView, type VehicleView } from './actors/types.ts';
+import { headingOfBearing, type GateView, type SiteView, type TrainView, type VehicleView } from './actors/types.ts';
 import { buildPaths, pose, type MovementsSpec, type SitePath, type SitePaths, type TrackSpec } from './paths.ts';
 import { laneOf, stationOf, valueAt, type Roadway } from './roadway.ts';
 
@@ -203,6 +205,12 @@ export function createLiveView(sim: Simulation, paths: SitePaths, crossing: numb
     };
   }
 
+  /** The gate arms and flashers: the crossing sequence at the engine's present time, whatever the frame. */
+  function gates(): GateView {
+    const c = crossingSequence(S);
+    return { arm: c.arm, flasher: c.flasher, phase: c.phase };
+  }
+
   return {
     view(alpha = 1) {
       const vehicles: VehicleView[] = [];
@@ -237,7 +245,7 @@ export function createLiveView(sim: Simulation, paths: SitePaths, crossing: numb
         vehicles,
         trains,
         signals: displayedIndications(S),
-        gates: { armTarget: gateArmTarget(S) as 0 | 1, flasher: flasherPhase(S) },
+        gates: gates(),
       };
     },
     get worstJoin() {

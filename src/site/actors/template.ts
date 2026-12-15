@@ -13,8 +13,14 @@
 //
 // The template's own frame is normalized: +Z forward, +X to the model's left, +Y up, origin on the ground under the
 // middle of the model (vehicles) or at the file's origin (roadside equipment).
+//
+// A road vehicle's model is also made to fit its simulated footprint here, once (options.fit, fit.ts): the vertices
+// of its bodies are moved so that the template is as long and as wide as the simulated vehicle, its wheels are moved
+// with them and stay round. size, axles and trailer then describe the fitted model, and an instance is drawn at
+// scale 1.
 import * as THREE from 'three';
 import type { ModelAsset } from '../../rendering/three/model-assets.ts';
+import type { Fit, ModelBox } from './fit.ts';
 
 export type PartRole = 'flat' | 'paint' | 'textured' | 'brake' | 'head' | 'lampA' | 'lampB';
 
@@ -69,6 +75,12 @@ export interface InstancePose {
   yaw: number;
   /** Stretch along the model's length (rail units); wheels stay round. */
   stretch: number;
+  /**
+   * Where a trailer's kingpin is moved to from its place on the towing unit, metres of the model to the left and
+   * forward: zero when the two bodies the trailer is drawn from meet at the kingpin, which they should.
+   */
+  hitchX?: number;
+  hitchZ?: number;
 }
 
 export const REST: Readonly<InstancePose> = { roll: 0, steer: 0, yaw: 0, stretch: 1 };
@@ -102,6 +114,11 @@ export interface TemplateOptions {
   castShadow: boolean;
   /** Nodes left out with everything under them (a part the scene draws itself). */
   omit?: RegExp;
+  /**
+   * Makes the model fit a simulated footprint: given the overall size of the model at rest, the fit to apply to it
+   * (fit.ts), or null for none. Only with `centre`.
+   */
+  fit?: (box: ModelBox) => Fit | null;
 }
 
 const WHEEL = /^(wheel_[FRM][LR]?|trailer_wheel_\d+[LR]|wheelset_\d+)$/;
@@ -142,6 +159,9 @@ const _s = new THREE.Vector3();
 const _c = new THREE.Color();
 const X = new THREE.Vector3(1, 0, 0);
 const Y = new THREE.Vector3(0, 1, 0);
+const _m2 = new THREE.Matrix4();
+const _n2 = new THREE.Matrix3();
+const _w = new THREE.Vector3();
 
 /** A mesh's geometry carried into another frame. */
 function bake(mesh: THREE.Mesh, matrix: THREE.Matrix4, colour: THREE.Color | null, withUv: boolean): Piece {
@@ -234,6 +254,10 @@ export class Template {
   bogies: { front: number; rear: number } | null = null;
   /** What the model lets a renderer move, for the report. */
   readonly moves = { spin: 0, steer: 0, yaw: 0 };
+  /** The fit applied to the model (fit.ts), or null: drawn in its own proportions. */
+  fit: Fit | null = null;
+  /** Overall size of the model as supplied, before any fit. */
+  readonly supplied = { length: 0, width: 0, height: 0 };
   /** Where each omitted node stood, in the normalized frame, by name. */
   readonly omitted = new Map<string, THREE.Vector3>();
   triangles = 0;
@@ -241,6 +265,8 @@ export class Template {
   lastUsed = 0;
   private readonly parts: Part[] = [];
   private readonly normal = new THREE.Matrix4();
+  /** Turns a direction of the normalized frame into the file's frame. */
+  private readonly fromNormal = new THREE.Quaternion();
   private readonly local: THREE.Matrix4[] = [];
   private readonly world: THREE.Matrix4[] = [];
   private readonly parent: THREE.Object3D;
@@ -348,13 +374,15 @@ export class Template {
     const shift = new THREE.Matrix4();
     if (o.centre) shift.makeTranslation(-(box.min.x + box.max.x) / 2, -box.min.y, -(box.min.z + box.max.z) / 2);
     this.normal.multiplyMatrices(shift, turn);
+    this.fromNormal.setFromRotationMatrix(turn).invert();
     this.size.length = box.max.z - box.min.z;
     this.size.width = box.max.x - box.min.x;
     this.size.height = o.centre ? box.max.y - box.min.y : box.max.y;
 
+    Object.assign(this.supplied, this.size);
+
     for (const p of this.omitted.values()) p.applyMatrix4(this.normal);
-    // Wheels: radius from their own geometry; axle positions for the steering geometry.
-    const wheels: { z: number; front: boolean; trailer: boolean }[] = [];
+    // Wheels: radius from their own geometry.
     this.nodes.forEach((node, i) => {
       if (i === 0) return;
       node.rest.applyMatrix4(this.normal);
@@ -363,21 +391,26 @@ export class Template {
       if (node.kind === 'spin' || node.kind === 'steerSpin') {
         if (b) node.radius = (Math.max(b.max.y - b.min.y, b.max.z - b.min.z) / 2) * s;
         if (!(node.radius > 0.05)) node.kind = 'root';
-        else {
-          this.moves.spin++;
-          let p = node.parent;
-          let trailer = false;
-          let steered = node.kind === 'steerSpin';
-          while (p > 0) {
-            if (this.nodes[p].kind === 'yaw') trailer = true;
-            if (this.nodes[p].kind === 'steer' || this.nodes[p].kind === 'steerLocal') steered = true;
-            p = this.nodes[p].parent;
-          }
-          wheels.push({ z: node.rest.z, front: steered, trailer });
-        }
+        else this.moves.spin++;
       }
       if (node.kind === 'steer' || node.kind === 'steerSpin' || node.kind === 'steerLocal') this.moves.steer++;
       if (node.kind === 'yaw') this.moves.yaw++;
+    });
+    const fit = o.centre ? (o.fit?.(this.size) ?? null) : null;
+    if (fit) this.applyFit(fit, [...groups.values()], objects, span);
+    // Axle positions, for the steering geometry and for standing on the road.
+    const wheels: { z: number; front: boolean; trailer: boolean }[] = [];
+    this.nodes.forEach((node) => {
+      if (node.kind !== 'spin' && node.kind !== 'steerSpin') return;
+      let p = node.parent;
+      let trailer = false;
+      let steered = node.kind === 'steerSpin';
+      while (p > 0) {
+        if (this.nodes[p].kind === 'yaw') trailer = true;
+        if (this.nodes[p].kind === 'steer' || this.nodes[p].kind === 'steerLocal') steered = true;
+        p = this.nodes[p].parent;
+      }
+      wheels.push({ z: node.rest.z, front: steered, trailer });
     });
     const mean = (list: { z: number }[]): number => list.reduce((a, w) => a + w.z, 0) / list.length;
     const own = wheels.filter((w) => !w.trailer);
@@ -425,6 +458,107 @@ export class Template {
     }
     // The file's own geometries are not drawn: release them now. Its textures and materials are still in use.
     scene.traverse((obj) => (obj as Partial<THREE.Mesh>).geometry?.dispose());
+  }
+
+  /**
+   * Deforms the model to a fit (fit.ts), once: the vertices of every body are moved in the normalized frame, each
+   * moving node is carried to where the fit puts its origin, and the wheels are carried with their body, scaled
+   * evenly and not deformed. Afterwards size, the nodes' rest positions and the wheels' radii are the fitted model's.
+   */
+  private applyFit(
+    fit: Fit,
+    groups: readonly { node: number; pieces: Piece[] }[],
+    objects: THREE.Object3D[],
+    span: Map<number, THREE.Box3>,
+  ): void {
+    const nodes = this.nodes;
+    const rootInverse = new THREE.Matrix4().copy(objects[0].matrixWorld).invert();
+    // Each node's frame at rest in the normalized frame, before and after.
+    const before = objects.map((obj) =>
+      new THREE.Matrix4().multiplyMatrices(this.normal, _m.multiplyMatrices(rootInverse, obj.matrixWorld)),
+    );
+    const after = before.map((m) => m.clone());
+    const wheel = (i: number): boolean => nodes[i].kind === 'spin' || nodes[i].kind === 'steerSpin';
+    /** Whether a node is the trailer or part of it. */
+    const towed = (i: number): boolean => {
+      for (let p = i; p > 0; p = nodes[p].parent) if (nodes[p].kind === 'yaw') return true;
+      return false;
+    };
+    for (let i = 1; i < nodes.length; i++) {
+      const at = nodes[i].rest;
+      // The kingpin belongs to the towing unit; what hangs from it to the trailer.
+      const onTrailer = towed(i) && nodes[i].kind !== 'yaw';
+      const to = new THREE.Vector3(fit.x(at.x), fit.y(at.y), fit.z(at.z, onTrailer));
+      if (wheel(i)) {
+        // The wheel keeps its shape and its place in the body: its outer face stays where the body's side goes.
+        const b = span.get(i);
+        let outer = Math.abs(at.x);
+        if (b)
+          for (const x of [b.min.x, b.max.x])
+            for (const y of [b.min.y, b.max.y])
+              for (const z of [b.min.z, b.max.z])
+                outer = Math.max(outer, Math.abs(_v.set(x, y, z).applyMatrix4(before[i]).x));
+        const side = Math.abs(fit.x(Math.sign(at.x || 1) * outer)) - fit.wheel * (outer - Math.abs(at.x));
+        to.x = Math.sign(at.x) * Math.max(0, side);
+        to.y = at.y * fit.wheel;
+        after[i]
+          .makeTranslation(to.x, to.y, to.z)
+          .multiply(_m.makeScale(fit.wheel, fit.wheel, fit.wheel))
+          .multiply(_m.makeTranslation(-at.x, -at.y, -at.z))
+          .multiply(before[i]);
+        nodes[i].radius *= fit.wheel;
+      } else after[i].makeTranslation(to.x - at.x, to.y - at.y, to.z - at.z).multiply(before[i]);
+      nodes[i].rest.copy(to);
+    }
+    // The bodies: every vertex to where the fit puts it, and back into its node's (moved) frame.
+    for (const group of groups) {
+      const i = group.node;
+      if (wheel(i)) continue;
+      const onTrailer = towed(i);
+      const back = _m2.copy(after[i]).invert();
+      const normalTo = new THREE.Matrix3().getNormalMatrix(before[i]);
+      const normalBack = _n2.getNormalMatrix(back);
+      for (const piece of group.pieces) {
+        const p = piece.position;
+        const n = piece.normal;
+        for (let k = 0; k < p.length; k += 3) {
+          _v.set(p[k], p[k + 1], p[k + 2]).applyMatrix4(before[i]);
+          const along = fit.dz(_v.z, onTrailer);
+          _v.set(fit.x(_v.x), fit.y(_v.y), fit.z(_v.z, onTrailer)).applyMatrix4(back);
+          p[k] = _v.x;
+          p[k + 1] = _v.y;
+          p[k + 2] = _v.z;
+          // A surface stretched along one axis turns its normal away from that axis.
+          _w.set(n[k], n[k + 1], n[k + 2]).applyMatrix3(normalTo);
+          _w.set(_w.x / fit.sx, _w.y / fit.sy, _w.z / along)
+            .applyMatrix3(normalBack)
+            .normalize();
+          n[k] = _w.x;
+          n[k + 1] = _w.y;
+          n[k + 2] = _w.z;
+        }
+      }
+    }
+    // The nodes' transforms under their parents, from the moved frames.
+    const fileFrame = new THREE.Matrix4().copy(this.normal).invert();
+    for (let i = 1; i < nodes.length; i++) {
+      const parent = nodes[i].parent;
+      // The root's own frame is the file's: this.normal carries it into the normalized frame when it is drawn.
+      const up = parent === 0 ? fileFrame : _m2.copy(after[parent]).invert();
+      _m.multiplyMatrices(up, after[i]).decompose(nodes[i].pos, nodes[i].quat, nodes[i].scale);
+    }
+    // What the model measures now.
+    const box = new THREE.Box3();
+    for (const group of groups)
+      for (const piece of group.pieces)
+        for (let k = 0; k < piece.position.length; k += 3)
+          box.expandByPoint(
+            _v.set(piece.position[k], piece.position[k + 1], piece.position[k + 2]).applyMatrix4(after[group.node]),
+          );
+    this.size.length = box.max.z - box.min.z;
+    this.size.width = box.max.x - box.min.x;
+    this.size.height = box.max.y - box.min.y;
+    this.fit = fit;
   }
 
   /** Draw calls this template makes when it has instances, and the triangles of one instance. */
@@ -493,7 +627,13 @@ export class Template {
         default:
           break;
       }
-      _m.compose(node.pos, _q, _s);
+      if (node.kind === 'yaw' && (pose.hitchX || pose.hitchZ)) {
+        // The offset is given in the normalized frame; the node stands in the file's.
+        _v.set(pose.hitchX ?? 0, 0, pose.hitchZ ?? 0)
+          .applyQuaternion(this.fromNormal)
+          .add(node.pos);
+        _m.compose(_v, _q, _s);
+      } else _m.compose(node.pos, _q, _s);
       this.local[i].multiplyMatrices(this.local[node.parent], _m);
     }
     for (let i = 0; i < nodes.length; i++) {

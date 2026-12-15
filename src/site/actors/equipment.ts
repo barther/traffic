@@ -1,22 +1,33 @@
 // Roadside equipment of the site scene: the crossing gates with their flashers and crossbucks, the traffic signal
-// heads with their supports, the stop sign. Where each stands comes from placements.ts (all estimated); what each
-// SHOWS comes from the view and from nowhere else: the heads light the section the view's displayed indication names
-// (src/signals/display.ts, displayedIndications), the gate arms ease toward the view's arm target (gateArmTarget) and
-// the flashers light as its flasher phase says (flasherPhase). There is no signal logic in this file.
+// heads with the span wire and poles they hang from, the stop sign. Where each stands comes from placements.ts (which
+// says what is located, reported, estimated and assumed); what each SHOWS comes from the view and from nowhere else:
+// the heads light the section the view's displayed indication names (src/signals/display.ts, displayedIndications),
+// the gate arms stand where the view's arm position puts them and the flashers light as its flasher says
+// (src/signals/crossing-sequence.ts, crossingSequence). Which equipment stands follows the view's plan stage
+// (src/site/stage.ts): the proposed Temple Street signal at stage 4, the Temple Street stop sign at stages 1 to 3.
+// There is no signal logic in this file, and the gates have no motion of their own: no easing, no clock.
 //
 // Heads are built here at the sizes of real hardware (300 mm lenses, sections 356 mm apart, backplates), because the
-// supplied signal models have fixed round faces and a 6 m arm; the gates are the supplied crossing-gate model.
+// supplied signal models have fixed round faces and a 6 m arm; the gates are the supplied crossing-gate model. A span
+// is drawn as it is placed: the messenger and the tether as wires in their sag between the poles, each head on a
+// hanger clamped to the messenger with its foot clamped to the tether. Wires are drawn 25 and 15 mm thick, about
+// two and a half times their real size, so that they show at all.
 import * as THREE from 'three';
 import { registrationOf, type SiteData } from '../data.ts';
+import { stageArrangement } from '../stage.ts';
 import type { Ground, Line } from './ground.ts';
 import { ModelLibrary, type LibraryStats } from './library.ts';
 import {
   placementsFor,
+  SECTION,
+  sectionsOf,
+  wireAt,
   type EquipmentFile,
   type GatePlacement,
   type HeadPlacement,
   type Placement,
   type PlacementCondition,
+  type SpanPlacement,
 } from './placements.ts';
 import type { InstanceColours, InstancePose } from './template.ts';
 import type { DisplayedIndications, SignalState, SiteView } from './types.ts';
@@ -31,13 +42,12 @@ const BLACK = srgb('#050505');
 const FLASHER_ON = srgb('#ff2c1c');
 const FLASHER_OFF = srgb('#3a0a08');
 
-/** Spacing of the sections of a head, and the radius of a 300 mm lens, metres. */
-const SECTION = 0.356;
+/** The radius of a 300 mm lens, metres (the spacing of the sections, SECTION, is in placements.ts). */
 const LENS = 0.15;
+/** Straight pieces a span's wire is drawn in between its poles, besides a joint at every hanger. */
+const WIRE_PIECES = 28;
 /** Radians a gate arm stands up from horizontal when raised. */
 const ARM_UP = 1.43;
-/** The arm reaches its target in about this many seconds (the arms of a real gate take 10 to 15 to come down). */
-const ARM_SECONDS = 9;
 
 const _m = new THREE.Matrix4();
 const _q = new THREE.Quaternion();
@@ -199,9 +209,27 @@ interface HeadState {
   arrow: number[];
 }
 
+/** What a set of signal equipment consists of as drawn, for tests: its parts, and how well they meet. */
+export interface SupportSummary {
+  /** How the heads are supported: 'span-wire' when every head hangs from a messenger wire between two poles. */
+  type: 'span-wire' | 'none';
+  heads: number;
+  messengers: number;
+  tethers: number;
+  /** Poles a wire is attached to. */
+  strainPoles: number;
+  hangers: number;
+  /**
+   * The widest gap, metres, between two parts that should meet, as drawn: the top of a hanger and its messenger, the
+   * foot of a head and its tether, the end of a wire and its pole. 0 when nothing floats.
+   */
+  loose: number;
+}
+
 /** The signal equipment of one condition (existing, or proposed): its own meshes, so it can be shown and hidden. */
 class SignalSet {
   readonly group = new THREE.Group();
+  readonly summary: SupportSummary;
   private readonly heads: HeadState[] = [];
   private readonly lenses: THREE.InstancedMesh;
   private readonly arrows: THREE.InstancedMesh | null;
@@ -211,6 +239,8 @@ class SignalSet {
     placements: Placement[],
     ground: Ground,
     materials: { hardware: THREE.Material; lens: THREE.Material; arrow: THREE.Material },
+    /** Colour of the poles: timber for what stands, galvanized steel for what is proposed. */
+    poleColour: THREE.Color,
   ) {
     const heads = placements.filter((p): p is HeadPlacement => p.type === 'signal-head');
     const instanced = (geometry: THREE.BufferGeometry, material: THREE.Material, n: number): THREE.InstancedMesh => {
@@ -221,7 +251,7 @@ class SignalSet {
       this.group.add(mesh);
       return mesh;
     };
-    // Bars (hangers, wires, arms) and poles, as scaled unit shapes.
+    // Bars (wires, hangers, clamps, cabinets) and poles, as scaled unit shapes.
     const bars: THREE.Matrix4[] = [];
     const barColours: THREE.Color[] = [];
     const poles: THREE.Matrix4[] = [];
@@ -238,11 +268,22 @@ class SignalSet {
       );
       barColours.push(colour);
     };
+    const block = (at: THREE.Vector3, size: [number, number, number], colour: THREE.Color): void => {
+      bars.push(new THREE.Matrix4().compose(at, new THREE.Quaternion(), new THREE.Vector3(...size)));
+      barColours.push(colour);
+    };
     const steel = srgb('#7d8083');
     const wire = srgb('#2a2a2a');
+    // Placements carry elevations in the datum of the terrain; the scene's Y is that less its base height.
+    const scenePoint = (xy: number[], z: number): THREE.Vector3 => new THREE.Vector3(xy[0], z - ground.baseZ, -xy[1]);
+    const spans = placements.filter((p): p is SpanPlacement => p.type === 'span');
+    const strain = new Map<string, { foot: THREE.Vector3; top: number }>();
+    let loose = 0;
+    let hangers = 0;
     for (const p of placements) {
       if (p.type === 'pole') {
         const foot = ground.place(p.xy[0], p.xy[1]);
+        if (p.strain) strain.set(p.id, { foot: foot.clone(), top: foot.y + p.height });
         poles.push(
           new THREE.Matrix4().compose(
             foot.add(new THREE.Vector3(0, p.height / 2, 0)),
@@ -252,35 +293,48 @@ class SignalSet {
         );
       } else if (p.type === 'cabinet') {
         const foot = ground.place(p.xy[0], p.xy[1]);
-        bars.push(
-          new THREE.Matrix4().compose(
-            foot.add(new THREE.Vector3(0, p.height / 2, 0)),
-            new THREE.Quaternion(),
-            new THREE.Vector3(p.size[0], p.height, p.size[1]),
-          ),
-        );
-        barColours.push(srgb('#8e9296'));
-      } else if (p.type === 'span') {
-        const mid = ground.y((p.from[0] + p.to[0]) / 2, (p.from[1] + p.to[1]) / 2, p.height);
-        const a = new THREE.Vector3(p.from[0], mid, -p.from[1]);
-        const b = new THREE.Vector3(p.to[0], mid, -p.to[1]);
-        bar(a, b, p.kind === 'wire' ? 0.03 : 0.16, p.kind === 'wire' ? wire : steel);
-        if (p.kind === 'wire') {
-          // The lower tether wire of a span, 1.4 m below the messenger.
-          bar(a.clone().setY(mid - 1.45), b.clone().setY(mid - 1.45), 0.02, wire);
-        }
+        block(foot.add(new THREE.Vector3(0, p.height / 2, 0)), [p.size[0], p.height, p.size[1]], srgb('#8e9296'));
       }
     }
-    const byKind = { ball: 3, 'left-arrow': 4 } as const;
+    // A wire of each span: straight pieces along its sag, jointed where a head hangs so that the hanger meets it.
+    for (const p of spans) {
+      const us = new Set<number>();
+      for (let i = 0; i <= WIRE_PIECES; i++) us.add(i / WIRE_PIECES);
+      const messenger = p.kind === 'messenger' ? p.id : p.id.replace(/-tether$/, '');
+      for (const h of heads) if (h.span === messenger) us.add(h.u);
+      const points = [...us].sort((a, b) => a - b).map((u) => wireAt(p, u));
+      for (let i = 1; i < points.length; i++)
+        bar(
+          scenePoint(points[i - 1].xy, points[i - 1].z),
+          scenePoint(points[i].xy, points[i].z),
+          p.kind === 'messenger' ? 0.025 : 0.015,
+          wire,
+        );
+      // Each end on its pole: a band round the pole where the wire is made fast.
+      for (const [id, end] of [
+        [p.fromPole, points[0]],
+        [p.toPole, points[points.length - 1]],
+      ] as const) {
+        const at = scenePoint(end.xy, end.z);
+        const pole = strain.get(id);
+        // Off the pole's axis in plan, or above its top or below its foot: the wire would hang from nothing.
+        loose = Math.max(
+          loose,
+          pole ? Math.hypot(at.x - pole.foot.x, at.z - pole.foot.z) : Infinity,
+          pole ? Math.max(0, at.y - pole.top, pole.foot.y - at.y) : Infinity,
+        );
+        block(at, [0.36, 0.1, 0.36], steel);
+      }
+    }
     const lensMatrices: THREE.Matrix4[] = [];
     const arrowMatrices: THREE.Matrix4[] = [];
     for (const n of [3, 4]) {
-      const set = heads.filter((h) => byKind[h.kind] === n);
+      const set = heads.filter((h) => sectionsOf(h.kind) === n);
       if (!set.length) continue;
       const mesh = instanced(headGeometry(n), materials.hardware, set.length);
       mesh.castShadow = true;
       set.forEach((h, i) => {
-        const centre = ground.place(h.xy[0], h.xy[1], h.height);
+        const centre = scenePoint(h.xy, h.z);
         // The face looks back along the direction of travel: local +Z toward the driver.
         _q.setFromAxisAngle(UP, Math.atan2(-Math.cos(h.heading), Math.sin(h.heading)));
         _m.compose(centre, _q, _s.set(1, 1, 1));
@@ -301,11 +355,34 @@ class SignalSet {
           } else state.arrow.push(-1);
         }
         this.heads.push(state);
-        // Hanger from the head up to its support.
+        // The hanger from the housing up to the messenger, its clamp on the wire, and the clamp of the tether at the
+        // foot of the housing.
         const top = centre.clone().add(new THREE.Vector3(0, (n * SECTION) / 2, 0));
-        bar(top, centre.clone().add(new THREE.Vector3(0, h.hang, 0)), 0.05, steel);
+        const foot = centre.clone().add(new THREE.Vector3(0, -(n * SECTION) / 2, 0));
+        const onWire = scenePoint(h.xy, h.zWire);
+        bar(top, onWire, 0.05, steel);
+        block(onWire, [0.12, 0.09, 0.12], steel);
+        block(scenePoint(h.xy, h.zTether), [0.1, 0.06, 0.1], steel);
+        hangers++;
+        // As drawn against as placed: the hanger ends on its messenger, the foot of the housing on its tether.
+        const span = spans.find((x) => x.id === h.span);
+        const tether = spans.find((x) => x.id === `${h.span}-tether`);
+        loose = Math.max(
+          loose,
+          span ? onWire.distanceTo(scenePoint(wireAt(span, h.u).xy, wireAt(span, h.u).z)) : Infinity,
+          tether ? foot.distanceTo(scenePoint(wireAt(tether, h.u).xy, wireAt(tether, h.u).z)) : Infinity,
+        );
       });
     }
+    this.summary = {
+      type: heads.length && Number.isFinite(loose) ? 'span-wire' : 'none',
+      heads: heads.length,
+      messengers: spans.filter((x) => x.kind === 'messenger').length,
+      tethers: spans.filter((x) => x.kind === 'tether').length,
+      strainPoles: strain.size,
+      hangers,
+      loose: Number.isFinite(loose) ? loose : -1,
+    };
     this.lenses = instanced(new THREE.CircleGeometry(LENS, 20), materials.lens, lensMatrices.length);
     lensMatrices.forEach((m, i) => this.lenses.setMatrixAt(i, m));
     this.lenses.instanceColor = new THREE.BufferAttribute(new Float32Array(Math.max(1, lensMatrices.length) * 3), 3);
@@ -318,7 +395,7 @@ class SignalSet {
     }
     if (poles.length) {
       const mesh = instanced(
-        tinted(new THREE.CylinderGeometry(0.13, 0.17, 1, 10), srgb('#6a5a48')),
+        tinted(new THREE.CylinderGeometry(0.13, 0.17, 1, 10), poleColour),
         materials.hardware,
         poles.length,
       );
@@ -410,6 +487,19 @@ class SignalSet {
   }
 }
 
+/** The signal equipment and the stop sign as drawn, for tests (Equipment.shown().signals). */
+export interface SignalsShown {
+  /** The plan stage of the view last drawn; null when it carried none. */
+  stage: number | null;
+  /** Whether the Temple Street stop sign is drawn. */
+  stopSign: boolean;
+  /** The key of displayedIndications each drawn head shows, by placement id. */
+  faces: Record<string, string>;
+  existing: SupportSummary;
+  /** The proposed Temple Street signal, when it is drawn (stage 4). */
+  proposed: SupportSummary | null;
+}
+
 const _world = new THREE.Matrix4();
 const _f = new THREE.Vector3();
 const _l = new THREE.Vector3();
@@ -432,7 +522,7 @@ export class Equipment {
   /** Whether any position came from data/site/equipment.json (otherwise every one is estimated by rule). */
   readonly located: boolean;
   readonly skipped: string[];
-  /** 0 (arms up) to 1 (arms down): where the arms are now, easing toward the view's target. */
+  /** 0 (arms up) to 1 (arms down): where the arms are drawn, which is where the view has them. */
   arm = 0;
   private readonly group = new THREE.Group();
   private readonly library: ModelLibrary;
@@ -447,6 +537,8 @@ export class Equipment {
   private readonly detail: boolean[] = [];
   private flasher = -1;
   private gateDrawn = 0;
+  /** The plan stage of the view last drawn (null: none given, the existing arrangement). */
+  private stage: number | null = null;
 
   constructor(parent: THREE.Object3D, data: SiteData, ground: Ground, track: Line) {
     this.ground = ground;
@@ -455,7 +547,9 @@ export class Equipment {
     // The detailed gate model is one small file: it is released soon after the camera has left the crossing.
     this.library = new ModelLibrary(this.group, 2);
     const file = equipmentFile();
-    const found = placementsFor(data.roadway, track, file, registrationOf(file?.digitizedOn));
+    const found = placementsFor(data.roadway, track, file, registrationOf(file?.digitizedOn), (x, y) =>
+      ground.terrain(x, y),
+    );
     this.placements = found.placements;
     this.source = found.source;
     this.located = found.placements.some(
@@ -474,11 +568,13 @@ export class Equipment {
         this.placements.filter((p) => p.condition === 'existing'),
         ground,
         this.materials,
+        srgb('#6a5a48'),
       ),
       proposed: new SignalSet(
         this.placements.filter((p) => p.condition === 'proposed'),
         ground,
         this.materials,
+        srgb('#8b9094'),
       ),
     };
     this.group.add(this.sets.existing.group, this.sets.proposed.group);
@@ -572,18 +668,19 @@ export class Equipment {
   update(view: SiteView | null, ctx: DrawContext): void {
     const signals = view?.signals ?? null;
     const time = view?.time ?? 0;
-    // The unified signal's equipment is there while the view has Temple Street faces; the stop sign while it has not.
-    const unified = !!signals && (signals.TL !== '' || signals.TR !== '');
+    // What stands follows the plan stage the view carries: the unified signal's equipment at stage 4, the Temple
+    // Street stop sign at the other stages. Nothing is inferred from the indications.
+    this.stage = view?.stage ?? null;
+    const unified = stageArrangement(this.stage).unified;
     if (this.sets.proposed.group.visible && !unified) this.sets.proposed.release();
     this.sets.proposed.group.visible = unified;
     for (const e of this.extra) e.mesh.visible = e.when === 'always' || (e.when === 'existing') !== unified;
     this.sets.existing.show(signals, time);
     this.sets.proposed.show(signals, time);
 
-    const target = view?.gates?.armTarget ?? 0;
+    // The arms are where the crossing sequence has them at the view's simulated time: nothing here moves them.
+    this.arm = Math.max(0, Math.min(1, view?.gates?.arm ?? 0));
     this.flasher = view?.gates?.flasher ?? -1;
-    const step = ctx.dt / ARM_SECONDS;
-    this.arm = target > this.arm ? Math.min(target, this.arm + step) : Math.max(target, this.arm - step);
     this.library.begin();
     this.gateDrawn = 0;
     const raised = (1 - this.arm) * ARM_UP;
@@ -625,19 +722,37 @@ export class Equipment {
     this.library.trim(now);
   }
 
-  /** Puts the arms at the view's target at once (tests and screenshots: the arms otherwise take seconds). */
-  settle(view: SiteView | null): void {
-    this.arm = view?.gates?.armTarget ?? 0;
-  }
-
   /** What the equipment shows now, for tests: each head's lit section, the arm, the lit flasher. */
-  shown(): { heads: Record<string, string>; proposed: boolean; arm: number; flasher: number; gates: number } {
+  shown(): {
+    heads: Record<string, string>;
+    proposed: boolean;
+    arm: number;
+    flasher: number;
+    gates: number;
+    signals: SignalsShown;
+  } {
     return {
       heads: { ...this.sets.existing.shown(), ...(this.sets.proposed.group.visible ? this.sets.proposed.shown() : {}) },
       proposed: this.sets.proposed.group.visible,
       arm: this.arm,
       flasher: this.flasher,
       gates: this.gateDrawn,
+      signals: this.signalsShown(),
+    };
+  }
+
+  /** The signal equipment and the stop sign as drawn now: what stands at this stage and how it is supported. */
+  private signalsShown(): SignalsShown {
+    const proposed = this.sets.proposed.group.visible;
+    const faces: Record<string, string> = {};
+    for (const p of this.placements)
+      if (p.type === 'signal-head' && (p.condition === 'existing' || proposed)) faces[p.id] = p.face;
+    return {
+      stage: this.stage,
+      stopSign: this.extra.some((e) => e.when === 'existing' && e.mesh.visible),
+      faces,
+      existing: this.sets.existing.summary,
+      proposed: proposed ? this.sets.proposed.summary : null,
     };
   }
 

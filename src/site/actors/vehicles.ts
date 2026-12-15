@@ -1,11 +1,14 @@
 // Road vehicles of the site scene, drawn from the view's vehicle list (types.ts). Each simulated vehicle is a model
-// chosen from its id (fleet.ts), scaled so its length is the simulated length, standing on the drawn road surface.
+// chosen from its id (fleet.ts), fitted to the simulated length and width (fit.ts), standing on the drawn road
+// surface. An articulated vehicle given as its two bodies (VehicleView.bodies) is drawn as them: the towing unit in
+// the first rectangle, the trailer in the second.
 //
 // What this adds to the simulated pose is picture only, and none of it is read back by anything: interpolation
 // between two simulation steps, wheels turned by the distance covered, front wheels steered by the curvature of the
-// path actually driven, a trailer that follows its tractor, pitch and bank from the terrain under the wheels, lamps.
+// path actually driven, a trailer that follows its tractor when the view gives no bodies, pitch and bank from the
+// terrain under the wheels, lamps.
 import * as THREE from 'three';
-import { appearanceOf, type Appearance } from './fleet.ts';
+import { appearanceOf, fleetEntry, type Appearance } from './fleet.ts';
 import type { Ground } from './ground.ts';
 import { ROAD_LIFT } from './ground.ts';
 import type { ModelLibrary } from './library.ts';
@@ -72,6 +75,25 @@ export interface DrawnVehicle {
   roll: number;
   trailer: number;
   braking: boolean;
+  /** Overall length, width (mirror stubs included) and height of the model as drawn, metres. */
+  drawnLength: number;
+  drawnWidth: number;
+  drawnHeight: number;
+  /** Whether the vehicle was drawn from the view's bodies (an articulated vehicle), not from its one pose. */
+  bodies: boolean;
+  /**
+   * Drawn from bodies: metres between the trailer's kingpin as the second body has it and the fifth wheel of the
+   * first. Zero when the two rectangles are those of articulationOf(); otherwise the trailer is drawn where its
+   * rectangle is, and stands off its tractor by this much.
+   */
+  hitch: number;
+}
+
+/** A body of an articulated vehicle at one instant: centre and heading. */
+interface BodyPose {
+  x: number;
+  y: number;
+  h: number;
 }
 
 interface Record_ extends DrawnVehicle {
@@ -97,6 +119,9 @@ interface Record_ extends DrawnVehicle {
   hitched: boolean;
   stamp: number;
   view: VehicleView;
+  /** The bodies of an articulated vehicle one step earlier and now (empty: the view gives none). */
+  pb: BodyPose[];
+  cb: BodyPose[];
 }
 
 const wrap = (a: number): number => a - Math.round(a / (2 * Math.PI)) * 2 * Math.PI;
@@ -290,6 +315,13 @@ export class VehicleLayer {
           roll: 0,
           trailer: 0,
           braking: false,
+          drawnLength: v.length,
+          drawnWidth: v.width,
+          drawnHeight: BOX_HEIGHT[v.type],
+          bodies: false,
+          hitch: 0,
+          pb: [],
+          cb: [],
           px: 0,
           py: 0,
           ph: 0,
@@ -323,6 +355,19 @@ export class VehicleLayer {
           r.ph = v.heading;
         }
       }
+      const bodies = (v.bodies ?? []).map((b) => ({ x: b.position.x, y: b.position.y, h: b.heading }));
+      if (newStep || r.pb.length !== bodies.length) {
+        // The bodies one step earlier: those of the last view, or, with none known, where its own speed puts each.
+        r.pb =
+          consecutive && r.cb.length === bodies.length
+            ? r.cb
+            : bodies.map((b) => ({
+                x: b.x - Math.cos(b.h) * v.speed * step,
+                y: b.y - Math.sin(b.h) * v.speed * step,
+                h: b.h,
+              }));
+      }
+      r.cb = bodies;
       r.cx = v.position.x;
       r.cy = v.position.y;
       r.ch = v.heading;
@@ -344,20 +389,58 @@ export class VehicleLayer {
     const ease = 1 - Math.exp(-ctx.dt * 7);
     for (const r of this.records.values()) {
       const v = r.view;
-      const x = r.px + (r.cx - r.px) * a;
-      const y = r.py + (r.cy - r.py) * a;
-      const h = r.ph + wrap(r.ch - r.ph) * a;
-      const cos = Math.cos(h);
-      const sin = Math.sin(h);
+      let x = r.px + (r.cx - r.px) * a;
+      let y = r.py + (r.cy - r.py) * a;
+      let h = r.ph + wrap(r.ch - r.ph) * a;
 
       // Level of detail, with hysteresis, and the template it gives.
       const dist = Math.hypot(x - ctx.eye.x, -y - ctx.eye.z, g.y(x, y) - ctx.eye.y) * ctx.lodScale;
       r.detail = dist < (r.detail ? LOD.detailOut : LOD.detailIn);
       r.boxed = dist > (r.boxed ? LOD.boxIn : LOD.boxOut);
       const template: Template | null = r.boxed ? null : this.library.get(r.model, r.detail ? 'lod1' : 'lod2', ctx.now);
+      // A fitted model is as long as the simulated vehicle: the scale is 1 but for rounding.
       const s = template ? v.length / template.size.length : 1;
       r.scale = s;
       r.height = template ? template.size.height * s : BOX_HEIGHT[v.type];
+      r.drawnLength = template ? template.size.length * s : v.length;
+      r.drawnWidth = template ? template.size.width * s : v.width;
+      r.drawnHeight = r.height;
+
+      // An articulated vehicle given as its two bodies: the model's origin (the middle of the combination when it
+      // is straight) goes where the towing unit's rectangle puts it, and the trailer where its own rectangle is.
+      const joint = template?.trailer && template.fit ? fleetEntry(r.model)?.entry.articulated : undefined;
+      const two = joint && r.cb.length >= 2 && r.pb.length === r.cb.length;
+      r.bodies = !!two;
+      r.hitch = 0;
+      let trailerYaw = 0;
+      let hitchX = 0;
+      let hitchZ = 0;
+      if (two && template?.fit && template.trailer) {
+        const fit = template.fit;
+        const lerp = (k: number): BodyPose => ({
+          x: r.pb[k].x + (r.cb[k].x - r.pb[k].x) * a,
+          y: r.pb[k].y + (r.cb[k].y - r.pb[k].y) * a,
+          h: r.pb[k].h + wrap(r.cb[k].h - r.pb[k].h) * a,
+        });
+        const tractor = lerp(0);
+        const trailer = lerp(1);
+        // Along the fitted model, forward of its middle: the middle of each body, and the kingpin.
+        const tractorMid = ((v.length / 2 / s + fit.z(joint.tractorRear)) / 2) * s;
+        const trailerMid = ((fit.z(joint.trailerFront, true) - v.length / 2 / s) / 2) * s;
+        const kingpin = template.trailer.kingpin * s;
+        h = tractor.h;
+        x = tractor.x - Math.cos(h) * tractorMid;
+        y = tractor.y - Math.sin(h) * tractorMid;
+        trailerYaw = wrap(trailer.h - h);
+        // Where the trailer's rectangle has its kingpin, against where the towing unit has its fifth wheel.
+        const kx = trailer.x + Math.cos(trailer.h) * (kingpin - trailerMid) - (x + Math.cos(h) * kingpin);
+        const ky = trailer.y + Math.sin(trailer.h) * (kingpin - trailerMid) - (y + Math.sin(h) * kingpin);
+        hitchZ = kx * Math.cos(h) + ky * Math.sin(h);
+        hitchX = -kx * Math.sin(h) + ky * Math.cos(h);
+        r.hitch = Math.hypot(kx, ky);
+      }
+      const cos = Math.cos(h);
+      const sin = Math.sin(h);
 
       // Motion since the last frame: distance along the heading turns the wheels, change of heading steers them.
       const wheelbase = template?.axles ? (template.axles.front - template.axles.rear) * s : v.length * 0.6;
@@ -380,9 +463,13 @@ export class VehicleLayer {
       r.dy = y;
       r.dh = h;
 
-      // A trailer follows its kingpin: its axles are pulled toward it and never slide sideways.
+      // A trailer follows its kingpin: its axles are pulled toward it and never slide sideways. Only when the view
+      // gives the vehicle as one pose: with two bodies the trailer is where its body is.
       r.trailer = 0;
-      if (template?.trailer) {
+      if (two) {
+        r.trailer = trailerYaw;
+        r.hitched = false;
+      } else if (template?.trailer) {
         const kingpin = template.trailer.kingpin * s;
         const reach = (template.trailer.kingpin - template.trailer.axles) * s;
         const kx = x + cos * kingpin;
@@ -439,6 +526,8 @@ export class VehicleLayer {
         _pose.roll = r.roll / s;
         _pose.steer = r.steer;
         _pose.yaw = r.trailer;
+        _pose.hitchX = hitchX / s;
+        _pose.hitchZ = hitchZ / s;
         _colours.body.copy(r.body);
         _colours.tint.copy(r.tint);
         _colours.brake.copy(r.braking ? BRAKE_ON : BRAKE_OFF);

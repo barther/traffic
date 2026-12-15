@@ -10,6 +10,7 @@ owner. Renderers and UI never compute any of them.
 | Movement permissions  | `src/signals/permissions.ts`                                                                                                | What each turning movement may do now: protected, permitted, permissive, stop or prohibited (railroad lock-out, or a left the stage-4 plan holds) |
 | Vehicle responses     | `src/simulation/behavior.ts`, `kinematics.ts`, `vehicles.ts`                                                                | Drivers act on heads and permissions: stop, yield, accept gaps, creep, turn on red                                                                |
 | Visual representation | `src/signals/display.ts` (`displayedIndications`; `gateArmTarget`, `flasherPhase`) read by `src/rendering/*` and `src/ui/*` | What each face shows the driver, including derived faces such as the flashing yellow arrows; the drawn crossing gate arms and flashers (KI-22)    |
+| Crossing sequence     | `src/signals/crossing-sequence.ts` (`crossingSequence`), read by the site scene of 3.0.x through `src/site/live.ts`         | The phase of the crossing, its flashers and the position of its gate arms as a function of the simulation state: no clock, no state (KI-44)       |
 
 ## Heads
 
