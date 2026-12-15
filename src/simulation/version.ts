@@ -47,6 +47,8 @@ export const CORRECTIONS = {
     'A face never shows "go" for a movement the engine holds: while the turn lock holds the eastbound left and the westbound right (railroad preemption, a zone hold) their faces show red, and under a plan that prohibits or protects a left at the unified signal its face does not flash. What vehicles do is unchanged; what is displayed, and the summary of permissions at the unified signal, change.',
   'KI-41':
     'A vehicle that must yield yields to traffic that is physically in the way: a conflicting vehicle that is standing or still gathering speed and could reach the conflict point within the gap, one still turning onto the lane being crossed or joined, and any part of a vehicle still on the conflict point; nobody drives into a vehicle across its path; and a vehicle that has passed every crossing of its path is in the way of nobody, though it stands inside the junction outline. The gap rules read a present speed and a single path, so lefts turned in front of a queue released by the same green and Temple Street drivers pulled out in front of vehicles turning onto Sweetwater Road.',
+  'KI-42':
+    'At the existing signal a southbound driver who leaves the mouth of Temple Street clear stops at the bar painted north of it. The rule stopped such a driver where a left into Temple Street begins, 2.6 m past that bar on the site, so vehicles stood over a painted stop bar.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -70,6 +72,7 @@ export const SIMULATION_VERSIONS = {
     'KI-35',
     'KI-40',
     'KI-41',
+    'KI-42',
   ] as CorrectionId[],
 } as const;
 

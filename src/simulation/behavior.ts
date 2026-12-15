@@ -274,15 +274,21 @@ export function limitFor(sim: Sim, v: Vehicle): number {
         if (nbNearTemple(sim, 3, v) && hold(sim, v, K.tLine)) cap(K.tLine);
       } else if (nbNearTemple(sim, 0, v) && hold(sim, v, sim.G.twWaitPoint)) cap(sim.G.twWaitPoint);
     }
+    // KI-42 (versions that correct it): a driver who leaves the mouth of Temple Street clear stops at the bar painted
+    // north of it (K.tLine, the north end of the boxed lane), not at the point where a left into Temple Street begins,
+    // which is past that bar. A driver turning left there still pulls up to the turn, and one already past the bar
+    // stops where the rule always stopped it.
+    const atBar = sim.B.has('KI-42') && !st4 && v.turn !== 'TW' && v.x <= K.tLine + 0.2;
+    const kc = atBar ? K.tLine : sim.G.twWaitPoint;
     if (
       !st4 &&
-      v.x <= sim.G.twReach &&
+      v.x <= (atBar ? K.tLine + 0.2 : sim.G.twReach) &&
       ((lr - T.gap - T.len < sim.G.keepClearTemple && !(lv > 2)) ||
         turningLeft(sim) ||
-        ((v.v < 2 || (H.XS.s !== 'G' && sim.G.twWaitPoint - v.x >= (v.v * v.v) / 9)) && courtesy(sim))) &&
-      hold(sim, v, sim.G.twWaitPoint)
+        ((v.v < 2 || (H.XS.s !== 'G' && kc - v.x >= (v.v * v.v) / 9)) && courtesy(sim))) &&
+      hold(sim, v, kc)
     )
-      cap(sim.G.twWaitPoint);
+      cap(kc);
     if (v.x <= K.rrLine + 0.2) {
       let stop = false;
       canStop = K.rrLine - v.x >= (v.v * v.v) / 13 - 0.05;

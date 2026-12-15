@@ -83,6 +83,7 @@ How the issues are tested:
 | KI-35 | The engine runs one made-up train at one speed per direction; the observed trains differ widely in length and speed                                                                | Model limitation    | `tests/unit/train-observations.test.ts`                                      |
 | KI-40 | A signal face shows "go" for a movement the engine holds (KI-01, KI-02 and KI-24 on the site engine), and the summary of permissions misreads the southbound turns at stage 4      | Display defect      | `tests/unit/face-permission.test.ts`, `tests/site/signal-compliance.test.ts` |
 | KI-41 | A vehicle that must yield does not yield to traffic that is physically in the way: a standing queue released by the same green, a vehicle across its path, a turn it cannot finish | Model limitation    | `tests/unit/yield-rules.test.ts`, `tests/site/signal-compliance.test.ts`     |
+| KI-42 | At the existing signal a southbound driver keeping Temple Street clear stops 2.6 m past the bar painted north of it                                                                | Model limitation    | `tests/unit/yield-rules.test.ts`                                             |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -786,6 +787,25 @@ turning vehicle, as before); and the engine's clamp, which brings a vehicle to r
 in front of it (60 times in the 24 runs on 3.0.0, almost all permissive US 78 lefts arriving at their stop line as
 the gap closed): physically impossible, rare, and not a signal matter.
 
+## KI-42: a driver keeping Temple Street clear stops past the painted bar
+
+North of Temple Street the southbound lane is boxed: a transverse bar north of the street (`K.tLine`, read from the
+orthoimage), a solid line on each side, and the bar at the track. At stages 1 to 3 the engine has a southbound
+driver leave the mouth of Temple Street clear, or wave a waiting driver out, by stopping at the point where a left
+into Temple Street begins (`G.twWaitPoint`), which on the site is 2.6 m past the first bar. The engine's stop lines
+all lie on their painted bars (`node scripts/site/compliance-audit.ts --lines`: 0.00 m at every bar); this was the
+one place where vehicles stood over a bar.
+
+Measured at stage 1 over 62 minutes of the 2023 AM hour and of the 2023 PM hour (seed 71, no trains), vehicles not
+turning into Temple Street that stood first in line there: on 3.0.0, 45 and 47, every one 2.6 m past the bar. On
+3.0.1, 25 and 40 stood at the bar, and 27 and 6 stood 2.6 m past it, having passed the bar before the reason to stop
+arose.
+
+**Corrected in 3.0.1** (in development), as a switch of its own (`limitFor`, `src/simulation/behavior.ts`): a driver
+not turning into Temple Street stops for those reasons at the bar. A driver turning left there still pulls up to the
+turn, and one already past the bar when the reason arises stops where the rule always stopped it.
+`tests/unit/yield-rules.test.ts` shows all three.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -808,3 +828,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.0 (in development) | Every train is one of the observed trains, drawn whole (direction, speed and length together) from a seeded stream of its own.                                                                                                                                                              | KI-35               |
 | 3.0.1 (in development) | The faces over the eastbound left lane and the westbound right-turn lane show red while the engine holds those turns, and the left faces of the unified signal follow a plan that prohibits or protects a left. No vehicle's behaviour changes.                                             | KI-40               |
 | 3.0.1 (in development) | A vehicle that must yield yields to traffic that could reach the conflict point within the gap or is still on it, a turning vehicle takes the gap its own length needs, and nobody drives into a vehicle across its path. The site geometry set states every crossing of two paths (1.2.0). | KI-41               |
+| 3.0.1 (in development) | At the existing signal a southbound driver who leaves Temple Street clear stops at the bar painted north of it.                                                                                                                                                                             | KI-42               |

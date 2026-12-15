@@ -1,8 +1,9 @@
-// KI-41 on its own: the same engine and geometry (3.0.0) with the one correction added, against
+// KI-41 and KI-42, each on its own: the same engine and geometry (3.0.0) with the one correction added, against
 // 3.0.0 as it is. Staged situations with no other traffic, so that each shows one rule.
 //
 //   KI-41  a vehicle that must yield yields to traffic that is physically in the way: a queue released by the same
 //          green, a vehicle across the path, a long vehicle's own clearing time, a turn that cannot be completed.
+//   KI-42  a southbound driver who leaves Temple Street clear stops at the bar painted north of it.
 import { describe, expect, it } from 'vitest';
 import { loadSite } from '../../scripts/geometry/site-geometry.ts';
 import { covers, gapNeeded, reach, timeToDrive, toClear } from '../../src/simulation/conflicts.ts';
@@ -37,10 +38,12 @@ function place(sim: Simulation, path: string, x: number, type: VehicleTypeName =
   return v;
 }
 
-describe('KI-41 is a switch of 3.0.1', () => {
-  it('3.0.1 applies it and no earlier version does', () => {
-    expect(behaviorOf('3.0.1').has('KI-41')).toBe(true);
-    for (const v of ['1.0.0', '2.0.0', '3.0.0'] as const) expect(behaviorOf(v).has('KI-41')).toBe(false);
+describe('KI-41 and KI-42 are switches of 3.0.1', () => {
+  it('3.0.1 applies both and no earlier version applies either', () => {
+    for (const id of ['KI-41', 'KI-42'] as const) {
+      expect(behaviorOf('3.0.1').has(id)).toBe(true);
+      for (const v of ['1.0.0', '2.0.0', '3.0.0'] as const) expect(behaviorOf(v).has(id)).toBe(false);
+    }
   });
 
   it('the model geometry states no crossings, so the rule that reads them does nothing there', () => {
@@ -281,5 +284,36 @@ describe('KI-41: a left out of Temple Street that cannot be completed (stop cont
     expect(r.v.path).toBe('SB');
     expect(r.acrossFor).toBe(0);
     expect(r.o.yieldFailures).toHaveLength(0);
+  });
+});
+
+describe('KI-42: where a southbound driver stops to leave Temple Street clear (stages 1 to 3)', () => {
+  /** A queue standing back from the bar at the track into the boxed lane, and a southbound car arriving behind it. */
+  function arrive(add: CorrectionId[], turn = '') {
+    const sim = engine(1, add);
+    const K = sim.K;
+    const first = place(sim, 'SB', K.rrLine);
+    first.stall = { x: K.rrLine, until: 1e9 };
+    place(sim, 'SB', K.rrLine - 6.8);
+    place(sim, 'SB', K.rrLine - 13.6);
+    const v = place(sim, 'SB', K.tLine - 60, 'car', turn);
+    sim.advance(60);
+    return { v, K, G: sim.G };
+  }
+
+  it('3.0.0: 2.6 m past the painted bar, where a left into Temple Street begins', () => {
+    const r = arrive([]);
+    expect(r.v.x).toBeCloseTo(r.G.twWaitPoint, 2);
+    expect(r.v.x - r.K.tLine).toBeGreaterThan(2.5);
+  });
+
+  it('with KI-42: at the bar', () => {
+    const r = arrive(['KI-42']);
+    expect(r.v.x).toBeCloseTo(r.K.tLine, 2);
+  });
+
+  it('with KI-42: a driver turning left into Temple Street still pulls up to the turn', () => {
+    const r = arrive(['KI-42'], 'TW');
+    expect(r.v.path === 'TW' || r.v.x > r.K.tLine + 2).toBe(true);
   });
 });
