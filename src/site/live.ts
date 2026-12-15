@@ -128,6 +128,12 @@ export function createLiveView(
   /** The path the engine had each vehicle on at the last view, and the changes of path it has made, latest first. */
   const engineOn = new Map<number, string>();
   const legs = new Map<number, Leg[]>();
+  /**
+   * The engine's vehicle each id was last seen on. A restart or a change of stage (reset) numbers vehicles from 1
+   * again, so an id can come back as another vehicle; what was kept for the earlier one (its path, its changes of
+   * path) is then not this vehicle's and is forgotten.
+   */
+  const vehicleOf = new Map<number, Vehicle>();
   const consists = new Map<string, readonly ConsistUnit[]>();
   let worst: LiveView['worstJoin'] = null;
   // The Temple Street right turn under the unified signal, in a version that gives it the proposed right-turn lane
@@ -229,6 +235,11 @@ export function createLiveView(
    * lane shares its lane's distances and points, so the legs behind it simply carry on under the new name.
    */
   function track(v: Vehicle): void {
+    if (vehicleOf.get(v.id) !== v) {
+      vehicleOf.set(v.id, v);
+      engineOn.delete(v.id);
+      legs.delete(v.id);
+    }
     const on = engineOn.get(v.id);
     engineOn.set(v.id, v.path);
     if (on === undefined || on === v.path) return;
@@ -402,6 +413,7 @@ export function createLiveView(
         if (!seen.has(id)) {
           engineOn.delete(id);
           legs.delete(id);
+          vehicleOf.delete(id);
         }
       const t = S.t - (1 - alpha) * sim.K.dt;
       // A train is drawn from the engine's record of it while the engine keeps one, and from what that record said

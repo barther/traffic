@@ -99,6 +99,7 @@ How the issues are tested:
 | KI-50 | A study lost a train the engine refused, and sampled train calls every 5 s, so two trains close together were taken for one                                                        | Study gap           | `tests/unit/state-transitions.test.ts`                                       |
 | KI-51 | A study's cycle count and zone-hold time included the warm-up                                                                                                                      | Study gap           | `tests/unit/state-transitions.test.ts`                                       |
 | KI-52 | The site scene removed a departing train while its last cars were still on the drawn track                                                                                         | Preserved quirk     | `tests/unit/site-live.test.ts`                                               |
+| KI-53 | After a restart or a change of stage the site scene could draw a vehicle on the path of an earlier vehicle with the same id                                                        | Corrected (drawing) | `tests/unit/site-live.test.ts`                                               |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1271,6 +1272,19 @@ the trains the engine kept, so a long train vanished with up to 14 of its cars s
 **Corrected in the 3.0.x scene** (drawing only; no switch, no result changes): the scene keeps drawing a train from
 its direction, speed and arrival after the engine has let it go, in simulated time, until its last car has left the
 drawn track; a restart or a stage change clears it.
+
+## KI-53: a vehicle drawn on an earlier vehicle's path after a restart
+
+A restart or a change of stage (`reset`) numbers vehicles from 1 again. The site scene's live view kept, by id, the
+path each vehicle was last seen on and the changes of path it had made, and forgot them only for ids missing from a
+view. When an id came back as another vehicle before the next view (the engine had advanced in between, as the page's
+start-up and a stage change do), the new vehicle was taken to have changed path from the old one's and was drawn on
+the old one's line: 290 to 440 m from where the engine had it, in the case found. The footprints given to the
+intersection detector came from the same poses.
+
+**Corrected in the 3.0.x scene** (drawing only; no switch, no result changes): the live view keeps the engine's
+vehicle object for each id, and forgets what it kept for an id when the id comes back on another vehicle. Tested in
+`tests/unit/site-live.test.ts` (a view kept across a restart draws every vehicle where a fresh view does).
 
 ## Change log
 

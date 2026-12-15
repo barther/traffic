@@ -212,3 +212,33 @@ describe('a departing train', () => {
     expect(live.view().trains.length).toBe(0);
   }, 120_000);
 });
+
+describe('a restart or a change of stage', () => {
+  // reset() numbers vehicles from 1 again. What the view kept for an earlier vehicle (its path and changes of path)
+  // must not be applied to a new one that gets its id: a view kept across the restart draws every vehicle where a
+  // view made afresh does.
+  for (const advance of [0, 2, 8, 20])
+    it(`draws the new vehicles where a fresh view does, ${advance} s after the restart`, () => {
+      const sim = createSim({ version: '3.0.1' });
+      sim.setStage(1);
+      sim.S.flags.traffic = 3;
+      sim.S.profile = '2023AM';
+      const live = createLiveView(sim, paths, crossing, site.roadway);
+      for (let i = 0; i < 20 * 50; i++) {
+        sim.step();
+        live.view();
+      }
+      sim.setStage(1);
+      sim.add('SB', 'car', { cautious: true, tracked: true });
+      sim.advance(advance);
+      const kept = live.view();
+      const fresh = createLiveView(sim, paths, crossing, site.roadway).view();
+      expect(kept.vehicles.length).toBe(fresh.vehicles.length);
+      for (const v of kept.vehicles) {
+        const f = fresh.vehicles.find((o) => o.id === v.id)!;
+        expect(Math.hypot(v.position.x - f.position.x, v.position.y - f.position.y), `vehicle ${v.id}`).toBeLessThan(
+          1e-9,
+        );
+      }
+    });
+});
