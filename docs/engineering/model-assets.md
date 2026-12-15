@@ -287,7 +287,10 @@ GPUs (all rendering was on SwiftShader), mobile browsers, memory use, and frame 
   4.6 m: SUV × 0.99, sedan × 0.94, pickup × 0.87, hatchback × 1.12; motorcycle × 0.91; bus: city bus × 0.97, school
   bus × 1.07; semi × 1.12, then 3.66 m in overall width against a simulated 2.6 m; locomotive × 1.15; rail car:
   covered wagon × 0.92, tank wagon × 1.20. **There is no box truck:** the only model near the single-unit truck's
-  9.1 m is an articulated dump truck 3.06 m across its bed against a simulated 2.5 m.
+  9.1 m is an articulated dump truck 3.06 m across its bed against a simulated 2.5 m. (This is the uniform scale of
+  the check page. The site scene of simulation 3.0.1 does not scale evenly: it fits each road vehicle model to the
+  simulated length and width, and no longer draws the dump truck; see KI-45 in the
+  [known issues](known-issues.md).)
 - **Motorcycle bounding box.** A box taken from the file's accessor bounds (what r128's `Box3.setFromObject` uses) is
   0.16 m too tall because of a rotated node; the manifest and the check measure vertices.
 - **The school bus has eight 2048 × 2048 textures** of nearly flat colour. They are carried over unchanged and cost

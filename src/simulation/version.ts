@@ -11,6 +11,11 @@
 //          KI-35, trains drawn from the observed ones). Its set of corrections can still change, it has no baselines,
 //          and nothing run on it is published.
 //
+//   3.0.1  In development: 3.0.0 plus the corrections of the physical-correctness review (vehicles of different paths
+//          sharing pavement, movements the synthetic demand never sent, one simulation-time crossing sequence, and
+//          what that review finds about signal compliance), each as its own switch and tied to its known issue.
+//          3.0.0 stays selectable beside it so that each correction can be measured against what it corrects.
+//
 // Every correction is a separate switch, so its effect can be measured on its own; a version is a fixed set of them.
 // A version also names the geometry set it runs on (VERSION_GEOMETRY): the positions along the paths are an input of
 // the engine like its rules, and a result is the result of both.
@@ -38,6 +43,14 @@ export const CORRECTIONS = {
     'A vehicle that has moved into a turn lane keeps holding the through lane until its rear has passed the point where the turn lane is full width, not the point where it opens; a full bay therefore queues back through its taper, blocking the through lane, and then in the through lane. Where the geometry does not separate the two points (the model set), nothing changes.',
   'KI-35':
     'Every train is one of the observed trains (data/scenarios/train-observations.json), drawn whole from a seeded stream of its own: its direction, speed and length stay together. A train asked for in a direction is drawn from the observations of that direction. The legacy engine ran one made-up consist at one speed per direction.',
+  'KI-40':
+    'A face never shows "go" for a movement the engine holds: while the turn lock holds the eastbound left and the westbound right (railroad preemption, a zone hold) their faces show red, and under a plan that prohibits or protects a left at the unified signal its face does not flash. What vehicles do is unchanged; what is displayed, and the summary of permissions at the unified signal, change.',
+  'KI-41':
+    'A vehicle that must yield yields to traffic that is physically in the way: a conflicting vehicle that is standing or still gathering speed and could reach the conflict point within the gap, one still turning onto the lane being crossed or joined, and any part of a vehicle still on the conflict point; nobody drives into a vehicle across its path; and a vehicle that has passed every crossing of its path is in the way of nobody, though it stands inside the junction outline. The gap rules read a present speed and a single path, so lefts turned in front of a queue released by the same green and Temple Street drivers pulled out in front of vehicles turning onto Sweetwater Road.',
+  'KI-42':
+    'At the existing signal a southbound driver who leaves the mouth of Temple Street clear stops at the bar painted north of it. The rule stopped such a driver where a left into Temple Street begins, 2.6 m past that bar on the site, so vehicles stood over a painted stop bar.',
+  'KI-44':
+    'The crossing stays closed to road vehicles until the gate arms are up again after a train (gateRise seconds from the release of preemption, data/timing/railroad.json), and a train called while they are still going up closes it again at once. The legacy engine reopened the crossing the moment preemption was released, with the arms still down.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -47,6 +60,23 @@ export const SIMULATION_VERSIONS = {
   '1.0.0': [] as CorrectionId[],
   '2.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33'] as CorrectionId[],
   '3.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33', 'KI-34', 'KI-35'] as CorrectionId[],
+  // 3.0.0's corrections, then its own (appended as each is made).
+  '3.0.1': [
+    'KI-19',
+    'KI-27',
+    'KI-28',
+    'KI-29',
+    'KI-30',
+    'KI-31',
+    'KI-32',
+    'KI-33',
+    'KI-34',
+    'KI-35',
+    'KI-40',
+    'KI-41',
+    'KI-42',
+    'KI-44',
+  ] as CorrectionId[],
 } as const;
 
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;
@@ -59,6 +89,7 @@ export const VERSION_GEOMETRY: Readonly<Record<SimulationVersion, GeometrySetNam
   '1.0.0': 'model',
   '2.0.0': 'model',
   '3.0.0': 'site',
+  '3.0.1': 'site',
 };
 
 /** The version an engine runs when none is named: the page, the study runner and the API's default. */
@@ -68,7 +99,7 @@ export const SIMULATION_VERSION: SimulationVersion = '2.0.0';
  * Versions still in development: their set of corrections can still change, so nothing run on them is published
  * (study/runner/publish.ts refuses it). A version leaves this list in the change that releases it.
  */
-export const IN_DEVELOPMENT: readonly SimulationVersion[] = ['3.0.0'];
+export const IN_DEVELOPMENT: readonly SimulationVersion[] = ['3.0.0', '3.0.1'];
 
 /** The version that reproduces the legacy engine and the results published before the correctness release. */
 export const LEGACY_SIMULATION_VERSION: SimulationVersion = '1.0.0';

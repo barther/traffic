@@ -34,7 +34,15 @@ function entries(): [string, Entry][] {
     if ('value' in o) out.push([path, o as Entry]);
     else for (const [k, v] of Object.entries(o)) walk(v, path ? `${path}.${k}` : k);
   };
-  for (const section of ['parameters', 'pathLengths', 'perPath', 'turns', 'switches', 'fixedPoints'] as const)
+  for (const section of [
+    'parameters',
+    'pathLengths',
+    'perPath',
+    'crossings',
+    'turns',
+    'switches',
+    'fixedPoints',
+  ] as const)
     walk(siteData[section], section);
   return out;
 }
@@ -247,9 +255,9 @@ describe('site geometry set: the order of things along each path', () => {
 });
 
 describe('geometry is a property of the simulation', () => {
-  it('1.0.0 and 2.0.0 run on the model set, 3.0.0 on the site set', () => {
-    expect(VERSION_GEOMETRY).toEqual({ '1.0.0': 'model', '2.0.0': 'model', '3.0.0': 'site' });
-    for (const v of ['1.0.0', '2.0.0', '3.0.0'] as const) {
+  it('1.0.0 and 2.0.0 run on the model set, 3.0.0 and 3.0.1 on the site set', () => {
+    expect(VERSION_GEOMETRY).toEqual({ '1.0.0': 'model', '2.0.0': 'model', '3.0.0': 'site', '3.0.1': 'site' });
+    for (const v of ['1.0.0', '2.0.0', '3.0.0', '3.0.1'] as const) {
       const sim = createSim({ version: v });
       expect(sim.G.set).toBe(VERSION_GEOMETRY[v]);
       expect(sim.behavior.geometry).toBe(VERSION_GEOMETRY[v]);

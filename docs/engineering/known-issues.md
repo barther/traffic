@@ -18,6 +18,9 @@ runner's `--simulation`, the page's `?simulation=`):
   ([site reconstruction](site-reconstruction.md)) instead of the schematic model geometry, plus KI-34 and KI-35. A version names
   the geometry set it runs on (`VERSION_GEOMETRY`); 1.0.0 and 2.0.0 keep the model set. It has no baselines, no study
   has been run on it, and nothing run on it can be published.
+- **3.0.1** is in development and is not released: 3.0.0 plus the corrections of the physical-correctness review
+  (the issues from KI-36 on), each a switch of its own. 3.0.0 stays selectable beside it, so that what each correction
+  changes can be measured. The same limits apply: no study, nothing published.
 
 The results published under 1.0.0 (`study/results/published/`, served by the site) stay as published. The studies
 re-run on 2.0.0 are a separate corrected result set (`study/results/corrected/2.0.0/`), and the discrepancy report
@@ -41,43 +44,51 @@ How the issues are tested:
   that does. The criteria were written, and shown to fail on their final assertion on both versions, before any
   correction.
 
-| ID    | Issue                                                                                                                                                                         | Kind                | Tests                                                                       |
-| ----- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | --------------------------------------------------------------------------- |
-| KI-01 | Eastbound US 78 left shows a flashing yellow arrow during railroad preemption and during a stage-4 zone hold while the engine prohibits it                                    | Preserved defect    | `tests/regression/known-defects.test.ts`                                    |
-| KI-02 | Displayed indications are inconsistent with internal movement permissions during railroad preemption and during a stage-4 zone hold (westbound right held under a green ball) | Preserved defect    | `tests/regression/known-defects.test.ts`                                    |
-| KI-03 | Incomplete stalled-vehicle and blockage recovery                                                                                                                              | Engineering failure | `tests/safety/rail-scenarios.test.ts`                                       |
-| KI-04 | Detector-failure fallback limitations                                                                                                                                         | Engineering failure | `tests/safety/rail-scenarios.test.ts`                                       |
-| KI-05 | Prohibited movements are removed from demand instead of rerouted                                                                                                              | Model limitation    | `tests/validation/model-integrity.test.ts`                                  |
-| KI-06 | Physical geometry is unverified                                                                                                                                               | Unverified input    | —                                                                           |
-| KI-07 | Westbound left-turn storage length is unverified                                                                                                                              | Unverified input    | geometry sensitivity study                                                  |
-| KI-08 | Railroad timing assumptions are unverified                                                                                                                                    | Unverified input    | —                                                                           |
-| KI-09 | Existing-condition results do not match the GDOT capacity table                                                                                                               | Calibration         | `tests/validation/gdot-comparison.test.ts`                                  |
-| KI-10 | The 90-second lead-vehicle waiting criterion is not met                                                                                                                       | Engineering failure | `tests/safety/*`                                                            |
-| KI-11 | Geometry and timing were optimized separately, not jointly                                                                                                                    | Study gap           | —                                                                           |
-| KI-12 | Split phasing with longer turn bays has not been evaluated                                                                                                                    | Study gap           | —                                                                           |
-| KI-13 | No independent validation against observed traffic                                                                                                                            | Validation gap      | —                                                                           |
-| KI-14 | Pedestrians and accessibility are not modelled                                                                                                                                | Scope gap           | —                                                                           |
-| KI-15 | No independent implementation (for example SUMO) to cross-check the model                                                                                                     | Validation gap      | —                                                                           |
-| KI-16 | Geometry options do not move positions the legacy engine wrote as literals                                                                                                    | Preserved quirk     | `tests/regression` (runs with `wlBay`, `trackShift`)                        |
-| KI-17 | The page and the study apply timing plans with different `swMax` rules; the page does not reset `nbMax`                                                                       | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/regression/traces.test.ts`       |
-| KI-18 | The best plans come from a timing search run before later model corrections                                                                                                   | Study gap           | `tests/regression/study-calculations.test.ts`                               |
-| KI-19 | A replicated set with scripted events applies the events to its first seed only                                                                                               | Preserved quirk     | `tests/regression/sets-events.test.ts`, `tests/safety/model-checks.test.ts` |
-| KI-20 | The scorecard and a watched test can disagree after a timing plan is chosen                                                                                                   | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/regression/traces.test.ts`       |
-| KI-21 | The unified signal as proposed (southbound lefts allowed) does not keep its track clearance zone clear                                                                        | Engineering failure | `tests/safety/baseline.test.ts`                                             |
-| KI-22 | The drawn crossing gate arms come down 2 s after the engine counts the gates as down                                                                                          | Preserved defect    | `tests/regression/known-defects.test.ts`                                    |
-| KI-23 | The label column of the "Performance in this run" list collapses, so its labels wrap one word per line                                                                        | Preserved quirk     | `tests/browser/smoke.spec.ts`, `tests/browser/legacy-parity.spec.ts`        |
-| KI-24 | Under a lefts-prohibited plan at stage 4 the southbound and northbound left faces show flashing yellow arrows for lefts the engine removes or holds                           | Preserved defect    | `tests/regression/known-defects.test.ts`                                    |
-| KI-25 | The overhead map and the 3D view draw the layout at literal coordinates copied from the legacy page, not from the geometry data                                               | Preserved quirk     | —                                                                           |
-| KI-26 | Stops in the track clearance zone are counted only under the unified signal; at stages 1 to 3 the published zone-stop fields are 0 by construction                            | Model limitation    | `tests/integration/worker.test.ts`                                          |
-| KI-27 | The check for a vehicle on the tracks when a train arrives is a single sample, 0.4 s before arrival                                                                           | Model limitation    | `tests/safety/model-checks.test.ts`                                         |
-| KI-28 | Under detector failure the unified signal can release Sweetwater straight from US 78, without the timed clearance and without counting it                                     | Engineering failure | `tests/safety/model-checks.test.ts`                                         |
-| KI-29 | The zone alarm does not see a northbound vehicle standing on the tracks                                                                                                       | Engineering failure | `tests/safety/model-checks.test.ts`                                         |
-| KI-30 | The stalled-vehicle scorecard test passes without checking that the waiting Temple Street vehicle was served                                                                  | Preserved defect    | `tests/safety/model-checks.test.ts`                                         |
-| KI-31 | When a second train is called before the queue has recovered from the first, the first train's recovery is reported as ending at that call                                    | Study gap           | `tests/safety/model-checks.test.ts`                                         |
-| KI-32 | Moving the recall slider while the scorecard is still running leaves the other stages' cells pending                                                                          | Preserved quirk     | `tests/browser/scorecard-queue.spec.ts`                                     |
-| KI-33 | The page's controls stay live during a watched test; a vehicle sent meanwhile becomes the one the test judges                                                                 | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/browser/watch-controls.spec.ts`  |
-| KI-34 | The engine cannot tell where a turn lane opens from where it is full width: a vehicle in the taper does not hold the through lane                                             | Model limitation    | `tests/safety/model-checks.test.ts`, `tests/unit/taper-rule.test.ts`        |
-| KI-35 | The engine runs one made-up train at one speed per direction; the observed trains differ widely in length and speed                                                           | Model limitation    | `tests/unit/train-observations.test.ts`                                     |
+| ID    | Issue                                                                                                                                                                              | Kind                | Tests                                                                        |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- | ---------------------------------------------------------------------------- |
+| KI-01 | Eastbound US 78 left shows a flashing yellow arrow during railroad preemption and during a stage-4 zone hold while the engine prohibits it                                         | Preserved defect    | `tests/regression/known-defects.test.ts`                                     |
+| KI-02 | Displayed indications are inconsistent with internal movement permissions during railroad preemption and during a stage-4 zone hold (westbound right held under a green ball)      | Preserved defect    | `tests/regression/known-defects.test.ts`                                     |
+| KI-03 | Incomplete stalled-vehicle and blockage recovery                                                                                                                                   | Engineering failure | `tests/safety/rail-scenarios.test.ts`                                        |
+| KI-04 | Detector-failure fallback limitations                                                                                                                                              | Engineering failure | `tests/safety/rail-scenarios.test.ts`                                        |
+| KI-05 | Prohibited movements are removed from demand instead of rerouted                                                                                                                   | Model limitation    | `tests/validation/model-integrity.test.ts`                                   |
+| KI-06 | Physical geometry is unverified                                                                                                                                                    | Unverified input    | —                                                                            |
+| KI-07 | Westbound left-turn storage length is unverified                                                                                                                                   | Unverified input    | geometry sensitivity study                                                   |
+| KI-08 | Railroad timing assumptions are unverified                                                                                                                                         | Unverified input    | —                                                                            |
+| KI-09 | Existing-condition results do not match the GDOT capacity table                                                                                                                    | Calibration         | `tests/validation/gdot-comparison.test.ts`                                   |
+| KI-10 | The 90-second lead-vehicle waiting criterion is not met                                                                                                                            | Engineering failure | `tests/safety/*`                                                             |
+| KI-11 | Geometry and timing were optimized separately, not jointly                                                                                                                         | Study gap           | —                                                                            |
+| KI-12 | Split phasing with longer turn bays has not been evaluated                                                                                                                         | Study gap           | —                                                                            |
+| KI-13 | No independent validation against observed traffic                                                                                                                                 | Validation gap      | —                                                                            |
+| KI-14 | Pedestrians and accessibility are not modelled                                                                                                                                     | Scope gap           | —                                                                            |
+| KI-15 | No independent implementation (for example SUMO) to cross-check the model                                                                                                          | Validation gap      | —                                                                            |
+| KI-16 | Geometry options do not move positions the legacy engine wrote as literals                                                                                                         | Preserved quirk     | `tests/regression` (runs with `wlBay`, `trackShift`)                         |
+| KI-17 | The page and the study apply timing plans with different `swMax` rules; the page does not reset `nbMax`                                                                            | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/regression/traces.test.ts`        |
+| KI-18 | The best plans come from a timing search run before later model corrections                                                                                                        | Study gap           | `tests/regression/study-calculations.test.ts`                                |
+| KI-19 | A replicated set with scripted events applies the events to its first seed only                                                                                                    | Preserved quirk     | `tests/regression/sets-events.test.ts`, `tests/safety/model-checks.test.ts`  |
+| KI-20 | The scorecard and a watched test can disagree after a timing plan is chosen                                                                                                        | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/regression/traces.test.ts`        |
+| KI-21 | The unified signal as proposed (southbound lefts allowed) does not keep its track clearance zone clear                                                                             | Engineering failure | `tests/safety/baseline.test.ts`                                              |
+| KI-22 | The drawn crossing gate arms come down 2 s after the engine counts the gates as down                                                                                               | Preserved defect    | `tests/regression/known-defects.test.ts`                                     |
+| KI-23 | The label column of the "Performance in this run" list collapses, so its labels wrap one word per line                                                                             | Preserved quirk     | `tests/browser/smoke.spec.ts`, `tests/browser/legacy-parity.spec.ts`         |
+| KI-24 | Under a lefts-prohibited plan at stage 4 the southbound and northbound left faces show flashing yellow arrows for lefts the engine removes or holds                                | Preserved defect    | `tests/regression/known-defects.test.ts`                                     |
+| KI-25 | The overhead map and the 3D view draw the layout at literal coordinates copied from the legacy page, not from the geometry data                                                    | Preserved quirk     | —                                                                            |
+| KI-26 | Stops in the track clearance zone are counted only under the unified signal; at stages 1 to 3 the published zone-stop fields are 0 by construction                                 | Model limitation    | `tests/integration/worker.test.ts`                                           |
+| KI-27 | The check for a vehicle on the tracks when a train arrives is a single sample, 0.4 s before arrival                                                                                | Model limitation    | `tests/safety/model-checks.test.ts`                                          |
+| KI-28 | Under detector failure the unified signal can release Sweetwater straight from US 78, without the timed clearance and without counting it                                          | Engineering failure | `tests/safety/model-checks.test.ts`                                          |
+| KI-29 | The zone alarm does not see a northbound vehicle standing on the tracks                                                                                                            | Engineering failure | `tests/safety/model-checks.test.ts`                                          |
+| KI-30 | The stalled-vehicle scorecard test passes without checking that the waiting Temple Street vehicle was served                                                                       | Preserved defect    | `tests/safety/model-checks.test.ts`                                          |
+| KI-31 | When a second train is called before the queue has recovered from the first, the first train's recovery is reported as ending at that call                                         | Study gap           | `tests/safety/model-checks.test.ts`                                          |
+| KI-32 | Moving the recall slider while the scorecard is still running leaves the other stages' cells pending                                                                               | Preserved quirk     | `tests/browser/scorecard-queue.spec.ts`                                      |
+| KI-33 | The page's controls stay live during a watched test; a vehicle sent meanwhile becomes the one the test judges                                                                      | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/browser/watch-controls.spec.ts`   |
+| KI-34 | The engine cannot tell where a turn lane opens from where it is full width: a vehicle in the taper does not hold the through lane                                                  | Model limitation    | `tests/safety/model-checks.test.ts`, `tests/unit/taper-rule.test.ts`         |
+| KI-35 | The engine runs one made-up train at one speed per direction; the observed trains differ widely in length and speed                                                                | Model limitation    | `tests/unit/train-observations.test.ts`                                      |
+| KI-40 | A signal face shows "go" for a movement the engine holds (KI-01, KI-02 and KI-24 on the site engine), and the summary of permissions misreads the southbound turns at stage 4      | Display defect      | `tests/unit/face-permission.test.ts`, `tests/site/signal-compliance.test.ts` |
+| KI-41 | A vehicle that must yield does not yield to traffic that is physically in the way: a standing queue released by the same green, a vehicle across its path, a turn it cannot finish | Model limitation    | `tests/unit/yield-rules.test.ts`, `tests/site/signal-compliance.test.ts`     |
+| KI-42 | At the existing signal a southbound driver keeping Temple Street clear stops 2.6 m past the bar painted north of it                                                                | Model limitation    | `tests/unit/yield-rules.test.ts`                                             |
+| KI-43 | The unified signal as proposed does not keep its own operating principle: paired repeaters show red to vehicles let into the zone, and vehicles stand in the zone                  | Engineering failure | `tests/site/unified-zone.test.ts`                                            |
+| KI-44 | The crossing gates were drawn on real time, not simulated time, and the engine reopened the crossing to vehicles under arms that were still down                                   | Model limitation    | `tests/site/crossing-gates.test.ts`, `tests/unit/crossing-sequence.test.ts`  |
+| KI-45 | Vehicle models were drawn wider (trucks by up to 1.25 m) and taller than the simulated vehicles; an articulated vehicle was placed as one rigid body                               | Display defect      | `tests/unit/site-fleet-fit.test.ts`, `tests/browser/site-vehicles.spec.ts`   |
+| KI-46 | The site scene drew the existing signal at US 78 on four mast arms of 12 to 19 m; it hangs from span wire                                                                          | Corrected (drawing) | `tests/site/signal-infrastructure.test.ts`                                   |
+| KI-47 | The proposed Temple Street signal was drawn with its southbound head 2 m beyond its stop line and no northbound repeater; stage 4 kept the interior stop bars                      | Corrected (drawing) | `tests/unit/site-signals.test.ts`, `tests/browser/site-signals.spec.ts`      |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -169,6 +180,11 @@ preemption starts at the existing signal and 12 s after under the unified signal
 preemption) and the number of locomotives are model assumptions; the train length and speeds (115 cars, 25 mph
 westbound, 42 mph eastbound) are as reported by the requester (`data/timing/railroad.json`, basis `reported`). None
 has been checked against crossing-equipment settings or railroad records. Train frequency is unknown.
+
+The crossing sequence of simulation 3.0.x (KI-44) adds three assumed times to the same file: how long the flashers
+run before the arms move (3 s), how long the arms take to come down (12 s) and to go up (8 s). They are of the order
+usual for such equipment and are kept within the federal minimums for it (49 CFR 234.223 and 234.225, source
+`cfr-49-part-234`), which are limits for any crossing and say nothing about how this one is set.
 
 ## KI-09: existing-condition calibration discrepancies
 
@@ -305,6 +321,10 @@ treats them as down. The drawn timing is also fixed in code: changing the gate d
 moves the engine's gates and not the drawing. It affects only what the page shows, never a simulated result.
 `tests/regression/known-defects.test.ts` demonstrates it at every stage and checks that the legacy page carries both
 rules. Making the drawing follow `gateOn()` is a display change for its own reviewed commit.
+
+On simulation 3.0.x this issue no longer applies: the site scene does not read `gateArmTarget()` at all. It draws the
+crossing sequence (KI-44), in which the arms start to come down at the moment `gateOn()` turns true. The earlier
+page (1.0.0 and 2.0.0) and its two renderers are unchanged, and so is the demonstration of this issue.
 
 ## KI-23: the performance list's labels wrap one word per line
 
@@ -630,23 +650,431 @@ Not covered: eight observations are a small sample with no dates or times, so th
 long or slow trains come; trains that stop, switch or change speed at the crossing; and a second train on the
 adjacent track (the site has one track).
 
+## KI-40: a face shows "go" for a movement the engine holds
+
+KI-01, KI-02 and KI-24 are one defect seen in three places: the displayed indications are derived from the head
+states alone, while the engine also holds movements by rules the heads do not carry (the turn lock of railroad
+preemption and of a zone hold; a plan's prohibited or protected lefts). On the site engine a fourth case was found
+with the same instrument: `movementPermission()` read the southbound turns' permission from the head the turn table
+names (`XS`), which stays red under the unified signal, so it called the southbound right and left stopped for as long
+as their real head (`TS`) was green.
+
+Measured on 3.0.0 (the compliance observer, `src/site/compliance.ts`; 24 runs of 62 minutes: four stages, the 2023 AM
+and PM hours, seeds 20261212, 71 and 72, a train every 15 minutes; 24.8 simulated hours in all), seconds during which
+a face showed a green or flashing indication for a movement the engine did not allow:
+
+| Stage | Eastbound left flashing while held (preemption) | Westbound right under a green ball while held (preemption) | Both, during a zone hold | Southbound right and left called stopped while running |
+| ----- | ----------------------------------------------- | ---------------------------------------------------------- | ------------------------ | ------------------------------------------------------ |
+| 1     | 5,038 s                                         | 5,038 s                                                    |                          |                                                        |
+| 2     | 4,559 s                                         | 4,559 s                                                    |                          |                                                        |
+| 3     | 4,177 s                                         | 4,177 s                                                    |                          |                                                        |
+| 4     | 5,642 s                                         | 5,642 s                                                    | 52 s                     | 3,866 s                                                |
+
+No vehicle turned on those indications: the engine held every one of them (0 unauthorized entries in 53,550
+crossings). What a viewer saw was a flashing yellow arrow, or a green ball over the right-turn lane, with a queue
+standing under it for the length of a train.
+
+**Corrected in 3.0.1** (in development), as a switch of its own that changes no vehicle. Each step the engine writes
+the movements it holds beside the head states (`S.held`, from `heldMovements()` in `src/signals/permissions.ts`), and
+`displayedIndications()` shows them:
+
+- `EBL`, the face over the eastbound left lane, shows red while the turn lock holds that turn (yellow while its
+  clearance runs). `WBL`, the face over the westbound left lane, which turns away from the railroad and is never
+  locked, is unchanged.
+- `WBR`, the face over the westbound right-turn lane, shows red while the turn lock holds that turn. This is the
+  model's way of displaying the hold. It stands for whatever a field design would use (a red right-turn face, a
+  blank-out NO RIGHT TURN sign): assumed equipment, not an observed one.
+- `SBL` stays red under a plan that prohibits the southbound left (`K.noSBL`, `K.noSL`), and `NLA` shows red in place
+  of its flashing arrow under a plan that lets the northbound left turn only on its green arrow (`K.nlProt`).
+- `movementPermission()` reads the southbound turns from the head that serves them at the stage, and calls the
+  southbound left permissive on its green ball, as its flashing yellow arrow face says.
+
+`ML` and `M`, the two faces of the earlier page, are not changed, and in every other version `EBL`, `WBL` and `WBR`
+are `ML`, `ML` and `M`: 1.0.0, 2.0.0 and 3.0.0 keep the defects, and `tests/regression/known-defects.test.ts` still
+demonstrates them there. `tests/unit/face-permission.test.ts` shows the switch changing no vehicle (3.0.0 with and
+without it, to the bit), each discrepancy on 3.0.0, and none on 3.0.1 during preemption at every stage, during a zone
+hold, and under the plans.
+
+**Observed indication and assumed permission.** The requester reports having seen the eastbound left's face flash
+yellow while a train occupied the crossing (a report, not a measurement; see
+[site reconstruction](site-reconstruction.md), "The flashing yellow arrow"). No controller record is in hand. Two
+readings are possible and the model keeps both, each consistent in itself on 3.0.1:
+
+| Reading                                                             | What is displayed during preemption                                                           | What drivers are taken to do                                                                                       | Status                                                                                           |
+| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| The turn lock (default, every stage; the unified signal's own lock) | Red on the eastbound left's face and over the westbound right-turn lane                       | Held for as long as the train is called                                                                            | An assumed controller behaviour and an assumed display. It contradicts the reported observation. |
+| `K.preemptPermissive` (scenario, stages 1 to 3)                     | The flashing yellow arrow and the green ball, as reported for the eastbound left by requester | Turn after yielding when there is a gap and room beyond; with the gates down there is no room, so they are held up | The indication is the reported one; that drivers may turn on it is an assumed driver permission. |
+
+Which reading is the default for the existing signal is the owner's decision; the default was not changed here.
+
+Not corrected: the earlier page's signal panel has one lamp for both US 78 left faces (`ML`) and still shows it
+flashing during preemption, which is right for the westbound face and wrong for the eastbound one; and the site scene
+shows the corrected faces only once its heads read `EBL`, `WBL` and `WBR` (the table of faces is in
+[the compliance note](site-3.0.1-compliance.md)).
+
+## KI-41: a vehicle that must yield does not yield to traffic that is physically in the way
+
+The engine's gap rules (`src/simulation/conflicts.ts`, `templeBlocked` in `src/simulation/behavior.ts`) read a
+conflicting vehicle's present speed and one path, and its interlocks read the junction outline. Four consequences,
+each reproduced before it was corrected (`tests/unit/yield-rules.test.ts`):
+
+- **A standing vehicle is taken to be going nowhere.** A permissive left looked at opposing vehicles that were moving,
+  or stopped within 10 m of the conflict point. The first vehicle of the opposing queue stands 12 to 17 m from it, so
+  when US 78 turned green the left and the queue started together and met in the intersection.
+- **A vehicle on a turn is on no path the rule reads.** A driver leaving Temple Street looked at the northbound path
+  and did not see a vehicle still turning onto it from US 78, nor a vehicle turning into Temple Street across the
+  left turn.
+- **Nothing stops for a vehicle across its path.** A vehicle stopped in the middle of its turn, or a combination truck
+  from Temple Street standing at the bar at the track with its trailer across the northbound lane (the turn joins the
+  southbound lane 8 m before that bar), was driven through. Every vehicle was also given the same gap, 4.5 s: a
+  combination truck needs more than twice that to clear the lane it crosses.
+- **The junction outline is taken for the conflict area.** On the site the northbound bar before the track is 1.5 m
+  past the US 78 intersection, so a northbound car waiting there for the gates stands with its rear 3 m inside the
+  junction outline, and 5 m past the last lane that crosses its path. The engine took it to be crossing US 78 for as
+  long as it stood there: US 78's heads would not turn green, US 78 traffic held at its stop line on a green, and a
+  southbound left took it for oncoming traffic and never turned, track-clearance green included. The vehicle behind
+  that left then stood on the track.
+
+Measured on 3.0.0 (the 24 runs described under KI-40), by the observer's footprint check (discs of each vehicle's
+width along its path, bumper to bumper; an overlap of more than 5 cm between vehicles on movements that cross or
+merge inside a junction): **102 overlaps in 24.8 simulated hours**. 71 were a permissive US 78 left with opposing
+through traffic; 25 involved a vehicle leaving Temple Street under stop control; the other six were a left into
+Temple Street, a right on red, and lefts and rights at US 78 under the unified signal. The fourth consequence does
+not show as an overlap: in the unit test, on 3.0.0, the left never
+turns and US 78 never gets its green back for as long as a car stands at the northbound bar. In a run it ended with a
+train: 3.0.0 with KI-42 alone, the 2023 AM hour, seed 71. A train was called at 1,470 s while Sweetwater had its green.
+A southbound left had been at the stop bar for 529 s, finding no gap, with a car behind it on the track. A northbound
+car that had entered on yellow stopped at its bar 6 s into the 8 s track-clearance green and counted as oncoming, so
+the left did not move; US 78 then stayed red for the car's rear in the outline; the train arrived at 1,498 s with the
+second car still on the track, which stops the run.
+
+**Corrected in 3.0.1** (in development), as a switch of its own:
+
+- A vehicle is in the way if it could reach the conflict point within the gap, accelerating as hard as its type can
+  from its present speed (`reach`), or if any part of it is still on the point. This is added to each gap rule
+  (`oppBusy`, `sbOncoming`, `nbOncoming`, `nbNearTemple`) and to the Temple Street stop control (`templeInTheWay`).
+- Northbound traffic north of US 78 includes the eastbound left and the westbound right once they are past their
+  stop lines (`northboundInTheWay`). A turn in progress into the lane a vehicle wants to join counts (the northbound
+  right for the southbound left and the reverse; a turn into Temple Street for the left out of it).
+- The gap a turning vehicle needs is the driver's gap or the time its own vehicle takes to clear what it crosses,
+  whichever is longer (`gapNeeded`, `toClear`). For a car that is the gap the rules always used. The southbound left
+  at US 78 keeps the driver's gap whatever the vehicle: it has no protected interval to fall back on, and a truck
+  made to find its own clearing time in northbound traffic waited at the bar at the track for good (seen in one run
+  and taken out).
+- Nobody drives into a vehicle that is across its path (`acrossAhead`): at every point where two paths cross, a
+  vehicle that can still stop holds short of a vehicle whose body is on the crossing, whatever the signal shows and
+  whoever had the right of way. A vehicle too long to hold there clear of the track holds at the bar before the
+  track. The crossings are data: `crossings` in `data/geometry/site-geometry.json` (version 1.2.0), generated from
+  the paths. Each gives the distance along both paths and how far short of the crossing a vehicle on each stands
+  clear of the other, which is 1.55 m where the paths are square to each other and up to 4.65 m where a turn sweeps
+  along the lane it crosses (measured on the paths for the widest vehicle type on both, 0.2 m between them; a
+  first version that held 2.3 m short everywhere left two combination trucks 7 cm into each other). The model
+  geometry states no crossings, and the rule does nothing there.
+- A Sweetwater vehicle that has passed every crossing of its path inside the US 78 intersection is in nobody's way,
+  wherever it then stands: US 78's heads wait for Sweetwater traffic still short of its last crossing
+  (`sweetwaterInTheWay`, in place of the outline in `updateHeads`), US 78 traffic holds only for such traffic
+  (`stillCrossing`), and a northbound vehicle past the point where the southbound left crosses its path is no longer
+  oncoming for it. This is the one place where 3.0.1 allows what the legacy rules refused.
+- Under stop control a vehicle too long to stand between the northbound lane and the bar at the track (a combination
+  truck; a bus and a single-unit truck fit) starts the left out of Temple Street only when it will not have to stop
+  at that bar: the southbound signal green, no train called, nothing standing ahead as far as the far side of US 78.
+  Otherwise it waits, and after a minute turns right, as any blocked driver there does in this model (logged).
+
+Measured on 3.0.1 (the acceptance suite, `tests/site/signal-compliance.test.ts`: the four stages, the 2023 AM and PM
+hours, the same three seeds, 20 minutes after a 2-minute warm-up, a train every 10 minutes; 24 runs, 8.8 simulated
+hours): **no overlap**, in 16,849 crossings, and none in the scenario and unified-zone runs of the same suite. What it
+costs, on one seed (71; 62 minutes, a train every 15 minutes; mean delay per vehicle; KI-41 alone added to 3.0.0):
+at stage 1 in the PM hour Temple Street goes from 98 to 140 s, its drivers no longer pulling out in front of traffic
+that is 4 to 6 s away, and the other approaches move by 7 s or less except southbound (139 to 111 s); in the AM
+hour, where US 78 had stayed red through a whole train on 3.0.0 (207 s) behind a vehicle standing at the northbound bar, eastbound goes from 274 to 103 s. At stage 4 in the AM hour westbound goes from 39 to 59 s and Temple Street from 131 to 148 s, and
+vehicles stopped on the track fall from 14 to 8. One seed does not separate these from the variation between runs.
+
+It also exposes more of what the site's geometry does at the existing signal: a left that waits for a real gap
+stands longer at the US 78 stop bar, where one car fits between it and the track, so the vehicle behind it stands on
+the track longer. In one of the 24 sixty-minute runs made on an earlier state of this correction (stage 3, 2023 AM,
+seed 72) a train met a single-unit truck that had followed a left over the track on the green and then stopped for
+the yellow at the stop bar with its rear on the track. The truck's stop for that yellow is the engine's ordinary
+rule and is not changed here.
+
+Not covered: merges where the vehicle joining is not required to yield (the lane a turn joins is checked by the
+turning vehicle, as before); and the engine's clamp, which brings a vehicle to rest in one step when its limit closes
+in front of it (60 times in the 24 runs on 3.0.0, almost all permissive US 78 lefts arriving at their stop line as
+the gap closed): physically impossible, rare, and not a signal matter.
+
+## KI-42: a driver keeping Temple Street clear stops past the painted bar
+
+North of Temple Street the southbound lane is boxed: a transverse bar north of the street (`K.tLine`, read from the
+orthoimage), a solid line on each side, and the bar at the track. At stages 1 to 3 the engine has a southbound
+driver leave the mouth of Temple Street clear, or wave a waiting driver out, by stopping at the point where a left
+into Temple Street begins (`G.twWaitPoint`), which on the site is 2.6 m past the first bar. The engine's stop lines
+all lie on their painted bars (`node scripts/site/compliance-audit.ts --lines`: 0.00 m at every bar); this was the
+one place where vehicles stood over a bar.
+
+Measured at stage 1 over 62 minutes of the 2023 AM hour and of the 2023 PM hour (seed 71, no trains), vehicles not
+turning into Temple Street that stood first in line there: on 3.0.0, 45 and 47, every one 2.6 m past the bar. On
+3.0.1, 25 and 40 stood at the bar, and 27 and 6 stood 2.6 m past it, having passed the bar before the reason to stop
+arose.
+
+**Corrected in 3.0.1** (in development), as a switch of its own (`limitFor`, `src/simulation/behavior.ts`): a driver
+not turning into Temple Street stops for those reasons at the bar. A driver turning left there still pulls up to the
+turn, and one already past the bar when the reason arises stops where the rule always stopped it.
+`tests/unit/yield-rules.test.ts` shows all three.
+
+## KI-43: the unified signal as proposed does not keep its own operating principle
+
+The proposal's operating principle (the request's section 7): from the bar north of Temple Street to the far side of
+US 78, the railroad crossing included, is one intersection with no intended storage; a vehicle let in has a receiving
+path to complete its movement; and the southbound head at US 78 and the northbound head at Temple Street are paired
+repeaters of the two entry signals, not controls of their own. KI-21 records that the arrangement as drawn does not
+keep the zone clear on the model geometry. On the reconstructed site, with every crossing observed
+(`src/site/compliance.ts`), the simulation of the proposal shows the following. None of it is corrected: the engine
+does what the arrangement says, and the arrangement does not keep the principle. The criteria are written out in
+`tests/site/unified-zone.test.ts` and marked `it.fails`; the figures are in
+[the compliance note](site-3.0.1-compliance.md).
+
+- **A paired repeater shows red to vehicles the signal has let in.** A repeater copies its entry signal. A vehicle
+  that entered by another signal passes it red every time: every left out of Temple Street passes the southbound head
+  at US 78 while it is red (the Temple Street phase and the southbound phase conflict), and every left and right from
+  US 78 passes the northbound head at Temple Street while it is red. So does a vehicle still in the zone when its own
+  entry signal ends. In the simulation the repeater locations are not stop lines and no vehicle stops for one, which
+  is what the principle requires of drivers; a driver who obeyed the red would stop inside the zone. Either the
+  repeaters have to show something else to those vehicles, which is a change to the proposed design, or drivers have
+  to be taken to disregard a red signal ahead of them. That is a decision about the proposal, not about the model.
+- **Vehicles stand in the zone waiting to turn left** (KI-21): the southbound left at US 78, at the southbound
+  repeater location, with the queue behind it back over the track; and the southbound left into Temple Street. Under
+  the plans that prohibit those lefts (whose arrivals then leave the demand, KI-05) or split Sweetwater's two
+  directions, none does.
+- **A stalled vehicle is stored in the zone, with the vehicles behind it,** and after a stall north of the track a
+  vehicle then stops at the southbound repeater location because US 78, which runs while a stalled vehicle keeps
+  clear of it, is still green: the one case found of a stop there for a signal. Behind a vehicle stalled between the
+  track and US 78, vehicles stand on the track.
+
+## KI-44: the crossing gates ran on real time, and the engine reopened the crossing under lowered arms
+
+Simulation 3.0.0 had three unconnected timings for the crossing gates. The engine's `gateOn()`
+(`src/signals/crossing.ts`) closes the crossing to road vehicles 3 s after a train is called (12 s under the unified
+signal). `gateArmTarget()` (`src/signals/display.ts`) flipped the drawn arms' target 2 s later (KI-22). The site
+scene (`src/site/actors/equipment.ts`) then moved the arms toward that target at one ninth of their travel per second
+of real time, capped at a quarter of a second per frame, from the frame times `src/site/viewer.ts` gave it. So the
+arms' position depended on the playback speed and the frame rate, kept moving while the simulation was paused, and
+at 12x a train reached the crossing with the arms half way down. Measured on the 3.0.0 page (stage 1, an eastbound
+train, headless Chromium drawing 3 to 4 frames a second): at 1x the arms were down 8.7 simulated seconds after the
+call, at 4x 19.6 s after it, and at 12x they were 53 % down when the train arrived, 28 s after it
+([the crossing in 3.0.1](site-3.0.1-crossing.md) has the table, and what the same rule gives at 60 frames a second).
+
+**Corrected in 3.0.1 (in development), the picture.** One function of the simulation state gives the whole sequence
+(`crossingSequence(S)`, `src/signals/crossing-sequence.ts`): its phase, whether the flashers run and which is lit,
+and where the arms are from 0 (up) to 1 (down). It is derived from `S.pre`, `S.preEndT`, `S.trains`, `S.stage` and
+the times of `data/timing/railroad.json`, holds no state and reads no clock. The site scene draws exactly that
+(`GateView` in `src/site/actors/types.ts`, filled by `src/site/live.ts`): the arms are put where the sequence has them
+at the engine's time, with no easing. Pausing therefore freezes them, a restart puts them up, and 1x, 4x and 12x
+show the same arm position at the same simulated time. This applies to the page of 3.0.0 as well as 3.0.1: it is
+what the page draws, not a rule of the engine. The trains were already drawn by simulated time alone.
+
+What `gateOn()` means was settled first. The legacy engine calls it "gates down", but uses it for one thing: from
+that moment a vehicle that can still stop does not pass the gate line. At stages 1 to 3 it comes 3 s after the call,
+when no gate can be down (the flashers must run at least 3 s before an arm moves), and under the unified signal the
+engine lets vehicles between Temple Street and the track go on until then. Drawn as "arms down at `gateOn()`", the
+arms would come down in under 3 s at stages 1 to 3, and vehicles would drive under moving arms at stage 4. The
+sequence therefore takes `gateOn()` for what the engine uses it as: the crossing closes to road vehicles, which is
+the moment the arms **start** down. The flashers start `lightsLead` (3 s) before, the arms take `gateDescent` (12 s)
+to come down, and are down 13 s (stages 1 to 3) or 10 s (unified signal) before the train arrives. No engine rule
+changed for this: on 3.0.0, in the 64 train passages of the runs below, no vehicle's front passed a gate line later
+than 0.95 s after `gateOn()`, when an arm that takes 12 s has moved 8 % of its travel.
+
+**Corrected in 3.0.1, the engine (the switch `KI-44`).** The legacy engine reopens the crossing the moment
+preemption is released, 3 s after the last car has cleared: a driver standing at the gate line starts at once. With
+arms that need `gateRise` (8 s) to go up, vehicles drove under arms that had barely moved. In 3.0.1 `gateOn()` stays
+true until the arms are up, and a train called while they are still going up closes the crossing again at once (the
+arms turn back from where they are; the flashers never stopped). Sustained runs at the 2023 PM hour, the eight
+observed trains in turn, seeds 11 and 23 (`tests/site/crossing-gates.test.ts`; fronts passing a gate line with the
+arms more than a quarter down, of all vehicles that passed one):
+
+| Stage | 3.0.0                                              | 3.0.1                                        |
+| ----- | -------------------------------------------------- | -------------------------------------------- |
+| 1     | 13 of 579, the lowest arm 74 % down                | 0 of 518; the lowest arm at a front 9 % down |
+| 2     | 15 of 579, 75 % down                               | 0 of 538; 6 % down                           |
+| 3     | 13 of 568, 74 % down                               | 0 of 541; 15 % down                          |
+| 4     | 0 of 613; one truck under an arm 17 % down, rising | 0 of 620; the same truck, 17 % down          |
+
+On 3.0.0 every one of those passed while the arms were going up, the earliest 2.0 s after the release. On 3.0.1 what
+still passes with the arms not up does so in the first 1.9 s of the descent (a driver too close to the stop line to
+stop when the crossing closes), and the lowest an arm came over a vehicle's body was 19 % down, over a car. At stage
+4 nobody stands at the gates when they go up (the unified signal holds southbound traffic north of Temple Street),
+so the correction changes little there; the one vehicle in the table turned in from US 78 6.6 s after the release,
+a movement the engine holds during preemption and not during the rise.
+
+It changes simulated results on 3.0.1 only (1.0.0, 2.0.0 and 3.0.0 keep the legacy rule; `tests/regression` is
+unchanged): vehicles at the gates start up to 8 s later after every train. One hour at 2023 PM with a train every
+12 minutes, 3.0.0 to 3.0.1, same seeds:
+
+| Stage | Seeds                  | What moved                                                                                                                        |
+| ----- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| 1     | 11, 23, 101 to 106 (8) | Northbound mean delay 96.4 to 103.8 s, higher in 7 of the 8 seeds (mean difference 7.4 s, standard deviation 8.1 s)               |
+| 1     | the same               | Southbound mean delay higher in 7 of the 8 (by 1 to 42 s), lower by 126 s in the eighth: mean 220.6 to 224.8 s                    |
+| 1     | the same               | All traffic 192.3 to 189.9 s (higher in 4 of 8); served 1735 to 1740 a run; vehicles stopped on the tracks 5 in both sets of runs |
+| 3     | 11, 23                 | All traffic 263.6 to 227.0 s and 234.4 to 252.8 s; stopped on the tracks 0 and 1 to 0 and 2                                       |
+| 4     | 11, 23                 | All traffic 298.4 to 298.5 s and 330.8 to 330.8 s, the same 1668 and 1639 served                                                  |
+
+At the existing signal the approaches that cross the track wait a little longer after each train (the northbound
+figure is consistent across seeds; the southbound one is not separated from the variation between runs), and the
+whole-intersection figures move both ways by amounts of the size of the difference between seeds. Stage 3 has two
+seeds only: they show a change, not its direction. Under the unified signal nothing stands at the gates when they
+go up, and the hour is unchanged to a tenth of a second.
+
+Not covered, and stated: every time of the sequence is an assumption until the railroad's or the signal agency's
+records are available (KI-08). The quarter-of-travel criterion is not a clearance for a 4.1 m trailer, which an arm
+would reach from about a tenth of its travel: a long vehicle that cannot stop when the crossing closes is under the
+arm as it comes down, as on a real crossing; none was in these runs. The turns from US 78 toward the crossing at stage 4 were not held during the rise when this was written; they are now (`turnLocked` in `src/signals/permissions.ts`, under this issue's switch: a left released with the preemption crossed its stop line 6.9 s later, before the arms were up; `tests/unit/face-permission.test.ts`). The 3 s between the last car clearing and the release is a literal of the
+legacy engine (`updatePreempt`). A train is not accepted while another is being served (`addTrain`), which on this
+single track is right; a second track is not modelled (KI-35). Trains keep one speed.
+
+## KI-45: drawn vehicles were wider and taller than the simulated vehicles
+
+The site scene scaled each vehicle model evenly so that its length was the simulated length, and its width and
+height were whatever the model's proportions gave. The tractor and trailer was drawn 3.66 m wide and 4.69 m tall for
+a simulated 2.6 m wide vehicle; the delivery van standing for the 9.1 m single-unit truck 3.75 m wide and 3.90 m
+tall for 2.5 m; the other half of the single-unit trucks was an articulated off-road dump truck, 3.15 m wide; the
+hatchback 0.28 m too wide; the pickup 0.08 m too narrow. Spacing and footprint checks use the simulated length and
+width, so a drawn truck overlapped a lane it was not simulated to be in. An articulated vehicle was placed as one
+rigid body by the middle of its 22.4 m, so in a turn the tractor stood metres off its path.
+
+**Corrected in 3.0.1 (in development).** Display only: no simulated result changes, and it applies to the page of
+3.0.0 as well. Each model is made to fit the simulated footprint once, when it is loaded
+(`src/site/actors/fit.ts`, `template.ts`): its body is scaled to the simulated width and by the same factor in
+height; its length is made the simulated length, with named stretches (a cab, a wheel arch) kept in proportion and
+the rest taking up the difference; wheels are moved with the body and stay round. Mirrors that stand out beyond a
+truck's or a bus's body are folded in to a stub 5 cm wide, so nothing is drawn further than 5 cm outside the
+simulated width. `fleetTable()` (`src/site/actors/fleet.ts`, and `sweetwaterSite.debug.fleetTable()` on the page) says
+what each model takes:
+
+| Type (simulated)        | Model               | Across and up | Along                                 | Drawn height | What that does to it                                           |
+| ----------------------- | ------------------- | ------------- | ------------------------------------- | ------------ | -------------------------------------------------------------- |
+| car (4.6 × 2.0 m)       | sedan               | × 0.95        | × 0.94                                | 1.38 m       | within 2 % of its own proportions                              |
+| car                     | SUV                 | × 0.93        | × 0.99                                | 1.59 m       | 6 % longer for its width                                       |
+| car                     | pickup              | × 0.90        | × 0.87                                | 1.64 m       | 4 % shorter for its width                                      |
+| car                     | hatchback           | × 0.99        | wheel arches × 0.99, the rest × 1.22  | 1.44 m       | a 4.1 m car drawn 4.6 m long: doors and overhangs 24 % longer  |
+| motorcycle (2.2 × 0.9)  | cruiser             | × 1.00 across | × 0.91, and up                        | 1.18 m       | side view kept; handlebars 10 % wide for it                    |
+| bus (12 × 2.5 m)        | city bus            | × 0.96        | × 0.97                                | 2.98 m       | its own proportions; mirrors folded                            |
+| bus                     | school bus          | × 1.00        | axles × 1.00, the rest × 1.09         | 3.10 m       | an 11.2 m bus drawn 12 m long                                  |
+| single unit (9.1 × 2.5) | delivery van        | × 1.23        | cab and rear arch × 1.23, load × 1.92 | 3.14 m       | a 6 m van enlarged, its load space 56 % longer; mirrors folded |
+| semi (22.4 × 2.6 m)     | tractor and trailer | × 0.98        | tractor × 0.98, trailer × 1.21        | 4.10 m       | the 13.7 m trailer lengthened to 16.5 m; mirrors folded        |
+
+There is still no model of a box truck: the single-unit truck is a lengthened van, and the table says so. The
+articulated dump truck is no longer drawn: it is not a road truck, and it steers by bending in the middle, which no
+rigid footprint contains.
+
+The tractor and trailer is two bodies. `articulationOf('semi')` gives them as the scene draws them, by distance
+behind the front bumper: tractor 0 to 8.73 m, trailer 5.92 to 22.4 m, kingpin at 7.41 m, trailer axles at 19.11 m,
+each 2.6 m wide. `articulatedBodies()` (`src/site/actors/articulation.ts`) places them on a line as a function of
+the front bumper's distance along it alone: the tractor's axles on the line, the trailer pulled by its kingpin with
+axles that do not slide sideways, so that it tracks inside in a turn (its axles 3.6 m inside the line through a
+quarter turn of 18 m radius, 2.4 m on 30 m). A view that gives
+a vehicle's `bodies` (`VehicleView`) has it drawn as them, each body in its rectangle. A view that gives only the one
+pose gets the earlier picture: the model placed whole, its trailer following its kingpin from frame to frame, which
+is right only on a straight. Giving the bodies is the business of whoever builds the view from the engine's paths
+(`src/site/live.ts`).
+
+`tests/unit/site-fleet-fit.test.ts` prepares every model as the page does and measures one instance vertex by
+vertex: length within 1 cm of the simulated length, each side of the body within 2.5 cm of the footprint's side and
+never beyond it, mirror stubs no more than 5 cm out, wheels round and on the ground, heights no more than 1.9 m
+(car), 1.4 m (motorcycle), 3.4 m (bus), 3.6 m (single unit) and 4.15 m (tractor and trailer); the two bodies of the
+tractor and trailer drawn through a turn stay within their rectangles. `tests/browser/site-vehicles.spec.ts` reads
+the drawn sizes back from the running page.
+
+Drawn so along the engine's own path for the westbound right turn onto Sweetwater Road, the combination folds
+through 68 degrees and its trailer sweeps over the corner between US 78 and the track, where a gate mast stands: the
+line of that path is one a car follows. That is a finding about the path and about what the engine lets a 22.4 m
+vehicle do there, shown by the drawing, not something the drawing can put right.
+
+Not covered: the models remain generic proxies of other vehicles' proportions, and what the fit does to each is in
+the table. Lamps and indicators of a bent tractor and trailer are placed for the straight vehicle. The simulation
+itself moves every vehicle as one length along one path: that a long vehicle sweeps a wider path in a turn is drawn
+(given the bodies) and can be checked by a footprint detector, but it is not a rule of the engine.
+
+## KI-46: the existing signal was drawn on mast arms
+
+The equipment of the site scene (`src/site/actors/placements.ts`) drew the existing traffic signal at US 78 and
+Sweetwater Road on mast arms. The equipment file (`data/site/equipment.json` 1.0.0) recorded the support as unresolved,
+which was true of the public sources: no wire or arm gives a lidar return or a recognisable shadow. The rule then
+assumed an arm from the nearest pole for each approach. As placed on the base commit of 3.0.1 that was four arms of
+18.2, 11.9, 19.1 and 13.4 m, two of them from a pole whose recorded height is 7.3 m, with every head on a hanger at one
+fixed height. No cantilever of that length stands there, and the requester reports from local observation that the
+signal is wire-hung between roadside poles.
+
+**Corrected in the 3.0.1 scene.** A drawing correction: no engine rule changes, there is no switch, and no simulated
+result of any version can change.
+
+- The file (2.0.0) records the support type as span wire, basis `reported`, source `requester-site-observation`.
+- It records the arrangement drawn (`installations`), which is **estimated**, not reported and not measured: two wires
+  on the diagonals of the intersection, between the three poles the public sources show (north-west and north-east by
+  their shadows, south-east in the lidar) and one pole added on the south-west corner, where no source shows one. This
+  is the simplest arrangement of wires between roadside poles that passes over both groups of objects the lidar shows
+  hanging above the pavement (0.3 m and 0.0 m from the two wires). A box span or another pair of poles cannot be
+  excluded.
+- Each head hangs from a messenger wire that sags 5 % of its span, over the continuation of the lane it controls, with
+  its lowest part at least 5.2 m above the lidar ground under it; a tether wire runs below. Sag, clearance and tether
+  are assumptions recorded in the file (`spanWire`). The two poles located by their shadows are recorded as 7.3 and
+  7.1 m tall (within 15 %), too low to carry such a wire: they are drawn 8.9 and 9.4 m tall and their placements say so.
+  That conflict is unresolved.
+
+`tests/unit/site-signals.test.ts` holds the placements to this (support type, every head on its wire, facing,
+clearance, distance from the railroad's equipment), `tests/site/signal-infrastructure.test.ts` states the acceptance
+criterion "existing signal support type: span wire", and `tests/browser/site-signals.spec.ts` checks the scene the
+page builds. What is established, reported and assumed is set out in
+[the signal equipment of the 3.0.1 scene](site-3.0.1-signals.md).
+
+## KI-47: the proposed Temple Street signal was misplaced and incomplete
+
+At stage 4 the scene drew the proposed unified signal's Temple Street equipment as two mast arms placed by extending a
+lane's centre line to the far side of the Temple Street junction outline and 2 m beyond it. For the southbound entry
+control that outline ends at the stop line, so its one head hung 2.0 m beyond the stop line and 5.75 m up: a driver
+stopped at the line would have had to look 66 degrees up to see it. The northbound repeater at Temple Street was not
+drawn at all. The scene decided that stage 4 was on by finding Temple Street indications in the view, not from the
+stage, and the stop bars inside the unified intersection stayed painted at stage 4.
+
+**Corrected in the 3.0.1 scene.** A drawing correction: no engine rule changes, there is no switch, and no simulated
+result of any version can change.
+
+- The proposed equipment is one span of wire across Sweetwater Road south of Temple Street, between two proposed
+  poles, carrying the southbound entry control (two faces, 14.3 and 15.6 m beyond the stop line north of Temple
+  Street), the northbound repeater and the two Temple Street faces (15.3 and 18.7 m beyond that stop line). Its
+  positions are **conceptual design assumptions**, recorded as such in the equipment file (condition `proposed`, basis
+  `assumed`) and said to be on the page. No design of this signal exists in the sources.
+- Which head shows which face is one table for every stage (`SIGNAL_HEADS`). A repeater has the same key of
+  `displayedIndications` as the entry control it repeats, so a pair cannot show different indications; the southbound
+  faces at US 78 are the southbound repeater at stage 4 and the southbound control at stages 1 to 3.
+- What stands follows the view's plan stage (`src/site/stage.ts`): at stage 4 the proposed signal, no Temple Street
+  stop sign, and no stop bar inside the unified intersection (the southbound bars at the track and at US 78, the
+  northbound bar before the track). The Temple Street bar stays, as that approach's signal stop line: the engine stops
+  Temple Street traffic at the same line at every stage. Pressing a stage button changes the scene without a reload.
+
+Not covered: the engine still holds vehicles before the track when the gates are down at stage 4, at the place where
+the bar at the track is no longer drawn; whether a stop line is required ahead of the gates under the proposal is a
+design question for the owner and the railroad. The stop sign drawn at stages 1 to 3 is not visible in the public
+imagery; its position is estimated and the page says so.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
 them. A fix to an issue above goes here too, with the issue's ID, and the issue's entry says what changed. Changes that
 only add an entry to this list, or correct its text, do not appear here.
 
-| Simulation version     | Change                                                                                                                                                                                                                                                                                | Issues              |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
-| 1.0.0                  | Behaviour-preserving TypeScript migration of the legacy engine (legacy core SHA-256 `bf0256c6...`). No simulated result changed; `tests/regression` proves it. No issue was resolved.                                                                                                 | —                   |
-| 2.0.0                  | The tracks are checked at every step while a train is at the crossing; a vehicle there only in the 0.4 s before arrival is counted (`trackMargin`), not a strike.                                                                                                                     | KI-27               |
-| 2.0.0                  | Under detector failure the unified signal releases Sweetwater after US 78 only through the timed, counted clearance.                                                                                                                                                                  | KI-28               |
-| 2.0.0                  | The unified signal raises the zone alarm for a northbound vehicle standing in the zone at any time, not only when Temple Street is next.                                                                                                                                              | KI-29               |
-| 2.0.0                  | The scorecard's stalled-vehicle test passes only once both vehicles waiting behind the stall have been served.                                                                                                                                                                        | KI-30               |
-| 2.0.0                  | A scorecard test judges the vehicle it sent; the page disables the controls that change a test's scenario while it runs on the map.                                                                                                                                                   | KI-33               |
-| 2.0.0                  | Every seed of a replicated study set gets its own copy of the scripted events.                                                                                                                                                                                                        | KI-19               |
-| 2.0.0                  | Recovery after a train is reported per train, with recoveries the next train interrupts censored, and successive trains whose recoveries overlap reported as congestion episodes.                                                                                                     | KI-31               |
-| 2.0.0                  | Re-running one stage of the page's scorecard (the recall slider) keeps the other stages' queued tests and the test in progress.                                                                                                                                                       | KI-32               |
-| 3.0.0 (in development) | The engine's geometry is a property of each simulation, built for the geometry set of its version. No result of 1.0.0 or 2.0.0 changes (`tests/regression`). 3.0.0 runs on the site geometry set (`data/geometry/site-geometry.json`), so every result of 3.0.0 differs from 2.0.0's. | KI-06, KI-07, KI-16 |
-| 3.0.0 (in development) | A vehicle in the taper of a turn lane holds the through lane until its rear has passed the point where the lane is full width.                                                                                                                                                        | KI-34               |
-| 3.0.0 (in development) | Every train is one of the observed trains, drawn whole (direction, speed and length together) from a seeded stream of its own.                                                                                                                                                        | KI-35               |
+| Simulation version     | Change                                                                                                                                                                                                                                                                                      | Issues              |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------- |
+| 1.0.0                  | Behaviour-preserving TypeScript migration of the legacy engine (legacy core SHA-256 `bf0256c6...`). No simulated result changed; `tests/regression` proves it. No issue was resolved.                                                                                                       | —                   |
+| 2.0.0                  | The tracks are checked at every step while a train is at the crossing; a vehicle there only in the 0.4 s before arrival is counted (`trackMargin`), not a strike.                                                                                                                           | KI-27               |
+| 2.0.0                  | Under detector failure the unified signal releases Sweetwater after US 78 only through the timed, counted clearance.                                                                                                                                                                        | KI-28               |
+| 2.0.0                  | The unified signal raises the zone alarm for a northbound vehicle standing in the zone at any time, not only when Temple Street is next.                                                                                                                                                    | KI-29               |
+| 2.0.0                  | The scorecard's stalled-vehicle test passes only once both vehicles waiting behind the stall have been served.                                                                                                                                                                              | KI-30               |
+| 2.0.0                  | A scorecard test judges the vehicle it sent; the page disables the controls that change a test's scenario while it runs on the map.                                                                                                                                                         | KI-33               |
+| 2.0.0                  | Every seed of a replicated study set gets its own copy of the scripted events.                                                                                                                                                                                                              | KI-19               |
+| 2.0.0                  | Recovery after a train is reported per train, with recoveries the next train interrupts censored, and successive trains whose recoveries overlap reported as congestion episodes.                                                                                                           | KI-31               |
+| 2.0.0                  | Re-running one stage of the page's scorecard (the recall slider) keeps the other stages' queued tests and the test in progress.                                                                                                                                                             | KI-32               |
+| 3.0.0 (in development) | The engine's geometry is a property of each simulation, built for the geometry set of its version. No result of 1.0.0 or 2.0.0 changes (`tests/regression`). 3.0.0 runs on the site geometry set (`data/geometry/site-geometry.json`), so every result of 3.0.0 differs from 2.0.0's.       | KI-06, KI-07, KI-16 |
+| 3.0.0 (in development) | A vehicle in the taper of a turn lane holds the through lane until its rear has passed the point where the lane is full width.                                                                                                                                                              | KI-34               |
+| 3.0.0 (in development) | Every train is one of the observed trains, drawn whole (direction, speed and length together) from a seeded stream of its own.                                                                                                                                                              | KI-35               |
+| 3.0.1 (in development) | The faces over the eastbound left lane and the westbound right-turn lane show red while the engine holds those turns, and the left faces of the unified signal follow a plan that prohibits or protects a left. No vehicle's behaviour changes.                                             | KI-40               |
+| 3.0.1 (in development) | A vehicle that must yield yields to traffic that could reach the conflict point within the gap or is still on it, a turning vehicle takes the gap its own length needs, and nobody drives into a vehicle across its path. The site geometry set states every crossing of two paths (1.2.0). | KI-41               |
+| 3.0.1 (in development) | At the existing signal a southbound driver who leaves Temple Street clear stops at the bar painted north of it.                                                                                                                                                                             | KI-42               |
+| 3.0.1 (in development) | The crossing stays closed to road vehicles until the gate arms are up again after a train (8 s from the release of preemption, an assumed time), and a train called while they are going up closes it again at once.                                                                        | KI-44               |

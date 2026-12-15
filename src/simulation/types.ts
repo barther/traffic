@@ -419,6 +419,21 @@ export interface Flags {
   external: boolean;
 }
 
+/**
+ * The movements the engine holds whatever their heads show, as of one step (versions that correct KI-40): the turns
+ * toward the railroad while the turn lock holds them (EL, WR), and under the unified signal the southbound left a
+ * plan prohibits (SL) and the northbound left a plan lets turn only on its green arrow (NL). Written with the head
+ * states (src/signals/indications.ts) from the rules in src/signals/permissions.ts; read by the displayed indications.
+ */
+export interface HeldMovements {
+  /** S.t of the step it was written in. */
+  t: number;
+  EL: boolean;
+  WR: boolean;
+  SL: boolean;
+  NL: boolean;
+}
+
 export interface SimState {
   stage: number;
   recallMin: number;
@@ -469,6 +484,8 @@ export interface SimState {
   swEnd: number;
   perf: Perf;
   heads: Heads;
+  /** Movements held whatever their heads show (versions that correct KI-40; absent otherwise). */
+  held?: HeldMovements;
 }
 
 /**
@@ -500,6 +517,18 @@ export interface FixedPoints {
   elLoop: readonly [number, number];
   wlLoop: readonly [number, number];
   zoneStallPoint: number;
+}
+
+/**
+ * A point where a path crosses another: the other path, the distance along each, and how far short of the crossing
+ * the front of a vehicle on each stands clear of the other path (for the widest vehicle type on both).
+ */
+export interface PathCrossing {
+  readonly path: string;
+  readonly at: number;
+  readonly otherAt: number;
+  readonly clear: number;
+  readonly otherClear: number;
 }
 
 /** The geometry sets an engine can run on (src/simulation/version.ts says which version runs on which). */
@@ -545,6 +574,12 @@ export interface SimGeometry extends FixedPoints {
    * that has no such pavement (the model set), where the scenario does nothing.
    */
   readonly flare?: { readonly from: number; readonly width: number; readonly margin: number };
+  /**
+   * Every point where two paths cross, by path: the other path, the distance along this one and along the other, and
+   * the distance short of the crossing at which a vehicle on each is clear of the other. Read only by the rules of KI-41 that nobody drives into a vehicle standing across its path. Absent in a
+   * geometry set that does not state them (the model set), where that rule does nothing.
+   */
+  readonly crossings?: Readonly<Record<string, readonly PathCrossing[]>>;
 }
 
 /** The engine context passed to every core function: state, constants, per-instance tables and random streams. */

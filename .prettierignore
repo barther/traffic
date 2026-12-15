@@ -1,5 +1,7 @@
 # Immutable or generated content: never reformat.
 legacy/
+# Worktrees of parallel work, when a tool keeps them inside the checkout.
+.claude/
 dist/
 coverage/
 node_modules/

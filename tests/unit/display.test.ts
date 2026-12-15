@@ -26,7 +26,12 @@ describe('displayedIndications', () => {
                 TR: h(ML),
               };
               const S = { stage, heads } as unknown as SimState;
-              expect(displayedIndications(S)).toEqual(legacyDisplay(S));
+              const d = displayedIndications(S);
+              expect(d).toMatchObject(legacyDisplay(S));
+              // The faces over single lanes are the same faces when nothing is recorded as held (every version
+              // but those that correct KI-40).
+              expect([d.EBL, d.WBL, d.WBR]).toEqual([d.ML, d.ML, d.M]);
+              expect(Object.keys(d).sort()).toEqual([...Object.keys(legacyDisplay(S)), 'EBL', 'WBL', 'WBR'].sort());
               n++;
             }
     expect(n).toBe(4 * 4 ** 4);

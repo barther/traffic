@@ -250,22 +250,28 @@ describe('the taper of a turn lane', () => {
 });
 
 describe('replicated sets with scripted events', () => {
-  criterion('KI-19', 'every seed of a set gets the scripted events', (version) => {
-    const o: RunOptions = {
-      stage: 1,
-      profile: '2023PM',
-      seeds: 3,
-      warm: 120,
-      dur: 600,
-      events: [{ type: 'train', at: 60, dir: 1 }],
-      simulation: version,
-    };
-    const set = runSet(structuredClone(o));
-    // Each seed run on its own, with its own copy of the events.
-    const each = aggregateSet(
-      structuredClone(o),
-      SEEDS.slice(0, 3).map((seed) => runOne({ ...structuredClone(o), seed })),
-    );
-    expect(set).toEqual(each);
-  });
+  criterion(
+    'KI-19',
+    'every seed of a set gets the scripted events',
+    (version) => {
+      const o: RunOptions = {
+        stage: 1,
+        profile: '2023PM',
+        seeds: 3,
+        warm: 120,
+        dur: 600,
+        events: [{ type: 'train', at: 60, dir: 1 }],
+        simulation: version,
+      };
+      const set = runSet(structuredClone(o));
+      // Each seed run on its own, with its own copy of the events.
+      const each = aggregateSet(
+        structuredClone(o),
+        SEEDS.slice(0, 3).map((seed) => runOne({ ...structuredClone(o), seed })),
+      );
+      expect(set).toEqual(each);
+      // Six runs of 720 s: on the site set, on a loaded machine, that has taken 57 to 63 s against the suite's 60 s.
+    },
+    300_000,
+  );
 });
