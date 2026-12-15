@@ -25,9 +25,11 @@ node scripts/site/swept-path-audit.ts --stage 4
 **How a vehicle is laid on the ground** (`src/simulation/bodies.ts`, `data/traffic/vehicle-bodies.json`,
 assumptions). 3.0.0 laid every vehicle by the middle of its length with the heading of its line there, whatever its
 length. 3.0.1 lays a rigid vehicle as the chord of its line through two axle points (20% and 80% of its length) and a
-tractor and semitrailer as two bodies: the tractor through its steering axle (1.2 m behind the bumper) and the
-kingpin (7.15 m), 8.35 m long; the trailer 16.15 m long, from the kingpin, where the tractor carries it, to its rear
-end on the line the tractor drove. The scene is given both bodies, so what is drawn is what is tested.
+tractor and semitrailer as two bodies, with the figures of the model the scene draws: the tractor 8.73 m long with
+its steering axle (1.35 m behind the bumper) and its driving axles (7.31 m) on the line; the kingpin at 7.41 m; the
+trailer 16.48 m long, from 5.92 m to the rear, pulled by the kingpin with its axles (19.11 m) never sliding
+sideways, so that in a turn it tracks inside the tractor. The scene draws those two bodies
+(`articulatedBodies`, `src/site/actors/articulation.ts`), the detector tests them, and the engine reserves them.
 
 ## Before and after
 
@@ -56,16 +58,19 @@ does something of a plausible size, not a study):
 | ------------------------ | ------- | --------- | --------- | ---------- | ---------- | ------------- |
 | Existing signal, 2023 AM | 3.0.0   | 34.9 s    | 25.3 s    | 19.5 s     | 196.8 s    | 118.8 s       |
 |                          | KI-36   | 46.5 s    | 26.0 s    | 20.5 s     | 184.9 s    | 106.5 s       |
-|                          | 3.0.1   | 60.8 s    | 26.3 s    | 25.4 s     | 270.6 s    | 225.6 s       |
+|                          | 3.0.1   | 165.6 s   | 22.0 s    | 28.0 s     | 433.3 s    | 179.8 s       |
 | Existing signal, 2023 PM | 3.0.0   | 23.8 s    | 50.9 s    | 24.9 s     | 120.3 s    | 184.3 s       |
-|                          | 3.0.1   | 29.4 s    | 75.8 s    | 24.9 s     | 91.5 s     | 149.7 s       |
+|                          | 3.0.1   | 27.2 s    | 70.2 s    | 25.6 s     | 114.1 s    | 206.6 s       |
 | Unified signal, 2023 PM  | 3.0.0   | 32.8 s    | 119.2 s   | 33.8 s     | 36.2 s     | 41.5 s        |
-|                          | 3.0.1   | 36.4 s    | 188.1 s   | 36.3 s     | 96.5 s     | 44.7 s        |
+|                          | 3.0.1   | 39.7 s    | 198.9 s   | 33.3 s     | 96.7 s     | 42.6 s        |
 
-Every arrival entered in five of the six runs; in the unified-signal run on 3.0.1, 29 arrivals were still waiting at
-the edge of the model after 30 minutes (none on 3.0.0). The rise in eastbound delay under KI-36 is right turns
-waiting in the through queue for the 237 m they share with it. The rest is vehicles waiting for each other where
-3.0.0 let them drive through each other.
+On 3.0.0 every arrival entered within the 30 minutes. On 3.0.1, 14 arrivals were still waiting at the edge of the
+model at the end of the AM run and 33 at the end of the unified-signal run. The rise in eastbound delay under KI-36
+is right turns waiting in the through queue for the 237 m they share with it. Most of the rest of the AM rise is
+tractor-trailers: the 2023 AM hour has 2 to 3% of them on every leg, the trailer tracks inside its tractor, and a
+combination waits at its stop line while a vehicle stands where its trailer would sweep, holding its lane (below).
+With the trailer laid as a plain chord of the line the same run had an eastbound delay of 61 s. The remainder is
+vehicles waiting for each other where 3.0.0 let them drive through each other.
 
 ## What the engine now does
 
@@ -93,16 +98,23 @@ waiting in the through queue for the 237 m they share with it. The rest is vehic
 The engine does not steer. Each path has one line, the same for a motorcycle and a tractor-trailer, and three turns
 of the site are tighter than a bus or a truck can drive. So:
 
-- A long vehicle cuts the corner its line gives it. The off-tracking of a real trailer or rear axle, which cuts
-  further inside a curve than a chord of the line, is not modelled; a real driver would take a wider line.
+- A long vehicle sweeps wherever its line takes it. A real driver would take a wider line, start the turn from
+  further out, or use the next lane; none of that can be said in one dimension.
 - Where a long vehicle's body on its line meets the place another vehicle stands at its own stop line, 3.0.1 holds
   the long vehicle at its stop line until the place is free. `scripts/site/swept-path-audit.ts` lists those places:
-  a bus turning right from northbound Sweetwater (westbound left-turn stop line); a tractor-trailer turning right
-  from westbound US 78 (westbound through stop line), left from southbound or northbound Sweetwater (the opposite
-  left-turn stop line), left into Temple Street (the Temple Street stop line); under the unified signal a bus
-  turning right out of Temple Street (the proposed southbound stop line). A car or a motorcycle meets none.
-- Those waits are an outcome of one line per path on this geometry. They are not a finding about the intersection,
-  and they are not a swept-path analysis of it.
+  a bus turning right from northbound Sweetwater (the westbound left-turn stop line); a tractor-trailer turning left
+  from eastbound US 78 (the southbound stop bar), left from westbound US 78 or from northbound Sweetwater (the
+  opposite left-turn stop line), left from southbound Sweetwater (the westbound left-turn stop line), left into
+  Temple Street (the Temple Street stop line); under the unified signal a bus or a tractor-trailer turning right out
+  of Temple Street (the proposed southbound stop line). A car or a motorcycle meets none.
+- The same audit lists where a body passes over a located object of the site (`data/site/equipment.json`): the
+  tractor-trailer turning right from northbound Sweetwater passes over the pole on the south-east corner (0.4 m
+  inside its outline), and under the unified signal the one turning right out of Temple Street over the pole on the
+  north-east corner there (0.3 m). Turning right from westbound US 78, on a turn of 4.5 m radius, the combination
+  folds through about 70 degrees and its outline passes 0.2 m from the gate mast south-east of the crossing. The
+  engine does not know these objects and does not stop for them; they are reported, not hidden.
+- Those waits and sweeps are an outcome of one line per path on this geometry. They are not a finding about the
+  intersection and not a swept-path analysis of it, and the delay they cost (the AM table above) is not a forecast.
 - Who goes first is still decided by the signals and the gap rules. The ground rule keeps whoever goes out of
   whoever is in the way; it does not give way to the right vehicle by itself.
 
@@ -144,7 +156,7 @@ kept as a failing criterion (`it.fails`), not adjusted.
 
 - The proposed Temple Street right-turn lane: its length (the model's 97.5 m) and its 20 m taper.
 - Side clearances: 0.3 m in all from a moving vehicle or its way, 0.05 m from a standing one.
-- The bodies: axle points of a rigid vehicle; steering axle, kingpin, tractor and trailer lengths of the combination.
+- The bodies: axle points of a rigid vehicle; the axles, kingpin and lengths of the combination (the drawn model's).
 - The synthetic turn shares.
 
 ## Tests
