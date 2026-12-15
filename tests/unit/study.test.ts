@@ -520,6 +520,25 @@ describe('compareRows: added and missing fields', () => {
     expect(c.differing[0].fields).toEqual([{ path: 'left.mean', a: undefined, b: 3 }]);
   });
 
+  it('an extra element of a list is a difference, never an added field, whichever side has it', () => {
+    const t = (n: number): { id: number } => ({ id: n });
+    const more = compareRows([{ ...ref, trains: [t(1), t(2), t(3)] }], [{ ...ref, trains: [t(1), t(2)] }]);
+    expect(more.identicalExceptAddedFields).toBe(0);
+    expect(more.differing[0].fields).toEqual([{ path: 'trains.length', a: 3, b: 2 }]);
+    expect(isIdentical(more, true)).toBe(false);
+    const fewer = compareRows([{ ...ref, trains: [t(1)] }], [{ ...ref, trains: [t(1), t(9)] }]);
+    expect(fewer.differing[0].fields).toEqual([{ path: 'trains.length', a: 1, b: 2 }]);
+    // Elements both lists have are compared field by field.
+    const changed = compareRows([{ ...ref, trains: [t(1), t(5)] }], [{ ...ref, trains: [t(1), t(2)] }]);
+    expect(changed.differing[0].fields).toEqual([{ path: 'trains.1.id', a: 5, b: 2 }]);
+  });
+
+  it('a list and an object with the same entries differ', () => {
+    const c = compareRows([{ ...ref, trains: [] }], [{ ...ref, trains: {} }]);
+    expect(c.differing[0].fields).toEqual([{ path: 'trains', a: [], b: {} }]);
+    expect(isIdentical(c, true)).toBe(false);
+  });
+
   it('identical rows pass; a row only in A fails', () => {
     expect(isIdentical(compareRows([ref], [ref]))).toBe(true);
     expect(isIdentical(compareRows([ref, { ...ref, stage: 2 }], [ref]))).toBe(false);

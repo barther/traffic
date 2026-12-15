@@ -74,10 +74,29 @@ export interface FieldDiff {
   b: unknown;
 }
 
+/**
+ * The differences between two values, field by field. A field present on one side and absent on the other gives a
+ * difference with `undefined` on the side that lacks it (the callers treat a field only in the newer result as added).
+ * A list is not an object of fields: two lists of different lengths differ in `<path>.length`, and their elements are
+ * compared up to the shorter length, so an extra element (another train, another episode) is never taken for an
+ * added field. A list against anything else differs as a whole.
+ */
 export function diffFields(a: unknown, b: unknown, path = '', out: FieldDiff[] = []): FieldDiff[] {
   if (Object.is(a, b)) return out;
-  if (a === null || b === null || typeof a !== 'object' || typeof b !== 'object') {
+  if (
+    a === null ||
+    b === null ||
+    typeof a !== 'object' ||
+    typeof b !== 'object' ||
+    Array.isArray(a) !== Array.isArray(b)
+  ) {
     out.push({ path: path || '(row)', a, b });
+    return out;
+  }
+  if (Array.isArray(a) && Array.isArray(b)) {
+    const at = (i: number | string): string => (path ? `${path}.${i}` : String(i));
+    for (let i = 0; i < Math.min(a.length, b.length); i++) diffFields(a[i], b[i], at(i), out);
+    if (a.length !== b.length) out.push({ path: at('length'), a: a.length, b: b.length });
     return out;
   }
   const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
