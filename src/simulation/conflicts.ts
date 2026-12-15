@@ -408,7 +408,10 @@ export function southboundLeftComing(sim: Sim): boolean {
   for (let i = 0; i < S.veh.length; i++) {
     const o = S.veh[i];
     if (o.path !== 'SB' || o.turn !== 'SL') continue;
-    if (h.s === 'R' && o.x <= ln + 0.3 && o.origin === 'SB') continue;
+    // Held at its own signal. At stage 4 that is the southbound head north of Temple Street, which a left out of
+    // Temple Street joins the path beyond; at stages 1 to 3 it is the southbound signal at US 78, which holds a left
+    // out of Temple Street like any other (KI-56: KI-41 as first made asked for a southbound origin at every stage).
+    if (h.s === 'R' && o.x <= ln + 0.3 && (o.origin === 'SB' || (!st4 && sim.B.has('KI-56')))) continue;
     const d = K.boxN - o.x;
     if (d < reach(o, K.gapLeft) + 4) return true;
   }

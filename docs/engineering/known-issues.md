@@ -102,6 +102,7 @@ How the issues are tested:
 | KI-53 | After a restart or a change of stage the site scene could draw a vehicle on the path of an earlier vehicle with the same id                                                        | Corrected (drawing) | `tests/unit/site-live.test.ts`                                               |
 | KI-54 | While a run was halted the site scene moved its trains back and forth by up to a step's travel                                                                                     | Corrected (drawing) | `tests/unit/site-live.test.ts`                                               |
 | KI-55 | The zone alarm did not end a Sweetwater or Temple Street green that was running when it was raised                                                                                 | Engineering failure | `tests/safety/model-checks.test.ts`                                          |
+| KI-56 | A left out of Temple Street held at the red southbound signal stopped a northbound right on red (stages 1 to 3)                                                                    | Model limitation    | `tests/unit/yield-rules.test.ts`                                             |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1330,6 +1331,22 @@ own minimum on an alarm is a choice of this model, like a preemption, not a docu
 controller. 2.0.0, whose corrected results are published, keeps the defect: correcting it there needs a new version and
 its studies re-run.
 
+## KI-56: a Temple Street left at the red signal stopped a northbound right on red
+
+KI-41 has a northbound driver turning right on red at US 78 wait for a southbound left that is about to turn into
+the same eastbound lane (`southboundLeftComing`, `src/simulation/conflicts.ts`). A left standing at its own red signal
+is not about to turn, and the rule skips it, but only if it came down Sweetwater Road (`origin === 'SB'`). At stage 4
+that makes no difference: the southbound head there stands north of Temple Street, and a left out of Temple Street
+joins the path beyond it. At stages 1 to 3 the head is the southbound signal at US 78, which holds a left out of Temple
+Street like any other; the rule took such a left, standing at that red signal, for one about to turn, and the
+northbound right waited for as long as it stood there. Found by an external review of the code after 3.0.1.
+
+**Corrected in 3.0.1** (switch KI-56): at stages 1 to 3 a southbound left standing at the red southbound signal is
+held whatever its origin. Stage 4 is unchanged. Tested in `tests/unit/yield-rules.test.ts`: with KI-41 alone a right
+on red waits the whole minute behind a Temple Street left at the red signal and turns behind a Sweetwater left; with
+KI-56 it turns as soon behind either. In the 2023 AM and PM hours at each of stages 1 to 3 (seed 71) it never acts: a
+northbound right waited on red at 678 to 8,366 steps an hour, and never behind a Temple Street left at the red signal.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1363,3 +1380,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | A study loses no train the engine refuses: it waits and is called when the crossing is free; train calls and releases are recorded at the step they happen.                                                                                                                                 | KI-50               |
 | 3.0.1 (in development) | A study's cycle count and zone-hold time start at the end of the warm-up.                                                                                                                                                                                                                   | KI-51               |
 | 3.0.1 (in development) | The zone alarm ends a Sweetwater or Temple Street green that is running when it is raised; the controller goes to the clearance, and from it to US 78.                                                                                                                                      | KI-55               |
+| 3.0.1 (in development) | At stages 1 to 3 a left out of Temple Street held at the red southbound signal no longer stops a northbound right on red.                                                                                                                                                                   | KI-56               |

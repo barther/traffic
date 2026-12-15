@@ -1,9 +1,10 @@
-// KI-41 and KI-42, each on its own: the same engine and geometry (3.0.0) with the one correction added, against
+// KI-41, KI-42 and KI-56, each on its own: the same engine and geometry (3.0.0) with the one correction added, against
 // 3.0.0 as it is. Staged situations with no other traffic, so that each shows one rule.
 //
 //   KI-41  a vehicle that must yield yields to traffic that is physically in the way: a queue released by the same
 //          green, a vehicle across the path, a long vehicle's own clearing time, a turn that cannot be completed.
 //   KI-42  a southbound driver who leaves Temple Street clear stops at the bar painted north of it.
+//   KI-56  a left out of Temple Street held at the red southbound signal does not stop a northbound right on red.
 import { describe, expect, it } from 'vitest';
 import { loadSite } from '../../scripts/geometry/site-geometry.ts';
 import { covers, gapNeeded, reach, timeToDrive, toClear } from '../../src/simulation/conflicts.ts';
@@ -38,9 +39,9 @@ function place(sim: Simulation, path: string, x: number, type: VehicleTypeName =
   return v;
 }
 
-describe('KI-41 and KI-42 are switches of 3.0.1', () => {
-  it('3.0.1 applies both and no earlier version applies either', () => {
-    for (const id of ['KI-41', 'KI-42'] as const) {
+describe('KI-41, KI-42 and KI-56 are switches of 3.0.1', () => {
+  it('3.0.1 applies each and no earlier version applies any', () => {
+    for (const id of ['KI-41', 'KI-42', 'KI-56'] as const) {
       expect(behaviorOf('3.0.1').has(id)).toBe(true);
       for (const v of ['1.0.0', '2.0.0', '3.0.0'] as const) expect(behaviorOf(v).has(id)).toBe(false);
     }
@@ -315,5 +316,44 @@ describe('KI-42: where a southbound driver stops to leave Temple Street clear (s
   it('with KI-42: a driver turning left into Temple Street still pulls up to the turn', () => {
     const r = arrive(['KI-42'], 'TW');
     expect(r.v.path === 'TW' || r.v.x > r.K.tLine + 2).toBe(true);
+  });
+});
+
+describe('KI-56: a left out of Temple Street held at the red southbound signal (stages 1 to 3)', () => {
+  /**
+   * A southbound left onto US 78 standing at the red southbound signal, having come out of Temple Street or down
+   * Sweetwater Road, and a northbound car stopped at its red signal to turn right on red into the same lane.
+   */
+  function rightOnRed(add: CorrectionId[], origin: 'TL' | 'SB'): { turned: number | null; red: boolean } {
+    const sim = engine(1, add);
+    const K = sim.K;
+    const left = place(sim, 'SB', K.xLine, 'car', 'SL');
+    left.origin = origin;
+    const right = place(sim, 'NB', K.nbLine - 0.1, 'car', 'NR');
+    let turned: number | null = null;
+    for (let i = 0; i < 20 * 60 && turned === null; i++) {
+      sim.step();
+      if (right.path !== 'NB') turned = sim.S.t;
+    }
+    // Both signals stayed red: US 78 keeps its green for the whole test.
+    return { turned, red: sim.S.heads.XS.s === 'R' && sim.S.heads.XN.s === 'R' };
+  }
+
+  it('with KI-41: a left that came down Sweetwater Road is held, and the right turns on red', () => {
+    const r = rightOnRed(['KI-41'], 'SB');
+    expect(r.red).toBe(true);
+    expect(r.turned).not.toBeNull();
+  });
+
+  it('with KI-41: a left out of Temple Street at the same place keeps the right waiting for the whole minute', () => {
+    const r = rightOnRed(['KI-41'], 'TL');
+    expect(r.red).toBe(true);
+    expect(r.turned).toBeNull();
+  });
+
+  it('with KI-41 and KI-56: the left out of Temple Street is held like the other, and the right turns as soon', () => {
+    const r = rightOnRed(['KI-41', 'KI-56'], 'TL');
+    expect(r.red).toBe(true);
+    expect(r.turned).toBe(rightOnRed(['KI-41'], 'SB').turned);
   });
 });

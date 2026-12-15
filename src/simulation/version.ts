@@ -69,6 +69,8 @@ export const CORRECTIONS = {
     'What a study reports starts with the measured period: the number of Sweetwater cycles and the time the zone is held no longer include the warm-up.',
   'KI-55':
     'The zone alarm ends a Sweetwater or Temple Street green that is running when it is raised: the controller goes at once to the clearance, and from it to US 78. The legacy controller read the alarm only in the clearance state and at US 78, so a green it came during ran its course, up to the longest green of the movement, into the zone the alarm had just locked out.',
+  'KI-56':
+    'At stages 1 to 3 a left out of Temple Street waiting at the red southbound signal at US 78 is held there like any southbound left, and no longer stops a northbound right turn on red into the eastbound lane. KI-41 as first made treated only a vehicle that had come down Sweetwater Road as held, so a Temple Street left at the red signal kept the northbound right waiting for as long as it stood there.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -106,6 +108,7 @@ export const SIMULATION_VERSIONS = {
     'KI-51',
     // From the review of 3.0.1 against the code after it.
     'KI-55',
+    'KI-56',
   ] as CorrectionId[],
 } as const;
 
