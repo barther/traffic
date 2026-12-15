@@ -16,6 +16,7 @@ import railroad from '../../data/timing/railroad.json' with { type: 'json' };
 import demandMix from '../../data/traffic/demand-mix.json' with { type: 'json' };
 import driver from '../../data/traffic/driver-behavior.json' with { type: 'json' };
 import vehicleTypes from '../../data/traffic/vehicle-types.json' with { type: 'json' };
+import { siteGround } from './ground.ts';
 import type {
   FixedPoints,
   GeometrySetName,
@@ -31,6 +32,9 @@ import type {
 } from './types.ts';
 
 export type { FixedPoints } from './types.ts';
+
+/** The ground of the site set, built once: it is read-only and the same for every engine on that set. */
+const SITE_GROUND = siteGround();
 
 export interface ArcSpec {
   start: number;
@@ -221,8 +225,14 @@ export function buildTurns(set: GeometrySetName = 'model'): TurnTable {
 
 const SWITCH_KEYS = ['EL', 'WL', 'WR', 'NR', 'SR', 'SL', 'TE', 'TW'] as const;
 
-/** Where a vehicle leaves a through path (legacy SWITCH). The study's turn-bay options move EL.at and WL.at. */
-export function buildSwitches(set: GeometrySetName = 'model'): SwitchTable {
+/**
+ * Where a vehicle leaves a through path (legacy SWITCH). The study's turn-bay options move EL.at and WL.at.
+ * `shared` (versions with KI-36, on a geometry set that states them): the eastbound right and the northbound left
+ * also leave their through path where their turn lane opens, and the Temple Street right turn leaves the one Temple
+ * Street lane where the proposed right-turn lane opens. Without it those movements have no entry, as in the legacy
+ * engine, where each runs on a path of its own from the edge of the model.
+ */
+export function buildSwitches(set: GeometrySetName = 'model', shared = false): SwitchTable {
   if (set !== 'model' && set !== 'site') throw new Error(`Unknown geometry set '${String(set)}'`);
   const out: SwitchTable = {};
   for (const k of SWITCH_KEYS) {
@@ -236,6 +246,13 @@ export function buildSwitches(set: GeometrySetName = 'model'): SwitchTable {
       if (p.full) sw.full = p.full.value;
     }
     out[k] = sw;
+  }
+  if (shared && set === 'site') {
+    for (const k of ['ER', 'NL'] as const) {
+      const p = site.switches[k];
+      out[k] = { from: p.from, at: p.at.value, full: p.full.value };
+    }
+    out.TR = { from: 'TL', at: site.proposed.templeRightOpen.value, full: site.proposed.templeRightFull.value };
   }
   return out;
 }
@@ -364,6 +381,16 @@ function siteGeometry(): SimGeometry {
       from: site.perPath.flareFrom.value,
       width: site.perPath.flareWidth.value,
       margin: site.perPath.flareMargin.value,
+    }),
+    ground: SITE_GROUND,
+    sideClearance: site.occupancy.sideClearance.value,
+    standingClearance: site.occupancy.standingClearance.value,
+    teJunctionEnd: site.occupancy.teJunctionEnd.value,
+    twJunctionEnd: site.occupancy.twJunctionEnd.value,
+    templeRight: Object.freeze({
+      open: site.proposed.templeRightOpen.value,
+      full: site.proposed.templeRightFull.value,
+      shift: pair(site.proposed.templeRightShift.value),
     }),
   });
 }

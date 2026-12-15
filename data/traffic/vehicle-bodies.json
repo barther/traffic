@@ -1,20 +1,20 @@
 {
   "id": "vehicle-bodies",
   "version": "1.0.0",
-  "description": "How a simulated vehicle, which the engine knows only as a length and a width at a distance along a path, is laid on the ground as one or two rigid bodies: by the scene of the 3.0.1 page and by the footprint-intersection detector alike (src/site/live.ts, src/site/footprints.ts). A rigid vehicle is laid as the chord of the line it follows through two points that stand for its axles; a tractor and semitrailer as two such chords hinged at the kingpin. Positions are measured back from the front bumper. The overall lengths and widths are the engine's (data/traffic/vehicle-types.json) and are not restated here. Nothing here is read by the engine: no simulated result depends on it. Model assumptions, not measurements of any vehicle.",
+  "description": "How a simulated vehicle, which the engine knows only as a length and a width at a distance along a path, is laid on the ground as one or two rigid bodies: by the scene of the 3.0.1 page, by the footprint-intersection detector and by the 3.0.1 engine where it keeps vehicles of different paths apart on the ground (KI-37) (src/simulation/bodies.ts). A rigid vehicle is laid as the chord of the line it follows through two points that stand for its axles; a tractor and semitrailer as two bodies hinged at the kingpin, the trailer's rear end on the line. Positions are measured back from the front bumper. The overall lengths and widths are the engine's (data/traffic/vehicle-types.json) and are not restated here. Simulations 1.0.0, 2.0.0 and 3.0.0 do not read this file. Model assumptions, not measurements of any vehicle.",
   "sources": ["site-model-assumption", "gdot-concept-report"],
   "rigid": {
-    "frontAxle": {
+    "frontPoint": {
       "value": 0.2,
       "basis": "assumed",
       "sources": ["site-model-assumption"],
-      "description": "Every rigid vehicle (car, motorcycle, bus, single-unit truck): the point that follows the line at the front, as a fraction of the vehicle's length behind the front bumper. A fraction, so it has no unit."
+      "description": "Every rigid vehicle (car, motorcycle, bus, single-unit truck): the point that follows the line at the front, as a fraction of the vehicle's length behind the front bumper (about where the front axle is). A fraction, so it has no unit."
     },
-    "rearAxle": {
+    "rearPoint": {
       "value": 0.8,
       "basis": "assumed",
       "sources": ["site-model-assumption"],
-      "description": "Every rigid vehicle: the point that follows the line at the rear, as a fraction of the vehicle's length behind the front bumper. Both axle points are kept on the line, so the body is a chord of it: the off-tracking of a real rear axle, which cuts inside the front axle's line on a curve, is not modelled."
+      "description": "Every rigid vehicle: the point that follows the line at the rear, as a fraction of the vehicle's length behind the front bumper (about where the rear axle is). The body is the chord of the line through the two points, so on a curve its middle cuts inside the line and its two ends swing outside it. A real rear axle tracks inside the line the front axle follows; that off-tracking is not modelled."
     }
   },
   "semi": {
@@ -46,12 +46,12 @@
       "sources": ["site-model-assumption", "gdot-concept-report"],
       "description": "Front end of the trailer, behind the front bumper: the overall length (22.4 m) less a 53 ft (16.15 m) trailer. The trailer's length is the usual one for a WB-67 and is an assumption here; the concept report gives the overall length only."
     },
-    "trailerAxles": {
-      "value": 20.55,
+    "trailerRearPoint": {
+      "value": 22.4,
       "unit": "m",
       "basis": "assumed",
       "sources": ["site-model-assumption"],
-      "description": "Middle of the trailer's axles, behind the front bumper: the trailer's rear point on the line. Kept on the line the tractor drove, so the trailer is a chord of it from the kingpin: the off-tracking of a real trailer, whose axles cut well inside the tractor's line on a tight turn, is not modelled."
+      "description": "The trailer's rear point on the line, behind the front bumper: its rear end (the overall length). The trailer is the chord from the kingpin, where the tractor carries it, to this point on the line the tractor drove, so its tail never swings outside the line. The axles of a real trailer cut further inside a tight turn than this chord does (several metres for this combination on the tightest turns of the site); that off-tracking is not modelled."
     }
   }
 }

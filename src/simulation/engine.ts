@@ -109,7 +109,7 @@ export function createSim(opts: CreateSimOptions = {}): Simulation {
     G: buildGeometry(B.geometry, K),
     TYPES: buildVehicleTypes(),
     TURN: buildTurns(B.geometry),
-    SWITCH: buildSwitches(B.geometry),
+    SWITCH: buildSwitches(B.geometry, B.has('KI-36')),
     rs: {},
   };
   resetFn(sim);

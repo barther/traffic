@@ -988,3 +988,33 @@ export function pose(path: SitePath, distance: number): Pose {
 export function locateOn(path: SitePath, p: XY): { at: number; off: number } {
   return project(path.points, path.dist, p);
 }
+
+/**
+ * A path moved sideways by a fixed displacement beyond a distance along it: on the base line as far as `from`, over
+ * by the whole displacement from `to` on, and in between by a share of it that eases in and out. The distances are
+ * the base path's at the same point, so a position on one is the same position on the other; the shifted line is a
+ * little longer than those distances say where it moves over (the displacement squared over twice the length of the
+ * move). Used for a lane that is proposed beside an existing one and has no line of its own in the lane model.
+ */
+export function shiftedPath(base: SitePath, id: string, from: number, to: number, shift: XY): SitePath {
+  const share = (d: number): number => {
+    const k = Math.max(0, Math.min(1, (d - from) / (to - from || 1)));
+    return k * k * (3 - 2 * k);
+  };
+  // Points wherever the move starts and ends, so that the straight before it stays straight.
+  const points: XY[] = [];
+  const dist: number[] = [];
+  const put = (d: number): void => {
+    const p = along(base.points, base.dist, d).xy;
+    const k = share(d);
+    points.push([p[0] + shift[0] * k, p[1] + shift[1] * k]);
+    dist.push(d);
+  };
+  for (let i = 0; i < base.points.length; i++) {
+    const d = base.dist[i];
+    const before = i > 0 ? base.dist[i - 1] : d;
+    for (const mark of [from, to]) if (mark > before && mark < d) put(mark);
+    put(d);
+  }
+  return { ...base, id, points, dist };
+}

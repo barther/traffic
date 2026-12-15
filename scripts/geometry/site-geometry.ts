@@ -27,6 +27,7 @@ import {
   buildPaths,
   locateOn,
   pose,
+  shiftedPath,
   type MovementsSpec,
   type SitePath,
   type SitePaths,
@@ -44,7 +45,11 @@ import {
 
 const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
 export const SITE_GEOMETRY = join(ROOT, 'data/geometry/site-geometry.json');
-const VERSION = '1.1.0';
+export const SITE_GROUND = join(ROOT, 'data/geometry/site-ground.json');
+const GROUND_VERSION = '1.0.0';
+/** How far a kept point of a ground line may stand from the path it stands for, metres. */
+const GROUND_TOLERANCE = 0.01;
+const VERSION = '1.2.0';
 
 const read = <T>(file: string): T => JSON.parse(readFileSync(join(ROOT, file), 'utf8')) as T;
 
@@ -102,6 +107,12 @@ const MODEL = 'legacy-model';
 const SITE_ASSUMPTION = 'site-model-assumption';
 /** Side clearance a driver is taken to need to stand beside another vehicle in the flare, metres in all. */
 const FLARE_MARGIN = 0.6;
+/** Side clearance, in all, a driver is taken to keep from a moving vehicle of another path (3.0.1), metres. */
+const SIDE_CLEARANCE = 0.3;
+/** The same from a vehicle that is standing, which is passed slowly (3.0.1), metres. */
+const STANDING_CLEARANCE = 0.05;
+/** Length of the taper over which the proposed Temple Street right-turn lane is taken to open (3.0.1), metres. */
+const TEMPLE_RIGHT_TAPER = 20;
 
 type Condition = 'existing' | 'proposed' | 'model';
 type Basis = 'measured' | 'derived' | 'estimated' | 'assumed' | 'unresolved';
@@ -717,6 +728,10 @@ export function buildSiteGeometry(site: Site = loadSite()): Record<string, unkno
     EL: opening('EL', 'an eastbound left turn'),
     WL: opening('WL', 'a westbound left turn'),
     WR: opening('WR', 'a westbound right turn'),
+    // Read by simulation 3.0.1 only (KI-36): in 3.0.0 these two turns run on paths of their own from the edge of the
+    // model, as in the legacy engine, and never leave a through path.
+    ER: opening('ER', 'an eastbound right turn'),
+    NL: opening('NL', 'a northbound left turn'),
     NR: atStop('NR', nbLine, 'a northbound right turn'),
     SR: atStop('SR', xLine, 'a southbound right turn'),
     SL: atStop('SL', xLine, 'a southbound left turn'),
@@ -955,12 +970,88 @@ export function buildSiteGeometry(site: Site = loadSite()): Record<string, unkno
     ),
   };
 
+  // The proposed right-turn lane of Temple Street (unified signal). The proposal states neither its length nor its
+  // taper. Its length is carried over from the model, where the right turn has a path of its own for the whole
+  // modelled approach (the model's tStop); its taper is an assumption of 3.0.1. Before the lane opens, left and right
+  // turns share the one existing lane.
+  const trFull = tStop - mp('tStop') + TEMPLE_RIGHT_TAPER;
+  const trOpen = tStop - mp('tStop');
+  // To the right of travel at the stop bar (north), by the width of the existing lane there.
+  const templeShift = [dT[1] * templeWidth, -dT[0] * templeWidth];
+  const proposed = {
+    templeRightOpen: entry(
+      trOpen,
+      'TL',
+      'proposed',
+      'assumed',
+      'n/a',
+      [MODEL, SITE_ASSUMPTION],
+      `Unified signal, read by simulation 3.0.1 only (KI-36): where the proposed Temple Street right-turn lane opens, as a distance along the Temple Street approach (the TL and TR paths share it). The proposal gives the lane no length. The model's own is taken: there the right turn has a lane of its own for the whole modelled approach, ${m2(mp('tStop'))} m to the stop line. Before this point left and right turns share the one existing lane`,
+    ),
+    templeRightFull: entry(
+      trFull,
+      'TR',
+      'proposed',
+      'assumed',
+      'n/a',
+      [SITE_ASSUMPTION],
+      `Unified signal, read by simulation 3.0.1 only (KI-36): where the proposed right-turn lane has its full width, ${m2(TEMPLE_RIGHT_TAPER)} m after it opens. The length of the taper is an assumption; the proposal does not give one`,
+    ),
+    templeRightShift: entry(
+      templeShift,
+      'TR',
+      'proposed',
+      'assumed',
+      'n/a',
+      [NAIP, SITE_ASSUMPTION],
+      `Unified signal, read by simulation 3.0.1 only (KI-36): the displacement of the proposed right-turn lane and its turn from the existing ones, in site metres east and north: the width of the existing lane at its stop bar (${m2(templeWidth)} m) to the right of travel there. The same placement as parameters.trMerge`,
+    ),
+  };
+  const occupancy = {
+    sideClearance: entry(
+      SIDE_CLEARANCE,
+      'all',
+      'model',
+      'assumed',
+      'n/a',
+      [SITE_ASSUMPTION],
+      'Read by simulation 3.0.1 only (KI-37): the side clearance, in all, that a driver is taken to keep between the side of the vehicle and a moving vehicle of another path, or the way a moving or committed vehicle will take. An assumption; nothing was measured',
+    ),
+    standingClearance: entry(
+      STANDING_CLEARANCE,
+      'all',
+      'model',
+      'assumed',
+      'n/a',
+      [SITE_ASSUMPTION],
+      'Read by simulation 3.0.1 only (KI-37): the same clearance from a vehicle of another path that is standing, which is passed slowly. An assumption; nothing was measured',
+    ),
+    teJunctionEnd: entry(
+      junction(P.TE, TEMPLE).leave,
+      'TE',
+      'existing',
+      'derived',
+      'low',
+      [NAIP],
+      'Read by simulation 3.0.1 only (KI-37): where a northbound right into Temple Street leaves the outline of the Temple Street junction, as a distance along the TE path. A vehicle making the turn holds its way through the junction until its rear has passed this point',
+    ),
+    twJunctionEnd: entry(
+      junction(P.TW, TEMPLE).leave,
+      'TW',
+      'existing',
+      'derived',
+      'low',
+      [NAIP],
+      'Read by simulation 3.0.1 only (KI-37): where a southbound left into Temple Street leaves the outline of the Temple Street junction, as a distance along the TW path',
+    ),
+  };
+
   return {
     id: 'sweetwater-site-geometry',
     version: VERSION,
     description:
-      'Geometry of the engine on the reconstructed site (the "site" geometry set of simulation 3.0.0): every position the engine reads, as a distance in metres along its sixteen paths, derived from the lane model of the site, its movements and the lidar track. GENERATED by scripts/geometry/site-geometry.ts; do not edit by hand. Nothing here was measured in the field: "measured" is a bar read from the public orthoimage to about 0.3 m. "derived" is computed from such features by the geometry of the paths. "estimated" rests on a construction where nothing on the ground fixes the path. "assumed" is a mechanism of the model (a detector, a margin of a rule, a test position), carried over as the model\'s own distance from the feature it belongs to, or a position of the proposed unified signal placed by the proposal\'s logic. "unresolved" is a placeholder. No value is a position copied from the schematic model.',
-    sources: [NAIP, LIDAR, MODEL],
+      'Geometry of the engine on the reconstructed site (the "site" geometry set of simulations 3.0.0 and 3.0.1): every position the engine reads, as a distance in metres along its sixteen paths, derived from the lane model of the site, its movements and the lidar track. GENERATED by scripts/geometry/site-geometry.ts; do not edit by hand. Nothing here was measured in the field: "measured" is a bar read from the public orthoimage to about 0.3 m. "derived" is computed from such features by the geometry of the paths. "estimated" rests on a construction where nothing on the ground fixes the path. "assumed" is a mechanism of the model (a detector, a margin of a rule, a test position), carried over as the model\'s own distance from the feature it belongs to, or a position of the proposed unified signal placed by the proposal\'s logic. "unresolved" is a placeholder. No value is a position copied from the schematic model.',
+    sources: [NAIP, LIDAR, MODEL, SITE_ASSUMPTION],
     generatedBy: 'scripts/geometry/site-geometry.ts',
     derivedFrom: site.ids,
     coordinateSystem: {
@@ -975,6 +1066,8 @@ export function buildSiteGeometry(site: Site = loadSite()): Record<string, unkno
     turns,
     switches,
     fixedPoints,
+    proposed,
+    occupancy,
   };
 }
 
@@ -996,6 +1089,182 @@ export function siteGeometryText(site?: Site): string {
     },
   );
   return `${oneLine}\n`;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The ground lines: where each path runs on the ground (data/geometry/site-ground.json)
+// ---------------------------------------------------------------------------------------------------------------
+
+/** Indices of the points of a polyline kept by Douglas-Peucker simplification to a tolerance. */
+function simplify(points: number[][], tolerance: number): number[] {
+  const keep = new Array<boolean>(points.length).fill(false);
+  keep[0] = true;
+  keep[points.length - 1] = true;
+  const stack: [number, number][] = [[0, points.length - 1]];
+  while (stack.length) {
+    const [a, b] = stack.pop()!;
+    const [ax, ay] = points[a];
+    const dx = points[b][0] - ax;
+    const dy = points[b][1] - ay;
+    const n = Math.hypot(dx, dy) || 1;
+    let worst = 0;
+    let at = -1;
+    for (let i = a + 1; i < b; i++) {
+      const off = Math.abs((points[i][0] - ax) * dy - (points[i][1] - ay) * dx) / n;
+      if (off > worst) {
+        worst = off;
+        at = i;
+      }
+    }
+    if (at >= 0 && worst > tolerance) {
+      keep[at] = true;
+      stack.push([a, at], [at, b]);
+    }
+  }
+  return keep.flatMap((k, i) => (k ? [i] : []));
+}
+
+/**
+ * Builds data/geometry/site-ground.json: the line of every path on the ground, as points in site metres with the
+ * distance along the path at each, thinned so that no point of the path is more than GROUND_TOLERANCE from the line
+ * through the points kept. Simulation 3.0.1 reads it to know where a vehicle's body is on the ground (KI-37); the
+ * scene and the footprint detector do not read it: they use the paths themselves (src/site/paths.ts).
+ */
+export function buildSiteGround(site: Site = loadSite()): Record<string, unknown> {
+  const geometry = buildSiteGeometry(site) as {
+    parameters: Record<string, Entry>;
+    proposed: Record<string, Entry>;
+  };
+  const num = (e: Entry): number => e.value as number;
+  const P = site.paths;
+  const line = (p: SitePath, condition: Condition, basis: Basis, sources: string[], description: string) => {
+    const kept = simplify(p.points, GROUND_TOLERANCE / 2);
+    return {
+      unit: 'm',
+      condition,
+      basis,
+      confidence: 'low',
+      sources,
+      description,
+      d: kept.map((i) => cm(p.dist[i])),
+      x: kept.map((i) => cm(p.points[i][0])),
+      y: kept.map((i) => cm(p.points[i][1])),
+    };
+  };
+  const lines: Record<string, unknown> = {};
+  for (const p of Object.values(P))
+    lines[p.id] = line(
+      p,
+      'existing',
+      site.movements.movements[p.id].kind === 'through' ? 'derived' : 'estimated',
+      [NAIP],
+      `Line of the ${p.id} path (${site.movements.movements[p.id].description}), ${p.points.length} points of src/site/paths.ts thinned`,
+    );
+  // The Temple Street right turn under the unified signal: along the existing lane to where the proposed right-turn
+  // lane opens, over into it by where it is full width, and round the existing turn displaced with the lane.
+  const shift = geometry.proposed.templeRightShift.value as number[];
+  const proposed = shiftedPath(
+    P.TR,
+    'TR',
+    num(geometry.proposed.templeRightOpen),
+    num(geometry.proposed.templeRightFull),
+    [shift[0], shift[1]],
+  );
+  lines['TR@4'] = line(
+    proposed,
+    'proposed',
+    'assumed',
+    [NAIP, SITE_ASSUMPTION],
+    'Line of the TR path under the unified signal (stage 4): the existing Temple Street lane as far as proposed.templeRightOpen, moving over by proposed.templeRightShift by proposed.templeRightFull, then the existing right turn displaced by the same. Distances are those of the existing TR path at the same point, so that the engine positions of the two agree',
+  );
+
+  // The right-hand file of the side-by-side scenario: how far to the right of the southbound path it stands, midway
+  // between the edge the single file keeps to and the lane's far edge, by distance along the southbound path.
+  const flareLane = laneOf(site.roadway, 'sww-x-sb-us78');
+  const d: number[] = [];
+  const offset: number[] = [];
+  const from = num(geometry.parameters.trkN);
+  const to = num(geometry.parameters.xLine);
+  for (let k = 0; ; k++) {
+    const at = Math.min(to, from + k * 0.25);
+    const p = pose(P.SB, at);
+    const st = stationOf(flareLane.alignment, [p.x, p.y]);
+    const beside = (valueAt(flareLane.spec.markedEdge!, st.s) + valueAt(flareLane.spec.b, st.s)) / 2;
+    d.push(cm(at));
+    offset.push(cm(Math.abs(beside - st.offset)));
+    if (at >= to) break;
+  }
+  return {
+    id: 'sweetwater-site-ground',
+    version: GROUND_VERSION,
+    description:
+      'Where each of the sixteen paths of the engine runs on the ground of the reconstructed site: for each path, points in site metres (x east, y north) with the distance along the path at each (d), in the order travelled. GENERATED by scripts/geometry/site-geometry.ts from the paths of src/site/paths.ts; do not edit by hand. The points are thinned: a straight stretch keeps its two ends, a curve a point wherever the path would otherwise be more than 1 cm from the line through the points kept. Read by simulation 3.0.1 only, to place the body of a vehicle on the ground and keep it out of the body of another (KI-37, KI-38). Nothing here was measured in the field; each line rests on what its path rests on (data/site/movements.json).',
+    sources: [NAIP, LIDAR, SITE_ASSUMPTION],
+    generatedBy: 'scripts/geometry/site-geometry.ts',
+    derivedFrom: site.ids,
+    tolerance: GROUND_TOLERANCE,
+    lines,
+    flareFile: {
+      unit: 'm',
+      condition: 'existing',
+      basis: 'estimated',
+      confidence: 'low',
+      sources: [NAIP, SITE_ASSUMPTION],
+      description:
+        'Side-by-side scenario (K.abreast): how far to the right of the southbound path the right-hand file stands where it is fully over, by distance along the SB path from the north edge of the track clearance zone to the stop bar at US 78: midway between the edge the single file keeps to (markedEdge of lane sww-x-sb-us78) and the far edge of the lane (a kerb line read from the orthoimage). Where a second file stands is an assumption of the scenario',
+      d,
+      offset,
+    },
+  };
+}
+
+/**
+ * JSON as the project's formatter writes it, so that the generated file passes the format check as written: objects
+ * one key to a line, a list on one line where it fits in 120 columns, otherwise a list of numbers filled line by line
+ * and any other list one item to a line.
+ */
+function formatted(value: unknown, indent = '', lead = 0, last = true): string {
+  const WIDTH = 120;
+  if (Array.isArray(value)) {
+    if (!value.length) return '[]';
+    const items = value.map((x) => (typeof x === 'object' && x !== null ? null : JSON.stringify(x)));
+    const inner = `${indent}  `;
+    if (items.every((x) => x !== null)) {
+      const line = `[${items.join(', ')}]`;
+      if (lead + line.length + (last ? 0 : 1) <= WIDTH) return line;
+      if (value.every((x) => typeof x === 'number')) {
+        const rows: string[] = [];
+        let row = inner;
+        items.forEach((item, i) => {
+          const piece = `${item}${i < items.length - 1 ? ',' : ''}`;
+          if (row !== inner && row.length + 1 + piece.length > WIDTH) {
+            rows.push(row);
+            row = inner + piece;
+          } else row += (row === inner ? '' : ' ') + piece;
+        });
+        rows.push(row);
+        return `[\n${rows.join('\n')}\n${indent}]`;
+      }
+    }
+    const rows = value.map((x, i) => `${inner}${formatted(x, inner, inner.length, i === value.length - 1)}`);
+    return `[\n${rows.join(',\n')}\n${indent}]`;
+  }
+  if (typeof value === 'object' && value !== null) {
+    const inner = `${indent}  `;
+    const entries = Object.entries(value).filter(([, v]) => v !== undefined);
+    if (!entries.length) return '{}';
+    const rows = entries.map(([k, v], i) => {
+      const key = `${inner}${JSON.stringify(k)}: `;
+      return key + formatted(v, inner, key.length, i === entries.length - 1);
+    });
+    return `{\n${rows.join(',\n')}\n${indent}}`;
+  }
+  return JSON.stringify(value);
+}
+
+/** The ground file as text, in the project's formatting. */
+export function siteGroundText(site?: Site): string {
+  return `${formatted(buildSiteGround(site))}\n`;
 }
 
 /** The paths and the distances along them, as text. */
@@ -1025,17 +1294,25 @@ export function report(site: Site = loadSite()): string {
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--report')) console.log(report());
   else {
-    const text = siteGeometryText();
+    const site = loadSite();
+    const outputs: [string, string][] = [
+      [SITE_GEOMETRY, siteGeometryText(site)],
+      [SITE_GROUND, siteGroundText(site)],
+    ];
     if (process.argv.includes('--check')) {
-      const current = readFileSync(SITE_GEOMETRY, 'utf8');
-      if (current !== text) {
-        console.error('data/geometry/site-geometry.json is out of date: run node scripts/geometry/site-geometry.ts');
-        process.exit(1);
+      let stale = false;
+      for (const [file, text] of outputs) {
+        const name = file.slice(ROOT.length + 1);
+        if (readFileSync(file, 'utf8') !== text) {
+          console.error(`${name} is out of date: run node scripts/geometry/site-geometry.ts`);
+          stale = true;
+        } else console.log(`${name} is up to date`);
       }
-      console.log('data/geometry/site-geometry.json is up to date');
-    } else {
-      writeFileSync(SITE_GEOMETRY, text);
-      console.log('wrote data/geometry/site-geometry.json');
-    }
+      if (stale) process.exit(1);
+    } else
+      for (const [file, text] of outputs) {
+        writeFileSync(file, text);
+        console.log(`wrote ${file.slice(ROOT.length + 1)}`);
+      }
   }
 }

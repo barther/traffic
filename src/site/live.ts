@@ -12,15 +12,24 @@
 // vehicle is eased across over a few metres.
 import movements from '../../data/site/movements.json' with { type: 'json' };
 import railroad from '../../data/site/railroad.json' with { type: 'json' };
-import bodies from '../../data/traffic/vehicle-bodies.json' with { type: 'json' };
 import { displayedIndications, flasherPhase, gateArmTarget } from '../signals/display.ts';
+import { bodySpecs, layBodies, type Rect } from '../simulation/bodies.ts';
 import type { Simulation } from '../simulation/engine.ts';
+import { JOIN_EASE } from '../simulation/ground.ts';
 import { inFlareFile } from '../simulation/routing.ts';
 import { buildConsist, TRAIN_OBSERVATIONS, type ConsistUnit } from '../simulation/train-observations.ts';
 import type { Train, Vehicle } from '../simulation/types.ts';
 import { headingOfBearing, type SiteView, type TrainView, type VehicleView } from './actors/types.ts';
-import type { Footprint, Rect } from './footprints.ts';
-import { buildPaths, pose, type MovementsSpec, type SitePath, type SitePaths, type TrackSpec } from './paths.ts';
+import type { Footprint } from './footprints.ts';
+import {
+  buildPaths,
+  pose,
+  shiftedPath,
+  type MovementsSpec,
+  type SitePath,
+  type SitePaths,
+  type TrackSpec,
+} from './paths.ts';
 import { laneOf, stationOf, valueAt, type Roadway } from './roadway.ts';
 
 /** The site's one track, as the paths and the trains use it. */
@@ -53,7 +62,7 @@ function turnSignal(v: Vehicle): 'left' | 'right' | null {
 }
 
 /** Distance over which a vehicle that changed path is eased onto the new line, metres. */
-const EASE = 8;
+const EASE = JOIN_EASE;
 
 /**
  * How a vehicle is laid on its line.
@@ -88,6 +97,21 @@ export interface LiveView {
   readonly worstJoin: { path: string; from: string; gap: number } | null;
 }
 
+/**
+ * A vehicle of the view with the bodies of an articulated combination, front first: the centre of each body's
+ * footprint, its heading (radians counter-clockwise from east), length and width. Present only for a vehicle of more
+ * than one body (the tractor and semitrailer), under the 'axles' rule. The scene's own type gains the same optional
+ * field; until it does, this states it here.
+ */
+export type ArticulatedView = VehicleView & {
+  readonly bodies?: readonly {
+    readonly position: { readonly x: number; readonly y: number };
+    readonly heading: number;
+    readonly length: number;
+    readonly width: number;
+  }[];
+};
+
 /** One change of path a vehicle has made: the same place as a distance on the path left and on the path joined. */
 interface Leg {
   from: string;
@@ -97,26 +121,6 @@ interface Leg {
   /** How far the end of the path left stands from the place on the path joined, site metres. */
   dx: number;
   dy: number;
-}
-
-/** A rigid body of a vehicle, in metres behind its front bumper: its two ends and the two points kept on the line. */
-interface BodySpec {
-  front: number;
-  rear: number;
-  a: number;
-  b: number;
-}
-
-const SEMI = bodies.semi;
-
-/** The bodies of a vehicle of a type and length (data/traffic/vehicle-bodies.json): the first is its leading body. */
-function bodySpecs(type: string, len: number): BodySpec[] {
-  if (type === 'semi')
-    return [
-      { front: 0, rear: SEMI.tractorRear.value, a: SEMI.steerAxle.value, b: SEMI.kingpin.value },
-      { front: SEMI.trailerFront.value, rear: len, a: SEMI.kingpin.value, b: SEMI.trailerAxles.value },
-    ];
-  return [{ front: 0, rear: len, a: bodies.rigid.frontAxle.value * len, b: bodies.rigid.rearAxle.value * len }];
 }
 
 /**
@@ -138,6 +142,16 @@ export function createLiveView(
   const legs = new Map<number, Leg[]>();
   const consists = new Map<string, readonly ConsistUnit[]>();
   let worst: LiveView['worstJoin'] = null;
+  // The Temple Street right turn under the unified signal, in a version that gives it the proposed right-turn lane
+  // (KI-36): the existing lane as far as the proposed one opens, then beside it. Earlier versions keep the vehicle on
+  // the existing lane's line for the whole street, as the 3.0.0 page drew it.
+  const tr = sim.G.templeRight;
+  const proposedRight =
+    tr && sim.behavior.has('KI-36') && paths.TR
+      ? shiftedPath(paths.TR, 'TR', tr.open, tr.full, [tr.shift[0], tr.shift[1]])
+      : null;
+  /** The line a path runs on at the present stage. */
+  const lineOf = (id: string): SitePath => (id === 'TR' && proposedRight && S.stage === 4 ? proposedRight : paths[id]);
 
   function units(tr: Train): readonly ConsistUnit[] {
     const key = tr.obs ?? 'K';
@@ -220,8 +234,8 @@ export function createLiveView(
     if (h && paths[on] && paths[v.path]) {
       // Where the two lines do not meet exactly (the proposed Temple Street right-turn lane, placed by assumption
       // beside the existing one), the difference is eased out over the next few metres.
-      const a = pose(paths[on], h.end);
-      const b = pose(paths[v.path], h.at);
+      const a = pose(lineOf(on), h.end);
+      const b = pose(lineOf(v.path), h.at);
       const gap = Math.hypot(a.x - b.x, a.y - b.y);
       if (!worst || gap > worst.gap) worst = { path: v.path, from: on, gap };
       chain.unshift({ from: on, to: v.path, ...h, dx: a.x - b.x, dy: a.y - b.y });
@@ -256,12 +270,14 @@ export function createLiveView(
         }
         break;
       }
-    const p = place(v, paths[id], d);
-    if (d < 0 && rule === 'axles') {
-      // Not yet wholly inside the model: the rest of the vehicle is on the straight continuation of the path
-      // beyond its first point. (The 3.0.0 rule holds it at the first point, as that page drew it.)
+    const line = lineOf(id);
+    const p = place(v, line, d);
+    // Beyond either end of a path (a vehicle not yet wholly inside the model, or leaving it) the vehicle is on the
+    // straight continuation of the path. (The 3.0.0 rule holds it at the end point, as that page drew it.)
+    const over = d < 0 ? d : d > line.length ? d - line.length : 0;
+    if (over && rule === 'axles') {
       const b = (p.bearing * Math.PI) / 180;
-      return { x: p.x + d * Math.sin(b) + dx, y: p.y + d * Math.cos(b) + dy, bearing: p.bearing, shift: p.shift };
+      return { x: p.x + over * Math.sin(b) + dx, y: p.y + over * Math.cos(b) + dy, bearing: p.bearing, shift: p.shift };
     }
     return { x: p.x + dx, y: p.y + dy, bearing: p.bearing, shift: p.shift };
   }
@@ -271,35 +287,6 @@ export function createLiveView(
     const chain = legs.get(v.id);
     if (!chain?.length) return;
     if (chain[0].to !== v.path || v.x - v.len > chain[0].at + EASE) legs.delete(v.id);
-  }
-
-  /**
-   * A rigid body as the chord of the vehicle's line through its two axle points. `hinge`: the front point is not on
-   * the line but where the body ahead carries it (a trailer's kingpin, on the tractor).
-   */
-  function chord(v: Vehicle, spec: BodySpec, width: number, hinge?: { x: number; y: number }): Rect {
-    const a = hinge ?? locate(v, v.x - spec.a);
-    const b = locate(v, v.x - spec.b);
-    let ux = a.x - b.x;
-    let uy = a.y - b.y;
-    const n = Math.hypot(ux, uy);
-    if (n > 1e-6) {
-      ux /= n;
-      uy /= n;
-    } else {
-      const h = headingOfBearing(b.bearing);
-      ux = Math.cos(h);
-      uy = Math.sin(h);
-    }
-    // The body's middle lies behind the front axle point by the distance between the two along the body.
-    const back = (spec.front + spec.rear) / 2 - spec.a;
-    return {
-      x: a.x - ux * back,
-      y: a.y - uy * back,
-      heading: Math.atan2(uy, ux),
-      length: spec.rear - spec.front,
-      width,
-    };
   }
 
   /** The 3.0.0 rule: the middle of the vehicle's length on the line, heading along the line there. */
@@ -319,26 +306,23 @@ export function createLiveView(
   /** The rectangles a vehicle occupies: by the rule in force, from the simulated length and width. */
   function bodiesOf(v: Vehicle): Rect[] {
     if (rule === 'tangent') return [tangent(v)];
-    const out: Rect[] = [];
-    let hinge: { x: number; y: number } | undefined;
-    for (const spec of bodySpecs(v.type, v.len)) {
-      const r = chord(v, spec, v.T.w, hinge);
-      out.push(r);
-      // The next body hangs from this one's rear point (the kingpin), wherever this body carries it.
-      const back = spec.b - (spec.front + spec.rear) / 2;
-      hinge = { x: r.x - Math.cos(r.heading) * back, y: r.y - Math.sin(r.heading) * back };
-    }
-    return out;
+    return layBodies(bodySpecs(v.type, v.len), v.T.w, (back) => {
+      const p = locate(v, v.x - back);
+      const h = headingOfBearing(p.bearing);
+      return { x: p.x, y: p.y, ux: Math.cos(h), uy: Math.sin(h) };
+    });
   }
 
-  function vehicle(v: Vehicle): VehicleView | null {
+  function vehicle(v: Vehicle): ArticulatedView | null {
     if (!paths[v.path]) return null;
     track(v);
     prune(v);
     // The engine's position is the front bumper. The scene is given the middle of the vehicle's length and the
     // heading of its leading body: for a tractor and semitrailer that is the tractor, laid so that its nose is where
-    // the engine has the front bumper, and the scene hangs the trailer from it.
-    const lead = bodiesOf(v)[0];
+    // the engine has the front bumper. An articulated vehicle also carries each of its bodies, front first: the
+    // same rectangles the footprint detector tests, so that what is drawn is what is tested.
+    const rects = bodiesOf(v);
+    const lead = rects[0];
     const back = (v.len - lead.length) / 2;
     return {
       id: v.id,
@@ -349,6 +333,16 @@ export function createLiveView(
       position: { x: lead.x - Math.cos(lead.heading) * back, y: lead.y - Math.sin(lead.heading) * back },
       heading: lead.heading,
       turnSignal: turnSignal(v),
+      ...(rects.length > 1
+        ? {
+            bodies: rects.map((r) => ({
+              position: { x: r.x, y: r.y },
+              heading: r.heading,
+              length: r.length,
+              width: r.width,
+            })),
+          }
+        : {}),
     };
   }
 

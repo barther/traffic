@@ -14,14 +14,9 @@
 //
 // Pure geometry and bookkeeping: no rendering, no DOM, and it never writes to the simulation.
 
-/** An oriented rectangle on the ground: its centre (site metres), heading (radians counter-clockwise from east). */
-export interface Rect {
-  x: number;
-  y: number;
-  heading: number;
-  length: number;
-  width: number;
-}
+import type { Rect } from '../simulation/bodies.ts';
+
+export type { Rect } from '../simulation/bodies.ts';
 
 /** One vehicle at one instant, as the detector sees it. */
 export interface Footprint {

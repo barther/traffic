@@ -4,6 +4,15 @@ import { inBox } from './occupancy.ts';
 import type { Sim, Vehicle } from './types.ts';
 
 /**
+ * KI-37: a vehicle standing at its stop line because the way through the junction is not free for it is not about
+ * to come: a driver with a gap to judge does not wait for it. Without this, two drivers can each wait for the other:
+ * the one at the line for the way to clear, the other for the one at the line to go first.
+ */
+function heldBack(sim: Sim, o: Vehicle): boolean {
+  return o._held !== undefined && o.v < 0.05 && sim.S.t - o._held < 0.3;
+}
+
+/**
  * Southbound traffic that has entered the conflict area of the northbound left (and, at stage 4, Temple lefts past the
  * stop line). The northbound green arrow waits until this is false.
  */
@@ -60,6 +69,7 @@ export function oppBusy(sim: Sim, v: Vehicle): boolean {
   let d: number;
   for (i = 0; i < S.veh.length; i++) {
     o = S.veh[i];
+    if (heldBack(sim, o)) continue;
     if (east) {
       if (o.path === 'WB0' && o.x < sim.G.wbOpposingReach) {
         d = sim.G.wbConflictForEL - o.x;
@@ -93,7 +103,7 @@ export function sbOncoming(sim: Sim): boolean {
   const ln = S.stage === 4 ? K.tLine : K.xLine;
   for (let i = 0; i < S.veh.length; i++) {
     const o = S.veh[i];
-    if (o.path !== 'SB' || o.x - o.len >= K.boxS) continue;
+    if (o.path !== 'SB' || o.x - o.len >= K.boxS || heldBack(sim, o)) continue;
     const d = K.boxN - o.x;
     if (h.s === 'R' && o.x <= ln + 0.3) continue; // held by a red signal
     if (o.x > K.xLine + 0.3 || (o.v > 1 && d < o.v * K.gapLeft + 4) || (S.stage < 4 && S.heads.XS.s === 'G' && d < 26))
@@ -112,7 +122,7 @@ export function nbOncoming(sim: Sim): boolean {
   let d: number;
   for (i = 0; i < S.veh.length; i++) {
     o = S.veh[i];
-    if (o.path !== 'NB' || o.from || o.x - o.len >= K.nbBoxEnd) continue;
+    if (o.path !== 'NB' || o.from || o.x - o.len >= K.nbBoxEnd || heldBack(sim, o)) continue;
     d = a - o.x;
     if (S.heads.XN.s === 'R' && o.x <= K.nbLine + 0.3) continue;
     if (o.x > K.nbLine + 0.3 || (o.v > 1 && d < o.v * K.gapLeft + 4) || (S.heads.XN.s === 'G' && d < 26)) return true;

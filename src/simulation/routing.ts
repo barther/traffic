@@ -93,8 +93,13 @@ export function leaderOf(sim: Sim, v: { path: string; x: number; turn?: string; 
   // Until then it stands partly in this lane. A geometry set that does not state where a lane is full width (the
   // model set) takes it to be where the lane opens, and the rule changes nothing.
   const taper = sim.B.has('KI-34');
+  // KI-37: the vehicle ahead is the one whose REAR is nearest. The legacy engine takes the one whose front is
+  // nearest, which is the same thing in one file but not once a turn lane holds a vehicle beside the through lane:
+  // a car in the bay then hides a longer vehicle beyond it whose rear is nearer.
+  const byRear = sim.B.has('KI-37');
   let best: Vehicle | null = null;
   let bx = 1e9;
+  let br = 1e9;
   for (let i = 0; i < S.veh.length; i++) {
     const o = S.veh[i];
     const sw = SWITCH[o.path];
@@ -107,7 +112,13 @@ export function leaderOf(sim: Sim, v: { path: string; x: number; turn?: string; 
       // A right turn that left from the flare's right-hand side does not stand in the way of the other file.
       if (flare && o.path === 'SR' && !mine && inFlareFile(sim, o)) continue;
     } else if (flare && v.path === 'SB' && ox - o.len >= flare.from && inFlareFile(sim, o) !== mine) continue;
-    if (ox > v.x && ox < bx) {
+    if (byRear) {
+      if (ox > v.x && ox - o.len < br) {
+        br = ox - o.len;
+        bx = ox;
+        best = o;
+      }
+    } else if (ox > v.x && ox < bx) {
       bx = ox;
       best = o;
     }
@@ -126,6 +137,20 @@ export function inFlareFile(sim: Sim, v: { path: string; turn?: string; T?: { w:
   const flare = sim.G.flare;
   if (!flare || !v.T) return false;
   return (v.path === 'SR' || (v.path === 'SB' && v.turn === 'SR')) && v.T.w + flare.margin <= flare.width;
+}
+
+/**
+ * Where a movement that is named by a path of its own enters the model (versions with KI-36): the path of the lane it
+ * actually enters on, and the turn it carries until its own lane opens. The eastbound right and the northbound left
+ * enter on their through path; a Temple Street right turn enters on the one Temple Street lane (which the engine's
+ * own arrivals always did at the stop sign, and now do under the unified signal too). null: the path is entered as
+ * it is named, as in the legacy engine.
+ */
+export function sharedEntry(sim: Sim, path: string): { path: string; turn: string } | null {
+  if (!sim.B.has('KI-36')) return null;
+  if ((path === 'ER' || path === 'NL') && sim.SWITCH[path]) return { path: sim.SWITCH[path]!.from, turn: path };
+  if (path === 'TR' && sim.SWITCH.TR) return { path: 'TL', turn: 'R' };
+  return null;
 }
 
 /** The nearest vehicle on a path beyond minX. */

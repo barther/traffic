@@ -81,6 +81,8 @@ How the issues are tested:
 | KI-33 | The page's controls stay live during a watched test; a vehicle sent meanwhile becomes the one the test judges                                                                 | Preserved quirk     | `tests/unit/page-controls.test.ts`, `tests/browser/watch-controls.spec.ts`  |
 | KI-34 | The engine cannot tell where a turn lane opens from where it is full width: a vehicle in the taper does not hold the through lane                                             | Model limitation    | `tests/safety/model-checks.test.ts`, `tests/unit/taper-rule.test.ts`        |
 | KI-35 | The engine runs one made-up train at one speed per direction; the observed trains differ widely in length and speed                                                           | Model limitation    | `tests/unit/train-observations.test.ts`                                     |
+| KI-36 | Two paths that are one lane on the ground are two lanes in the engine (eastbound right, northbound left, the Temple Street right turn at stage 4)                             | Model limitation    | `tests/site/occupancy.test.ts`, `tests/unit/site-shared-lanes.test.ts`      |
+| KI-37 | Vehicles on different paths do not see each other on the ground: in a taper, where a turn joins or crosses a lane, where a long vehicle swings                                | Model limitation    | `tests/site/occupancy.test.ts`, `tests/unit/site-ground.test.ts`            |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -633,6 +635,98 @@ Not covered: eight observations are a small sample with no dates or times, so th
 long or slow trains come; trains that stop, switch or change speed at the crossing; and a second train on the
 adjacent track (the site has one track).
 
+## KI-36: one lane on the ground, two lanes in the engine
+
+The legacy engine gives the eastbound right and the northbound left a path of their own from the edge of the model,
+and under the unified signal the Temple Street right turn too. In the schematic model those were separate lanes of 54
+and 80 m. On the reconstructed site the eastbound right-turn lane and the northbound left-turn lane each open 237 m
+from the edge of the lane model, and Temple Street has one lane: for that distance the two paths are the same lane,
+and their vehicles drove through each other. Two arrival streams entered that one lane at the same place, so a vehicle
+could enter inside another. In 30 simulated minutes of the 2023 AM hour at the existing signal (seed 20261212) the
+footprint detector found 226 pairs of overlapping vehicles on 3.0.0, 189 of them an eastbound through vehicle with an
+eastbound right, and 26 vehicles that entered inside another; among them the two northbound vehicles at one place at
+158.05 s that the requester's review reported.
+
+**Corrected in 3.0.1** (in development), as a switch of its own:
+
+- The eastbound right and the northbound left enter on their through path (`EB0`, `NB`) carrying their turn, and
+  leave it where their turn lane opens (`SWITCH.ER`, `SWITCH.NL`), as the other US 78 turns always have. Before the
+  opening they are vehicles of the through lane: they follow and are followed, and a queue for either holds the
+  other. KI-34 then applies to their tapers too.
+- Under the unified signal a Temple Street right turn enters on the one Temple Street lane and leaves it where the
+  proposed right-turn lane opens (`SWITCH.TR`). The proposal states neither the lane's length nor its taper. The
+  length is the model's own (there the right turn has a lane for the whole modelled approach, 97.5 m to the stop
+  line); the 20 m taper is an assumption of 3.0.1 (`proposed` in `data/geometry/site-geometry.json`). The scene draws
+  the vehicle in the proposed lane, displaced from the existing one as the engine's joining point already was.
+- The arrival streams are unchanged: the same vehicles arrive at the same times from the same draws. Arrivals of two
+  streams that enter one lane wait in one line for it, the longest-waiting first (`spawnAuto`), and a vehicle keeps the
+  stream it came from (`Vehicle.stream`). A vehicle added to a path by name (the page's buttons, a scorecard test) is
+  placed the same way (`sharedEntry`, `src/simulation/routing.ts`).
+
+Measured effect, the same run on 3.0.1 with this correction alone: 13 overlapping pairs in place of 226, none entered
+inside another, and the eastbound mean delay rose from 34.9 s to 46.5 s, because right turns now wait in the through
+queue until their lane opens. One seed; a check that the switch does what it says, not a study.
+
+Not covered: the length of the proposed Temple Street right-turn lane is an assumption until the proposal states
+one.
+
+## KI-37: vehicles of different paths do not see each other on the ground
+
+The engine is one-dimensional. A vehicle is a distance along a path and sees the vehicle ahead on that path, and a
+vehicle of another path only where a rule names both paths. Nothing told it where anyone was on the ground. On the
+site geometry that left, after KI-36:
+
+- a vehicle in the taper of a turn lane driving through the corner of a through vehicle standing beside the taper
+  (KI-34 covers only the other direction);
+- a turning vehicle and the vehicles of the lane it joins or crosses kept apart only by the signal phases and by gap
+  rules whose distances are the model's (a westbound left and an eastbound through vehicle released by the same green
+  met in the middle of the intersection, which is 24.5 m long on the site and was 14.5 m in the model);
+- a vehicle entering a junction while one of another phase was still clearing it;
+- the body of a long vehicle on a turn sweeping through vehicles standing at the stop lines beside it;
+- the vehicle ahead on a vehicle's own path chosen by its front, so that a car in a bay hid a longer vehicle beyond
+  it whose rear was nearer, and the vehicle behind stopped inside that one.
+
+**Corrected in 3.0.1** (in development), as a switch of its own (`src/simulation/ground.ts`):
+
+- The engine reads the line of every path on the ground (`data/geometry/site-ground.json`, generated from the same
+  paths the scene draws) and lays each vehicle's body on it (`src/simulation/bodies.ts`,
+  `data/traffic/vehicle-bodies.json`): a rigid vehicle as the chord of its line through two axle points, a tractor
+  and semitrailer as two bodies hinged at the kingpin.
+- Every vehicle looks along its own route, its body laid at each half metre it would come to, for the first place
+  where it would touch the body of a vehicle of another path or the space a moving one needs to stop in at the
+  hardest braking the model allows. A body met heading the same way is followed, at its speed along this line;
+  anything else is not entered: the vehicle slows so as to stop short of it. This is car following with the leader
+  found on the ground, and it feeds every rule that asks for room ahead (the room beyond the track, beyond Temple
+  Street, beyond US 78).
+- A vehicle that has crossed its stop line into a junction holds its whole way through it, until its rear has left,
+  against every vehicle not committed before it. A vehicle at its stop line does not enter while anything stands in,
+  or is committed to pass through, the way it would take as far as its rear leaving the junction; it waits at the
+  line. Northbound, the bar before the track is 1.5 m beyond the US 78 intersection, so for a vehicle heading north
+  out of US 78 the junction ends where its rear is clear of the track.
+- A vehicle held at its stop line this way is not waited for by a driver judging a gap (`heldBack`,
+  `src/simulation/conflicts.ts`); otherwise the two wait for each other.
+- The vehicle ahead on a vehicle's own path is the one whose rear is nearest (`leaderOf`).
+- The side-by-side scenario (`K.abreast`) keeps its rule for who may use the flare; the two files are then kept
+  apart on the ground like vehicles of two paths, so two vehicles stand abreast only where both bodies fit with the
+  side clearance.
+
+Side clearances are assumptions (`occupancy` in `data/geometry/site-geometry.json`): 0.3 m in all from a moving
+vehicle or from the way one will take, 0.05 m from a standing one.
+
+Who goes first is not decided by this rule. The signals and the gap rules decide that as before; this keeps whoever
+goes out of whoever is in the way. A model geometry has no ground, and there the switch does nothing.
+
+**What it cannot do.** The engine does not steer. Every vehicle stays on the one line of its path, so a vehicle too
+long for a turn cuts the corner its line gives it, and the off-tracking of a real trailer or rear axle, which cuts
+further inside a curve than a chord of the line, is not modelled. Where a long vehicle's body on its line meets a
+place another vehicle stands at its own stop line, the long vehicle waits at its stop line until that place is free:
+`node scripts/site/swept-path-audit.ts` lists those places (a bus turning right from northbound Sweetwater against
+the westbound left-turn stop line; a tractor-trailer turning right from westbound US 78 against the westbound through
+stop line, left from southbound Sweetwater against the westbound left-turn stop line, left from northbound Sweetwater
+against the eastbound left-turn stop line, and left into Temple Street against the Temple Street stop line; under the
+unified signal a bus turning right out of Temple Street against the proposed southbound stop line). Those waits are
+an outcome of one line per path on this geometry, not a finding about the intersection.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -653,3 +747,5 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.0 (in development) | The engine's geometry is a property of each simulation, built for the geometry set of its version. No result of 1.0.0 or 2.0.0 changes (`tests/regression`). 3.0.0 runs on the site geometry set (`data/geometry/site-geometry.json`), so every result of 3.0.0 differs from 2.0.0's. | KI-06, KI-07, KI-16 |
 | 3.0.0 (in development) | A vehicle in the taper of a turn lane holds the through lane until its rear has passed the point where the lane is full width.                                                                                                                                                        | KI-34               |
 | 3.0.0 (in development) | Every train is one of the observed trains, drawn whole (direction, speed and length together) from a seeded stream of its own.                                                                                                                                                        | KI-35               |
+| 3.0.1 (in development) | A path that is one lane on the ground with another is that lane in the engine: the eastbound right, the northbound left and, at stage 4, the Temple Street right turn leave it where their own lane opens.                                                                            | KI-36               |
+| 3.0.1 (in development) | Vehicles keep their bodies apart on the ground whatever path each is on, and a vehicle does not enter a junction while the way through it is not free.                                                                                                                                | KI-37               |

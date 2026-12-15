@@ -5,10 +5,11 @@
 import { gateOn } from '../signals/crossing.ts';
 import { arrowProtected, permissiveOnThroughGreen, turnLocked } from '../signals/permissions.ts';
 import { nbNearTemple, nbOncoming, oppBusy, sbOncoming } from './conflicts.ts';
+import { groundLeader, junctionOf } from './ground.ts';
 import { crossing, exitRoom, occ, oppInBox, turningLeft } from './occupancy.ts';
 import { leaderOf, nearest, trMergeU } from './routing.ts';
 import { log } from './state.ts';
-import type { Head, Leader, Sim, TurnDef, Vehicle, VehicleType } from './types.ts';
+import type { Head, Leader, LeaderStub, Sim, TurnDef, Vehicle, VehicleType } from './types.ts';
 
 /**
  * Must the vehicle stop for this head at this line? Red: yes. Yellow: decided once per yellow interval, by whether
@@ -197,6 +198,29 @@ export function courtesy(sim: Sim): boolean {
 }
 
 /**
+ * How far ahead a vehicle has to know the ground is free (KI-37): for the rules that ask for room beyond a place
+ * before entering it (beyond Temple Street, beyond the track), and, near the stop line of a junction, as far as the
+ * vehicle has to go to have left the junction. Zero away from those places.
+ */
+function groundReach(sim: Sim, v: Vehicle, j: { line: number; clear: number } | null): number {
+  const K = sim.K;
+  const NEAR = 15;
+  const own = v.T.len + v.T.gap + 1;
+  const to = (line: number, beyond: number): number =>
+    v.x <= line + 0.2 && line - v.x < NEAR ? beyond + own - v.x : 0;
+  let reach = j && v.x <= j.line + 0.2 && j.line - v.x < NEAR ? Math.min(90, j.clear + own - v.x) : 0;
+  if (v.path === 'SB')
+    reach = Math.max(
+      reach,
+      sim.S.stage < 4 ? to(sim.G.twReach, sim.G.keepClearTemple) : 0,
+      to(K.rrLine, K.trkS),
+      to(K.xLine, K.boxS),
+    );
+  else if (v.path === 'NB') reach = Math.max(reach, to(K.nbRR, K.nbTrkB));
+  return reach;
+}
+
+/**
  * Returns the nearest fixed point the vehicle must not pass. The vehicle ahead is reported separately (v._ld, v._lv,
  * v._L) so that car-following can take its speed into account.
  */
@@ -213,6 +237,21 @@ export function limitFor(sim: Sim, v: Vehicle): number {
   let canStop: boolean;
   let room: boolean;
   const st4 = S.stage === 4;
+  // KI-37: the first vehicle of another path whose body, or whose stopping distance, lies in this one's way on the
+  // ground is a vehicle ahead like any other, for car following and for every rule below that asks for room ahead.
+  let entry: { line: number; clear: number } | null = null;
+  let ground: LeaderStub | null = null;
+  if (sim.B.has('KI-37') && sim.G.ground) {
+    // Standing behind a vehicle that is kept at its stop line (below) is being kept there too.
+    if (L && 'id' in L && L._held !== undefined && S.t - L._held < 0.3 && L.v < 0.05 && v.v < 0.05) v._held = S.t;
+    entry = junctionOf(sim, v);
+    ground = groundLeader(sim, v, groundReach(sim, v, entry));
+    if (ground && ground.x < lr) {
+      L = ground;
+      lr = ground.x;
+      lv = ground.v;
+    }
+  }
   if (v.path === 'SB' && S.flags.blocked && v.x <= K.blockAt && lr > K.blockAt) {
     lr = K.blockAt;
     lv = 0;
@@ -234,7 +273,9 @@ export function limitFor(sim: Sim, v: Vehicle): number {
   if (v.stall && S.t < v.stall.until && v.x <= v.stall.x + 0.2) cap(v.stall.x);
   const ex = sim.SWITCH[v.turn];
   const longV = K.xLine - T.len < K.trkS + 0.3; // longV: too long for the storage between the tracks and US 78
-  if (ex && ex.from === v.path && (v.path === 'SB' || v.path === 'NB') && v.x <= ex.at) cap(ex.at + 3.2); // slow to turning speed
+  // KI-36: the northbound left leaves the through path where its lane opens, which is not a turn to slow for.
+  if (ex && ex.from === v.path && (v.path === 'SB' || v.path === 'NB') && v.x <= ex.at && v.turn !== 'NL')
+    cap(ex.at + 3.2); // slow to turning speed
   if (v.path === 'SB') {
     const xl = v.turn === 'SR' ? 'W' : v.turn === 'SL' ? 'E' : 'S';
     if (
@@ -289,6 +330,11 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       if ((st4 ? H.M.s !== 'R' : sigStop(H.XS, K.xLine, v)) || yl || (!room && (!st4 || !longV))) cap(K.xLine);
     }
   } else if (v.path === 'NB') {
+    // KI-36: heading for the left-turn lane, line up behind the last vehicle in it, as on US 78.
+    if (v.turn === 'NL' && ex && ex.from === 'NB' && v.x < ex.at) {
+      const bt = nearest(sim, 'NL', v.x);
+      if (bt) follow(bt.x - bt.len - T.gap, bt);
+    }
     if (v.x <= K.nbLine + 0.2) {
       let rd = sigStop(H.XN, K.nbLine, v);
       if (rd && v.turn === 'NR' && nrOK(sim, v)) rd = false;
@@ -309,6 +355,11 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     const off = K.tlEnd - K.tlMerge;
     const sr = sb ? sb.x - sb.len : 1e9;
     const rt = !st4 && v.turn === 'R';
+    // KI-36, unified signal: heading for the proposed right-turn lane, line up behind the last vehicle in it.
+    if (st4 && v.turn === 'R' && sim.SWITCH.TR && v.x < sim.SWITCH.TR.at) {
+      const bt = nearest(sim, 'TR', v.x);
+      if (bt) follow(bt.x - bt.len - T.gap, bt);
+    }
     if (sb && !rt) follow(sr - T.gap + off, sb);
     if (v.x <= K.tStop + 0.2) {
       room = rt || !sb || sr - T.gap - T.len >= K.tlMerge + 1 || sb.v > 3;
@@ -374,6 +425,20 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       if (bt) follow(bt.x - bt.len - T.gap, bt);
     }
     if (v.x <= line + 0.2 && (sigStop(H.M, line, v) || (crossing(sim, false) && hold(sim, v, line)))) cap(line);
+  }
+  // KI-37: a vehicle does not enter a junction while something stands, or is committed to pass, in the way it would
+  // have to take through it: it waits at its stop line for the way to be free, as far as its rear leaving the
+  // junction. A vehicle ahead that is moving the same way is followed in, as before.
+  if (
+    ground?.block !== undefined &&
+    entry &&
+    v.x <= entry.line + 0.2 &&
+    ground.block < entry.clear + T.gap + 0.5 &&
+    hold(sim, v, entry.line)
+  ) {
+    cap(entry.line);
+    // Said so that a driver who would otherwise wait for this vehicle to go first does not (conflicts.ts).
+    v._held = S.t;
   }
   return lim;
 }

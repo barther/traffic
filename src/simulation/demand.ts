@@ -9,7 +9,7 @@ import synthetic from '../../data/traffic/synthetic-streams.json' with { type: '
 import { DEMAND_MIX } from './parameters.ts';
 import { add } from './vehicles.ts';
 import { ARRIVAL_STREAMS, rgen, type ArrivalStream } from './random.ts';
-import { LEG } from './routing.ts';
+import { LEG, sharedEntry } from './routing.ts';
 import type { AddOptions, PendingArrival, Sim } from './types.ts';
 
 /** Design-hour volumes by profile (17 movements; see data/traffic/gdot-design-hour-volumes.json for the order). */
@@ -53,6 +53,7 @@ export function enter(sim: Sim, e: PendingArrival): boolean {
     if (path === 'SB' && !e.turn) v.turn = e.us;
   }
   if (e.toT) v.toT = true;
+  if (sim.B.has('KI-36')) v.stream = e.path;
   v.t0 = e.t;
   v.w = S.t - e.t;
   return true;
@@ -192,8 +193,11 @@ export function spawnAuto(sim: Sim): void {
     }
   for (i = 0; i < S.pend.length; i++) {
     e = S.pend[i];
-    if (seenP[e.path]) continue;
-    seenP[e.path] = 1;
+    // One arrival enters each lane in a step, the longest-waiting first. KI-36: two streams that enter one lane (the
+    // eastbound right with eastbound through traffic, the northbound left with northbound) wait in one line for it.
+    const lane = sharedEntry(sim, e.path)?.path ?? e.path;
+    if (seenP[lane]) continue;
+    seenP[lane] = 1;
     if (enter(sim, e)) {
       S.pend.splice(i, 1);
       i--;

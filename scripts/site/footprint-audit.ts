@@ -13,6 +13,7 @@
  *   --every 1            sample the footprints every this many steps of 0.05 s
  *   --trains 300,900     simulated times at which a train is called (none by default)
  *   --abreast            the side-by-side scenario (K.abreast)
+ *   --without KI-37      leave out corrections of the version (comma-separated), to measure one switch on its own
  *   --poses tangent      how vehicles are laid on their line (default: the version's own; see src/site/live.ts)
  *   --list 40            print this many pairs in full (default 25; 0 for none, all for every one)
  *   --json FILE          write every pair and episode as JSON
@@ -24,7 +25,7 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createSim, type Simulation } from '../../src/simulation/engine.ts';
 import { PROFILE_KEYS } from '../../src/simulation/demand.ts';
-import { isSimulationVersion, type SimulationVersion } from '../../src/simulation/version.ts';
+import { isSimulationVersion, type CorrectionId, type SimulationVersion } from '../../src/simulation/version.ts';
 import { findOverlaps, OverlapLedger, type Footprint, type PairRecord } from '../../src/site/footprints.ts';
 import { createLiveView, sitePaths, type LiveView, type PoseRule } from '../../src/site/live.ts';
 import { project, type SitePaths } from '../../src/site/paths.ts';
@@ -46,6 +47,8 @@ export interface AuditOptions {
   poses?: PoseRule;
   /** Load multiplier (S.load). */
   load?: number;
+  /** Corrections of the version to leave out, to measure one switch on its own. */
+  without?: CorrectionId[];
   /** Called once after the engine is set up, before the first step (to set a plan option, a flag, a script). */
   setup?: (sim: Simulation) => void;
   /** Called after every step, with the footprints of the step when it was sampled. */
@@ -62,12 +65,25 @@ export interface SpawnInside {
   depth: number;
 }
 
+/** A vehicle that left the simulation anywhere but off the end of a path that leaves the model. */
+export interface Vanished {
+  t: number;
+  id: number;
+  type: string;
+  path: string;
+  x: number;
+}
+
 export interface AuditResult {
   options: AuditOptions;
   sim: Simulation;
   ledger: OverlapLedger;
   /** Vehicles whose footprint intersected another's at the first sample after they entered. */
   spawnedInside: SpawnInside[];
+  /** Vehicles that disappeared from the model without driving off the end of a path that leaves it. */
+  vanished: Vanished[];
+  /** Why the engine stopped the run, if it did (a vehicle on the track as a train arrived). */
+  halt: string | null;
   /** Vehicles in the model at the end, vehicles that entered, arrivals still waiting at the edge. */
   entered: number;
   present: number;
@@ -96,6 +112,15 @@ export function siteContext(): { site: Site; paths: SitePaths; crossing: number 
 export function setUp(o: AuditOptions): { sim: Simulation; live: LiveView } {
   const { site, paths, crossing } = siteContext();
   const sim = createSim({ version: o.simulation });
+  if (o.without?.length) {
+    // The same engine and geometry, less the corrections named: each is a switch of its own.
+    const B = sim.context.B;
+    const out = new Set<CorrectionId>(o.without);
+    const corrections = B.corrections.filter((c) => !out.has(c));
+    sim.context.B = { ...B, corrections, has: (c) => !out.has(c) && B.has(c) };
+    // The turn lanes KI-36 opens off their through paths are entries of a table built with the engine.
+    if (out.has('KI-36')) for (const k of ['ER', 'NL', 'TR']) delete sim.SWITCH[k];
+  }
   sim.S.seed = o.seed;
   if (o.profile === 'light' || o.profile === 'heavy') sim.S.flags.traffic = o.profile === 'light' ? 1 : 2;
   else if (o.profile === 'none') sim.S.flags.external = true;
@@ -121,6 +146,10 @@ export function audit(o: AuditOptions): AuditResult {
   const steps = Math.round(o.duration / sim.K.dt);
   const known = new Set<number>();
   const spawnedInside: SpawnInside[] = [];
+  const vanished: Vanished[] = [];
+  /** Where the model ends on each path: only a vehicle whose rear has passed it may leave the simulation. */
+  const exits = sim.G.pathEnd as Record<string, number | undefined>;
+  let before = new Map<number, { type: string; path: string; x: number; len: number }>();
   for (let i = 1; i <= steps; i++) {
     while (trains.length && trains[0] <= sim.S.t) {
       trains.shift();
@@ -152,13 +181,27 @@ export function audit(o: AuditOptions): AuditResult {
         }
       }
     }
+    // Every vehicle that was there a step ago is still there, or had driven off the end of the model.
+    const now = new Map<number, { type: string; path: string; x: number; len: number }>();
+    for (const v of sim.S.veh) now.set(v.id, { type: v.type, path: v.path, x: v.x, len: v.len });
+    for (const [id, w] of before) {
+      if (now.has(id)) continue;
+      const end = exits[w.path];
+      // It moved at most one step further than where it was last seen (11 m/s for 0.05 s).
+      if (end === undefined || w.x - w.len + 0.6 < end)
+        vanished.push({ t: sim.S.t, id, type: w.type, path: w.path, x: Math.round(w.x * 100) / 100 });
+    }
+    before = now;
     o.each?.(sim, i % every === 0 ? fps : null);
+    if (sim.S.halt) break;
   }
   return {
     options: o,
     sim,
     ledger,
     spawnedInside,
+    vanished,
+    halt: sim.S.halt,
     entered: sim.S.nid,
     present: sim.S.veh.length,
     waiting: sim.S.pend.length,
@@ -187,7 +230,8 @@ export function report(r: AuditResult, list: number): string {
   const lines: string[] = [];
   lines.push(
     `Footprint audit (simulated): simulation ${o.simulation}, stage ${o.stage}, ${o.profile}, seed ${o.seed}, ` +
-      `${o.duration} s${o.trains?.length ? `, trains at ${o.trains.join(', ')} s` : ''}${o.abreast ? ', side by side on' : ''}, ` +
+      `${o.duration} s${o.trains?.length ? `, trains at ${o.trains.join(', ')} s` : ''}${o.abreast ? ', side by side on' : ''}` +
+      `${o.without?.length ? `, without ${o.without.join(', ')}` : ''}, ` +
       `poses ${r.poses}, sampled every ${(o.every ?? 1) * r.sim.K.dt} s`,
   );
   lines.push(
@@ -198,6 +242,10 @@ export function report(r: AuditResult, list: number): string {
       `samples with an overlap: ${s.samplesWithOverlap} of ${s.samples}.`,
   );
   lines.push(`Vehicles that entered inside another: ${r.spawnedInside.length}.`);
+  lines.push(`Vehicles that disappeared anywhere but off the end of the model: ${r.vanished.length}.`);
+  if (r.halt) lines.push(`The engine stopped the run at ${fmt(r.sim.S.t)} s: ${r.halt}`);
+  for (const x of r.vanished.slice(0, 20))
+    lines.push(`  t ${fmt(x.t)} s  #${x.id} ${x.type} on ${x.path} at ${fmt(x.x)} m`);
   if (s.pairs) {
     lines.push('', 'By pair of paths (pairs, episodes, deepest):');
     for (const m of r.ledger.byMovements())
@@ -238,6 +286,7 @@ function main(argv: string[]): void {
     every: Number(arg('every', '1')),
     trains: arg('trains', '').split(',').filter(Boolean).map(Number),
     abreast: argv.includes('--abreast'),
+    without: arg('without', '').split(',').filter(Boolean) as CorrectionId[],
     ...(poses ? { poses: poses as PoseRule } : {}),
   };
   const listArg = arg('list', '25');
@@ -254,6 +303,8 @@ function main(argv: string[]): void {
           summary: result.ledger.summary(),
           byMovements: result.ledger.byMovements(),
           spawnedInside: result.spawnedInside,
+          vanished: result.vanished,
+          halt: result.halt,
           pairs: result.ledger.list(),
         },
         null,
