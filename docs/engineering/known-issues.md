@@ -1325,7 +1325,10 @@ the next clearance. `tests/safety/model-checks.test.ts` states the criterion for
 In ordinary traffic it does not arise: in three 60-minute 2023 AM and three 2023 PM hours at stage 4 on 2.0.0 and on
 3.0.1, every alarm was raised in the clearance state or while US 78 ran, and no Sweetwater or Temple green ran under an
 alarm. It needs a northbound vehicle to stop in the zone during their green: a stall, a breakdown, a queue from beyond
-Temple Street.
+Temple Street. Nor does it arise in the published rail study: in each of its 27 stage-4 runs on 2.0.0 (nine railroad and
+failure scenarios, among them a vehicle stalled in the zone for 60 s, the exit blocked and detector failure, three
+seeds each; `study/configs/rail.json`), the alarm never stood while Sweetwater or Temple Street had the green, so those
+runs are the same with the correction.
 
 **Corrected in 3.0.1** (switch KI-55): when the alarm stands while Sweetwater or Temple Street has the green, the
 controller goes at once to the clearance, and from it to US 78. The green ends through the ordinary yellow and all-red;
