@@ -456,7 +456,10 @@ export function limitFor(sim: Sim, v: Vehicle): number {
         hold(sim, v, tc.stop)
       )
         yieldTo = true;
-      if (tc.yieldSB && K.nlProt && st4 && !prot) yieldTo = true; // option: the northbound left moves on its green arrow only
+      // Option: the northbound left moves on its green arrow only. KI-58 (versions that correct it): a driver who can
+      // no longer stop when the arrow ends goes on, as at the end of any green, rather than being stopped dead at the
+      // line.
+      if (tc.yieldSB && K.nlProt && st4 && !prot && (!sim.B.has('KI-58') || hold(sim, v, tc.stop))) yieldTo = true;
       const noRoom = !room && hold(sim, v, tc.stop);
       if (noRoom && !red && !locked && !yieldTo && v.v < 0.05 && !v.heldCnt) {
         v.heldCnt = true;

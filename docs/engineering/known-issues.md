@@ -104,6 +104,7 @@ How the issues are tested:
 | KI-55 | The zone alarm did not end a Sweetwater or Temple Street green that was running when it was raised                                                                                 | Engineering failure | `tests/safety/model-checks.test.ts`                                          |
 | KI-56 | A left out of Temple Street held at the red southbound signal stopped a northbound right on red (stages 1 to 3)                                                                    | Model limitation    | `tests/unit/yield-rules.test.ts`                                             |
 | KI-57 | At the existing signal a southbound driver too late to stop at the bar north of Temple Street stopped in its mouth                                                                 | Model limitation    | `tests/unit/yield-rules.test.ts`                                             |
+| KI-58 | With the northbound left protected only, the end of its arrow stopped every northbound left dead at its line                                                                       | Model limitation    | `tests/unit/arrow-end.test.ts`                                               |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1366,6 +1367,22 @@ rest in the mouth (stage 1, AM), with it none; the vehicles that came to rest at
 bar went from 0 to 3 an hour more, each one too late for the bar or queued behind one that was; a run's counters
 differ in three of the six hours.
 
+## KI-58: the end of a protected-only left arrow stopped drivers dead
+
+Under the unified signal the northbound left can be set to move on its green arrow only (`K.nlProt`, the option of
+arrangement P). The rule that does it (`src/simulation/behavior.ts`) made every northbound left yield the moment the
+arrow was no longer protected, with no check that the driver could still stop, unlike every other reason to stop at
+that line; a driver in the last metres was brought to rest at the line in one step (the engine counts these as `hard`
+stops). With northbound lefts every 2.5 s and southbound cars every 6 s, ten minutes at stage 4 gave 3 such stops on
+3.0.1 and 2 on 2.0.0, each just after the arrow ended. The rule is the legacy engine's, so every version has it.
+Found by an external review of the code after 3.0.1.
+
+**Corrected in 3.0.1** (switch KI-58): a driver who can no longer stop when the arrow ends goes on, as at the end of
+any green; one who can stop does. In the same ten minutes no driver is stopped dead, and the four who go on enter
+under the yellow arrow, 0.3 to 0.7 s after it came up. Tested in `tests/unit/arrow-end.test.ts`. The option is set by
+every timing plan that prohibits southbound lefts or protects the northbound one (`study/runner/run.ts`, and the page's
+plan selector), so it is in plans of the published studies; 1.0.0 and 2.0.0 keep the defect.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1401,3 +1418,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | The zone alarm ends a Sweetwater or Temple Street green that is running when it is raised; the controller goes to the clearance, and from it to US 78.                                                                                                                                      | KI-55               |
 | 3.0.1 (in development) | At stages 1 to 3 a left out of Temple Street held at the red southbound signal no longer stops a northbound right on red.                                                                                                                                                                   | KI-56               |
 | 3.0.1 (in development) | A southbound driver too late to stop at the bar north of Temple Street stops where drivers stopped before KI-42, not in the mouth of Temple Street.                                                                                                                                         | KI-57               |
+| 3.0.1 (in development) | With the northbound left protected only, a driver who can no longer stop when its arrow ends goes on rather than being stopped dead.                                                                                                                                                        | KI-58               |
