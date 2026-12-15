@@ -77,6 +77,8 @@ export const CORRECTIONS = {
     'Under the unified signal with the northbound left on its green arrow only (K.nlProt), a driver who can no longer stop when the arrow ends goes on, as at the end of any green. The rule stopped every northbound left at its line the moment the arrow ended, whatever its speed, so drivers in the last metres were brought to rest in one step.',
   'KI-59':
     'The northbound left arrow clears through its yellow when its protected interval ends, even while the northbound through green is still up, and only then may flash yellow: green, yellow, then red or flashing yellow. The legacy arrow went from green to flashing yellow for as long as the through green outlasted the protected phase, a step at least, so a protected turn became permissive with no yellow.',
+  'KI-60':
+    'A vehicle that must hold because another is across its path ahead holds at the nearest such point it can still stop for, the hold points of every crossing ahead compared, and a vehicle too long to stand short of a crossing beyond the track looks ahead to the bar before the track. The legacy rule took the first occupied crossing of the list, which is ordered by where the paths meet and not by where a vehicle holds, and looked only as far ahead as the crossing itself.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -118,6 +120,7 @@ export const SIMULATION_VERSIONS = {
     'KI-57',
     'KI-58',
     'KI-59',
+    'KI-60',
   ] as CorrectionId[],
 } as const;
 

@@ -106,6 +106,7 @@ How the issues are tested:
 | KI-57 | At the existing signal a southbound driver too late to stop at the bar north of Temple Street stopped in its mouth                                                                 | Model limitation    | `tests/unit/yield-rules.test.ts`                                             |
 | KI-58 | With the northbound left protected only, the end of its arrow stopped every northbound left dead at its line                                                                       | Model limitation    | `tests/unit/arrow-end.test.ts`                                               |
 | KI-59 | The northbound left arrow went from green straight to flashing yellow when its protected interval ended                                                                            | Display defect      | `tests/unit/arrow-end.test.ts`                                               |
+| KI-60 | A driver held for the first vehicle across its path in the list of crossings, not the nearest, and a combination truck saw one beyond the track too late                           | Model limitation    | `tests/unit/across-ahead.test.ts`                                            |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1411,6 +1412,35 @@ yellow as the yellow rule's, as at any other line, rather than as a left the pla
 (every left under the plan turns on its arrow) failed from the KI-58 change on; the test now also accepts a left
 committed under the arrow's yellow. Neither is read by the engine.
 
+## KI-60: the point held at for a vehicle across the path
+
+With KI-41 nobody drives into a vehicle that is across its path: `acrossAhead` (`src/simulation/conflicts.ts`) gives
+the point where the driver holds, short of the crossing by that crossing's own clearance (or, for a vehicle too long
+to stand there without standing on the track, the bar before the track), and the driver holds there if it can still
+stop. The crossings of each path are listed by where the paths meet, but the hold points are not in the same order:
+on the site geometry set they are out of order on the eastbound left, the northbound left, the westbound left, the
+southbound lane and the eastbound lanes, by up to 1.6 m. The rule took the first occupied crossing of the list, so:
+
+- with vehicles across two paths, a driver could be sent to the farther point and stop past the nearer one: an
+  eastbound left at 5 m/s, with cars across the southbound and the westbound lanes, stopped 1.6 m past the point
+  where it is clear of the westbound lanes; on 3.0.1, KI-37 catches it 0.3 m past that point;
+- where the nearer point was too close to stop for, the caller dropped it, and a farther point the driver could
+  still stop for was never looked at;
+- it stopped looking at the first crossing more than 30 m beyond the vehicle, measured to the crossing's own hold
+  point, not to the bar where a long vehicle holds; a combination truck southbound at 9 m/s, with a car across its
+  path beyond the track, first saw it less than its stopping distance from the bar and stopped on the track. On
+  3.0.1 KI-37 stops it at the bar; without KI-37 it stands on the track.
+
+Found by an external review of the code after 3.0.1. The rule is KI-41's, so only 3.0.1 has it.
+
+**Corrected in 3.0.1** (switch KI-60): every crossing ahead gives the point where this vehicle would hold (the bar
+for one that would stand on the track), the distance ahead is measured to that point, and the nearest occupied point
+the vehicle can still stop for is the one held at. In the staged situations above the eastbound left stops at the
+nearer point and the truck at the bar, without KI-37. In the 2023 AM and PM hours at stages 1 and 4 (seed 71) the two
+rules gave different points on 223 to 874 vehicle-steps an hour, but in each of them something else held the vehicle
+or neither point could be stopped for: every vehicle was at the same place at every step, and the counters were the
+same. Tested in `tests/unit/across-ahead.test.ts`.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1448,3 +1478,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | A southbound driver too late to stop at the bar north of Temple Street stops where drivers stopped before KI-42, not in the mouth of Temple Street.                                                                                                                                         | KI-57               |
 | 3.0.1 (in development) | With the northbound left protected only, a driver who can no longer stop when its arrow ends goes on rather than being stopped dead.                                                                                                                                                        | KI-58               |
 | 3.0.1 (in development) | The northbound left arrow clears through its yellow when its protected interval ends. No vehicle's behaviour changes.                                                                                                                                                                       | KI-59               |
+| 3.0.1 (in development) | A vehicle that must hold for a vehicle across its path holds at the nearest such point it can still stop for, and a long vehicle looks ahead to the bar before the track.                                                                                                                   | KI-60               |
