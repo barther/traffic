@@ -5,7 +5,9 @@
 // legacy order, so the same seed gives the same arrivals.
 import volumes from '../../data/traffic/gdot-design-hour-volumes.json' with { type: 'json' };
 import trucks from '../../data/traffic/gdot-truck-percentages.json' with { type: 'json' };
+import MOVES from '../../data/traffic/synthetic-movements.json' with { type: 'json' };
 import synthetic from '../../data/traffic/synthetic-streams.json' with { type: 'json' };
+import { requested, restricted } from './movements.ts';
 import { DEMAND_MIX } from './parameters.ts';
 import { add } from './vehicles.ts';
 import { ARRIVAL_STREAMS, rgen, type ArrivalStream } from './random.ts';
@@ -37,7 +39,7 @@ export function gapOf(k: ArrivalStream, r: number, hv: boolean): number {
 export function enter(sim: Sim, e: PendingArrival): boolean {
   const S = sim.S;
   let path = e.path;
-  const o: AddOptions = { cautious: e.cautious };
+  const o: AddOptions = { cautious: e.cautious, route: e.route };
   if (path === 'TP') {
     if (S.stage === 4) path = e.lr === 'L' ? 'TL' : 'TR';
     else {
@@ -142,13 +144,37 @@ export function spawnProfile(sim: Sim): void {
       // Option for the unified signal: southbound left turns prohibited, at Temple and at US 78. Those drivers are taken
       // to use another route and leave the demand (they are not rerouted; see docs/engineering/known-issues.md).
       // K.noSBL prohibits both; K.noTW the left into Temple alone; K.noSL the left onto US 78 alone.
+      // KI-39: every arrival is counted as requested for the movements of its route, and a prohibited one as
+      // restricted; whether it is queued is decided as before.
+      const route = S.mv ? requested(sim, e) : null;
       if (!(S.stage === 4 && (((K.noSBL || K.noTW) && e.turn === 'TW') || ((K.noSBL || K.noSL) && e.us === 'SL'))))
         S.pend.push(e);
+      else if (route) restricted(sim, route);
       // The draw is taken only for a random headway, as in the legacy engine.
       const mean = 3600 / rate;
       S.next[k] +=
         mean > MIX.evenSpacingMax ? MIX.minHeadway - Math.log(1 - rgen(sim, k)) * (mean - MIX.minHeadway) : mean;
     }
+  }
+}
+
+/**
+ * KI-38: gives a synthetic arrival one of the turns the legacy streams never make, from a uniform draw r and the
+ * assumed shares of data/traffic/synthetic-movements.json. An arrival the legacy rule already sent on a turn keeps it.
+ */
+function syntheticTurns(k: ArrivalStream, e: PendingArrival, r: number): void {
+  if (k === 'SB') {
+    if (r < MOVES.SB.rightBelow.value) e.us = 'SR';
+    else if (r < MOVES.SB.leftBelow.value) e.us = 'SL';
+    else if (r < MOVES.SB.templeBelow.value) e.turn = 'TW';
+  } else if (k === 'NB') {
+    if (r < MOVES.NB.rightBelow.value) e.turn = 'NR';
+    else if (r < MOVES.NB.templeBelow.value) e.turn = 'TE';
+  } else if (k === 'EB0' || k === 'WB0') {
+    if ((e.turn === 'EL' || e.turn === 'WR') && r < MOVES.US78.templeBelow.value) e.toT = true;
+  } else if (k === 'TP' && e.lr === 'L') {
+    if (r < MOVES.TP.rightBelow.value) e.us = 'SR';
+    else if (r < MOVES.TP.leftBelow.value) e.us = 'SL';
   }
 }
 
@@ -187,6 +213,21 @@ export function spawnAuto(sim: Sim): void {
           e.type = r1 < SYN.SB.busBelow ? 'bus' : r1 < SYN.SB.motoBelow ? 'moto' : 'car';
           e.cautious = r2 < SYN.SB.cautiousBelow;
         } else if (k === 'TP') e.lr = r1 < SYN.TP.leftBelow ? 'L' : 'R';
+        // KI-38: the turns the legacy streams never make, by assumed shares, from one more draw of a stream of its
+        // own, so that the times, types and legacy turns above are exactly the legacy ones.
+        if (tr && sim.B.has('KI-38')) syntheticTurns(k, e, rgen(sim, 'M'));
+        const route = S.mv ? requested(sim, e) : null;
+        // KI-38: a plan that prohibits southbound lefts applies to synthetic traffic as to the documented demand.
+        const K = sim.K;
+        if (
+          sim.B.has('KI-38') &&
+          S.stage === 4 &&
+          (((K.noSBL || K.noTW) && e.turn === 'TW') || ((K.noSBL || K.noSL) && e.us === 'SL'))
+        ) {
+          if (route) restricted(sim, route);
+          S.next[k] += gapOf(k, rgen(sim, k), hv) / (S.load || 1);
+          continue;
+        }
         S.pend.push(e);
         S.next[k] += gapOf(k, rgen(sim, k), hv) / (S.load || 1);
       }

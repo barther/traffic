@@ -2,6 +2,7 @@
 import { committed, JOIN_EASE, noteLeg } from './ground.ts';
 import { behaviorStep } from './kinematics.ts';
 import { served } from './metrics.ts';
+import { admitted, follow, left } from './movements.ts';
 import { inBox, inZone, whereOf } from './occupancy.ts';
 import { rgen } from './random.ts';
 import { APP, GRP, leaderOf, lineOf, sharedEntry, trMergeU, turnStep } from './routing.ts';
@@ -62,8 +63,16 @@ export function add(sim: Sim, path: string, type: VehicleTypeName, o?: AddOption
     app: APP[path],
     t0: S.t,
   };
+  // Where a vehicle sent by hand is to go beyond its first turn (an arrival is given these by the demand).
+  if (o.us) {
+    v.us = o.us;
+    if (path === 'SB' && !v.turn) v.turn = o.us;
+  }
+  if (o.toT) v.toT = true;
   S.veh.push(v);
   if (o.tracked) S.tracked = v;
+  // KI-39: counted as admitted for every movement of its route.
+  if (S.mv) admitted(sim, v, o.route, o);
   return v;
 }
 
@@ -247,11 +256,14 @@ export function moveVehicles(sim: Sim): void {
       if (committed(sim, v) > 0) v.cT ??= t;
       else if (v.cT !== undefined) v.cT = undefined;
     }
+    // KI-39: which movements of its route the vehicle has now made.
+    if (S.mv) follow(sim, v, p0);
   }
   // Trip time: from arrival at the edge of the model (queueing off the edge included) to leaving it. Start and end are
   // the same at every stage, so it compares arrangements whose stop lines are in different places.
   S.veh = S.veh.filter((q) => {
     const keep = q.x - q.len < pathEnd(sim, q.path);
+    if (!keep) left(sim, q);
     if (!keep && q.t0 != null && q.app) {
       const TP = S.perf.trip || (S.perf.trip = {});
       const tp = TP[q.app] || (TP[q.app] = { n: 0, s: 0 });

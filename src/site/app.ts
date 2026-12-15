@@ -1,7 +1,8 @@
-// The 3.0.0 page: the simulation on the reconstructed site.
+// The 3.0.x page: the simulation on the reconstructed site.
 //
-// The engine is the same engine as on the earlier page, at version 3.0.0 (the site geometry set), with the same
-// controls, dashboard, event log and performance table. What differs is the view: the site scene (viewer.ts) drawing
+// The engine is the same engine as on the earlier page, at version 3.0.0 or 3.0.1 (the site geometry set), with the
+// same controls, dashboard, event log and performance table, and from 3.0.1 the movement diagnostics
+// (movement-panel.ts). What differs is the view: the site scene (viewer.ts) drawing
 // the engine's state through live.ts, in place of the schematic 3D scene. Nothing here decides a signal, moves a
 // vehicle or keeps a result: the fixed-step driver advances the engine, the view reads it.
 //
@@ -15,6 +16,7 @@ import { createControls, type ViewOptions } from '../ui/controls.ts';
 import { Dashboard } from '../ui/dashboard.ts';
 import { lookup } from '../ui/dom.ts';
 import { createLiveView, sitePaths, type LiveView } from './live.ts';
+import { mountMovementPanel, type MovementPanel } from './movement-panel.ts';
 import { mountSiteViewer, type SiteViewer } from './viewer.ts';
 
 /** Simulated seconds run before the page shows anything, so that the approaches are not empty (340 m at 11 m/s). */
@@ -27,6 +29,8 @@ export interface SiteApp {
   readonly viewer: SiteViewer;
   /** The engine's state as the scene draws it, once the site has loaded (null before). */
   live(): LiveView | null;
+  /** The movement diagnostics, on a version that keeps the account of demand by movement (null otherwise). */
+  readonly movements: MovementPanel | null;
   setPaused(paused: boolean): void;
 }
 
@@ -51,6 +55,8 @@ export function createSiteApp(root: HTMLElement, version: SimulationVersion): Si
   const dashboard = new Dashboard($, sim);
   $('note').textContent = NO_TESTS;
   scenarios(doc, $('lbl-fault'), sim);
+  // The movement selector and the account of demand by movement, after the performance table (3.0.1 on).
+  const movements = S.mv ? mountMovementPanel(doc, $('perf').closest('.panel') ?? $('perf'), sim) : null;
   doc.body.classList.add('site-live');
   const viewer = mountSiteViewer(root, { live: true });
 
@@ -69,6 +75,7 @@ export function createSiteApp(root: HTMLElement, version: SimulationVersion): Si
     if (now - domT > 180) {
       domT = now;
       dashboard.render();
+      movements?.render();
     }
     requestAnimationFrame(frame);
   }
@@ -83,7 +90,7 @@ export function createSiteApp(root: HTMLElement, version: SimulationVersion): Si
   driver.start(performance.now());
   requestAnimationFrame(frame);
 
-  return { sim, driver, renderer: 'webgl', viewer, live: () => live, setPaused: controls.setPaused };
+  return { sim, driver, renderer: 'webgl', viewer, live: () => live, movements, setPaused: controls.setPaused };
 }
 
 /**

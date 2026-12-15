@@ -47,6 +47,10 @@ export const CORRECTIONS = {
     'A path that is one lane on the ground with another is that lane in the engine. The eastbound right and the northbound left enter on their through path and leave it where their turn lane opens, like the other US 78 turns; under the unified signal a Temple Street right turn shares the one existing lane until the proposed right-turn lane opens. Arrivals of two streams that enter one lane enter it one behind the other.',
   'KI-37':
     'A vehicle knows where it and the others are on the ground (data/geometry/site-ground.json) and keeps its body out of theirs whatever path each is on: looking along its own line, it follows the body of a vehicle of another path that it would meet heading the same way, and does not enter the body of any other or the space a moving one needs to stop in. The vehicle ahead on its own path is the one whose rear is nearest, not the one whose front is.',
+  'KI-38':
+    'Under synthetic traffic every movement the geometry permits can occur: southbound vehicles also turn right and left at US 78 and left into Temple Street, northbound vehicles also turn right at US 78 and into Temple Street, turns from US 78 onto northbound Sweetwater can go on into Temple Street, and Temple Street lefts also turn at US 78, by assumed shares (data/traffic/synthetic-movements.json). Arrival times, headways and vehicle types are the legacy streams unchanged, and a plan that prohibits southbound lefts applies to synthetic traffic too.',
+  'KI-39':
+    'Demand is accounted for by movement: every arrival is counted as requested for each movement of its route, and then as restricted (refused by a configured prohibition, which the legacy engine dropped uncounted), waiting at the edge, admitted, diverted, completed or in progress. No vehicle moves differently.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -71,6 +75,8 @@ export const SIMULATION_VERSIONS = {
     // Physical occupancy and demand (docs/engineering/site-3.0.1-occupancy.md).
     'KI-36',
     'KI-37',
+    'KI-38',
+    'KI-39',
   ] as CorrectionId[],
 } as const;
 

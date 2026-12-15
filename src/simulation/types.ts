@@ -5,6 +5,7 @@
 // internal fields is deliberately left for a later, separately reviewed change. See docs/architecture/state.md for a
 // glossary of every field.
 import type { Box, Ground, Leg, Shape } from './ground.ts';
+import type { Movement, MovementLedger } from './movements.ts';
 import type { Behavior } from './version.ts';
 
 /** Signal head state. 'F' (flashing yellow arrow) is used only by the northbound left arrow head NLA. */
@@ -252,6 +253,8 @@ export interface Vehicle {
    * eastbound right enters on EB0 and comes from stream ER.
    */
   stream?: string;
+  /** The movements of its route the vehicle has still to make, in order (versions with KI-39). */
+  route?: Movement[];
   /** The changes of path the vehicle has made, latest first, while part of it is still behind the join (KI-37). */
   legs?: Leg[];
   /** Where the vehicle is on the ground, kept until it moves (KI-37). */
@@ -270,6 +273,12 @@ export interface AddOptions {
   cautious?: boolean;
   tracked?: boolean;
   turn?: string;
+  /** The turn the vehicle will make at US 78 once it has joined southbound Sweetwater from Temple Street (SR, SL). */
+  us?: string;
+  /** The vehicle will turn right into Temple Street after turning onto northbound Sweetwater from US 78. */
+  toT?: boolean;
+  /** The movements of an arrival already counted as requested (versions with KI-39); absent for a vehicle sent by hand. */
+  route?: readonly Movement[];
 }
 
 /** An arrival waiting off the edge of the model (or about to enter). */
@@ -282,6 +291,8 @@ export interface PendingArrival {
   cautious?: boolean;
   us?: string;
   lr?: string;
+  /** The movements the arrival will make (versions with KI-39). */
+  route?: Movement[];
 }
 
 export interface Train {
@@ -492,6 +503,8 @@ export interface SimState {
   swEnd: number;
   perf: Perf;
   heads: Heads;
+  /** The account of demand by movement (versions with KI-39; absent otherwise). */
+  mv?: MovementLedger;
 }
 
 /**

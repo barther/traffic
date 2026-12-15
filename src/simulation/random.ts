@@ -4,9 +4,10 @@ import type { Sim } from './types.ts';
 
 /**
  * Stream ids. A stream's generator starts from seed + id * 7919. 'D' is the driver-behaviour stream; 'T' draws which
- * observed train comes (versions with KI-35 only: no other version ever draws from it).
+ * observed train comes (versions with KI-35 only: no other version ever draws from it); 'M' draws the turns the
+ * synthetic streams of 3.0.1 add (versions with KI-38 only), so that those leave every other draw as it was.
  */
-export const STREAM_IDS = { EB0: 1, WB0: 2, SB: 3, NB: 4, ER: 5, NL: 6, TP: 7, D: 8, T: 9 } as const;
+export const STREAM_IDS = { EB0: 1, WB0: 2, SB: 3, NB: 4, ER: 5, NL: 6, TP: 7, D: 8, T: 9, M: 10 } as const;
 export type StreamKey = keyof typeof STREAM_IDS;
 
 /** Arrival streams in the order they are generated each step. TP is Temple Street. */

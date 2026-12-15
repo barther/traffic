@@ -83,6 +83,8 @@ How the issues are tested:
 | KI-35 | The engine runs one made-up train at one speed per direction; the observed trains differ widely in length and speed                                                           | Model limitation    | `tests/unit/train-observations.test.ts`                                     |
 | KI-36 | Two paths that are one lane on the ground are two lanes in the engine (eastbound right, northbound left, the Temple Street right turn at stage 4)                             | Model limitation    | `tests/site/occupancy.test.ts`, `tests/unit/site-shared-lanes.test.ts`      |
 | KI-37 | Vehicles on different paths do not see each other on the ground: in a taper, where a turn joins or crosses a lane, where a long vehicle swings                                | Model limitation    | `tests/site/occupancy.test.ts`, `tests/unit/site-ground.test.ts`            |
+| KI-38 | Under synthetic traffic five of the sixteen movements never occur (southbound left, right and into Temple; northbound right and into Temple)                                  | Model limitation    | `tests/site/movements.test.ts`, `tests/unit/site-movements.test.ts`         |
+| KI-39 | Demand is not accounted for by movement, and an arrival refused by a prohibited-lefts plan is dropped uncounted (see KI-05)                                                   | Model limitation    | `tests/site/movements.test.ts`, `tests/unit/site-movements.test.ts`         |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -727,6 +729,55 @@ against the eastbound left-turn stop line, and left into Temple Street against t
 unified signal a bus turning right out of Temple Street against the proposed southbound stop line). Those waits are
 an outcome of one line per path on this geometry, not a finding about the intersection.
 
+## KI-38: synthetic traffic leaves five movements out
+
+The two synthetic settings, Light and Heavy, are the legacy engine's stress tests
+(`data/traffic/synthetic-streams.json`, `data/traffic/demand-mix.json`). Their southbound stream goes straight
+through US 78 and nowhere else, their northbound stream likewise, and a Temple Street left turn always goes through.
+So under synthetic traffic no vehicle ever turns left or right from southbound Sweetwater at US 78 (`SL`, `SR`),
+left from it into Temple Street (`TW`), right from northbound Sweetwater at US 78 (`NR`) or right from it into Temple
+Street (`TE`): five of the sixteen movements. The documented demand is a different matter and is not changed: the
+GDOT design hours give the southbound left onto US 78 20 vehicles an hour in the 2023 AM hour and none in the 2023 PM
+hour, and the simulation sends exactly that (`data/traffic/gdot-design-hour-volumes.json`, position 10 of each
+profile; every PM profile to 2053 has 0, every AM profile 20 to 30).
+
+| Profile         | Southbound left onto US 78, as the data has it                     |
+| --------------- | ------------------------------------------------------------------ |
+| 2023 AM         | 20 vehicles an hour (GDOT design hour, kept exactly)               |
+| 2023 PM         | 0 (GDOT design hour, kept exactly: the movement does not occur)    |
+| Synthetic Light | 0 before 3.0.1; about 14 an hour in 3.0.1, an assumed share of 10% |
+| Synthetic Heavy | 0 before 3.0.1; about 55 an hour in 3.0.1, the same assumed share  |
+
+**Corrected in 3.0.1** (in development), as a switch of its own (`spawnAuto`, `src/simulation/demand.ts`): each
+synthetic arrival takes one more draw, from a stream of its own (`M`), and by assumed shares
+(`data/traffic/synthetic-movements.json`) may take one of the turns the legacy streams never make: southbound 15%
+right and 10% left at US 78 and 5% left into Temple Street; northbound 20% right at US 78 and 10% right into Temple
+Street; 20% of the turns from US 78 onto northbound Sweetwater go on into Temple Street; of Temple Street lefts 20%
+turn right and 15% left at US 78. The arrival times, headways, vehicle types and legacy turns are the legacy
+streams' own, draw for draw. A plan that prohibits southbound lefts now applies to synthetic traffic as it does to
+the documented demand. Every share is an assumption made so that the movement occurs at all: none is a count, and
+synthetic traffic is not the traffic of this intersection. 1.0.0, 2.0.0 and 3.0.0 keep the legacy streams exactly.
+
+Not covered: the synthetic streams still carry no trucks (cars, 5 to 6% buses, 6% motorcycles southbound), as in the
+legacy engine.
+
+## KI-39: demand is not accounted for by movement
+
+The engine counts vehicles served by approach and arrivals waiting at the edge. It keeps no account by movement, so
+nothing says how many vehicles asked for, say, the southbound left and what became of each. And an arrival that a
+prohibited-lefts plan refuses is drawn and then dropped with no count kept (KI-05): it is in neither the served nor
+the unserved figures.
+
+**Corrected in 3.0.1** (in development), as a switch of its own (`src/simulation/movements.ts`): every arrival is
+given its route, the movements it will make, when it is generated, and is counted for each of them as requested; and
+then as restricted (refused by a configured prohibition), waiting at the edge of the model, admitted, diverted (a
+Temple Street left that gave up at the stop sign and turned right), completed or in progress, so that for every
+movement requested = restricted + waiting + admitted and admitted = completed + diverted + in progress, and unserved
+is waiting plus in progress. A vehicle sent by hand is counted the same way. A vehicle that left the simulation with
+a movement unfinished would be listed, and none is (`unaccounted`). The account only reads the simulation: no vehicle
+moves differently, and a restricted arrival is still not rerouted (KI-05 stands; what changes is that it is counted).
+The 3.0.1 page shows the account and sends single vehicles on any route (`src/site/movement-panel.ts`).
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -749,3 +800,5 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.0 (in development) | Every train is one of the observed trains, drawn whole (direction, speed and length together) from a seeded stream of its own.                                                                                                                                                        | KI-35               |
 | 3.0.1 (in development) | A path that is one lane on the ground with another is that lane in the engine: the eastbound right, the northbound left and, at stage 4, the Temple Street right turn leave it where their own lane opens.                                                                            | KI-36               |
 | 3.0.1 (in development) | Vehicles keep their bodies apart on the ground whatever path each is on, and a vehicle does not enter a junction while the way through it is not free.                                                                                                                                | KI-37               |
+| 3.0.1 (in development) | Synthetic traffic makes every movement, by assumed shares of turns; arrival times, headways and vehicle types are unchanged.                                                                                                                                                          | KI-38               |
+| 3.0.1 (in development) | Demand is accounted for by movement, restricted demand included. No vehicle moves differently.                                                                                                                                                                                        | KI-39               |
