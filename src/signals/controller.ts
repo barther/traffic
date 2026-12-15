@@ -177,6 +177,10 @@ export function ctl4(sim: Sim, c: Calls): Wants {
     if (who) raiseZoneHold(sim, who);
   }
   const hz = S.zoneHold;
+  // KI-55 (versions that correct it): the alarm locks Sweetwater and Temple out at once. Raised at any step since
+  // KI-29, it can come while one of their greens runs, which the legacy controller let run its course (the states
+  // below never read the alarm): the green ends now, through the ordinary clearance, and the clearance goes to US 78.
+  if (hz && sim.B.has('KI-55') && (S.st4 === 'SW' || S.st4 === 'SWN' || S.st4 === 'TEMPLE')) go(sim, 'CLR', 'MAIN');
   switch (S.st4) {
     case 'MAIN':
       W.M = 1;

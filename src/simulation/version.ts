@@ -67,6 +67,8 @@ export const CORRECTIONS = {
     'The study runner loses no train: a train called while another is being served (which the engine refuses) waits and is called as soon as the crossing is free, and how long it waited is reported (trainCalls). Each train is recorded when it is called and when its gates rise at the step it happens, not at the next five-second sample, so two trains close together are not taken for one.',
   'KI-51':
     'What a study reports starts with the measured period: the number of Sweetwater cycles and the time the zone is held no longer include the warm-up.',
+  'KI-55':
+    'The zone alarm ends a Sweetwater or Temple Street green that is running when it is raised: the controller goes at once to the clearance, and from it to US 78. The legacy controller read the alarm only in the clearance state and at US 78, so a green it came during ran its course, up to the longest green of the movement, into the zone the alarm had just locked out.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -102,6 +104,8 @@ export const SIMULATION_VERSIONS = {
     'KI-49',
     'KI-50',
     'KI-51',
+    // From the review of 3.0.1 against the code after it.
+    'KI-55',
   ] as CorrectionId[],
 } as const;
 

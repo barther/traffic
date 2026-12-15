@@ -101,6 +101,7 @@ How the issues are tested:
 | KI-52 | The site scene removed a departing train while its last cars were still on the drawn track                                                                                         | Preserved quirk     | `tests/unit/site-live.test.ts`                                               |
 | KI-53 | After a restart or a change of stage the site scene could draw a vehicle on the path of an earlier vehicle with the same id                                                        | Corrected (drawing) | `tests/unit/site-live.test.ts`                                               |
 | KI-54 | While a run was halted the site scene moved its trains back and forth by up to a step's travel                                                                                     | Corrected (drawing) | `tests/unit/site-live.test.ts`                                               |
+| KI-55 | The zone alarm did not end a Sweetwater or Temple Street green that was running when it was raised                                                                                 | Engineering failure | `tests/safety/model-checks.test.ts`                                          |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -468,17 +469,20 @@ states with no alarm. `tests/safety/model-checks.test.ts` demonstrates it. The p
 stalls a southbound vehicle (KI-03), so no published figure is affected; but the design as modelled has no response
 to a northbound vehicle stopped on the tracks.
 
-**Corrected in 2.0.0** (`ctl4` in `src/signals/controller.ts`, `standingNorthbound` in
-`src/simulation/occupancy.ts`). At every step the unified signal looks for a northbound-direction vehicle standing in
-the zone (`nbDir`, seen by the detection, stopped for at least `K.zoneStill`) and raises the alarm for it, with the
-same response as before: Sweetwater and Temple are locked out until the zone is empty, and US 78 runs as the alarm
-already allowed. The check is limited to northbound vehicles on purpose. A southbound vehicle in the zone blocks US
+**Corrected in 2.0.0** (`ctl4` in `src/signals/controller.ts`, `standingNorthbound` in `src/simulation/occupancy.ts`).
+At every step the unified signal looks for a northbound-direction vehicle standing in the zone (`nbDir`, seen by the
+detection, stopped for at least `K.zoneStill`) and raises the alarm for it, with the same response as before: Sweetwater
+and Temple are locked out until the zone is empty, and US 78 runs as the alarm already allowed. "Locked out" holds only
+from the next clearance: a green of Sweetwater or Temple that was running when the alarm was raised ran its course,
+because the states that serve them never read the alarm. Before this correction the alarm could only be raised in the
+clearance state, where no such green runs; raised at any step, it can come during one. That is KI-55, corrected in 3.0.1
+only; 2.0.0 keeps it. The check is limited to northbound vehicles on purpose. A southbound vehicle in the zone blocks US
 78's clearance, and US 78's green ends when one waits, so the legacy clearance-state check already reaches it; a
 northbound vehicle there has passed its last signal, so standing is never waiting for a green. A first version that
-looked for any standing vehicle at every step also raised the alarm for southbound left turns waiting for a gap
-during their own green: in five 2023 AM hours on the unified signal's plan C the alarms rose from 16 to 60 and the
-time under alarm from 164 s to 960 s. That changes how the design operates in ordinary traffic, not only the defect,
-so it was not adopted. The criterion in `tests/safety/model-checks.test.ts` passes on 2.0.0 and still fails on 1.0.0.
+looked for any standing vehicle at every step also raised the alarm for southbound left turns waiting for a gap during
+their own green: in five 2023 AM hours on the unified signal's plan C the alarms rose from 16 to 60 and the time under
+alarm from 164 s to 960 s. That changes how the design operates in ordinary traffic, not only the defect, so it was not
+adopted. The criterion in `tests/safety/model-checks.test.ts` passes on 2.0.0 and still fails on 1.0.0.
 
 Measured effect, 2.0.0 with KI-27, KI-28 and this correction against 2.0.0 with KI-27 and KI-28: the 18 rail rows
 and the 272 scorecard cells are identical, and in five 2023 AM and five 2053 AM hours on each of the unified signal's
@@ -1298,6 +1302,34 @@ metre, twenty times a second, for as long as the run stood halted.
 are drawn at its present time. Tested in `tests/unit/site-live.test.ts`. The earlier page's 3D renderer
 (`src/rendering/three/render.ts`) places trains the same way, as the legacy page did, and is left as it is.
 
+## KI-55: the zone alarm did not end a running green
+
+The unified signal's alarm for a vehicle standing in the clear zone (`S.zoneHold`) says "Sweetwater and Temple are
+locked out until the zone is empty", and the controller reads it in the clearance state (the next movement is then
+US 78) and while US 78 runs (it holds US 78 and keeps Sweetwater and Temple from being called). The states that serve
+Sweetwater and Temple (`SW`, `SWN`, `TEMPLE` in `ctl4`, `src/signals/controller.ts`) never read it. In the legacy
+controller that did not matter, because the alarm was raised only in the clearance state. Since KI-29 (2.0.0) a
+northbound vehicle standing in the zone raises it at any step, so it can come while one of their greens runs, and that
+green ran its course: up to the movement's longest green, feeding vehicles into the zone the alarm had just locked out.
+Found by an external review of the code after 3.0.1's state-transition corrections.
+
+A northbound car stopped on the tracks during the Sweetwater green with southbound traffic coming: the alarm is raised
+4 s later (`K.zoneStill`) and the green ran on another 20 s, 17 s beyond the alarm and the heads' 3 s minimum green;
+during the Temple Street green, 7 s beyond. The same on every version from 1.0.0, where the alarm itself comes only at
+the next clearance. `tests/safety/model-checks.test.ts` states the criterion for both greens.
+
+In ordinary traffic it does not arise: in three 60-minute 2023 AM and three 2023 PM hours at stage 4 on 2.0.0 and on
+3.0.1, every alarm was raised in the clearance state or while US 78 ran, and no Sweetwater or Temple green ran under an
+alarm. It needs a northbound vehicle to stop in the zone during their green: a stall, a breakdown, a queue from beyond
+Temple Street.
+
+**Corrected in 3.0.1** (switch KI-55): when the alarm stands while Sweetwater or Temple Street has the green, the
+controller goes at once to the clearance, and from it to US 78. The green ends through the ordinary yellow and all-red;
+the heads' 3 s minimum green still applies, so a green that has only just come up runs 3 s. Ending a green before its
+own minimum on an alarm is a choice of this model, like a preemption, not a documented feature of the proposed
+controller. 2.0.0, whose corrected results are published, keeps the defect: correcting it there needs a new version and
+its studies re-run.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1330,3 +1362,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | Choosing a timing plan on the page restarts the stage under it.                                                                                                                                                                                                                             | KI-49               |
 | 3.0.1 (in development) | A study loses no train the engine refuses: it waits and is called when the crossing is free; train calls and releases are recorded at the step they happen.                                                                                                                                 | KI-50               |
 | 3.0.1 (in development) | A study's cycle count and zone-hold time start at the end of the warm-up.                                                                                                                                                                                                                   | KI-51               |
+| 3.0.1 (in development) | The zone alarm ends a Sweetwater or Temple Street green that is running when it is raised; the controller goes to the clearance, and from it to US 78.                                                                                                                                      | KI-55               |
