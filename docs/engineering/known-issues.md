@@ -925,8 +925,7 @@ go up, and the hour is unchanged to a tenth of a second.
 Not covered, and stated: every time of the sequence is an assumption until the railroad's or the signal agency's
 records are available (KI-08). The quarter-of-travel criterion is not a clearance for a 4.1 m trailer, which an arm
 would reach from about a tenth of its travel: a long vehicle that cannot stop when the crossing closes is under the
-arm as it comes down, as on a real crossing; none was in these runs. The turns from US 78 toward the crossing at
-stage 4 are not held during the rise. The 3 s between the last car clearing and the release is a literal of the
+arm as it comes down, as on a real crossing; none was in these runs. The turns from US 78 toward the crossing at stage 4 were not held during the rise when this was written; they are now (`turnLocked` in `src/signals/permissions.ts`, under this issue's switch: a left released with the preemption crossed its stop line 6.9 s later, before the arms were up; `tests/unit/face-permission.test.ts`). The 3 s between the last car clearing and the release is a literal of the
 legacy engine (`updatePreempt`). A train is not accepted while another is being served (`addTrain`), which on this
 single track is right; a second track is not modelled (KI-35). Trains keep one speed.
 

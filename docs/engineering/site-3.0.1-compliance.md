@@ -317,7 +317,12 @@ The request's nine points, in its order:
    when a train arrived, and the gates held none inside it.
 9. **Vehicles entering from US 78 during railroad activity.** None: the eastbound left and the westbound right are
    held from the moment a train is called until 3 s after it has cleared, and with KI-40 their faces show it. No
-   vehicle of either movement crossed its stop line while a train was called, in any run.
+   vehicle of either movement crossed its stop line while a train was called, in any run. With the crossing sequence
+   of KI-44 the crossing stays closed for the 8 s the arms take to rise after that release, and the two turns were
+   released with the preemption: a left placed at its stop line at the release crossed it 6.9 s later, before the
+   arms were up (`tests/unit/face-permission.test.ts`). They are now held until the arms are up
+   (`turnLocked`, under KI-44's switch), and their faces show it. The runs of this note were made before KI-44 and
+   this rule were merged.
 
 What the proposal cannot do on this evidence (KI-43): keep vehicles from passing a red repeater (every vehicle that
 entered by Temple Street or by a turn from US 78 does: in three runs of arrangement C, all 55 that came out of Temple Street, 27 of the 28 eastbound lefts and all 7 westbound rights), keep the zone clear with southbound lefts allowed
@@ -325,11 +330,14 @@ entered by Temple Street or by a turn from US 78 does: in three runs of arrangem
 
 ## What is not done
 
-- The site scene's heads still read `ML` and `M` over the eastbound left and westbound right lanes, and there is no
-  northbound repeater at Temple Street; until they read the faces in the table above, the scene shows KI-01 and
-  KI-02 as before even on 3.0.1. The earlier page's panel has one lamp for both US 78 left faces.
+- The table of heads of the site scene (`SIGNAL_HEADS`, `src/site/actors/placements.ts`) agrees with the table above
+  except for three faces, which read the legacy keys: the eastbound left lane (`ML`, should be `EBL`), the westbound
+  left lane (`ML`, should be `WBL`, the same indication) and the westbound right-turn lane (`M`, should be `WBR`).
+  Until the first and the third are changed the scene shows KI-01 and KI-02 as before even on 3.0.1: a flashing
+  arrow and a green ball over turns the engine holds. The earlier page's panel has one lamp for both US 78 left
+  faces.
 - The engine's clamp (a vehicle brought to rest in one step) is counted, not corrected.
-- Vehicles entering the crossing between the call of a train and the moment the engine counts the gates as down are
-  counted (`rail-warning`), not judged: when the lights flash and when the gates are down is the crossing sequence's
-  matter.
+- Vehicles entering the crossing between the call of a train and the moment the crossing closes are counted
+  (`rail-warning`), not judged: when the lights flash and when the arms move is the crossing sequence's matter
+  (KI-44, made separately; the measurements here were made before it).
 - Nothing here was measured in the field, and no study was run: the runs are checks of behaviour on a few seeds.

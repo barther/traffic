@@ -5,6 +5,7 @@
 // display's side, as a switch that changes no vehicle: the faces over those lanes show what the engine enforces. The
 // scenario K.preemptPermissive (stages 1 to 3) is the other reading and is kept: the turns follow their faces.
 import { describe, expect, it } from 'vitest';
+import { CROSSING_TIMING, gateOn } from '../../src/signals/crossing.ts';
 import { displayedIndications } from '../../src/signals/display.ts';
 import { movementPermission } from '../../src/signals/permissions.ts';
 import { createSim, type Simulation } from '../../src/simulation/engine.ts';
@@ -105,6 +106,57 @@ describe('during railroad preemption', () => {
     expect(r.seen.EBL.has('F')).toBe(false);
     expect(r.bad).toEqual([]);
   }, 60_000);
+});
+
+describe('after a train, under the unified signal, while the gate arms go up (KI-44)', () => {
+  /**
+   * Stage 4 with no traffic: a train passes, and at the release of preemption an eastbound left stands at its stop
+   * line. Returns when it crossed the line, counted from the release, and what its face showed while the crossing was
+   * still closed.
+   */
+  function release(remove: 'KI-44'[] = []) {
+    const sim = engineWith('3.0.1', { remove });
+    sim.setStage(4);
+    sim.S.flags.external = true;
+    sim.advance(30);
+    sim.addTrain(1);
+    while (sim.S.pre) sim.step();
+    const released = sim.S.t;
+    const v = sim.add('EB0', 'car', { turn: 'EL' })!;
+    v.path = 'EL';
+    v.turn = '';
+    v.x = sim.TURN.EL!.stop;
+    v.v = 0;
+    const faces = new Set<string>();
+    let crossed = -1;
+    let closedFor = 0;
+    for (let i = 0; i < 20 * 120 && crossed < 0; i++) {
+      sim.step();
+      if (gateOn(sim.context)) {
+        closedFor = sim.S.t - released;
+        faces.add(displayedIndications(sim.S).EBL);
+        expect(movementPermission(sim.context, 'EL')).toBe('prohibited');
+      }
+      if (v.x > sim.TURN.EL!.stop + 0.3) crossed = sim.S.t - released;
+    }
+    return { crossed, closedFor, faces };
+  }
+
+  it('without KI-44 the crossing reopens with the release, and the left turns within the time the arms take to rise', () => {
+    const r = release(['KI-44']);
+    expect(r.closedFor).toBe(0);
+    expect(r.crossed).toBeGreaterThan(0);
+    expect(r.crossed).toBeLessThan(CROSSING_TIMING.gateRise);
+  });
+
+  it('3.0.1: the left is held, and its face shows red, until the arms are up; then it turns', () => {
+    const r = release();
+    expect(r.closedFor).toBeGreaterThan(CROSSING_TIMING.gateRise - 0.2);
+    // Red, or the yellow of US 78 clearing; never the flashing arrow or the green one.
+    for (const f of r.faces) expect(['R', 'Y']).toContain(f);
+    expect(r.faces.has('R')).toBe(true);
+    expect(r.crossed).toBeGreaterThan(r.closedFor);
+  });
 });
 
 describe('during a zone hold of the unified signal (a vehicle standing in the clear zone)', () => {

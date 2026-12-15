@@ -12,6 +12,7 @@
 // Versions that correct KI-40 (3.0.1) close that difference from the display's side: each step the movements held
 // here (heldMovements) are written beside the head states, and displayedIndications() shows red on their faces. The
 // rules a vehicle obeys are the same in every version.
+import { gateOn } from './crossing.ts';
 import type { HeldMovements, Sim, TurnDef } from '../simulation/types.ts';
 
 /** A green arrow is protected only while it is displayed (US 78 lefts: ML; northbound left: NLA). */
@@ -27,6 +28,11 @@ export function turnLocked(sim: Sim, tc: TurnDef): boolean {
   // Scenario K.preemptPermissive (off unless asked for; stages 1 to 3): preemption does not hold these turns, which
   // then follow what their faces display. The unified signal's own lock (stage 4) and the zone hold are not changed.
   if (S.pre && !(sim.K.preemptPermissive && S.stage < 4)) return true;
+  // KI-44 (versions that correct it): the crossing stays closed until the gate arms are up again, some seconds after
+  // preemption is released. Under the unified signal the turns toward it are held as long: released with the
+  // preemption, a turn from US 78 reached the crossing under arms still on their way up. (At stages 1 to 3 such a
+  // turn finds no receiving room while the crossing is closed, and waits for that reason.)
+  if (S.stage === 4 && sim.B && sim.B.has('KI-44') && gateOn(sim)) return true;
   return !!S.zoneHold;
 }
 

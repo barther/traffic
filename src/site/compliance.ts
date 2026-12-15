@@ -23,9 +23,10 @@
 //   repeater-traverse    stage 4: passing a paired repeater location, which is not a stop line at that stage
 //   stop-sign            Temple Street under stop control (stages 1 to 3), after a complete stop
 //   rail-clear           a bar at the railroad crossed with no train called
-//   rail-warning         a bar at the railroad crossed while a train is called and the gates are not yet counted down
-//   rail-committed       crossed with the gates down by a vehicle that could not stop when they came down (the
-//                        engine's rule: 6.5 m/s²)
+//   rail-warning         a bar at the railroad crossed while a train is called and the crossing is not yet closed
+//   rail-committed       crossed while the crossing was closed (gateOn: with KI-44, from the arms starting down until
+//                        they are up again) by a vehicle that could not stop when it closed (the engine's rule:
+//                        6.5 m/s²)
 //   unauthorized         anything else: on red, on yellow though able to stop, a right on red without a complete stop
 //                        or where no turn on red applies, a held movement, the gates down and able to stop
 //
@@ -329,6 +330,8 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
   const hardStops: Record<string, number> = {};
   const lead = new Map<string, LeadStop>();
   const conflicts = paths ? conflictTable(paths) : null;
+  let closure = 0;
+  let wasClosed = false;
 
   /** The transverse bar north of Temple Street, which is painted at every stage and is a signal line only at 4. */
   const bar: ControlledLine = { key: 'tLine', path: 'SB', at: K.tLine, control: 'signal' };
@@ -383,12 +386,15 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
       stood,
     });
     if (line.control === 'rail') {
-      if (!S.pre) return out('rail-clear', 'no train called');
+      // The crossing is closed for as long as the engine says so (gateOn): with KI-44 that runs on after the release
+      // of preemption, until the arms are up again.
       if (!gateOn(sim))
-        return out('rail-warning', `train called ${(S.t - S.pre.start).toFixed(1)} s ago, gates not yet down`);
-      return w.gate.get(`${line.key}@${S.pre.start}`) === false
-        ? out('rail-committed', 'could not stop when the gates came down')
-        : out('unauthorized', 'entered the crossing with the gates down, able to stop');
+        return S.pre
+          ? out('rail-warning', `train called ${(S.t - S.pre.start).toFixed(1)} s ago, the crossing not yet closed`)
+          : out('rail-clear', 'no train called');
+      return w.gate.get(`${line.key}@${closure}`) === false
+        ? out('rail-committed', 'could not stop when the crossing closed')
+        : out('unauthorized', 'entered the crossing while it was closed, able to stop');
     }
     if (line.control === 'stop-sign')
       return stood >= 1 - 1e-6
@@ -472,8 +478,8 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
           const key = `${line.key}@${k}@${h.since}`;
           if (!w.yellow.has(key)) w.yellow.set(key, line.at - b.x >= (b.v * b.v) / 6 - 0.05);
         }
-      } else if (line.control === 'rail' && S.pre && gateOn(sim)) {
-        const key = `${line.key}@${S.pre.start}`;
+      } else if (line.control === 'rail' && gateOn(sim)) {
+        const key = `${line.key}@${closure}`;
         if (!w.gate.has(key)) w.gate.set(key, line.at - b.x >= (b.v * b.v) / 13 - 0.05);
       }
     }
@@ -503,11 +509,11 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
         control: line.control,
         face,
         displayed: rail
-          ? !S.pre
-            ? 'gates-up'
-            : gateOn(sim)
-              ? 'gates-down'
-              : 'warning'
+          ? gateOn(sim)
+            ? 'gates-down'
+            : S.pre
+              ? 'warning'
+              : 'gates-up'
           : line.control === 'stop-sign'
             ? 'stop-sign'
             : face
@@ -821,6 +827,10 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
     snapshot();
     simulation.step();
     if (S.halt) return;
+    // One number for each time the crossing closes, for the decision a driver takes once when it does.
+    const closed = gateOn(sim);
+    if (closed && !wasClosed) closure++;
+    wasClosed = closed;
     const present = new Set<number>();
     for (const v of S.veh) {
       present.add(v.id);
