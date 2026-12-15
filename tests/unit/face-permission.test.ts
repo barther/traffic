@@ -234,10 +234,15 @@ describe('under a plan of the unified signal that prohibits or protects lefts (K
     expect(r.seen.NLA.has('F')).toBe(false);
     expect(r.greenArrow).toBeGreaterThan(0);
     expect(r.bad).toEqual([]);
-    // And the left that turns only on its arrow turned only on its arrow.
+    // And the left that turns only on its arrow turned only on its arrow, or under the arrow's yellow, unable to stop
+    // when it began (KI-58, KI-59).
     const lefts = r.o.records.filter((x) => x.path === 'NL');
     expect(lefts.length).toBeGreaterThan(0);
-    for (const x of lefts) expect(x.cls, x.reason).toBe('protected');
+    for (const x of lefts) {
+      if (x.cls === 'committed') expect(x.displayed, x.reason).toBe('Y');
+      else expect(x.cls, x.reason).toBe('protected');
+    }
+    expect(lefts.some((x) => x.cls === 'protected')).toBe(true);
   }, 60_000);
 
   it('3.0.1 without such a plan: the faces flash and the lefts are permissive, as displayed', () => {

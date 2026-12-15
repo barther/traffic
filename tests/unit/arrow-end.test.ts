@@ -1,8 +1,9 @@
-// The end of the northbound left's protected arrow under the unified signal, with the left on its green arrow only
-// (K.nlProt), on 3.0.1 with and without the correction:
+// The end of the northbound left's protected arrow, on 3.0.1 with and without each correction:
 //
 //   KI-58  a driver who can no longer stop when the arrow ends goes on, as at the end of any green, rather than being
 //          brought to rest at the line in one step.
+//   KI-59  the arrow clears through its yellow when its protected interval ends, never straight from green to flashing
+//          yellow (at every stage, whatever the plan).
 import { describe, expect, it } from 'vitest';
 import type { CorrectionId } from '../../src/simulation/version.ts';
 import { engineWith } from '../site/support/behavior.ts';
@@ -40,4 +41,37 @@ describe('KI-58: the end of a protected-only northbound left arrow', () => {
     expect(r.late.length).toBeGreaterThan(0);
     for (const s of r.late) expect(s).toBe('Y');
   });
+});
+
+/** The northbound left arrow's changes over 15 minutes of the 2023 PM hour, by pair (from, to). */
+function arrowChanges(stage: number, remove: CorrectionId[]): Record<string, number> {
+  const sim = engineWith('3.0.1', { remove });
+  sim.setStage(stage);
+  sim.S.flags.traffic = 3;
+  sim.S.profile = '2023PM';
+  const pairs: Record<string, number> = {};
+  let prev = sim.S.heads.NLA.s;
+  for (let i = 0; i < 20 * 900; i++) {
+    sim.step();
+    const s = sim.S.heads.NLA.s;
+    if (s !== prev) pairs[prev + s] = (pairs[prev + s] ?? 0) + 1;
+    prev = s;
+  }
+  return pairs;
+}
+
+describe('KI-59: a protected arrow that ends', () => {
+  for (const stage of [1, 4]) {
+    it(`stage ${stage}, without KI-59: goes from green straight to flashing yellow`, () => {
+      const r = arrowChanges(stage, ['KI-59']);
+      expect(r.GF).toBeGreaterThan(0);
+      expect(r.GY).toBeUndefined();
+    });
+
+    it(`stage ${stage}, with KI-59: goes from green to yellow, every time`, () => {
+      const r = arrowChanges(stage, []);
+      expect(r.GF).toBeUndefined();
+      expect(r.GY).toBeGreaterThan(0);
+    });
+  }
 });

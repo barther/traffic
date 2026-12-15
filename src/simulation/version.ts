@@ -75,6 +75,8 @@ export const CORRECTIONS = {
     'At the existing signal a southbound driver who leaves the mouth of Temple Street clear and can no longer stop at the bar painted north of it stops where drivers stopped before KI-42, 2.6 m on, if it still can. KI-42 as first made gave that driver the bar or nothing, so a driver 0.5 to 3 m short of the bar at 5 to 7 m/s ran past both and stopped in the mouth of Temple Street.',
   'KI-58':
     'Under the unified signal with the northbound left on its green arrow only (K.nlProt), a driver who can no longer stop when the arrow ends goes on, as at the end of any green. The rule stopped every northbound left at its line the moment the arrow ended, whatever its speed, so drivers in the last metres were brought to rest in one step.',
+  'KI-59':
+    'The northbound left arrow clears through its yellow when its protected interval ends, even while the northbound through green is still up, and only then may flash yellow: green, yellow, then red or flashing yellow. The legacy arrow went from green to flashing yellow for as long as the through green outlasted the protected phase, a step at least, so a protected turn became permissive with no yellow.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -115,6 +117,7 @@ export const SIMULATION_VERSIONS = {
     'KI-56',
     'KI-57',
     'KI-58',
+    'KI-59',
   ] as CorrectionId[],
 } as const;
 

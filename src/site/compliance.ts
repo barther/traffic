@@ -18,7 +18,8 @@
 //   right-on-red         a right turn on red after a complete stop, where no rule forbids it; the stop is verified
 //                        here from the vehicle's own speed and position, not taken from the engine
 //   committed            entered on yellow by a vehicle that could not stop when the yellow began, by the engine's
-//                        own stopping rule (sigStop: 3 m/s²), evaluated here at the same instant
+//                        own stopping rule (sigStop: 3 m/s²), evaluated here at the same instant; for the
+//                        northbound left under a plan that protects it, the yellow of its arrow
 //   preemption-clearance the track-clearance green of railroad preemption (stages 1 to 3)
 //   repeater-traverse    stage 4: passing a paired repeater location, which is not a stop line at that stage
 //   stop-sign            Temple Street under stop control (stages 1 to 3), after a complete stop
@@ -433,6 +434,12 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
       return onRed(false);
     }
     if (line.path === 'NL') {
+      // Under a plan that protects the left, its yellow arrow is the yellow rule's (KI-58: a driver who could not stop
+      // when the arrow ended goes on). Otherwise, the arrow's yellow at the end of its protected interval with the
+      // through green still up (KI-59) lets the left turn after yielding, as under the flashing arrow that follows.
+      if (H.NLA.s === 'Y' && S.stage === 4 && K.nlProt) return onYellow('NLA');
+      if (H.NLA.s === 'Y' && h.s === 'G')
+        return out('permissive', 'yellow arrow ending the protected interval, after yielding');
       if (h.s === 'G') {
         if (H.NLA.s === 'G') return out('protected', 'green arrow');
         if (S.stage === 4 && K.nlProt)
@@ -475,7 +482,12 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
     for (const line of linesOn(sim, b.path)) {
       if (b.x > line.at + 0.2) continue;
       if (line.control === 'signal') {
-        const heads: HeadKey[] = line.path === 'EL' || line.path === 'WL' ? ['ML', 'M'] : [line.head!];
+        const heads: HeadKey[] =
+          line.path === 'EL' || line.path === 'WL'
+            ? ['ML', 'M']
+            : line.path === 'NL'
+              ? ['NLA', line.head!]
+              : [line.head!];
         for (const k of heads) {
           const h = S.heads[k];
           if (h.s !== 'Y') continue;

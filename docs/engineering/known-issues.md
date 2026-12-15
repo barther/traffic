@@ -105,6 +105,7 @@ How the issues are tested:
 | KI-56 | A left out of Temple Street held at the red southbound signal stopped a northbound right on red (stages 1 to 3)                                                                    | Model limitation    | `tests/unit/yield-rules.test.ts`                                             |
 | KI-57 | At the existing signal a southbound driver too late to stop at the bar north of Temple Street stopped in its mouth                                                                 | Model limitation    | `tests/unit/yield-rules.test.ts`                                             |
 | KI-58 | With the northbound left protected only, the end of its arrow stopped every northbound left dead at its line                                                                       | Model limitation    | `tests/unit/arrow-end.test.ts`                                               |
+| KI-59 | The northbound left arrow went from green straight to flashing yellow when its protected interval ended                                                                            | Display defect      | `tests/unit/arrow-end.test.ts`                                               |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1383,6 +1384,30 @@ under the yellow arrow, 0.3 to 0.7 s after it came up. Tested in `tests/unit/arr
 every timing plan that prohibits southbound lefts or protects the northbound one (`study/runner/run.ts`, and the page's
 plan selector), so it is in plans of the published studies; 1.0.0 and 2.0.0 keep the defect.
 
+## KI-59: the protected northbound left arrow skipped its yellow
+
+The northbound left arrow (`updateArrows`, `src/signals/indications.ts`) shows a green arrow while the left is
+protected and a flashing yellow arrow while it is permissive. When the protected interval ended with the through green
+still up beside it, which is every time the controller leaves the protected phase for the next (at the existing signal
+and at stage 4 alike), the arrow went from green straight to flashing yellow, with no steady yellow. In 30 minutes of
+the 2023 PM hour on 3.0.1 the arrow went from green to flashing yellow 14 times at stage 1 and 6 times at stage 4, and
+never from green to yellow. The rule is the legacy engine's, so every version has it. Found by an external review of
+the code after 3.0.1.
+
+**Corrected in 3.0.1** (switch KI-59): a protected arrow that ends shows its yellow for the yellow interval and only
+then flashes. In the same 30 minutes every one of those ends goes from green to yellow. Vehicles do not read the arrow
+(the rule that makes northbound lefts yield is in `src/simulation/behavior.ts`, and with the left protected only,
+KI-58), so no vehicle moves differently: 15 minutes at stages 1 and 4 give the same vehicles at every step and the
+same counters with and without the switch. Tested in `tests/unit/arrow-end.test.ts`. 1.0.0 and 2.0.0 keep the defect.
+
+Under a plan that protects the northbound left (`K.nlProt`), the driver KI-58 lets go on when the arrow ends now enters
+under its yellow, not under a flashing arrow the face shows as red. The summary of permissions
+(`movementPermission`, `src/signals/permissions.ts`) and the compliance observer (`src/site/compliance.ts`) read that
+yellow as the yellow rule's, as at any other line, rather than as a left the plan prohibits: such an entry is
+`committed` when the driver could not stop as the yellow began. Without this, `tests/unit/face-permission.test.ts`
+(every left under the plan turns on its arrow) failed from the KI-58 change on; the test now also accepts a left
+committed under the arrow's yellow. Neither is read by the engine.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1419,3 +1444,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | At stages 1 to 3 a left out of Temple Street held at the red southbound signal no longer stops a northbound right on red.                                                                                                                                                                   | KI-56               |
 | 3.0.1 (in development) | A southbound driver too late to stop at the bar north of Temple Street stops where drivers stopped before KI-42, not in the mouth of Temple Street.                                                                                                                                         | KI-57               |
 | 3.0.1 (in development) | With the northbound left protected only, a driver who can no longer stop when its arrow ends goes on rather than being stopped dead.                                                                                                                                                        | KI-58               |
+| 3.0.1 (in development) | The northbound left arrow clears through its yellow when its protected interval ends. No vehicle's behaviour changes.                                                                                                                                                                       | KI-59               |

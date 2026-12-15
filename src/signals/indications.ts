@@ -70,6 +70,10 @@ export function updateArrows(sim: Sim): void {
   if (H.XN.s === 'G') {
     const prot = (S.stage === 4 ? S.st4 : S.ph) === 'SWN' && !S.pre;
     s = prot && (a.s === 'G' || (sbH.s === 'R' && t - sbH.since >= K.allRed && !sbConflict(sim))) ? 'G' : 'F';
+    // KI-59 (versions that correct it): a protected arrow that ends clears through its yellow, even while the through
+    // green it runs beside is still up (on the step the controller leaves the protected phase, or for longer), and
+    // only then turns permissive. The legacy arrow went from green straight to flashing yellow for that time.
+    if (s === 'F' && sim.B.has('KI-59') && (a.s === 'G' || (a.s === 'Y' && t - a.since < K.yellow))) s = 'Y';
   } else s = H.XN.s === 'Y' ? 'Y' : 'R';
   if (a.s !== s) {
     a.s = s;
