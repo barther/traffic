@@ -37,6 +37,9 @@ test('the bare address opens simulation 3.0.1 on the reconstructed site and draw
   // The published study results are on the page, labelled with the version that produced them.
   await expect(page.locator('#study-version')).toContainText('published results of simulation 1.0.0');
   await expect(page.locator('#study-version')).toContainText('not results of the reconstructed-site simulation');
+  // Its results table's "Copy as CSV" button works on this page too: it copies, or selects the text for a manual copy.
+  await page.locator('#copy-csv').click();
+  await expect(page.locator('#copy-msg')).toHaveText(/^(Copied\.|Selected\. Press copy\.)$/);
   expect(problems).toEqual({ errors: [], outside: [], failed: [] });
 });
 
