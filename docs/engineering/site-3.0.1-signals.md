@@ -165,14 +165,19 @@ head). The key is a key of `displayedIndications(S)`; the scene lights what that
 nothing. `SB` is the unified signal's southbound head (`TS`) at stage 4 and the US 78 southbound head (`XS`) at stages 1
 to 3: `display.ts` decides that, not the table.
 
+A head over a lane that carries one turn reads the face of that turn: `EBL` over the eastbound left-turn lane, `WBL`
+over the westbound left-turn lane, `WBR` over the westbound right-turn lane (KI-40). Each is the shared arrow or ball
+except while the engine holds that turn, when it shows the hold, so the driver under it is never shown "go" for a
+movement that is held. The eastbound right-turn lane turns away from the crossing, is never held, and reads `M`.
+
 | Head                      | Hangs over lane    | Face               | Key at stages 1 to 3 | Key at stage 4 | Role at stage 4                    | Beyond its stop line | Lowest part above the pavement |
 | ------------------------- | ------------------ | ------------------ | -------------------- | -------------- | ---------------------------------- | -------------------- | ------------------------------ |
-| `head-us78w-eb-left-ML`   | `us78w-eb-left`    | four-section arrow | ML                   | ML             | primary                            | 20.7 m               | 5.39 m                         |
+| `head-us78w-eb-left-EBL`  | `us78w-eb-left`    | four-section arrow | EBL                  | EBL            | primary                            | 20.7 m               | 5.39 m                         |
 | `head-us78w-eb-through-M` | `us78w-eb-through` | three-section ball | M                    | M              | primary                            | 17.7 m               | 5.41 m                         |
 | `head-us78w-eb-right-M`   | `us78w-eb-right`   | three-section ball | M                    | M              | primary                            | 14.4 m               | 5.73 m                         |
-| `head-us78e-wb-left-ML`   | `us78e-wb-left`    | four-section arrow | ML                   | ML             | primary                            | 12.1 m               | 5.25 m                         |
+| `head-us78e-wb-left-WBL`  | `us78e-wb-left`    | four-section arrow | WBL                  | WBL            | primary                            | 12.1 m               | 5.25 m                         |
 | `head-us78e-wb-M`         | `us78e-wb`         | three-section ball | M                    | M              | primary                            | 15.5 m               | 5.41 m                         |
-| `head-us78e-wb-right-M`   | `us78e-wb-right`   | three-section ball | M                    | M              | primary                            | 19.2 m               | 5.84 m                         |
+| `head-us78e-wb-right-WBR` | `us78e-wb-right`   | three-section ball | WBR                  | WBR            | primary                            | 19.2 m               | 5.84 m                         |
 | `head-sww-s-nb-left-NLA`  | `sww-s-nb-left`    | four-section arrow | NLA                  | NLA            | primary (northbound entry)         | 13.9 m               | 5.49 m                         |
 | `head-sww-s-nb-XN`        | `sww-s-nb`         | three-section ball | XN                   | XN             | primary (northbound entry)         | 14.6 m               | 5.36 m                         |
 | `head-sww-x-sb-us78-SBL`  | `sww-x-sb-us78`    | four-section arrow | SBL                  | SBL            | repeater of `sweetwater-sb-temple` | 21.6 m               | 5.96 m                         |

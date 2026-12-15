@@ -187,6 +187,9 @@ describe('lines', () => {
 });
 
 describe('equipment placements', () => {
+  // The faces the heads carry: every face of displayedIndications but ML, which is the one face the earlier page's
+  // panel shows for both US 78 lefts. No head hangs over "both lefts": each left-turn lane reads its own face (EBL,
+  // WBL), and the westbound right lane reads WBR (KI-40).
   const faces = Object.keys(
     displayedIndications({
       heads: Object.fromEntries(
@@ -194,7 +197,7 @@ describe('equipment placements', () => {
       ) as never,
       stage: 4,
     }),
-  );
+  ).filter((k) => k !== 'ML');
 
   it('by rule alone: nothing is located, gates stand 4.5 m from the track, every face has a head', () => {
     const all = estimatePlacements(roadway, track);
@@ -211,7 +214,8 @@ describe('equipment placements', () => {
       expect(g.armLength).toBeGreaterThan(3);
     }
     const heads = all.filter((p): p is HeadPlacement => p.type === 'signal-head');
-    expect(new Set(heads.map((h) => h.face))).toEqual(new Set(faces));
+    // Without the equipment file there is no wire over the westbound right-turn lane, so no head reads WBR.
+    expect(new Set(heads.map((h) => h.face))).toEqual(new Set(faces.filter((k) => k !== 'WBR')));
     for (const h of heads) expect(faces).toContain(h.face);
     // The unified signal's heads are proposed equipment; the rest exists.
     for (const h of heads) expect(h.condition).toBe(h.face === 'TL' || h.face === 'TR' ? 'proposed' : h.condition);
@@ -226,7 +230,7 @@ describe('equipment placements', () => {
 
   it('a left-turn lane has an arrow face and every head looks back along its lane', () => {
     for (const h of estimatePlacements(roadway, track).filter((p): p is HeadPlacement => p.type === 'signal-head'))
-      expect(h.kind).toBe(['ML', 'SBL', 'NLA'].includes(h.face) ? 'left-arrow' : 'ball');
+      expect(h.kind).toBe(['EBL', 'WBL', 'SBL', 'NLA'].includes(h.face) ? 'left-arrow' : 'ball');
   });
 
   it.skipIf(!equipmentFile)(

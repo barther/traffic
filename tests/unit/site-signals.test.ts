@@ -364,7 +364,7 @@ describe('where the heads hang', () => {
 });
 
 describe('which head shows which face: one table for every stage', () => {
-  const KEYS = ['M', 'ML', 'SB', 'SBL', 'XN', 'NLA', 'TL', 'TR'] as const;
+  const KEYS = ['M', 'EBL', 'WBL', 'WBR', 'SB', 'SBL', 'XN', 'NLA', 'TL', 'TR'] as const;
   const STATES: SignalState[] = ['R', 'Y', 'G', 'F'];
   const rows = headTable();
 
@@ -375,7 +375,13 @@ describe('which head shows which face: one table for every stage', () => {
       ) as unknown as Heads,
       stage: UNIFIED_STAGE,
     });
-    expect(Object.keys(sample).sort()).toEqual([...KEYS].sort());
+    // ML is the one face the earlier page's panel shows for both US 78 lefts. No head hangs over "both lefts": each
+    // left-turn lane has its own face (EBL, WBL), which is ML except while that turn is held (KI-40).
+    expect(
+      Object.keys(sample)
+        .filter((k) => k !== 'ML')
+        .sort(),
+    ).toEqual([...KEYS].sort());
     for (const r of rows) for (const k of r.key) if (k !== null) expect(KEYS as readonly string[]).toContain(k);
     expect(new Set(rows.map((r) => r.key[3]))).toEqual(new Set(KEYS));
     // Stages 1 to 3: the existing signal only, and no Temple Street face.
@@ -387,7 +393,9 @@ describe('which head shows which face: one table for every stage', () => {
           .map((h) => h.id)
           .sort(),
       );
-      expect(new Set(there.map((r) => r.key[stage - 1]))).toEqual(new Set(['M', 'ML', 'SB', 'SBL', 'XN', 'NLA']));
+      expect(new Set(there.map((r) => r.key[stage - 1]))).toEqual(
+        new Set(['M', 'EBL', 'WBL', 'WBR', 'SB', 'SBL', 'XN', 'NLA']),
+      );
       for (const r of there) expect(r.role[stage - 1], r.id).toBe('primary');
     }
     // A head never changes its key: what the key means at a stage is display.ts's business.
@@ -407,8 +415,8 @@ describe('which head shows which face: one table for every stage', () => {
     expect(at4('sweetwater-nb-us78')).toEqual({ keys: ['NLA', 'XN'], role: 'primary' });
     expect(at4('sweetwater-nb-temple')).toEqual({ keys: ['XN'], role: 'repeater' });
     expect(at4('temple-wb')).toEqual({ keys: ['TL', 'TR'], role: 'primary' });
-    expect(at4('us78-eb')).toEqual({ keys: ['M', 'M', 'ML'], role: 'primary' });
-    expect(at4('us78-wb')).toEqual({ keys: ['M', 'M', 'ML'], role: 'primary' });
+    expect(at4('us78-eb')).toEqual({ keys: ['EBL', 'M', 'M'], role: 'primary' });
+    expect(at4('us78-wb')).toEqual({ keys: ['M', 'WBL', 'WBR'], role: 'primary' });
     // Where they hang: the southbound entry control and the northbound repeater at Temple Street, the others at US 78.
     expect(group('sweetwater-sb-temple').installation).toBe('temple-sweetwater');
     expect(group('sweetwater-nb-temple').installation).toBe('temple-sweetwater');

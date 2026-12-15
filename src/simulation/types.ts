@@ -453,6 +453,21 @@ export interface Flags {
   external: boolean;
 }
 
+/**
+ * The movements the engine holds whatever their heads show, as of one step (versions that correct KI-40): the turns
+ * toward the railroad while the turn lock holds them (EL, WR), and under the unified signal the southbound left a
+ * plan prohibits (SL) and the northbound left a plan lets turn only on its green arrow (NL). Written with the head
+ * states (src/signals/indications.ts) from the rules in src/signals/permissions.ts; read by the displayed indications.
+ */
+export interface HeldMovements {
+  /** S.t of the step it was written in. */
+  t: number;
+  EL: boolean;
+  WR: boolean;
+  SL: boolean;
+  NL: boolean;
+}
+
 export interface SimState {
   stage: number;
   recallMin: number;
@@ -505,6 +520,8 @@ export interface SimState {
   heads: Heads;
   /** The account of demand by movement (versions with KI-39; absent otherwise). */
   mv?: MovementLedger;
+  /** Movements held whatever their heads show (versions that correct KI-40; absent otherwise). */
+  held?: HeldMovements;
 }
 
 /**
@@ -536,6 +553,18 @@ export interface FixedPoints {
   elLoop: readonly [number, number];
   wlLoop: readonly [number, number];
   zoneStallPoint: number;
+}
+
+/**
+ * A point where a path crosses another: the other path, the distance along each, and how far short of the crossing
+ * the front of a vehicle on each stands clear of the other path (for the widest vehicle type on both).
+ */
+export interface PathCrossing {
+  readonly path: string;
+  readonly at: number;
+  readonly otherAt: number;
+  readonly clear: number;
+  readonly otherClear: number;
 }
 
 /** The geometry sets an engine can run on (src/simulation/version.ts says which version runs on which). */
@@ -582,13 +611,6 @@ export interface SimGeometry extends FixedPoints {
    */
   readonly flare?: { readonly from: number; readonly width: number; readonly margin: number };
   /**
-   * The proposed right-turn lane of Temple Street under the unified signal: where it opens and where it is full
-   * width, as distances along the Temple Street approach (the TL and TR paths share them). Read only by versions with
-   * KI-36, at stage 4: before `open`, left and right turns share the one existing lane. Absent in a geometry set that
-   * does not state it (the model set), where the right turn keeps a path of its own for the whole approach. The
-   * engine reads the two distances; the displacement is for whoever places the lane on the ground.
-   */
-  /**
    * The line of every path on the ground, for versions that keep the bodies of vehicles on different paths apart
    * (KI-37), and the side clearance, in all, a driver is taken to keep from a vehicle of another path. Absent in a
    * geometry set that has no ground (the model set, which is a schematic), where those versions do nothing more.
@@ -600,12 +622,25 @@ export interface SimGeometry extends FixedPoints {
   /** Where the two turns into Temple Street leave the outline of its junction, along the TE and TW paths. */
   readonly teJunctionEnd?: number;
   readonly twJunctionEnd?: number;
+  /**
+   * The proposed right-turn lane of Temple Street under the unified signal: where it opens and where it is full
+   * width, as distances along the Temple Street approach (the TL and TR paths share them). Read only by versions with
+   * KI-36, at stage 4: before `open`, left and right turns share the one existing lane. Absent in a geometry set that
+   * does not state it (the model set), where the right turn keeps a path of its own for the whole approach. The
+   * engine reads the two distances; the displacement is for whoever places the lane on the ground.
+   */
   readonly templeRight?: {
     readonly open: number;
     readonly full: number;
     /** The displacement of the proposed lane and its turn from the existing ones, site metres east and north. */
     readonly shift: readonly [number, number];
   };
+  /**
+   * Every point where two paths cross, by path: the other path, the distance along this one and along the other, and
+   * the distance short of the crossing at which a vehicle on each is clear of the other. Read only by the rules of KI-41 that nobody drives into a vehicle standing across its path. Absent in a
+   * geometry set that does not state them (the model set), where that rule does nothing.
+   */
+  readonly crossings?: Readonly<Record<string, readonly PathCrossing[]>>;
 }
 
 /** The engine context passed to every core function: state, constants, per-instance tables and random streams. */

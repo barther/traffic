@@ -49,7 +49,7 @@ export const SITE_GROUND = join(ROOT, 'data/geometry/site-ground.json');
 const GROUND_VERSION = '1.0.0';
 /** How far a kept point of a ground line may stand from the path it stands for, metres. */
 const GROUND_TOLERANCE = 0.01;
-const VERSION = '1.2.0';
+const VERSION = '1.3.0';
 
 const read = <T>(file: string): T => JSON.parse(readFileSync(join(ROOT, file), 'utf8')) as T;
 
@@ -105,6 +105,8 @@ const NAIP = 'usda-naip';
 const LIDAR = 'usgs-lidar-ga-central-2018';
 const MODEL = 'legacy-model';
 const SITE_ASSUMPTION = 'site-model-assumption';
+/** Clearance kept between two vehicles where one stands short of a crossing of two paths, metres. */
+const CROSSING_CLEARANCE = 0.2;
 /** Side clearance a driver is taken to need to stand beside another vehicle in the flare, metres in all. */
 const FLARE_MARGIN = 0.6;
 /** Side clearance, in all, a driver is taken to keep from a moving vehicle of another path (3.0.1), metres. */
@@ -636,6 +638,47 @@ export function buildSiteGeometry(site: Site = loadSite()): Record<string, unkno
     ),
   };
 
+  // Every point where two paths cross, once for each pair: the distance along each, and how far short of the crossing
+  // a vehicle on each stands clear of the other path. The engine's yielding rules read some of these crossings already
+  // under other names (fixedPoints: wbConflictForEL, ebConflictForWL, nbTempleConflict); this is all of them, for the
+  // rule that nobody drives into a vehicle standing across its path (KI-41).
+  const widest = Math.max(
+    ...Object.values(read<{ types: Record<string, { w: number }> }>('data/traffic/vehicle-types.json').types).map(
+      (t) => t.w,
+    ),
+  );
+  /**
+   * How far before the crossing the front bumper of a vehicle on `a` must be for the vehicle to be clear of the path
+   * `b`: the widest vehicle type on both paths, each taken as round at its front (a disc of its width), and
+   * CROSSING_CLEARANCE between them. The paths meet at an angle and curve, so it is measured, not computed from one.
+   */
+  const clearOf = (a: SitePath, at: number, b: SitePath): number => {
+    for (let back = 0; back <= 30; back += 0.05) {
+      const p = pose(a, at - back - widest / 2);
+      if (locateOn(b, [p.x, p.y]).off >= widest + CROSSING_CLEARANCE) return back;
+    }
+    throw new Error(`Path ${a.id} never stands clear of ${b.id} before their crossing`);
+  };
+  const constructed = new Set(['TL', 'TR', 'TE', 'TW']);
+  const crossings: Record<string, Entry> = {};
+  for (const a of Object.keys(P).sort())
+    for (const c of P[a].crossings) {
+      if (c.path < a) continue;
+      const turns = [a, c.path].filter((id) => constructed.has(id));
+      crossings[`${a}x${c.path}`] = entry(
+        [c.at, c.otherAt, clearOf(P[a], c.at, P[c.path]), clearOf(P[c.path], c.otherAt, P[a])],
+        `${a}/${c.path}`,
+        'existing',
+        turns.length ? 'estimated' : 'derived',
+        'low',
+        [NAIP],
+        `Where the ${a} path and the ${c.path} path cross: the distance along ${a}, then along ${c.path}; then how far short of the crossing the front of a vehicle on ${a}, and on ${c.path}, stands clear of the other path (the widest vehicle type, ${m2(widest)} m, on both, and ${m2(CROSSING_CLEARANCE)} m between them)` +
+          (turns.length
+            ? `. The Temple Street turn (${turns.join(', ')}) has no marked line: the point is a property of its construction`
+            : ''),
+      );
+    }
+
   // Turns at US 78: stop line, end of the turn on its own path, and where it joins the receiving path.
   const turnLane: Record<string, string | undefined> = {
     EL: 'us78w-eb-left',
@@ -1063,6 +1106,7 @@ export function buildSiteGeometry(site: Site = loadSite()): Record<string, unkno
     parameters,
     pathLengths,
     perPath,
+    crossings,
     turns,
     switches,
     fixedPoints,

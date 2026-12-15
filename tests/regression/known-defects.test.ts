@@ -202,7 +202,9 @@ const TURN = buildTurns();
 /** One engine as the inventory reads it: what the faces display and what each turning movement is permitted. */
 interface EngineView {
   create(): Loose;
-  display(sim: Loose): Record<keyof DisplayedIndications, string>;
+  // The faces of the legacy page (the keys of FACE). The migrated display also has the faces over single lanes
+  // (EBL, WBL, WBR), which the legacy page did not have and these versions show as ML and M.
+  display(sim: Loose): Partial<Record<keyof DisplayedIndications, string>>;
   permissions(sim: Loose): Record<string, MovementPermission>;
 }
 

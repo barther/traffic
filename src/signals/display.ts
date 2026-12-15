@@ -13,13 +13,35 @@
 // that prohibits lefts the southbound left face still flashes yellow for the left onto US 78 that K.noSBL or K.noSL
 // removes from demand, and the northbound left face flashes yellow while K.nlProt lets that left turn only on its green
 // arrow (permissions.ts, heldByPlan).
+//
+// CORRECTED in versions with KI-40 (3.0.1), for the faces each driver reads (EBL, WBL, WBR, SBL, NLA below): a face
+// never shows "go" for a movement the engine holds. The engine writes what it holds beside the head states
+// (S.held, src/signals/indications.ts) and this function shows it: red on the eastbound left's face and on the face
+// over the westbound right-turn lane while the turn lock holds them, a red arrow in place of the flashing one for a
+// left a plan of the unified signal prohibits or protects. In every other version S.held is absent and the faces are
+// the legacy mapping, defects included. ML and M themselves are never changed.
 import type { SignalState, SimState } from '../simulation/types.ts';
 
 export interface DisplayedIndications {
   /** US 78 through ball. */
   M: SignalState;
-  /** US 78 left-turn arrow faces (flashing yellow arrow derived from the through ball). */
+  /**
+   * US 78 left-turn arrow face as the legacy page drew it, one state for both directions (flashing yellow arrow
+   * derived from the through ball). The earlier page's panel and views read this; a head over a lane reads EBL or WBL.
+   */
   ML: SignalState;
+  /**
+   * The left-turn arrow face over the eastbound left lane (toward the railroad) and over the westbound left lane.
+   * Both are ML, except that with KI-40 the eastbound face shows red while the engine holds that turn.
+   */
+  EBL: SignalState;
+  WBL: SignalState;
+  /**
+   * The face over the westbound right-turn lane (toward the railroad). M, except that with KI-40 it shows red while
+   * the engine holds that turn: the model's way of displaying the hold, standing for whatever a field design would
+   * use (a red right-turn face, or a blank-out NO RIGHT TURN sign). Assumed equipment, not an observed one.
+   */
+  WBR: SignalState;
   /** Southbound ball: XS at stages 1 to 3, TS at stage 4. */
   SB: SignalState;
   /** Southbound left arrow face: flashing yellow arrow while the southbound ball is green. */
@@ -58,16 +80,34 @@ export function nlaFace(S: Pick<SimState, 'heads'>): SignalState {
   return S.heads.NLA.s;
 }
 
-export function displayedIndications(S: Pick<SimState, 'heads' | 'stage'>): DisplayedIndications {
+/** What a face shows for a movement the engine holds: red, or the yellow that is clearing it. */
+const heldFace = (shown: SignalState): SignalState => (shown === 'Y' ? 'Y' : 'R');
+
+/**
+ * What every face shows. `S.held` and `S.t` are read when the state has them (a simulation that corrects KI-40
+ * writes S.held each step); a state without them, or with a record from another instant (just after a reset), gets
+ * the legacy mapping.
+ */
+export function displayedIndications(
+  S: Pick<SimState, 'heads' | 'stage'> & Partial<Pick<SimState, 'held' | 't'>>,
+): DisplayedIndications {
   const H = S.heads;
   const st4 = S.stage === 4;
+  const held = S.held && S.held.t === S.t ? S.held : null;
+  const ml = mlFace(S);
+  const sbl = sbArrowFace(S);
+  const nla = nlaFace(S);
   return {
     M: H.M.s,
-    ML: mlFace(S),
+    ML: ml,
+    EBL: held?.EL ? heldFace(ml) : ml,
+    WBL: ml,
+    WBR: held?.WR ? heldFace(H.M.s) : H.M.s,
     SB: sbBall(S),
-    SBL: sbArrowFace(S),
+    // A left the plan prohibits has a red arrow; one it protects has no flashing arrow, only its green and yellow.
+    SBL: held?.SL ? 'R' : sbl,
     XN: H.XN.s,
-    NLA: nlaFace(S),
+    NLA: held?.NL && nla === 'F' ? 'R' : nla,
     TL: st4 ? H.TL.s : '',
     TR: st4 ? H.TR.s : '',
   };

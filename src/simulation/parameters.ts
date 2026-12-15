@@ -21,6 +21,7 @@ import type {
   FixedPoints,
   GeometrySetName,
   HeadKey,
+  PathCrossing,
   SimConstants,
   SimGeometry,
   SwitchDef,
@@ -392,7 +393,22 @@ function siteGeometry(): SimGeometry {
       full: site.proposed.templeRightFull.value,
       shift: pair(site.proposed.templeRightShift.value),
     }),
+    crossings: siteCrossings(),
   });
+}
+
+/** The crossings of the site's paths, by path (each pair is in the data once, as `AxB`, with both paths' figures). */
+function siteCrossings(): Readonly<Record<string, readonly PathCrossing[]>> {
+  const out: Record<string, PathCrossing[]> = {};
+  for (const [key, e] of Object.entries(site.crossings)) {
+    const [a, b] = key.split('x');
+    if (e.value.length !== 4) throw new Error(`Crossing ${key}: expected [at, otherAt, clear, otherClear]`);
+    const [at, otherAt, clear, otherClear] = e.value;
+    (out[a] ??= []).push({ path: b, at, otherAt, clear, otherClear });
+    (out[b] ??= []).push({ path: a, at: otherAt, otherAt: at, clear: otherClear, otherClear: clear });
+  }
+  for (const list of Object.values(out)) Object.freeze(list.sort((x, y) => x.at - y.at));
+  return Object.freeze(out);
 }
 
 /** Railroad timing the legacy engine wrote as literals (data/timing/railroad.json). */

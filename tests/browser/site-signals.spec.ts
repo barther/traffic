@@ -84,7 +84,7 @@ function lit(kind: 'ball' | 'arrow', state: string, time: number): string {
   if (state === 'F') return on ? (kind === 'ball' ? 'Y' : 'F') : '';
   return state;
 }
-const kindOf = (id: string): 'ball' | 'arrow' => (/-(ML|SBL|NLA)$/.test(id) ? 'arrow' : 'ball');
+const kindOf = (id: string): 'ball' | 'arrow' => (/-(EBL|WBL|SBL|NLA)$/.test(id) ? 'arrow' : 'ball');
 
 const SPAN_WIRE_EXISTING = { type: 'span-wire', heads: 10, messengers: 2, tethers: 2, strainPoles: 4, hangers: 10 };
 const SPAN_WIRE_PROPOSED = { type: 'span-wire', heads: 5, messengers: 1, tethers: 1, strainPoles: 2, hangers: 5 };
