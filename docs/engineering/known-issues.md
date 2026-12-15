@@ -12,7 +12,7 @@ runner's `--simulation`, the page's `?simulation=`):
 - **1.0.0** is the migrated legacy engine, defects included. It stays selectable for good: it reproduces the legacy
   engine and every result published under it, and the regression suite runs on it whatever the default is.
 - **2.0.0** is the correctness release and the default of the study runner, the API and the scorecard (the page opens
-  3.0.0 when its address names no version): 1.0.0 plus a correction for each issue it lists in the
+  3.0.1 when its address names no version): 1.0.0 plus a correction for each issue it lists in the
   [change log](#change-log) (KI-19, KI-27 to KI-33). Each correction is a separate switch (`CORRECTIONS` in
   `src/simulation/version.ts`), so its effect can be measured on its own, and the issue's entry says what changed.
 - **3.0.0** is in development and is not released: 2.0.0's rules on the geometry of the reconstructed site

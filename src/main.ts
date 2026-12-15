@@ -59,7 +59,7 @@ if (VERSION_GEOMETRY[version] === 'site') {
   const site = version;
   if (params.get('site') === 'only')
     void import('./site/viewer.ts').then((m) => {
-      Object.assign(globalThis, { sweetwaterSite: m.mountSiteViewer(root) });
+      Object.assign(globalThis, { sweetwaterSite: m.mountSiteViewer(root, { version: site }) });
     });
   else
     void import('./site/app.ts').then((m) => {

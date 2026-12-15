@@ -34,8 +34,8 @@ export interface SiteApp {
   setPaused(paused: boolean): void;
 }
 
-const NO_TESTS =
-  'The acceptance tests are not run on simulation 3.0.0 yet: their scripts are timed for the approach lengths of the earlier model geometry.';
+const noTests = (version: string): string =>
+  `The acceptance tests are not run on simulation ${version} yet: their scripts are timed for the approach lengths of the earlier model geometry.`;
 
 /** Wires the 3.0.0 page inside root (the element holding the page markup) and starts it. */
 export function createSiteApp(root: HTMLElement, version: SimulationVersion): SiteApp {
@@ -53,12 +53,12 @@ export function createSiteApp(root: HTMLElement, version: SimulationVersion): Si
   // The controls are wired before the viewer replaces the earlier page's map, whose view buttons they also look up.
   const controls = createControls({ $, sim, driver, scorecard, view, three: () => null });
   const dashboard = new Dashboard($, sim);
-  $('note').textContent = NO_TESTS;
+  $('note').textContent = noTests(version);
   scenarios(doc, $('lbl-fault'), sim);
   // The movement selector and the account of demand by movement, after the performance table (3.0.1 on).
   const movements = S.mv ? mountMovementPanel(doc, $('perf').closest('.panel') ?? $('perf'), sim) : null;
   doc.body.classList.add('site-live');
-  const viewer = mountSiteViewer(root, { live: true });
+  const viewer = mountSiteViewer(root, { live: true, version });
 
   let live: LiveView | null = null;
   let alpha = 1;

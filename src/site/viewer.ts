@@ -1,5 +1,5 @@
-// The scene of simulation 3.0.0: the reconstructed site, drawn from public data, in place of the schematic scene. It
-// is loaded only when the page is opened with ?simulation=3.0.0 (main.ts), so the default page downloads none of it.
+// The scene of simulations 3.0.x: the reconstructed site, drawn from public data, in place of the schematic scene. It
+// is loaded only for a version on the site geometry (main.ts), so the pages of 1.0.0 and 2.0.0 download none of it.
 //
 // It draws the place (ground, roadway, track, buildings, vegetation, and the roadside equipment, some of it at
 // estimated positions) and whatever view it is given (a SiteView, actors/types.ts): vehicles, trains, signal
@@ -129,6 +129,8 @@ export interface SiteViewerOptions {
    * saying that nothing runs.
    */
   live?: boolean;
+  /** The simulation version the page runs (named in the notice); 3.0.0 when left out. */
+  version?: string;
 }
 
 const LAYER_LABELS: Record<Layer, string> = {
@@ -150,7 +152,7 @@ const VIEW_LABELS: Record<SiteView, string> = {
 };
 
 const NOTICE =
-  'Simulation 3.0.0, in development. This is the reconstructed site, built from public lidar, public orthoimagery and agency drawings. Traffic and signals do not run on this geometry yet; nothing shown here is a simulated result.';
+  'Simulation VERSION, in development. This is the reconstructed site, built from public lidar, public orthoimagery and agency drawings. Traffic and signals do not run on this geometry yet; nothing shown here is a simulated result.';
 /** What the notice adds about the roadside equipment, by where its positions came from. */
 const EQUIPMENT_NOTICE = {
   located:
@@ -159,7 +161,7 @@ const EQUIPMENT_NOTICE = {
     'Signal heads, crossing gates and the stop sign stand at estimated positions and are dark: no simulation drives them.',
 };
 const LIVE_NOTICE =
-  'Simulation 3.0.0, in development. The place is the reconstructed site, built from public lidar, public orthoimagery and agency drawings. The vehicles, the signal indications, the gates and the trains are simulated on that geometry: model output, not observations of the real intersection, and nothing here is a published or validated result. Trains are drawn from eight observed trains; when one comes is chosen on this page, not observed. The acceptance tests are not on this page, and the study results further down are of the earlier versions, on the schematic model geometry, not of this one.';
+  'Simulation VERSION, in development. The place is the reconstructed site, built from public lidar, public orthoimagery and agency drawings. The vehicles, the signal indications, the gates and the trains are simulated on that geometry: model output, not observations of the real intersection, and nothing here is a published or validated result. Trains are drawn from eight observed trains; when one comes is chosen on this page, not observed. The acceptance tests are not on this page, and the study results further down are of the earlier versions, on the schematic model geometry, not of this one.';
 const LIVE_EQUIPMENT_NOTICE = {
   located:
     'The crossing gates and the poles stand where the lidar and the image show them; the signal heads, their supports and the stop sign stand at estimated positions.',
@@ -186,7 +188,8 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
   box.classList.add('site');
   const notice = el('p', 'site-notice');
   notice.id = 'site-notice';
-  notice.textContent = options.live ? LIVE_NOTICE : NOTICE;
+  const named = (text: string): string => text.replace('VERSION', options.version ?? '3.0.0');
+  notice.textContent = named(options.live ? LIVE_NOTICE : NOTICE);
   const fixtureNotice = el('p', 'site-notice site-fixture');
   fixtureNotice.id = 'site-fixture';
   fixtureNotice.textContent = FIXTURE_NOTICE;
@@ -467,9 +470,9 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
     state.stats = { ...site.stats, equipment: stage.equipment.placements.length };
     state.dataset = data.label;
     const where = stage.equipment.located ? 'located' : 'estimated';
-    notice.textContent = options.live
-      ? `${LIVE_NOTICE} ${LIVE_EQUIPMENT_NOTICE[where]}`
-      : `${NOTICE} ${EQUIPMENT_NOTICE[where]}`;
+    notice.textContent = named(
+      options.live ? `${LIVE_NOTICE} ${LIVE_EQUIPMENT_NOTICE[where]}` : `${NOTICE} ${EQUIPMENT_NOTICE[where]}`,
+    );
     status.textContent = `${data.credits} Signals, gates and signs: ${stage.equipment.source}.`;
     describe();
     const resize = (): void => {
