@@ -84,6 +84,7 @@ How the issues are tested:
 | KI-40 | A signal face shows "go" for a movement the engine holds (KI-01, KI-02 and KI-24 on the site engine), and the summary of permissions misreads the southbound turns at stage 4      | Display defect      | `tests/unit/face-permission.test.ts`, `tests/site/signal-compliance.test.ts` |
 | KI-41 | A vehicle that must yield does not yield to traffic that is physically in the way: a standing queue released by the same green, a vehicle across its path, a turn it cannot finish | Model limitation    | `tests/unit/yield-rules.test.ts`, `tests/site/signal-compliance.test.ts`     |
 | KI-42 | At the existing signal a southbound driver keeping Temple Street clear stops 2.6 m past the bar painted north of it                                                                | Model limitation    | `tests/unit/yield-rules.test.ts`                                             |
+| KI-43 | The unified signal as proposed does not keep its own operating principle: paired repeaters show red to vehicles let into the zone, and vehicles stand in the zone                  | Engineering failure | `tests/site/unified-zone.test.ts`                                            |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -805,6 +806,35 @@ arose.
 not turning into Temple Street stops for those reasons at the bar. A driver turning left there still pulls up to the
 turn, and one already past the bar when the reason arises stops where the rule always stopped it.
 `tests/unit/yield-rules.test.ts` shows all three.
+
+## KI-43: the unified signal as proposed does not keep its own operating principle
+
+The proposal's operating principle (the request's section 7): from the bar north of Temple Street to the far side of
+US 78, the railroad crossing included, is one intersection with no intended storage; a vehicle let in has a receiving
+path to complete its movement; and the southbound head at US 78 and the northbound head at Temple Street are paired
+repeaters of the two entry signals, not controls of their own. KI-21 records that the arrangement as drawn does not
+keep the zone clear on the model geometry. On the reconstructed site, with every crossing observed
+(`src/site/compliance.ts`), the simulation of the proposal shows the following. None of it is corrected: the engine
+does what the arrangement says, and the arrangement does not keep the principle. The criteria are written out in
+`tests/site/unified-zone.test.ts` and marked `it.fails`; the figures are in
+[the compliance note](site-3.0.1-compliance.md).
+
+- **A paired repeater shows red to vehicles the signal has let in.** A repeater copies its entry signal. A vehicle
+  that entered by another signal passes it red every time: every left out of Temple Street passes the southbound head
+  at US 78 while it is red (the Temple Street phase and the southbound phase conflict), and every left and right from
+  US 78 passes the northbound head at Temple Street while it is red. So does a vehicle still in the zone when its own
+  entry signal ends. In the simulation the repeater locations are not stop lines and no vehicle stops for one, which
+  is what the principle requires of drivers; a driver who obeyed the red would stop inside the zone. Either the
+  repeaters have to show something else to those vehicles, which is a change to the proposed design, or drivers have
+  to be taken to disregard a red signal ahead of them. That is a decision about the proposal, not about the model.
+- **Vehicles stand in the zone waiting to turn left** (KI-21): the southbound left at US 78, at the southbound
+  repeater location, with the queue behind it back over the track; and the southbound left into Temple Street. Under
+  the plans that prohibit those lefts (whose arrivals then leave the demand, KI-05) or split Sweetwater's two
+  directions, none does.
+- **A stalled vehicle is stored in the zone, with the vehicles behind it,** and after a stall north of the track a
+  vehicle then stops at the southbound repeater location because US 78, which runs while a stalled vehicle keeps
+  clear of it, is still green: the one case found of a stop there for a signal. Behind a vehicle stalled between the
+  track and US 78, vehicles stand on the track.
 
 ## Change log
 
