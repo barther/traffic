@@ -440,7 +440,10 @@ function laid(sim: Sim, b: Vehicle, ahead: number): Box[] {
 
 /** What a vehicle claims ahead of its body against another: its way through the junction, or its stopping distance. */
 function claimOf(sim: Sim, b: Vehicle, g: Shape, whole: boolean): Claim {
-  if (whole && g.held > g.reach) return (g.way ??= bounded(laid(sim, b, g.held)));
+  // A vehicle standing to give way (to oncoming traffic, to traffic on the road it is turning into) does not hold its
+  // way through the junction against anyone: it holds only what it cannot avoid. Holding it would stop the very
+  // traffic it is waiting for, which then holds it for good.
+  if (whole && g.held > g.reach && !b.yielding) return (g.way ??= bounded(laid(sim, b, g.held)));
   return (g.sweep ??= bounded(laid(sim, b, g.reach)));
 }
 

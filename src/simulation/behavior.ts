@@ -263,6 +263,10 @@ export function limitFor(sim: Sim, v: Vehicle): number {
   // ground is a vehicle ahead like any other, for car following and for every rule below that asks for room ahead.
   let entry: { line: number; clear: number } | null = null;
   let ground: LeaderStub | null = null;
+  // KI-37: whether the vehicle waits this step to give way to traffic with priority (set below where it does). A
+  // vehicle waiting to give way does not hold its way through the junction against that traffic (ground.ts).
+  const marking = sim.B.has('KI-37');
+  if (marking) v.yielding = false;
   if (sim.B.has('KI-37') && sim.G.ground) {
     // Standing behind a vehicle that is kept at its stop line (below) is being kept there too.
     if (L && 'id' in L && L._held !== undefined && S.t - L._held < 0.3 && L.v < 0.05 && v.v < 0.05) v._held = S.t;
@@ -312,8 +316,14 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     // of 4.5 s.
     if (v.turn === 'TW' && v.x <= sim.G.twTurnPoint) {
       if (st4 && K.twHold && v.x <= K.tLine + 0.2) {
-        if (nbNearTemple(sim, 3, v) && hold(sim, v, K.tLine)) cap(K.tLine);
-      } else if (nbNearTemple(sim, 0, v) && hold(sim, v, sim.G.twWaitPoint)) cap(sim.G.twWaitPoint);
+        if (nbNearTemple(sim, 3, v) && hold(sim, v, K.tLine)) {
+          cap(K.tLine);
+          if (marking) v.yielding = true;
+        }
+      } else if (nbNearTemple(sim, 0, v) && hold(sim, v, sim.G.twWaitPoint)) {
+        cap(sim.G.twWaitPoint);
+        if (marking) v.yielding = true;
+      }
     }
     // KI-42 (versions that correct it): a driver who leaves the mouth of Temple Street clear stops at the bar painted
     // north of it (K.tLine, the north end of the boxed lane), not at the point where a left into Temple Street begins,
@@ -355,6 +365,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     if (v.x <= K.xLine + 0.2) {
       room = st4 ? exitRoom(sim, v, xl) : xl !== 'S' || lr - T.gap - T.len >= K.boxS || lv > 3;
       const yl = v.turn === 'SL' && nbOncoming(sim) && hold(sim, v, K.xLine); // a southbound left waits here for a gap in northbound traffic
+      if (yl && marking) v.yielding = true;
       if ((st4 ? H.M.s !== 'R' : sigStop(H.XS, K.xLine, v)) || yl || (!room && (!st4 || !longV))) cap(K.xLine);
     }
   } else if (v.path === 'NB') {
@@ -444,6 +455,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
         v.heldCnt = true;
         S.counters.held++;
       }
+      if (yieldTo && marking) v.yielding = true;
       if (red || noRoom || locked || yieldTo) cap(tc.stop);
     }
   } else {

@@ -259,6 +259,8 @@ export interface Vehicle {
   legs?: Leg[];
   /** Where the vehicle is on the ground, kept until it moves (KI-37). */
   _g?: Shape;
+  /** The vehicle waited this step to give way to traffic with priority (KI-37; set by limitFor). */
+  yielding?: boolean;
   /** The vehicle's body laid at marks along its route, kept while the route stays the same (KI-37). */
   _marks?: { key: string; at: Map<number, Box[]> };
   /** What the vehicle last found in its way on the ground, kept while it stands (KI-37). */
