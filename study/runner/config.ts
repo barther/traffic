@@ -417,6 +417,25 @@ function setUnits(o: RunOptions, hash: Hasher): Unit[] {
   return units;
 }
 
+/**
+ * The overrides that act on a configuration of this type, and the names of those that do not: a rail row has no load
+ * (its scenarios run at the hour's demand), and a Webster row is a calculation, with no runs to replicate, time or
+ * load. `all` gives every configuration the same options, so the others are not refused; a batch records only those
+ * that acted (its manifest and saved configuration then say what it ran).
+ */
+export function applicableOverrides(cfg: StudyConfig, o: Overrides): { applied: Overrides; ignored: string[] } {
+  const inert: (keyof Overrides)[] =
+    cfg.type === 'rail' ? ['loads'] : cfg.type === 'webster' ? ['seeds', 'dur', 'warm', 'loads', 'bestPlans'] : [];
+  const applied: Overrides = { ...o };
+  const ignored: string[] = [];
+  for (const k of inert)
+    if (o[k] !== undefined) {
+      delete applied[k];
+      ignored.push(k);
+    }
+  return { applied, ignored };
+}
+
 /** A configuration that, with the given overrides, would run nothing. */
 export class EmptyBatchError extends Error {
   override name = 'EmptyBatchError';
