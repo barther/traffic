@@ -70,11 +70,14 @@ export function oppBusy(sim: Sim, v: Vehicle): boolean {
   let d: number;
   // KI-41 (versions that correct it): see inTheWay, below.
   const fix = sim.B.has('KI-41');
+  // The gap this turn needs from the opposing through traffic: the same for every opposing vehicle (one path), so
+  // worked out once, when the first is met.
+  let need: number | undefined;
   for (i = 0; i < S.veh.length; i++) {
     o = S.veh[i];
     if (heldBack(sim, o)) continue;
     if (fix && (o.path === 'WB0' || o.path === 'EB0') && (o.path === 'WB0') === east) {
-      const need = gapNeeded(sim, v, toClear(sim, v, v.path, o.path));
+      need ??= gapNeeded(sim, v, toClear(sim, v, v.path, o.path));
       if (inTheWay(o, east ? sim.G.wbConflictForEL : sim.G.ebConflictForWL, need, 5, v)) return true;
     }
     if (east) {
@@ -181,11 +184,13 @@ export function nbNearTemple(sim: Sim, extra?: number, turner?: Vehicle): boolea
   // from US 78 and one still gathering speed; and a right turn into Temple Street in progress is taking the lane this
   // left turns into.
   const fix = sim.B.has('KI-41');
+  // The gap the turn needs depends only on the turner: worked out once, when the first vehicle is looked at.
+  let need: number | undefined;
   for (let i = 0; i < S.veh.length; i++) {
     const o = S.veh[i];
     if (fix) {
       if (o.path === 'TE' && o.x - o.len < K.tlEnd - K.tStop) return true;
-      const need = gapNeeded(sim, turner, turner && toClear(sim, turner, 'TW', 'NB'), extra || 0);
+      need ??= gapNeeded(sim, turner, turner && toClear(sim, turner, 'TW', 'NB'), extra || 0);
       if (northboundInTheWay(sim, o, sim.G.nbTempleConflict, need, 4)) return true;
     }
     if (o.path !== 'NB' || o.x - o.len >= sim.G.nbTempleReach) continue;
