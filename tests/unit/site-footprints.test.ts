@@ -81,6 +81,8 @@ describe('the separating-axis test', () => {
       ...fp(1, rect(0, 0, 0, 8.35, 2.6)),
       bodies: [rect(0, 0, 0, 8.35, 2.6), rect(-12, 3, 0.4, 16.15, 2.6)],
     };
+    const across = { ...semi, bodies: [semi.bodies[0], rect(0, 12, Math.PI / 2, 16.15, 2.6)] };
+    expect(findOverlaps([across, fp(3, rect(0, 18, 0))])).toHaveLength(1);
     expect(footprintDepth(semi, fp(2, rect(-14, 2.5, 0)))).toBeGreaterThan(0.5);
     expect(footprintDepth(semi, fp(2, rect(-14, -2.5, 0)))).toBe(0);
   });

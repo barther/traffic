@@ -114,15 +114,26 @@ export function footprintDepth(a: Footprint, b: Footprint): number {
 export function findOverlaps(fps: readonly Footprint[], minDepth = MIN_DEPTH): Overlap[] {
   const out: Overlap[] = [];
   // Sorted by x, so that only vehicles near each other are compared.
+  // The trailer can swing outside the nominal length-based radius. Bound each
+  // rectangle about the actual pose and use the largest reach in this frame.
+  let maxReach = 0;
   const order = fps
-    .map((f, i) => ({ f, i, r: f.length / 2 + f.width }))
+    .map((f, i) => {
+      let r = 0;
+      for (const b of f.bodies) {
+        const offset = Math.max(Math.abs(b.x - f.position.x), Math.abs(b.y - f.position.y));
+        r = Math.max(r, offset + Math.sqrt(b.length ** 2 + b.width ** 2) / 2);
+      }
+      maxReach = Math.max(maxReach, r);
+      return { f, i, r };
+    })
     .sort((p, q) => p.f.position.x - q.f.position.x);
   for (let i = 0; i < order.length; i++) {
     const p = order[i];
     for (let k = i + 1; k < order.length; k++) {
       const q = order[k];
       // Nothing farther east than the longest vehicle's reach can touch p.
-      if (q.f.position.x - p.f.position.x > p.r + 26) break;
+      if (q.f.position.x - p.f.position.x > p.r + maxReach) break;
       if (Math.abs(q.f.position.y - p.f.position.y) > p.r + q.r) continue;
       const depth = footprintDepth(p.f, q.f);
       if (depth > minDepth) out.push(p.i < q.i ? { a: p.f, b: q.f, depth } : { a: q.f, b: p.f, depth });
