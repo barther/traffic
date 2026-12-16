@@ -7,9 +7,17 @@ import ts from 'typescript';
 import { describe, expect, it } from 'vitest';
 import { warp } from '../../src/geometry/coordinates.ts';
 import { geom } from '../../src/geometry/paths.ts';
-import { localToModel, modelAlignment } from '../../src/geometry/reference-geometry.ts';
 import {
+  localToModel,
+  modelAlignment,
+  pointAt,
+  polylineLength,
+  type XY,
+} from '../../src/geometry/reference-geometry.ts';
+import {
+  MAX_ARROWHEADS,
   OVERLAY_LAYERS,
+  arrowheads,
   modelPathLines,
   paintReferenceOverlay,
   type OverlayContext,
@@ -139,6 +147,48 @@ describe('reference overlay: the painter', () => {
     const s1 = modelPathLines(1, extents(sim));
     const s4 = modelPathLines(4, extents(sim));
     expect(s1.filter((l, i) => JSON.stringify(l) !== JSON.stringify(s4[i])).map((l) => l.path)).toEqual(['TR']);
+  });
+});
+
+describe('reference overlay: arrowheads', () => {
+  /** The way they were placed before: a point looked up from the start of the line for every 14 m. */
+  const lookedUp = (line: XY[]) => {
+    const len = polylineLength(line);
+    const at: number[] = [];
+    for (let s = 7; s < len - 4; s += 14) at.push(s);
+    at.push(Math.max(len - 1.2, len / 2));
+    return at.map((s) => pointAt(line, s));
+  };
+
+  it('are where they were on every path of the dataset: every 14 m, and one just before the end', () => {
+    for (const f of G.layers.paths.features) {
+      const want = lookedUp(f.xy);
+      const got = arrowheads(f.xy);
+      expect(got.length).toBe(want.length);
+      got.forEach((q, i) => {
+        expect(q.xy[0]).toBeCloseTo(want[i].xy[0], 9);
+        expect(q.xy[1]).toBeCloseTo(want[i].xy[1], 9);
+        expect(q.dir).toEqual(want[i].dir);
+      });
+    }
+  });
+
+  it('a line of any length gets at most MAX_ARROWHEADS, found in one walk along it', () => {
+    // 50,000 vertices zigzagging across a 5 km extent: about 250,000 km of line, which a lookup every 14 m could not
+    // finish (the review's case).
+    const line: XY[] = Array.from({ length: 50_000 }, (_, i): XY => [i % 2 ? 2500 : -2500, (i % 7) * 100]);
+    const t0 = performance.now();
+    const got = arrowheads(line);
+    expect(performance.now() - t0).toBeLessThan(2000);
+    expect(got.length).toBe(MAX_ARROWHEADS);
+    for (const q of got) expect(Math.hypot(q.dir[0], q.dir[1])).toBeCloseTo(1, 9);
+    expect(arrowheads([[0, 0]])).toEqual([]);
+    expect(
+      arrowheads([
+        [1, 1],
+        [1, 1],
+      ]),
+    ).toEqual([]);
   });
 });
 

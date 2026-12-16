@@ -144,6 +144,42 @@ export interface PaintOptions {
  * Paints the overlay. The context must already map model true-layout metres to the canvas (1 unit = 1 m, x east,
  * y south). Returns how many features of each layer it drew.
  */
+/** At most this many arrowheads on one path: a dataset is read from a file, and its lines may be any length. */
+export const MAX_ARROWHEADS = 400;
+
+/**
+ * Where to draw the arrowheads of a path, in the direction of travel: every 14 m from 7 m, and one just before the
+ * end. One walk along the line (a dataset's lines are not bounded in length, so the points are not looked up one by
+ * one), and no more than MAX_ARROWHEADS: past that the spacing widens to fit.
+ */
+export function arrowheads(line: XY[]): { xy: XY; dir: XY }[] {
+  const len = polylineLength(line);
+  if (!(len > 0) || !Number.isFinite(len)) return [];
+  const step = Math.max(14, (len - 11) / (MAX_ARROWHEADS - 1));
+  const at: number[] = [];
+  for (let s = 7; s < len - 4 && at.length < MAX_ARROWHEADS - 1; s += step) at.push(s);
+  at.push(Math.max(len - 1.2, len / 2));
+  const out: { xy: XY; dir: XY }[] = [];
+  let k = 0;
+  let acc = 0;
+  for (let i = 1; i < line.length && k < at.length; i++) {
+    const a = line[i - 1];
+    const b = line[i];
+    const d = Math.hypot(b[0] - a[0], b[1] - a[1]);
+    if (d === 0) continue;
+    const dir: XY = [(b[0] - a[0]) / d, (b[1] - a[1]) / d];
+    while (k < at.length && at[k] <= acc + d) {
+      const t = Math.max(0, (at[k] - acc) / d);
+      out.push({ xy: [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t], dir });
+      k++;
+    }
+    acc += d;
+  }
+  // Rounding can leave the last station a hair past the summed length: it is on the last segment's end.
+  for (; k < at.length; k++) out.push(pointAt(line, at[k]));
+  return out;
+}
+
 export function paintReferenceOverlay(
   ctx: OverlayContext,
   g: ReferenceGeometry,
@@ -251,13 +287,7 @@ export function paintReferenceOverlay(
         for (const f of g.layers.paths.features) {
           const col = PATH_COLORS[pathGroup(f)];
           cased(f.xy.map(M), col, 0.34);
-          // Arrowheads in the direction of travel: every 14 m, and one just before the end.
-          const len = polylineLength(f.xy);
-          const at: number[] = [];
-          for (let s = 7; s < len - 4; s += 14) at.push(s);
-          at.push(Math.max(len - 1.2, len / 2));
-          for (const s of at) {
-            const q = pointAt(f.xy, s);
+          for (const q of arrowheads(f.xy)) {
             const tip = M([q.xy[0] + q.dir[0] * 1.3, q.xy[1] + q.dir[1] * 1.3]);
             const l = M([q.xy[0] - q.dir[0] * 1.1 - q.dir[1] * 0.95, q.xy[1] - q.dir[1] * 1.1 + q.dir[0] * 0.95]);
             const r = M([q.xy[0] - q.dir[0] * 1.1 + q.dir[1] * 0.95, q.xy[1] - q.dir[1] * 1.1 - q.dir[0] * 0.95]);

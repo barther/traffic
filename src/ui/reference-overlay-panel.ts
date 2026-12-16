@@ -105,23 +105,32 @@ export function mountReferenceOverlay(host: ReferenceOverlayHost): ReferenceOver
     file.id = 'reference-file';
     file.accept = '.json,application/json';
     pick.append(el('span', '', 'Load a dataset from this computer (it is read here and not uploaded): '), file);
+    // Each choice supersedes the one before: a file still being read when another is chosen is not drawn.
+    let chosen = 0;
     file.addEventListener('change', () => {
       const f = file.files?.[0];
+      const mine = ++chosen;
       if (!f) return;
       if (f.size > MAX_FILE) {
         status.textContent = `${f.name} was not loaded: larger than ${MAX_FILE / 1024 / 1024} MB.`;
         return;
       }
-      void f.text().then((text) => {
-        let value: unknown;
-        try {
-          value = JSON.parse(text);
-        } catch {
-          status.textContent = `${f.name} was not loaded: it is not JSON.`;
-          return;
-        }
-        show(value, f.name);
-      });
+      void f.text().then(
+        (text) => {
+          if (mine !== chosen) return;
+          let value: unknown;
+          try {
+            value = JSON.parse(text);
+          } catch {
+            status.textContent = `${f.name} was not loaded: it is not JSON.`;
+            return;
+          }
+          show(value, f.name);
+        },
+        () => {
+          if (mine === chosen) status.textContent = `${f.name} was not loaded: it could not be read.`;
+        },
+      );
     });
     box.append(pick);
   }
