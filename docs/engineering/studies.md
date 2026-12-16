@@ -122,8 +122,9 @@ not record how it was started). It is written when an invocation starts, so an i
 when the batch completes. A study command continues only a batch that command started (the first word of the
 manifest's `startedWith`, or its `command` for an older batch); `rail --resume <a validate batch>` is a usage error that
 points to `run --resume <dir>`, which continues any batch. A resumed batch runs exactly what it was started with, from
-the `config.json` in its directory. It is refused when the simulation version, the legacy core hash or any data version
-differs from the manifest's: one batch never mixes two models. It is also refused at another git commit, or when the
+the `config.json` in its directory. It is refused when the simulation version, the corrections that version applies (recorded
+in the manifest; a version in development gains corrections as they are made, so its name alone does not fix the
+engine), the legacy core hash or any data version differs from the manifest's: one batch never mixes two models. It is also refused at another git commit, or when the
 working tree is clean where the batch's was dirty or the reverse, unless `--allow-commit-change` is given; the
 invocation then records `allowCommitChange` and the batch can only be published with `--allow-dirty`. Only the
 clean/dirty flag is compared, not the changes themselves: edits made to an already dirty working tree between

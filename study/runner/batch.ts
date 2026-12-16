@@ -187,6 +187,18 @@ function checkResume(
   for (const k of ['simulationVersion', 'legacyCoreSha256'])
     if (manifest[k] !== now.engine[k])
       refuse(`it was started with ${k} ${String(manifest[k])} and this checkout has ${String(now.engine[k])}`);
+  // A version in development gains corrections as they are made (src/simulation/version.ts), so the same version name
+  // can be two engines: compare the corrections too, where the batch recorded them.
+  if (Array.isArray(manifest.corrections)) {
+    const before = manifest.corrections as string[];
+    const after = (now.engine.corrections ?? []) as string[];
+    const added = after.filter((c) => !before.includes(c));
+    const removed = before.filter((c) => !after.includes(c));
+    if (added.length || removed.length || before.join() !== after.join())
+      refuse(
+        `its ${String(manifest.simulationVersion)} applied the corrections ${before.join(', ') || 'none'}; this checkout's applies ${after.join(', ') || 'none'} (added: ${added.join(', ') || 'none'}; removed: ${removed.join(', ') || 'none'})`,
+      );
+  }
   const was = (manifest.dataVersions || {}) as Record<string, string>;
   const changed = [...new Set([...Object.keys(was), ...Object.keys(now.data)])].filter((k) => was[k] !== now.data[k]);
   if (changed.length)

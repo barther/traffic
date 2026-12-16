@@ -193,6 +193,11 @@ describe('resuming', () => {
       /data versions differ .*geometry: sweetwater-model-geometry@0\.9\.0#00 ->/,
     ],
     [
+      'set of corrections (a version in development gains them)',
+      (m: Manifest) => (m.corrections = (m.corrections as string[]).slice(0, -1)),
+      /applied the corrections .* \(added: KI-\d+; removed: none\)/,
+    ],
+    [
       'set of data files',
       (m: Manifest) => delete (m.dataVersions as Record<string, string>).railScenarios,
       /railScenarios: none ->/,
