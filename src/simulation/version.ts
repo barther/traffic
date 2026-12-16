@@ -91,6 +91,7 @@ export const CORRECTIONS = {
     "A vehicle that was committed to a junction when it passed onto its next path stays committed, and keeps its way through, until its rear has passed the join, even where it is still short of the next junction's line. A tractor-trailer turning left out of Temple Street at stages 1 to 3 lost its claim the moment its front joined the southbound lane, stood at the track with its trailer across the northbound lane, and a car turning in beside it stood in the ground the trailer would sweep: neither could move again, and the whole junction stopped with them.",
   'KI-67': 'Cross-path distance checks use the current body. A cached position from far upstream could hide an eastbound right turn from through traffic.',
   'KI-68': 'A Temple right keeps origin TR while entering on TL, so its completion on NB counts toward the scorecard.',
+  'KI-69': 'Tracked cars declare their turn before admission so requested and completed movements refer to the same route.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -141,6 +142,7 @@ export const SIMULATION_VERSIONS = {
     'KI-66',
     'KI-67',
     'KI-68',
+    'KI-69',
   ] as CorrectionId[],
 } as const;
 

@@ -402,3 +402,10 @@ it('KI-68: a Temple right keeps its identity while sharing the lane', () => {
   const sim = quiet('3.0.1', 4);
   expect(sim.add('TR', 'car')).toMatchObject({ path: 'TL', origin: 'TR', turn: 'R' });
 });
+
+it('KI-69: the first arrow queue vehicle is admitted as a left turn', () => {
+  const sim = quiet('3.0.1', 4);
+  sim.startTest('arrow-queue');
+  for (let i = 0; i < 15; i++) sim.step();
+  expect(sim.S.veh.find(v => v.turn === 'EL')?.route).toEqual(['EL']);
+});
