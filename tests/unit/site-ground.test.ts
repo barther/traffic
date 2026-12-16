@@ -479,6 +479,6 @@ it('KI-68: the unified Temple scorecard serves both turns', () => {
 });
 
 it('the stage 4 swept audit checks the proposed right lane against registered equipment', () => {
-  const pole = sweptObjects(4).find(r=>r.type==='semi' && r.movement==='TR' && r.object==='utility-pole');
+  const pole = sweptObjects(4).find((r) => r.type === 'semi' && r.movement === 'TR' && r.object === 'utility-pole');
   expect(pole?.inside).toBeGreaterThan(0.8);
 });

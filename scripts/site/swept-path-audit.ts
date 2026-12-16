@@ -54,7 +54,9 @@ function objects(): Item[] {
   const file = fileURLToPath(new URL('../../data/site/equipment.json', import.meta.url));
   const data = JSON.parse(readFileSync(file, 'utf8')) as { digitizedOn: string; items: Item[] };
   const { dx, dy } = registrationOf(data.digitizedOn);
-  return data.items.filter(i => i.type !== 'traffic-signal-heads').map(i => ({...i, xy:[i.xy[0]+dx,i.xy[1]+dy]}));
+  return data.items
+    .filter((i) => i.type !== 'traffic-signal-heads')
+    .map((i) => ({ ...i, xy: [i.xy[0] + dx, i.xy[1] + dy] }));
 }
 
 /** How far inside a rectangle a point is (the distance to its nearest side); 0 when it is outside. */

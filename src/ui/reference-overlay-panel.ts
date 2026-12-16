@@ -195,7 +195,9 @@ export function mountReferenceOverlay(host: ReferenceOverlayHost): ReferenceOver
   } else if (Object.hasOwn(DATASETS, host.requested)) {
     title.textContent = 'Loading…';
     void DATASETS[host.requested]().then(
-      (value) => { if (!chosen) show(value, `the dataset "${host.requested}" shipped with the page`); },
+      (value) => {
+        if (!chosen) show(value, `the dataset "${host.requested}" shipped with the page`);
+      },
       () => {
         if (!chosen) status.textContent = `The dataset "${host.requested}" could not be loaded.`;
       },
