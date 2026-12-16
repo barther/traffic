@@ -319,7 +319,7 @@ describe('KI-37: junctions', () => {
     // merge. On 3.0.1 the ground rule (KI-37) holds the turn at the stop sign while the semi stands there.
     const script = (simulation: '3.0.0' | '3.0.1') => {
       const { sim, live } = setUp({ simulation, stage: 1, profile: 'none', seed: 1, duration: 0 });
-      const merge = trMergeU(sim);
+      const merge = trMergeU(sim.context);
       const car = sim.add('TR', 'car')!;
       const semi = sim.add('NB', 'semi')!;
       // Standing with its front 10 m past the merge and its rear 12.4 m short of it, for 90 s.
