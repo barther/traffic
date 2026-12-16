@@ -319,7 +319,7 @@ def run(cache, log):
         ncc[f"naip{year}_vs_naip{NAIP_YEARS[0]}"] = summarise_tiles(tiles) | {"tilesDetail": tiles}
         log(f"registration: NCC NAIP {year} vs NAIP {NAIP_YEARS[0]}: {ncc[f'naip{year}_vs_naip{NAIP_YEARS[0]}'].get('medianVector')} from {len(tiles)} tiles")
     b_int, b_valid = intensity_on(g0, pts_b)
-    tiles = tile_shifts(lid_int, b_int, lid_valid & b_valid, g0, min_peak=0.25)
+    tiles = tile_shifts(lid_int, b_int, lid_valid, g0, min_peak=0.25, mov_valid=b_valid)
     ncc["lidarSecondary_vs_lidar"] = summarise_tiles(tiles) | {"tilesDetail": tiles}
     log(f"registration: NCC secondary lidar vs primary: {ncc['lidarSecondary_vs_lidar'].get('medianVector')} from {len(tiles)} tiles")
 
