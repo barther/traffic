@@ -500,14 +500,19 @@ def crossing_geometry(line, tan, line_z, sweetwater_path, sweetwater_edges, osm,
         pts = np.array(sweetwater_edges["lidar"][side])
         dist = np.hypot(*(pts - guess).T)
         sel = pts[(pts[:, 1] > guess[1]) & (dist >= 25.0) & (dist <= 115.0)]
-        for _ in range(5):  # total least squares, trimmed at 0.4 m
+        # Total least squares, trimmed one point at a time: the point farthest from the line is dropped while it is
+        # 0.4 m or more off and more than 6 points remain, and the line is fitted again after every drop, so that c, d
+        # and res are always those of the points kept. (Dropping every point beyond 0.4 m of the first fit at once let
+        # one outlier tilt that fit until fewer than 6 points were within 0.4 m; the trim then stopped with nothing
+        # dropped, which is how data/site/railroad.json came to record a right-edge fit of 1.05 m RMS.)
+        while True:
             c = sel.mean(axis=0)
             d = np.linalg.svd(sel - c)[2][0]
             res = (sel - c) @ np.array([-d[1], d[0]])
-            keep = np.abs(res) < 0.4
-            if keep.all() or keep.sum() < 6:
+            worst = int(np.argmax(np.abs(res)))
+            if abs(res[worst]) < 0.4 or len(sel) <= 6:
                 break
-            sel = sel[keep]
+            sel = np.delete(sel, worst, axis=0)
         if d[1] > 0:
             d = -d  # walk north to south
         fits[side] = {"c": c, "d": d, "n": int(len(sel)), "rms": float(np.sqrt((res**2).mean())), "bearing": bearing(d) % 180.0}

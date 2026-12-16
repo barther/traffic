@@ -126,6 +126,15 @@ Distances between the track and anything painted combine the lidar (the track) w
 carry the 0.3 m uncertainty of the registration between the two, on top of the 0.3 m of reading the paint. Distances
 between two painted features do not.
 
+The crossing angle takes the road's direction from straight lines fitted to the two lidar pavement edges on the
+approach 25 to 115 m north of the crossing (`crossing_geometry`, `scripts/site/step_registration.py`). In the fit that
+produced `data/site/railroad.json` the trim of outlying edge points stopped before dropping any on the right-hand edge
+(one outlier tilted the first fit), so that edge was fitted to all 13 points at 1.05 m RMS (`roadEdgeFitRmsM`). The
+script now trims one point at a time. Replayed on the edge points recorded in `data/site/registration.json`, the
+corrected trim gives the same road direction to 0.002° (so the same 88°), a centreline 0.36 m to one side and an
+approach width of 10.10 m in place of 10.96 m. `railroad.json` is left as it was produced until the pipeline is next
+run; none of these figures is read by the engine, whose track comes from the rails (`scripts/geometry/site-geometry.ts`).
+
 Turn lanes, each as three separate quantities (metres before the lane's stop line; full width is 3.0 m, or 95% of the
 lane's own width where it is narrower):
 
