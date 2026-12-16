@@ -17,7 +17,7 @@
  */
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import { createSim, type Simulation } from '../../src/simulation/engine.ts';
+import { createSim, createWithBehavior, type Simulation } from '../../src/simulation/engine.ts';
 import type { SimConstants, VehicleTypeName } from '../../src/simulation/types.ts';
 import { PROFILES } from '../../src/simulation/demand.ts';
 import {
@@ -111,15 +111,11 @@ export function auditPaths(): SitePaths {
 
 /** A simulation set up for a case, not yet run. */
 export function setUp(c: AuditCase): Simulation {
-  const sim = createSim({ version: c.version });
-  if (c.add?.length || c.remove?.length) {
-    const B = behaviorOf(c.version);
-    const set = new Set<CorrectionId>(B.corrections);
-    for (const id of c.add ?? []) set.add(id);
-    for (const id of c.remove ?? []) set.delete(id);
-    sim.context.B = { ...B, corrections: [...set], has: (id) => set.has(id) };
-    sim.reset();
-  }
+  const B = behaviorOf(c.version);
+  const set = new Set(B.corrections);
+  for (const id of c.add ?? []) set.add(id);
+  for (const id of c.remove ?? []) set.delete(id);
+  const sim = createWithBehavior({ ...B, corrections: [...set], has: (id) => set.has(id) });
   // Before setStage, whose reset reads K (S.mainNeed starts at K.mainMin).
   Object.assign(sim.K, c.set ?? {});
   sim.S.seed = c.seed;

@@ -60,7 +60,7 @@ export function startTest(sim: Sim, id: string): void {
   const st4 = S.stage === 4;
   const addV = (path: string, ty: Vehicle['type'], o?: AddOptions | null) => add(sim, path, ty, o);
   const trk = (path: string, o?: AddOptions | null, turn?: string, key?: string): void => {
-    const v = addV(path, 'car', o);
+    const v = addV(path, 'car', turn && sim.B.has('KI-69') ? { ...o, turn } : o);
     if (!v) {
       at(sim, 0.4, () => {
         trk(path, o, turn, key);

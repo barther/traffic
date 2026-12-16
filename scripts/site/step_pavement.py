@@ -74,8 +74,11 @@ def run(cache, log):
     # Lidar intensity of ground returns, filled up to 1.5 m; beyond that the ground is unknown.
     g = ok & (pts["cls"] == 2)
     raw = bin_stat(grid, pts["x"][g], pts["y"][g], pts["intensity"][g], "mean")
-    intensity = np.where(np.isnan(raw), smooth_fill(raw, 0.5 / CELL), raw)
-    intensity = fill_nearest(intensity, max_distance_cells=1.5 / CELL)
+    # Measure support from real returns only. A smoothed cell cannot extend the fill radius.
+    intensity = fill_nearest(raw, max_distance_cells=1.5 / CELL)
+    smooth = smooth_fill(raw, 0.5 / CELL)
+    use = np.isnan(raw) & np.isfinite(intensity) & np.isfinite(smooth)
+    intensity[use] = smooth[use]
     known = ~np.isnan(intensity)
     intensity = ndimage.median_filter(np.nan_to_num(intensity, nan=0.0), size=3)
 

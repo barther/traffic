@@ -145,6 +145,8 @@ export function mountMovementPanel(doc: Document, after: Element, sim: Simulatio
 
   function dispatch(routeId: string, type: VehicleTypeName): string {
     const route = routeOf(routeId);
+    routeSel.value = route.id;
+    typeSel.value = type;
     const why = restriction(sim.context, route.movements);
     refused = false;
     if (why) message = why;

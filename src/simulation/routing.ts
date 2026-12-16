@@ -96,26 +96,21 @@ function candidates(sim: Sim, path: string): Vehicle[] {
   let ix = sim.idx;
   if (!ix || ix.gen !== gen || ix.t !== S.t || ix.veh !== S.veh || ix.len !== S.veh.length) {
     const by = new Map<string, Vehicle[]>();
-    const at = new Map<Vehicle, number>();
-    S.veh.forEach((o, i) => {
-      at.set(o, i);
-      const list = by.get(o.path);
-      if (list) list.push(o);
-      else by.set(o.path, [o]);
-    });
-    ix = sim.idx = { gen, t: S.t, veh: S.veh, len: S.veh.length, at, by };
+    // Append in vehicle order to both the occupied path and its parent. This preserves
+    // tie-breaking without concatenating and sorting the same lists for every follower.
+    const append = (key: string, vehicle: Vehicle): void => {
+      const list = by.get(key);
+      if (list) list.push(vehicle);
+      else by.set(key, [vehicle]);
+    };
+    for (const o of S.veh) {
+      append(o.path, o);
+      const parent = sim.SWITCH[o.path]?.from;
+      if (parent) append(parent, o);
+    }
+    ix = sim.idx = { gen, t: S.t, veh: S.veh, len: S.veh.length, by };
   }
-  const own = ix.by.get(path);
-  let out: Vehicle[] | null = null;
-  for (const k in sim.SWITCH) {
-    if (sim.SWITCH[k]!.from !== path) continue;
-    const list = ix.by.get(k);
-    if (!list) continue;
-    out = out ? out.concat(list) : own ? own.concat(list) : list.slice();
-  }
-  if (!out) return own ?? [];
-  const at = ix.at;
-  return out.sort((a, b) => at.get(a)! - at.get(b)!);
+  return ix.by.get(path) ?? [];
 }
 
 export function leaderOf(sim: Sim, v: { path: string; x: number; turn?: string; T?: { w: number } }): Leader | null {

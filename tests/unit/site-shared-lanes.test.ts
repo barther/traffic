@@ -155,12 +155,8 @@ describe('KI-36 does not change the demand', () => {
     const after = arrivals('3.0.1');
     expect(after.all).toEqual(before.all);
     expect(after.all.filter((e) => e.includes('"path":"ER"')).length).toBeGreaterThan(15);
-    // In 3.0.1 the stream a vehicle came from is kept on it; its entry path is the lane it entered.
+    // KI-68 keeps both Temple turn identities, even though both enter the same lane from TP.
     const streams = new Set(after.sim.S.veh.map((v) => `${v.stream}>${v.origin}`));
-    expect(
-      [...streams].every((s) => /^(EB0>EB0|ER>EB0|WB0>WB0|SB>SB|NB>NB|NL>NB|TP>TL)$/.test(s)),
-      [...streams].join(' '),
-    ).toBe(true);
-    expect(streams.has('ER>EB0')).toBe(true);
+    expect(streams).toEqual(new Set(['EB0>EB0', 'ER>EB0', 'WB0>WB0', 'SB>SB', 'NB>NB', 'NL>NB', 'TP>TL', 'TP>TR']));
   }, 120_000);
 });

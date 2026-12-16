@@ -59,10 +59,10 @@ def half_level_edges(o, prof, grass_level, min_contrast, road_half=2.5, max_out=
     return out[0], out[1], road
 
 
-def ncc_shift(ref, mov, valid, max_shift, min_valid=0.25):
+def ncc_shift(ref, mov, valid, max_shift, min_valid=0.25, mov_valid=None):
     """Shift (in pixels) that best aligns `mov` to `ref` by normalised cross-correlation over the valid cells.
 
-    Returns (d_col, d_row, peak, second_best_ratio) or None. A feature at (row, col) in ref is found at
+    Returns (d_col, d_row, peak) or None. A feature at (row, col) in ref is found at
     (row + d_row, col + d_col) in mov.
     """
     h, w = ref.shape
@@ -79,7 +79,19 @@ def ncc_shift(ref, mov, valid, max_shift, min_valid=0.25):
     scores = np.full((2 * m + 1, 2 * m + 1), -1.0)
     for dr in range(-m, m + 1):
         for dc in range(-m, m + 1):
-            b = mov[m + dr : h - m + dr, m + dc : w - m + dc][v].astype(np.float64)
+            window = (slice(m + dr, h - m + dr), slice(m + dc, w - m + dc))
+            # For two lidar images, the second validity mask moves with its samples.
+            keep = v
+            if mov_valid is not None:
+                keep = v & mov_valid[window]
+                if keep.mean() < min_valid:
+                    continue
+                a = ref[core][keep].astype(np.float64)
+                a -= a.mean()
+                na = np.sqrt((a**2).sum())
+                if na == 0:
+                    continue
+            b = mov[window][keep].astype(np.float64)
             b = b - b.mean()
             nb = np.sqrt((b**2).sum())
             if nb > 0:
@@ -101,7 +113,7 @@ def ncc_shift(ref, mov, valid, max_shift, min_valid=0.25):
     return dc + fc, dr + fr, peak
 
 
-def tile_shifts(ref, mov, valid, grid: Grid, tile=100.0, spacing=80.0, max_shift_m=4.5, limit=240.0, min_peak=0.3):
+def tile_shifts(ref, mov, valid, grid: Grid, tile=100.0, spacing=80.0, max_shift_m=4.5, limit=240.0, min_peak=0.3, mov_valid=None):
     """NCC shifts on a lattice of tiles. Returns records with the shift in METRES east/north of mov relative to ref."""
     m = int(round(max_shift_m / grid.cell))
     half = int(round(tile / 2 / grid.cell))
@@ -114,14 +126,20 @@ def tile_shifts(ref, mov, valid, grid: Grid, tile=100.0, spacing=80.0, max_shift
             r0, r1, c0, c1 = row - half - m, row + half + m, col - half - m, col + half + m
             if r0 < 0 or c0 < 0 or r1 > grid.nrows or c1 > grid.ncols:
                 continue
-            res = ncc_shift(ref[r0:r1, c0:c1], mov[r0:r1, c0:c1], valid[r0:r1, c0:c1], m)
+            tile_area = (slice(r0, r1), slice(c0, c1))
+            mask = None if mov_valid is None else mov_valid[tile_area]
+            res = ncc_shift(ref[tile_area], mov[tile_area], valid[tile_area], m, mov_valid=mask)
             if res is None:
                 continue
             dc, dr, peak = res
             if peak < min_peak:
                 continue
+            support = valid[tile_area]
+            if mask is not None:
+                r, c = round(dr), round(dc)
+                support = support[m:-m, m:-m] & mask[m+r:m+r+2*half, m+c:m+c+2*half]
             out.append({"x": float(cx), "y": float(cy), "dx": round(dc * grid.cell, 3), "dy": round(-dr * grid.cell, 3),
-                        "peak": round(peak, 3), "validShare": round(float(valid[r0:r1, c0:c1].mean()), 2)})
+                        "peak": round(peak, 3), "validShare": round(float(support.mean()), 2)})
     return out
 
 

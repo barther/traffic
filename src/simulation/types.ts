@@ -4,7 +4,7 @@
 // and the regression suite compares the full state object field by field with the original engine, so renaming
 // internal fields is deliberately left for a later, separately reviewed change. See docs/architecture/state.md for a
 // glossary of every field.
-import type { Box, Ground, Leg, Shape } from './ground.ts';
+import type { Box, Ground, GroundLine, Leg, Shape } from './ground.ts';
 import type { Movement, MovementLedger } from './movements.ts';
 import type { Behavior } from './version.ts';
 
@@ -65,6 +65,8 @@ export interface TurnDef {
 
 /** Where a vehicle switches from a through path onto a turn or a Temple path. */
 export interface SwitchDef {
+  /** Per-run hypothetical bay, leaving the shared site data intact. */
+  bayLine?: GroundLine;
   from: string;
   at: number;
   /**
@@ -669,7 +671,7 @@ export interface Sim {
    * by the engine, rebuilt at each step and whenever a vehicle changes path (pathChanged) or the list of vehicles
    * changes. Holds nothing the results depend on.
    */
-  idx?: { gen: number; t: number; veh: Vehicle[]; len: number; at: Map<Vehicle, number>; by: Map<string, Vehicle[]> };
+  idx?: { gen: number; t: number; veh: Vehicle[]; len: number; by: Map<string, Vehicle[]> };
   /** Bumped whenever the engine moves a vehicle onto another path. */
   gen?: number;
 }

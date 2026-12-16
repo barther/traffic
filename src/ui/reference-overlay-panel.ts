@@ -76,6 +76,7 @@ export function mountReferenceOverlay(host: ReferenceOverlayHost): ReferenceOver
   provenance.id = 'reference-provenance';
   box.append(title, layers, about, provenance);
 
+  let chosen = 0;
   if (host.three) {
     for (const l of OVERLAY_LAYERS) {
       const label = el('label', 'check');
@@ -106,11 +107,10 @@ export function mountReferenceOverlay(host: ReferenceOverlayHost): ReferenceOver
     file.accept = '.json,application/json';
     pick.append(el('span', '', 'Load a dataset from this computer (it is read here and not uploaded): '), file);
     // Each choice supersedes the one before: a file still being read when another is chosen is not drawn.
-    let chosen = 0;
     file.addEventListener('change', () => {
       const f = file.files?.[0];
-      const mine = ++chosen;
       if (!f) return;
+      const mine = ++chosen;
       if (f.size > MAX_FILE) {
         status.textContent = `${f.name} was not loaded: larger than ${MAX_FILE / 1024 / 1024} MB.`;
         return;
@@ -195,9 +195,11 @@ export function mountReferenceOverlay(host: ReferenceOverlayHost): ReferenceOver
   } else if (Object.hasOwn(DATASETS, host.requested)) {
     title.textContent = 'Loading…';
     void DATASETS[host.requested]().then(
-      (value) => show(value, `the dataset "${host.requested}" shipped with the page`),
+      (value) => {
+        if (!chosen) show(value, `the dataset "${host.requested}" shipped with the page`);
+      },
       () => {
-        status.textContent = `The dataset "${host.requested}" could not be loaded.`;
+        if (!chosen) status.textContent = `The dataset "${host.requested}" could not be loaded.`;
       },
     );
   } else {

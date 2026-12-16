@@ -302,7 +302,8 @@ export class Scorecard {
         if (c.cls !== this.drawn[k].cls) tds[k].className = c.cls;
         if (c.html !== this.drawn[k].html) tds[k].innerHTML = c.html;
       });
-      if (focused && document.activeElement !== active) table.querySelector<HTMLElement>('#' + focused)?.focus();
+      if (focused && document.activeElement !== active)
+        table.querySelector<HTMLElement>('#' + focused)?.focus({ preventScroll: true });
     }
     this.drawn = cells;
     const n = $('note');

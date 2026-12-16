@@ -113,6 +113,12 @@ How the issues are tested:
 | KI-64 | The face of a held turn went to red with no yellow, showed yellow again whenever US 78 cleared, and a halted frame showed the legacy faces                                         | Display defect      | `tests/unit/face-permission.test.ts`                                         |
 | KI-65 | On the site geometry the scorecard's left-turn queue discharge test is never exercised: its staging is timed for the model geometry                                                | Validation gap      | `tests/unit/site-geometry-set.test.ts`                                       |
 | KI-66 | A tractor-trailer turning left out of Temple Street lost its claim on its way out at the join, and a car could stand in its trailer's sweep: neither could move again              | Engineering failure | `tests/unit/junction-claim.test.ts`, `tests/site/standstill.test.ts`         |
+| KI-67 | Stale positions hid nearby traffic                                                                                                                                                 | Engineering failure | `tests/unit/site-ground.test.ts`                                             |
+| KI-68 | Temple right was counted as a left                                                                                                                                                 | Engineering failure | `tests/unit/site-ground.test.ts`                                             |
+| KI-69 | Scorecard turns recorded as through traffic                                                                                                                                        | Engineering failure | `tests/unit/site-ground.test.ts`                                             |
+| KI-70 | Turn bay options left vehicles on the old pavement line                                                                                                                            | Engineering failure | `tests/unit/bay-options.test.ts`                                             |
+| KI-71 | An eastbound call could request an unusable arrow                                                                                                                                  | Engineering failure | `tests/unit/site-ground.test.ts`                                             |
+| KI-72 | Projected bodies jumped at path joins                                                                                                                                              | Engineering failure | `tests/unit/site-ground.test.ts`                                             |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1589,10 +1595,34 @@ the same hour at stages 1 and 4, 2023 AM and PM, at the full and at 0.85 of the 
 263 s on 3.0.1 or 283 s on 3.0.0. The criterion that no vehicle stands still for good is in
 `tests/site/standstill.test.ts`, and the rule in `tests/unit/junction-claim.test.ts`.
 
-The deadlock is not why the KI-31 criterion fails on 3.0.1 (`tests/safety/model-checks.test.ts`): at the full 2023 PM
-demand the eastbound-train run has no jam, but the queue after the 200 s train does not return to its level at the
-call within the run (3000 s, nor 5400 s), with or without this correction. That is a capacity finding about 3.0.1, not
-a fault of the measurement, which reports the recovery as censored at the end of the run, as it should.
+At the KI-66 revision, full 2023 PM demand left the queue above its pre-train level at both 3000 and
+5400 seconds. The measurement correctly reported an end-censored observation. That alone does not establish
+the cause of non-recovery. To compare a completed recovery with an interrupted one, the 3.0.1 KI-31 measurement
+fixture uses 80% of design demand over 2000 seconds. The study configuration and assertions are unchanged.
+
+## KI-67: Stale positions hid nearby traffic
+
+Corrected in development on 3.0.1 only. Cross-path distance checks use the current body. A cached position from far upstream could hide an eastbound right turn from through traffic.
+
+## KI-68: Temple right was counted as a left
+
+Corrected in development on 3.0.1 only. A Temple right keeps origin TR while entering on TL, so its completion on NB counts toward the scorecard.
+
+## KI-69: Scorecard turns recorded as through traffic
+
+Corrected in development on 3.0.1 only. Tracked cars declare their turn before admission so requested and completed movements refer to the same route.
+
+## KI-70: Turn bay options left vehicles on the old pavement line
+
+Corrected in development on 3.0.1 only. For study sensitivity only, the ground follows the through line to the selected opening. The site taper offsets are applied there and the full-width offsets are resampled to meet the original stop line. This is hypothetical geometry, not a surveyed design. Default lines are unchanged.
+
+## KI-71: An eastbound call could request an unusable arrow
+
+Corrected in development on 3.0.1 only. The unified controller skips an eastbound left request while the railroad lock holds it, both leaving MAIN and leaving clearance. Westbound calls still receive service.
+
+## KI-72: Projected bodies jumped at path joins
+
+Corrected in development on 3.0.1 only. Projected positions use the same join offset and easing distance as occupied positions, including the Temple right onto northbound Sweetwater.
 
 ## Change log
 
@@ -1637,3 +1667,9 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | A congestion episode that a later train joins has no clearing time until that train's gates rise.                                                                                                                                                                                           | KI-63               |
 | 3.0.1 (in development) | The face of a held turn clears through yellow when the hold begins and stays red while it lasts, and a halted frame keeps the faces of the step before. No vehicle's behaviour changes.                                                                                                     | KI-64               |
 | 3.0.1 (in development) | A vehicle committed to a junction keeps its way through it until its rear has passed onto its next path, so a tractor-trailer turning out of Temple Street cannot be shut in by a car standing in its trailer's sweep.                                                                      | KI-66               |
+| 3.0.1 (in development) | Stale positions hid nearby traffic                                                                                                                                                                                                                                                          | KI-67               |
+| 3.0.1 (in development) | Temple right was counted as a left                                                                                                                                                                                                                                                          | KI-68               |
+| 3.0.1 (in development) | Scorecard turns recorded as through traffic                                                                                                                                                                                                                                                 | KI-69               |
+| 3.0.1 (in development) | Turn bay options left vehicles on the old pavement line                                                                                                                                                                                                                                     | KI-70               |
+| 3.0.1 (in development) | An eastbound call could request an unusable arrow                                                                                                                                                                                                                                           | KI-71               |
+| 3.0.1 (in development) | Projected bodies jumped at path joins                                                                                                                                                                                                                                                       | KI-72               |

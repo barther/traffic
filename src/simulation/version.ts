@@ -89,6 +89,17 @@ export const CORRECTIONS = {
     'The face of a turn the engine holds (the eastbound left, the westbound right) clears through its yellow when the hold begins under a "go" face, then stays red for the whole hold, whatever US 78 does meanwhile; under a plan that holds the northbound left, its arrow shows yellow only after its green; the frame on which a run halts shows the same faces. With KI-40 alone a held face went from green or a flashing arrow straight to red, and showed yellow whenever US 78 cleared during a hold (red, yellow, red). Display only: no vehicle reads the faces.',
   'KI-66':
     "A vehicle that was committed to a junction when it passed onto its next path stays committed, and keeps its way through, until its rear has passed the join, even where it is still short of the next junction's line. A tractor-trailer turning left out of Temple Street at stages 1 to 3 lost its claim the moment its front joined the southbound lane, stood at the track with its trailer across the northbound lane, and a car turning in beside it stood in the ground the trailer would sweep: neither could move again, and the whole junction stopped with them.",
+  'KI-67':
+    'Cross-path distance checks use the current body. A cached position from far upstream could hide an eastbound right turn from through traffic.',
+  'KI-68': 'A Temple right keeps origin TR while entering on TL, so its completion on NB counts toward the scorecard.',
+  'KI-69':
+    'Tracked cars declare their turn before admission so requested and completed movements refer to the same route.',
+  'KI-70':
+    'For study sensitivity only, the ground follows the through line to the selected opening. The site taper offsets are applied there and the full-width offsets are resampled to meet the original stop line. This is hypothetical geometry, not a surveyed design. Default lines are unchanged.',
+  'KI-71':
+    'The unified controller skips an eastbound left request while the railroad lock holds it, both leaving MAIN and leaving clearance. Westbound calls still receive service.',
+  'KI-72':
+    'Projected positions use the same join offset and easing distance as occupied positions, including the Temple right onto northbound Sweetwater.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -137,6 +148,12 @@ export const SIMULATION_VERSIONS = {
     'KI-64',
     // From the review of 3.0.1 after the corrections above.
     'KI-66',
+    'KI-67',
+    'KI-68',
+    'KI-69',
+    'KI-70',
+    'KI-71',
+    'KI-72',
   ] as CorrectionId[],
 } as const;
 

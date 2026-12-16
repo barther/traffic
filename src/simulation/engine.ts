@@ -105,7 +105,11 @@ export interface CreateSimOptions {
 
 /** Creates an independent engine with default parameters, stage 1, no traffic. */
 export function createSim(opts: CreateSimOptions = {}): Simulation {
-  const B = behaviorOf(opts.version);
+  return createWithBehavior(behaviorOf(opts.version));
+}
+
+/** Audit variants must select corrections before switch tables and counters are built. */
+export function createWithBehavior(B: Behavior): Simulation {
   const K = buildConstants(B.geometry);
   const sim: Sim = {
     B,

@@ -135,11 +135,43 @@ function interpolate(xs: readonly number[], ys: readonly number[], x: number): n
 
 const smooth = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 
+/** KI-70: move the taper along the through lane, keeping the turn beyond the stop unchanged. */
+export function bayLine(
+  through: GroundLine,
+  turn: GroundLine,
+  open: number,
+  full: number,
+  stop: number,
+  at: number,
+): GroundLine {
+  const end = at + (full - open);
+  const d = [...through.d.filter((t) => t < at), at];
+  for (let t = at + 0.5; t < stop; t += 0.5) d.push(t);
+  d.push(stop, ...turn.d.filter((t) => t > stop));
+  const x: number[] = [];
+  const y: number[] = [];
+  for (const t of d) {
+    const p = onLine(through, t);
+    if (t <= at || t >= stop) {
+      const q = t >= stop ? onLine(turn, t) : p;
+      x.push(q.x);
+      y.push(q.y);
+      continue;
+    }
+    const source = t < end ? open + (t - at) : full + ((stop - full) * (t - end)) / (stop - end);
+    const a = onLine(through, source);
+    const b = onLine(turn, source);
+    x.push(p.x + b.x - a.x);
+    y.push(p.y + b.y - a.y);
+  }
+  return { d, x, y };
+}
+
 /** The line a path runs on at the present stage: the Temple Street right turn has the proposed lane's at stage 4. */
 function lineOf(sim: Sim, path: string): GroundLine | undefined {
   const lines = sim.G.ground!.lines;
   if (path === 'TR' && sim.S.stage === 4 && sim.SWITCH.TR && lines['TR@4']) return lines['TR@4'];
-  return lines[path];
+  return sim.SWITCH[path]?.bayLine ?? lines[path];
 }
 
 /** Where a path hands over to the next, as the engine does it (the same place as a distance on each), or null. */
@@ -198,11 +230,13 @@ function pointAt(sim: Sim, v: Vehicle, c: number): Point {
         break;
       }
   } else {
+    let from: string | undefined;
     let turn = v.turn;
     for (let i = 0; i < 4; i++) {
       const tc = sim.TURN[path];
       if (tc) {
         if (d < tc.end) break;
+        from = path;
         d = tc.at + (d - tc.end);
         path = tc.to;
         turn = tc.to === 'NB' && v.toT ? 'TE' : '';
@@ -214,6 +248,7 @@ function pointAt(sim: Sim, v: Vehicle, c: number): Point {
           continue;
         }
         if (d < K.tlEnd) break;
+        from = path;
         d = K.tlMerge + (d - K.tlEnd);
         path = 'SB';
         turn = v.us || '';
@@ -221,6 +256,7 @@ function pointAt(sim: Sim, v: Vehicle, c: number): Point {
       }
       if (path === 'TR') {
         if (d < K.trEnd) break;
+        from = path;
         d = trMergeU(sim) + (d - K.trEnd);
         path = 'NB';
         turn = '';
@@ -228,9 +264,28 @@ function pointAt(sim: Sim, v: Vehicle, c: number): Point {
       }
       const sw = sim.SWITCH[turn];
       if (!sw || sw.from !== path || d < sw.at) break;
-      if (turn === 'TE' || turn === 'TW') d -= sw.at;
+      if (turn === 'TE' || turn === 'TW') {
+        from = path;
+        d -= sw.at;
+      }
       path = turn;
       turn = '';
+    }
+    // KI-72: a look ahead straddles the same join as the actual body will.
+    if (sim.B.has('KI-72')) {
+      const h = from && handover(sim, from, path);
+      const leg = v.legs?.[0];
+      if (from && h && d < h.at + JOIN_EASE) {
+        const a = onLine(lineOf(sim, from)!, h.end);
+        const b = onLine(lineOf(sim, path)!, h.at);
+        const k = smooth(1 - (d - h.at) / JOIN_EASE);
+        dx = (a.x - b.x) * k;
+        dy = (a.y - b.y) * k;
+      } else if (!from && leg && leg.to === path && d < leg.at + JOIN_EASE) {
+        const k = smooth(1 - (d - leg.at) / JOIN_EASE);
+        dx = leg.dx * k;
+        dy = leg.dy * k;
+      }
     }
   }
   const line = lineOf(sim, path) ?? lineOf(sim, v.path)!;
@@ -535,7 +590,7 @@ function busyFor(sim: Sim, ground: Ground, st4: boolean): Record<string, number[
     return sw ? sw.at : 0;
   };
   const paths = Object.keys(ground.lines).filter((k) => !k.includes('@'));
-  const key = `${st4}|${paths.map((k) => start(k)).join(',')}`;
+  const key = `${st4}|${!!sim.SWITCH.WL?.bayLine}|${!!sim.SWITCH.EL?.bayLine}|${paths.map((k) => start(k)).join(',')}`;
   let byKey = BUSY.get(ground);
   if (!byKey) BUSY.set(ground, (byKey = new Map()));
   const known = byKey.get(key);
@@ -662,13 +717,14 @@ function lookAhead(sim: Sim, a: Vehicle, reach: number): LeaderStub | null {
   const horizon = Math.max((a.v * a.v) / (2 * K.follow) + a.T.gap + 3, reach);
   if (alone(sim, a, horizon)) return null;
   const front = pointAt(sim, a, a.x);
+  const currentBodies = sim.B.has('KI-67');
   const veh = sim.S.veh;
   let cands: { b: Vehicle; g: Shape; clear: number; sweep: boolean; whole: boolean }[] | null = null;
   for (let i = 0; i < veh.length; i++) {
     const b = veh[i];
     if (b === a || (b.path === a.path && !otherFile(sim, a, b))) continue;
-    // Far away by where it was a step ago: not worth laying its body afresh. (A step moves it 0.6 m at most.)
-    const was = b._g;
+    // KI-67: a body can go many steps without a lookup. Let shapeOf validate its cache before culling.
+    const was = currentBodies ? undefined : b._g;
     if (was && (was.cx - front.x) ** 2 + (was.cy - front.y) ** 2 > (horizon + was.r + HOLD_MAX + 5) ** 2) continue;
     const g = shapeOf(sim, b);
     // A committed vehicle holds its whole way through the junction against one that was not committed before it.

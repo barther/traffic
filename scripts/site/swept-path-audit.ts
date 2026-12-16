@@ -16,6 +16,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
+import { registrationOf } from '../../src/site/data.ts';
 import { createSim, type Simulation } from '../../src/simulation/engine.ts';
 import { bodiesAt, touching, type Box } from '../../src/simulation/ground.ts';
 import type { Vehicle, VehicleTypeName } from '../../src/simulation/types.ts';
@@ -51,8 +52,11 @@ interface Item {
 /** The located objects of the site that stand on the ground (signal heads hang over the road and are left out). */
 function objects(): Item[] {
   const file = fileURLToPath(new URL('../../data/site/equipment.json', import.meta.url));
-  const data = JSON.parse(readFileSync(file, 'utf8')) as { items: Item[] };
-  return data.items.filter((i) => i.type !== 'traffic-signal-heads');
+  const data = JSON.parse(readFileSync(file, 'utf8')) as { digitizedOn: string; items: Item[] };
+  const { dx, dy } = registrationOf(data.digitizedOn);
+  return data.items
+    .filter((i) => i.type !== 'traffic-signal-heads')
+    .map((i) => ({ ...i, xy: [i.xy[0] + dx, i.xy[1] + dy] }));
 }
 
 /** How far inside a rectangle a point is (the distance to its nearest side); 0 when it is outside. */
@@ -94,7 +98,7 @@ function movements(sim: Simulation): [string, string, string, number, number][] 
     ['SR', 'SB', 'SR', K.xLine, T.SR!.end],
     ['SL', 'SB', 'SL', K.xLine, T.SL!.end],
     ['TL', 'TL', st4 ? '' : 'L', K.tStop, K.tlEnd],
-    ['TR', 'TL', 'R', K.tStop, K.trEnd],
+    ['TR', st4 ? 'TR' : 'TL', st4 ? '' : 'R', K.tStop, K.trEnd],
     ['TE', 'NB', 'TE', sim.SWITCH.TE!.at - 2, sim.SWITCH.TE!.at + (sim.G.teJunctionEnd ?? 14)],
     ['TW', 'SB', 'TW', sim.SWITCH.TW!.at - 2, sim.SWITCH.TW!.at + (sim.G.twJunctionEnd ?? 18)],
   ];

@@ -93,6 +93,7 @@ describe('the model library when loading goes wrong', () => {
     for (let i = 0; i < 10; i++) expect(lib.get('good', 'lod2', i)).toBeNull();
     await settle();
     expect(answers).toBe(1);
+    lib.clear();
     vi.advanceTimersByTime(MANIFEST_RETRY_MS);
     expect(lib.get('good', 'lod2', 11)).toBeNull();
     await vi.waitFor(() => expect(lib.manifest).not.toBeNull());

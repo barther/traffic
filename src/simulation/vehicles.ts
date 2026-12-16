@@ -18,6 +18,7 @@ export function add(sim: Sim, path: string, type: VehicleTypeName, o?: AddOption
   o = o || {};
   // KI-36: a movement whose path shares a lane with another from the edge of the model enters on that lane's path
   // and carries its turn, so that it queues with the traffic it shares the lane with.
+  const entry = path;
   const lane = sharedEntry(sim, path);
   if (lane) {
     path = lane.path;
@@ -51,7 +52,7 @@ export function add(sim: Sim, path: string, type: VehicleTypeName, o?: AddOption
     blk: false,
     missed: false,
     tracked: !!o.tracked,
-    origin: path,
+    origin: sim.B.has('KI-68') && entry === 'TR' ? entry : path,
     hue: S.nid % 3,
     rf: 0.8 + 0.5 * rgen(sim, 'D'),
     w: 0,

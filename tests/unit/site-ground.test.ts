@@ -2,14 +2,23 @@
 // of the body of another whatever path each is on. These are the fast checks of the pieces; the sustained runs that
 // count overlaps are in tests/site/occupancy.test.ts.
 import { readFileSync } from 'node:fs';
+import { ctl4 } from '../../src/signals/controller.ts';
 import { describe, expect, it } from 'vitest';
 import ground from '../../data/geometry/site-ground.json' with { type: 'json' };
 import site from '../../data/geometry/site-geometry.json' with { type: 'json' };
-import { setUp, siteContext } from '../../scripts/site/footprint-audit.ts';
-import { sweptPathAudit } from '../../scripts/site/swept-path-audit.ts';
+import { audit, setUp, siteContext } from '../../scripts/site/footprint-audit.ts';
+import { sweptObjects, sweptPathAudit } from '../../scripts/site/swept-path-audit.ts';
 import { combination, layCombination } from '../../src/simulation/bodies.ts';
 import { createSim, type Simulation } from '../../src/simulation/engine.ts';
-import { bodiesAt, committed, junctionOf, touching, type Box } from '../../src/simulation/ground.ts';
+import {
+  bodiesAt,
+  groundLeader,
+  noteLeg,
+  committed,
+  junctionOf,
+  touching,
+  type Box,
+} from '../../src/simulation/ground.ts';
 import { leaderOf, trMergeU } from '../../src/simulation/routing.ts';
 import type { Vehicle } from '../../src/simulation/types.ts';
 import { behaviorOf } from '../../src/simulation/version.ts';
@@ -384,3 +393,92 @@ describe('the live view at stage 4 (KI-36): the Temple Street right turn is draw
 });
 
 export type { Vehicle };
+
+it('KI-67: an eastbound right that has moved up from far away blocks the shared taper', () => {
+  const sim = quiet('3.0.1');
+  const a = sim.add('EB0', 'car')!;
+  a.x = sim.SWITCH.ER!.at - 3;
+  const b = sim.add('ER', 'car')!;
+  b.path = 'ER';
+  b.v = 0;
+  groundLeader(sim.context, a, 20);
+  expect(b._g?.x).toBe(0);
+  b.x = a.x + 8;
+  expect(groundLeader(sim.context, a, 20)).not.toBeNull();
+});
+
+it('KI-68: a Temple right keeps its identity while sharing the lane', () => {
+  const sim = quiet('3.0.1', 4);
+  expect(sim.add('TR', 'car')).toMatchObject({ path: 'TL', origin: 'TR', turn: 'R' });
+});
+
+it('KI-69: the first arrow queue vehicle is admitted as a left turn', () => {
+  const sim = quiet('3.0.1', 4);
+  sim.startTest('arrow-queue');
+  for (let i = 0; i < 15; i++) sim.step();
+  expect(sim.S.veh.find((v) => v.turn === 'EL')?.route).toEqual(['EL']);
+});
+
+it.each(['MAIN', 'CLR'] as const)('KI-71: %s serves only usable left calls during gate rise', (phase) => {
+  for (const wl of [false, true]) {
+    const sim = quiet('3.0.1', 4);
+    const S = sim.S;
+    S.t = 100;
+    S.preEndT = 99;
+    S.st4 = phase;
+    S.heads.M.s = phase === 'MAIN' ? 'G' : 'R';
+    ctl4(sim.context, {
+      el: true,
+      wl,
+      a: false,
+      b: false,
+      c: false,
+      d: false,
+      e: false,
+      nb: false,
+      nl: false,
+      fb: false,
+      recall: false,
+    });
+    expect(S.st4).toBe(wl ? 'ML' : 'MAIN');
+  }
+});
+
+it('KI-72: the projected Temple right body matches its placement across the join', () => {
+  const sim = quiet('3.0.1', 4);
+  const v = sim.add('TR', 'car')!;
+  v.path = 'TR';
+  v.x = sim.K.trEnd - 1;
+  const projected = bodiesAt(sim.context, v, sim.K.trEnd + 2)[0];
+  v.path = 'NB';
+  v.x = sim.K.trMerge + 0.1;
+  noteLeg(sim.context, v, 'TR');
+  const ahead = bodiesAt(sim.context, v, sim.K.trMerge + 2)[0];
+  v.x = sim.K.trMerge + 2;
+  const actual = bodiesAt(sim.context, v, v.x)[0];
+  for (const box of [projected, ahead]) {
+    expect(box.x).toBeCloseTo(actual.x, 7);
+    expect(box.y).toBeCloseTo(actual.y, 7);
+  }
+});
+
+it('the footprint audit removes shared lanes from the engine and live view together', () => {
+  const options = { simulation: '3.0.1', stage: 4, profile: 'none', seed: 1, duration: 1 } as const;
+  const { sim } = setUp({ ...options, without: ['KI-36'] });
+  expect(sim.SWITCH.TR).toBeUndefined();
+  expect(sim.behavior.has('KI-36')).toBe(false);
+  expect(() => audit({ ...options, every: NaN })).toThrow(/every/);
+});
+
+it('KI-68: the unified Temple scorecard serves both turns', () => {
+  const sim = createSim({ version: '3.0.1' });
+  sim.setStage(4);
+  sim.startTest('temple');
+  sim.advance(120);
+  expect(sim.S.test?.status).toBe('pass');
+});
+
+it('the stage 4 swept audit checks the proposed right lane against registered equipment', () => {
+  const pole = sweptObjects(4).find((r) => r.type === 'semi' && r.movement === 'TR' && r.object === 'utility-pole');
+  expect(pole?.inside).toBeGreaterThan(0.8);
+});
