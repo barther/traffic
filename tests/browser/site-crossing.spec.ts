@@ -177,6 +177,14 @@ test('the gate arms, flashers and train on the page are the crossing sequence at
     () => (globalThis as unknown as { sweetwater: { sim: { version: string } } }).sweetwater.sim.version,
   );
   expect(version).toBe('3.0.1');
+  // The crossing and rolling stock stay visible. Skip drawing the surrounding landscape
+  // on each playback frame using the viewer's own layer controls (software WebGL).
+  await page.evaluate(() => {
+    for (const layer of ['vegetation', 'buildings', 'ortho']) {
+      const toggle = document.querySelector<HTMLInputElement>('#site-layer-' + layer)!;
+      if (toggle.checked) toggle.click();
+    }
+  });
   // Look at the crossing, so that both gates are in view and drawn with their model.
   await page.evaluate(() =>
     (globalThis as unknown as { sweetwaterSite: SiteHook }).sweetwaterSite.debug.lookAt(0, 0, 60, 300, 25),
