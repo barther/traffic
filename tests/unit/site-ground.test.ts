@@ -10,7 +10,7 @@ import { setUp, siteContext } from '../../scripts/site/footprint-audit.ts';
 import { sweptPathAudit } from '../../scripts/site/swept-path-audit.ts';
 import { combination, layCombination } from '../../src/simulation/bodies.ts';
 import { createSim, type Simulation } from '../../src/simulation/engine.ts';
-import { bodiesAt, groundLeader, committed, junctionOf, touching, type Box } from '../../src/simulation/ground.ts';
+import { bodiesAt, groundLeader, noteLeg, committed, junctionOf, touching, type Box } from '../../src/simulation/ground.ts';
 import { leaderOf, trMergeU } from '../../src/simulation/routing.ts';
 import type { Vehicle } from '../../src/simulation/types.ts';
 import { behaviorOf } from '../../src/simulation/version.ts';
@@ -421,5 +421,23 @@ it.each(['MAIN', 'CLR'] as const)('KI-71: %s serves only usable left calls durin
     S.heads.M.s = phase === 'MAIN' ? 'G' : 'R';
     ctl4(sim.context, {el:true,wl,a:false,b:false,c:false,d:false,e:false,nb:false,nl:false,fb:false,recall:false});
     expect(S.st4).toBe(wl ? 'ML' : 'MAIN');
+  }
+});
+
+it('KI-72: the projected Temple right body matches its placement across the join', () => {
+  const sim = quiet('3.0.1',4);
+  const v = sim.add('TR','car')!;
+  v.path = 'TR';
+  v.x = sim.K.trEnd - 1;
+  const projected = bodiesAt(sim.context,v,sim.K.trEnd + 2)[0];
+  v.path = 'NB';
+  v.x = sim.K.trMerge + 0.1;
+  noteLeg(sim.context,v,'TR');
+  const ahead = bodiesAt(sim.context,v,sim.K.trMerge + 2)[0];
+  v.x = sim.K.trMerge + 2;
+  const actual = bodiesAt(sim.context,v,v.x)[0];
+  for(const box of [projected,ahead]){
+    expect(box.x).toBeCloseTo(actual.x,7);
+    expect(box.y).toBeCloseTo(actual.y,7);
   }
 });

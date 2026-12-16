@@ -118,6 +118,7 @@ How the issues are tested:
 | KI-69 | Scorecard turns recorded as through traffic | Engineering failure | `tests/unit/site-ground.test.ts` |
 | KI-70 | Turn bay options left vehicles on the old pavement line | Engineering failure | `tests/unit/bay-options.test.ts` |
 | KI-71 | An eastbound call could request an unusable arrow | Engineering failure | `tests/unit/site-ground.test.ts` |
+| KI-72 | Projected bodies jumped at path joins | Engineering failure | `tests/unit/site-ground.test.ts` |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1662,3 +1663,7 @@ Corrected in development on 3.0.1 only. For study sensitivity only, the ground f
 ## KI-71: An eastbound call could request an unusable arrow
 
 Corrected in development on 3.0.1 only. The unified controller skips an eastbound left request while the railroad lock holds it, both leaving MAIN and leaving clearance. Westbound calls still receive service.
+
+## KI-72: Projected bodies jumped at path joins
+
+Corrected in development on 3.0.1 only. Projected positions use the same join offset and easing distance as occupied positions, including the Temple right onto northbound Sweetwater.

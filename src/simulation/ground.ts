@@ -223,11 +223,13 @@ function pointAt(sim: Sim, v: Vehicle, c: number): Point {
         break;
       }
   } else {
+    let from: string | undefined;
     let turn = v.turn;
     for (let i = 0; i < 4; i++) {
       const tc = sim.TURN[path];
       if (tc) {
         if (d < tc.end) break;
+        from = path;
         d = tc.at + (d - tc.end);
         path = tc.to;
         turn = tc.to === 'NB' && v.toT ? 'TE' : '';
@@ -239,6 +241,7 @@ function pointAt(sim: Sim, v: Vehicle, c: number): Point {
           continue;
         }
         if (d < K.tlEnd) break;
+        from = path;
         d = K.tlMerge + (d - K.tlEnd);
         path = 'SB';
         turn = v.us || '';
@@ -246,6 +249,7 @@ function pointAt(sim: Sim, v: Vehicle, c: number): Point {
       }
       if (path === 'TR') {
         if (d < K.trEnd) break;
+        from = path;
         d = trMergeU(sim) + (d - K.trEnd);
         path = 'NB';
         turn = '';
@@ -253,9 +257,28 @@ function pointAt(sim: Sim, v: Vehicle, c: number): Point {
       }
       const sw = sim.SWITCH[turn];
       if (!sw || sw.from !== path || d < sw.at) break;
-      if (turn === 'TE' || turn === 'TW') d -= sw.at;
+      if (turn === 'TE' || turn === 'TW') {
+        from = path;
+        d -= sw.at;
+      }
       path = turn;
       turn = '';
+    }
+    // KI-72: a look ahead straddles the same join as the actual body will.
+    if (sim.B.has('KI-72')) {
+      const h = from && handover(sim, from, path);
+      const leg = v.legs?.[0];
+      if (from && h && d < h.at + JOIN_EASE) {
+        const a = onLine(lineOf(sim, from)!, h.end);
+        const b = onLine(lineOf(sim, path)!, h.at);
+        const k = smooth(1 - (d - h.at) / JOIN_EASE);
+        dx = (a.x - b.x) * k;
+        dy = (a.y - b.y) * k;
+      } else if (!from && leg && leg.to === path && d < leg.at + JOIN_EASE) {
+        const k = smooth(1 - (d - leg.at) / JOIN_EASE);
+        dx = leg.dx * k;
+        dy = leg.dy * k;
+      }
     }
   }
   const line = lineOf(sim, path) ?? lineOf(sim, v.path)!;
