@@ -193,6 +193,27 @@ describe('source provenance of data/', () => {
     expect(bad).toEqual([]);
   });
 
+  it('the register describes an entry by its note or method where it has no description', () => {
+    const [entry] = provenanceEntries([
+      {
+        file: 'data/site/x.json',
+        json: { a: { basis: 'derived', note: 'what it is', method: 'how' }, b: { basis: 'derived', method: 'how' } },
+      },
+    ]);
+    expect(entry.description).toBe('what it is');
+    expect(
+      provenanceEntries([{ file: 'data/site/x.json', json: { b: { basis: 'derived', method: 'how' } } }])[0]
+        .description,
+    ).toBe('how');
+    for (const e of entries)
+      if (e.file.startsWith('data/site/') && e.path !== '(whole file)')
+        expect(e.description, `${e.file} ${e.path}`).toBeTruthy();
+  });
+
+  it('names data files with forward slashes on every platform', () => {
+    for (const f of files) expect(f.file, f.file).toMatch(/^data\/[^\\]+$/);
+  });
+
   it('docs/assumptions/register.md is current (node scripts/docs/assumptions-register.ts)', () => {
     expect(readFileSync(REGISTER, 'utf8')).toBe(buildRegister(files));
   });
