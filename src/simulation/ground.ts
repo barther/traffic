@@ -372,7 +372,15 @@ export function junctionOf(sim: Sim, v: Vehicle): { line: number; clear: number 
 /** How far ahead of its front bumper a vehicle that has entered a junction still has to go to leave it; 0 otherwise. */
 export function committed(sim: Sim, v: Vehicle): number {
   const j = junctionOf(sim, v);
-  return j && v.x > j.line + 0.3 && v.x < j.clear ? j.clear - v.x : 0;
+  const own = j && v.x > j.line + 0.3 && v.x < j.clear ? j.clear - v.x : 0;
+  if (own > 0 || v.cT === undefined || !sim.B.has('KI-66')) return own;
+  // KI-66: a vehicle that was committed when it passed onto its present path is still leaving the junction of the path
+  // it came along until its rear has passed the join, though it is short of the next junction's line. Without this a
+  // left out of Temple Street at stages 1 to 3 lost its claim the moment its front joined the southbound lane (short
+  // of the bar at US 78) and stood, waiting at the track, with its trailer still across the northbound lane and no
+  // claim on the way it would sweep; a car turning in beside it then stood in that sweep, and neither could move.
+  const leg = v.legs?.[0];
+  return leg && leg.to === v.path && v.x - v.len < leg.at ? leg.at + v.len - v.x : 0;
 }
 
 /** Whether b holds its way through the junction against a: b is committed, and was before a was. */

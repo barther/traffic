@@ -112,6 +112,7 @@ How the issues are tested:
 | KI-63 | A congestion episode ended by the run while a later train was at the crossing reported the earlier train's clearing time                                                           | Study gap           | `tests/unit/episode-cleared.test.ts`                                         |
 | KI-64 | The face of a held turn went to red with no yellow, showed yellow again whenever US 78 cleared, and a halted frame showed the legacy faces                                         | Display defect      | `tests/unit/face-permission.test.ts`                                         |
 | KI-65 | On the site geometry the scorecard's left-turn queue discharge test is never exercised: its staging is timed for the model geometry                                                | Validation gap      | `tests/unit/site-geometry-set.test.ts`                                       |
+| KI-66 | A tractor-trailer turning left out of Temple Street lost its claim on its way out at the join, and a car could stand in its trailer's sweep: neither could move again              | Engineering failure | `tests/unit/junction-claim.test.ts`, `tests/site/standstill.test.ts`         |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1558,6 +1559,41 @@ Found by an external review of the code after 3.0.1. Not corrected: restaging th
 change to an acceptance test, for its own reviewed change. `tests/unit/site-geometry-set.test.ts` demonstrates it on
 3.0.0 and 3.0.1, and fails once the discharge is exercised.
 
+## KI-66: a deadlock behind a left out of Temple Street
+
+With KI-37 a vehicle that has entered a junction holds its way through it against one that entered after it
+(`committed` and `junctionOf`, `src/simulation/ground.ts`): the vehicle behind does not stop in the ground the first
+will cover on its way out. Whether a vehicle is committed was judged on its present path only. A left out of Temple
+Street at stages 1 to 3 is committed on the turn until its rear has left Temple Street, but its front joins the
+southbound lane at `tlMerge` (329.25 m on the site set), short of the bar at US 78 (`xLine`, 352.40 m); from that step
+the southbound junction counted it as not committed, and its commitment time was cleared, while a tractor-trailer
+still had some 14 m of itself on the turn, its trailer across the northbound lane.
+
+In the rail study's first seed at stage 1, 2023 PM at 0.85 of its demand and with no train, a tractor-trailer turned
+left out of Temple Street on the southbound green, which ended 3 s later, and stopped at the track (337.25 m) with
+its trailer at 58° to its tractor. An eastbound left turned onto northbound Sweetwater Road on its arrow, stopped
+short of the trailer, and stood in the ground the trailer would sweep when the tractor moved: each was then in the
+other's way, and neither moved again. The signals went on cycling; Temple Street, Sweetwater Road both ways, the
+eastbound left (on its protected arrow too) and, through the left-turn bay that filled behind it, eastbound US 78
+stopped for good from about 680 s. The study measured the jam, not the intersection: the queue when the train was
+called in the eastbound-train scenario was 95 vehicles at 0.85 of the demand, against 47 at the full demand.
+
+Found while diagnosing the KI-31 criterion on 3.0.1, after an external review of the code after 3.0.1. The rule is
+KI-37's, so only 3.0.1 has it.
+
+**Corrected in 3.0.1** (switch KI-66): a vehicle that was committed when it passed onto its present path stays
+committed, and keeps its way through, until its rear has passed the join, even where it is short of the next
+junction's line. Only a vehicle already committed at the join keeps it: a vehicle moving into a turn lane at a taper
+claims nothing new. In the hour above every vehicle that stops moves again (the longest standstill is 188 s); in
+the same hour at stages 1 and 4, 2023 AM and PM, at the full and at 0.85 of the demand, no vehicle stood longer than
+263 s on 3.0.1 or 283 s on 3.0.0. The criterion that no vehicle stands still for good is in
+`tests/site/standstill.test.ts`, and the rule in `tests/unit/junction-claim.test.ts`.
+
+The deadlock is not why the KI-31 criterion fails on 3.0.1 (`tests/safety/model-checks.test.ts`): at the full 2023 PM
+demand the eastbound-train run has no jam, but the queue after the 200 s train does not return to its level at the
+call within the run (3000 s, nor 5400 s), with or without this correction. That is a capacity finding about 3.0.1, not
+a fault of the measurement, which reports the recovery as censored at the end of the run, as it should.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1600,3 +1636,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | A bay-length study option keeps the taper of the turn lane on the site geometry, and a bay shorter than its taper is refused.                                                                                                                                                               | KI-62               |
 | 3.0.1 (in development) | A congestion episode that a later train joins has no clearing time until that train's gates rise.                                                                                                                                                                                           | KI-63               |
 | 3.0.1 (in development) | The face of a held turn clears through yellow when the hold begins and stays red while it lasts, and a halted frame keeps the faces of the step before. No vehicle's behaviour changes.                                                                                                     | KI-64               |
+| 3.0.1 (in development) | A vehicle committed to a junction keeps its way through it until its rear has passed onto its next path, so a tractor-trailer turning out of Temple Street cannot be shut in by a car standing in its trailer's sweep.                                                                      | KI-66               |
