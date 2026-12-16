@@ -21,14 +21,12 @@ export interface VehicleMesh {
   inner: THREE.Group;
   /** Tail lamps (material switches to lit when stopped). */
   tl: THREE.Mesh<THREE.BufferGeometry, THREE.MeshBasicMaterial>;
-  /** Headlight pool (night scene only). */
-  pool: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   tracked: boolean;
   /** Speed at the previous frame, for the pitch. */
   pv: number;
   pitch: number;
   /**
-   * Geometries built for this vehicle alone: its head and tail lamps, its shadow and its headlight pool. Everything
+   * Geometries built for this vehicle alone: its head and tail lamps, and its shadow. Everything
    * else it is drawn with (car bodies, wheels, the unit box, the materials) is shared with other vehicles.
    */
   own: THREE.BufferGeometry[];
@@ -45,7 +43,7 @@ export function disposeVehicle(o: VehicleMesh): void {
 
 export type VehicleMaterials = Pick<
   Materials,
-  'dark' | 'glass' | 'hl' | 'tl' | 'bus' | 'busRoof' | 'track' | 'paint' | 'freight' | 'blob' | 'pool'
+  'dark' | 'glass' | 'hl' | 'tl' | 'bus' | 'busRoof' | 'track' | 'paint' | 'freight' | 'blob'
 >;
 
 interface CarShape {
@@ -243,12 +241,10 @@ export function vehicleBuilder(kit: Kit, m: VehicleMaterials): (v: VehicleLike, 
     blob.rotation.x = -Math.PI / 2;
     blob.position.y = 0.03;
     g.add(blob);
-    const pool = new THREE.Mesh(new THREE.PlaneGeometry(13, 6), m.pool);
-    pool.rotation.x = -Math.PI / 2;
-    pool.position.set(L / 2 + 5.2, 0.07, 0);
-    g.add(pool);
     g.add(inner);
-    const own = [head.geometry, tl.geometry, blob.geometry, pool.geometry];
-    return { g: g, inner: inner, tl: tl, pool: pool, tracked: !!v.tracked, pv: v.v || 0, pitch: 0, own };
+    // The legacy page also gave every vehicle a headlight pool, a plane shown only in its night scene, which it never
+    // showed (isDark() always returned false): it is no longer built.
+    const own = [head.geometry, tl.geometry, blob.geometry];
+    return { g: g, inner: inner, tl: tl, tracked: !!v.tracked, pv: v.v || 0, pitch: 0, own };
   };
 }

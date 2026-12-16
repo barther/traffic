@@ -68,7 +68,6 @@ export interface SceneParts {
   cam: THREE.PerspectiveCamera;
   hemi: THREE.HemisphereLight;
   sun: THREE.DirectionalLight;
-  lamps: THREE.PointLight[];
   m: Materials;
   big: THREE.Mesh<THREE.PlaneGeometry, THREE.MeshLambertMaterial>;
   /** Canvas the ground texture is painted on (by paintStatic, overhead.ts). */
@@ -152,36 +151,16 @@ export function buildScene(host: SceneHost): SceneParts | null {
   sun.shadow.bias = -0.0005;
   sun.shadow.radius = 3;
   scene.add(hemi, sun, sun.target);
-  const lamps = [
-    [50, 99],
-    [71, 122],
-    [68, 61],
-    [51, 81],
-    [30, 119],
-    [100, 97],
-  ].map((p) => {
-    const l = new THREE.PointLight(0xffd7a0, 0, 70, 1.2);
-    l.position.set(p[0] - 60, 10, p[1] - 100);
-    scene.add(l);
-    return l;
-  });
+  // The legacy scene also had six street lamps, point lights lit only in its night scene, which it never showed
+  // (isDark() always returned false). At intensity 0 they lit nothing, but every lit material's shader still looped
+  // over them for every pixel: they are no longer added.
   const kit = createKit();
   const { UNIT, box } = kit;
   const at = placeStraight;
   const base = createBaseMaterials();
   // textures
   const glowTex = radial(0.5, 64, 64);
-  const poolTex = radial(0.12, 128, 64);
   const blobTex = radial(0.5, 64, 64, true);
-  const pool = new THREE.MeshBasicMaterial({
-    map: poolTex,
-    color: lin('#ffe9b8'),
-    transparent: true,
-    opacity: 0.34,
-    blending: THREE.AdditiveBlending,
-    depthWrite: false,
-    toneMapped: false,
-  });
   const blob = new THREE.MeshBasicMaterial({
     map: blobTex,
     transparent: true,
@@ -310,7 +289,7 @@ export function buildScene(host: SceneHost): SceneParts | null {
   // crossing gates
   const arm = gateArmMaterial();
   const gates = buildGates(scene, kit, { pole: base.pole, white: base.white, arm }, sig.sph, sig.OFF);
-  const m: Materials = { ...base, pool, blob, road, ballast, rail, bld, roof, tree, ...sig.materials, arm };
+  const m: Materials = { ...base, blob, road, ballast, rail, bld, roof, tree, ...sig.materials, arm };
   const mkVehicle = vehicleBuilder(kit, m);
   const vehG = new THREE.Group();
   scene.add(vehG);
@@ -333,7 +312,6 @@ export function buildScene(host: SceneHost): SceneParts | null {
   [156.1, 162.9, 169.7, 176.5].forEach((y, i) => {
     const q = mkVehicle({ len: 4.6, T: { w: 2 }, type: 'car', id: i, hue: i % 3, v: 0 }, m.q);
     at(q.g, 58.4, y, 0, Math.PI / 2);
-    q.pool.visible = false;
     q.tl.material = m.tlOn;
     queue.add(q.g);
   });
@@ -370,7 +348,6 @@ export function buildScene(host: SceneHost): SceneParts | null {
     cam,
     hemi,
     sun,
-    lamps,
     m,
     big,
     gcv,

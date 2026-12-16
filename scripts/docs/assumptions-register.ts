@@ -8,7 +8,7 @@
  * stale. It lists every value that carries a `basis`, and every data file's own description and sources.
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs';
-import { join, relative, resolve } from 'node:path';
+import { join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 export const ROOT = resolve(fileURLToPath(new URL('../..', import.meta.url)));
@@ -39,7 +39,11 @@ export function dataFiles(): DataFile[] {
       const p = join(dir, name);
       if (statSync(p).isDirectory()) walk(p);
       else if (name.endsWith('.json')) {
-        out.push({ file: relative(ROOT, p), json: JSON.parse(readFileSync(p, 'utf8')) as Record<string, unknown> });
+        // Always with forward slashes: the paths are matched against 'data/...' prefixes and shown in the register.
+        out.push({
+          file: relative(ROOT, p).split(sep).join('/'),
+          json: JSON.parse(readFileSync(p, 'utf8')) as Record<string, unknown>,
+        });
       }
     }
   };
@@ -104,6 +108,15 @@ export function valueHolders(
   return out;
 }
 
+/**
+ * What an entry says about itself: its description, or else its $comment, its note or its method (the site files
+ * record what a value is in `note`, and how it was obtained in `method`).
+ */
+function describe(o: Record<string, unknown>): string | undefined {
+  for (const k of ['description', '$comment', 'note', 'method']) if (typeof o[k] === 'string') return o[k] as string;
+  return undefined;
+}
+
 /** Every object in the data files (except the source registry) that states a basis. */
 export function provenanceEntries(files: DataFile[] = dataFiles()): ProvenanceEntry[] {
   const out: ProvenanceEntry[] = [];
@@ -121,8 +134,7 @@ export function provenanceEntries(files: DataFile[] = dataFiles()): ProvenanceEn
         basis: String(o.basis),
         confidence: typeof o.confidence === 'string' ? o.confidence : undefined,
         sources: Array.isArray(o.sources) ? o.sources.map(String) : [],
-        description:
-          typeof o.description === 'string' ? o.description : typeof o.$comment === 'string' ? o.$comment : undefined,
+        description: describe(o),
       });
     });
   }

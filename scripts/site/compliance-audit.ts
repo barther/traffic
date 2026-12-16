@@ -19,7 +19,15 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createSim, type Simulation } from '../../src/simulation/engine.ts';
 import type { SimConstants, VehicleTypeName } from '../../src/simulation/types.ts';
-import { behaviorOf, type CorrectionId, type SimulationVersion } from '../../src/simulation/version.ts';
+import { PROFILES } from '../../src/simulation/demand.ts';
+import {
+  CORRECTIONS,
+  SIMULATION_VERSIONS,
+  behaviorOf,
+  isSimulationVersion,
+  type CorrectionId,
+  type SimulationVersion,
+} from '../../src/simulation/version.ts';
 import {
   ENTRY_CLASSES,
   linesOn,
@@ -112,6 +120,8 @@ export function setUp(c: AuditCase): Simulation {
     sim.context.B = { ...B, corrections: [...set], has: (id) => set.has(id) };
     sim.reset();
   }
+  // Before setStage, whose reset reads K (S.mainNeed starts at K.mainMin).
+  Object.assign(sim.K, c.set ?? {});
   sim.S.seed = c.seed;
   sim.setStage(c.stage);
   if (c.profile === 'light' || c.profile === 'heavy') sim.S.flags.traffic = c.profile === 'light' ? 1 : 2;
@@ -120,7 +130,6 @@ export function setUp(c: AuditCase): Simulation {
     sim.S.profile = c.profile;
   }
   if (c.load) sim.S.load = c.load;
-  Object.assign(sim.K, c.set ?? {});
   return sim;
 }
 
@@ -360,20 +369,21 @@ export function lineChecks(version: SimulationVersion = '3.0.1'): LineCheck[] {
           const dy = b[1] - a[1];
           off = Math.abs((p.x - a[0]) * dy - (p.y - a[1]) * dx) / Math.hypot(dx, dy);
         }
-        const spec = best ? site.roadway.lanes.find((l) => l.spec.id === best!.lane)?.spec : undefined;
+        // Only a stop station within a metre of the line is its lane; a farther one says nothing about this line.
+        const near = best && Math.abs(best.at - line.at) < 1 ? best : null;
+        const spec = near ? site.roadway.lanes.find((l) => l.spec.id === near.lane)?.spec : undefined;
         out.push({
           path,
           line: line.key,
           at: line.at,
-          lane: best && Math.abs(best.at - line.at) < 1 ? best.lane : null,
-          barWidth: spec?.stopBarWidth ?? null,
-          offBar: best && Math.abs(best.at - line.at) < 1 ? off : null,
-          note:
-            best && Math.abs(best.at - line.at) < 1
-              ? (spec?.stopBarWidth ?? 0.6) === 0
-                ? 'no bar painted: the line is taken level with the lane beside it'
-                : ''
-              : 'no stop station of the lane model here',
+          lane: near ? near.lane : null,
+          barWidth: near ? (spec?.stopBarWidth ?? null) : null,
+          offBar: near ? off : null,
+          note: near
+            ? (spec?.stopBarWidth ?? 0.6) === 0
+              ? 'no bar painted: the line is taken level with the lane beside it'
+              : ''
+            : 'no stop station of the lane model here',
         });
       }
     }
@@ -383,23 +393,135 @@ export function lineChecks(version: SimulationVersion = '3.0.1'): LineCheck[] {
 
 // ---- command line ---------------------------------------------------------------------------------------------
 
-function args(argv: string[]): Record<string, string> {
-  const out: Record<string, string> = {};
+/** Options that take a value, and switches that take none. */
+const VALUE_OPTIONS = [
+  'versions',
+  'stages',
+  'profiles',
+  'seeds',
+  'minutes',
+  'trains',
+  'set',
+  'flags',
+  'add',
+  'remove',
+  'json',
+  'records',
+] as const;
+const SWITCHES = ['lines', 'nofootprints'] as const;
+/** The scenario and plan options of K that --set can turn on: K's on/off options. */
+const SET_OPTIONS = [
+  'split',
+  'noSBL',
+  'nlProt',
+  'noTW',
+  'noSL',
+  'twHold',
+  'abreast',
+  'preemptPermissive',
+  'ntor',
+] as const satisfies readonly (keyof SimConstants)[];
+const FLAG_OPTIONS = ['blocked', 'fault'] as const;
+
+export interface AuditOptions {
+  lines: boolean;
+  nofootprints: boolean;
+  versions: SimulationVersion[];
+  stages: number[];
+  profiles: string[];
+  seeds: number[];
+  minutes: number;
+  trains: number;
+  set: Partial<SimConstants>;
+  flags: { blocked?: boolean; fault?: boolean };
+  add: CorrectionId[];
+  remove: CorrectionId[];
+  json?: string;
+  records?: string;
+}
+
+/**
+ * Reads the command line, refusing what would otherwise run a different audit than the one asked for without saying
+ * so: an unknown option, an option missing its value, a repeated option, an unknown version, stage, profile, scenario
+ * option, flag or correction, and a duration or train interval that is not a number.
+ */
+export function parseArgs(argv: string[]): AuditOptions {
+  const raw: Record<string, string> = {};
+  const on = new Set<string>();
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i];
-    if (!a.startsWith('--')) continue;
-    const next = argv[i + 1];
-    if (next === undefined || next.startsWith('--')) out[a.slice(2)] = 'true';
-    else {
-      out[a.slice(2)] = next;
+    if (!a.startsWith('--')) throw new Error(`unexpected argument '${a}'`);
+    const name = a.slice(2);
+    if (raw[name] !== undefined || on.has(name)) throw new Error(`--${name} is given twice`);
+    if ((SWITCHES as readonly string[]).includes(name)) on.add(name);
+    else if ((VALUE_OPTIONS as readonly string[]).includes(name)) {
+      const next = argv[i + 1];
+      if (next === undefined || next.startsWith('--')) throw new Error(`--${name} needs a value`);
+      raw[name] = next;
       i++;
-    }
+    } else
+      throw new Error(
+        `unknown option --${name}; known: ${[...VALUE_OPTIONS, ...SWITCHES].map((o) => `--${o}`).join(' ')}`,
+      );
   }
-  return out;
+  const list = (name: string, fallback: string): string[] => {
+    const items = (raw[name] ?? fallback).split(',').filter(Boolean);
+    if (raw[name] !== undefined && !items.length) throw new Error(`--${name} is empty`);
+    return items;
+  };
+  const oneOf = <T extends string>(name: string, items: string[], known: readonly string[]): T[] => {
+    for (const x of items)
+      if (!known.includes(x)) throw new Error(`--${name}: unknown '${x}'; known: ${known.join(', ')}`);
+    return items as T[];
+  };
+  const number = (name: string, fallback: number, ok: (n: number) => boolean, what: string): number => {
+    if (raw[name] === undefined) return fallback;
+    const n = Number(raw[name]);
+    if (raw[name].trim() === '' || !ok(n)) throw new Error(`--${name} must be ${what}, not '${raw[name]}'`);
+    return n;
+  };
+  const integers = (name: string, fallback: string, ok: (n: number) => boolean, what: string): number[] =>
+    list(name, fallback).map((x) => {
+      const n = Number(x);
+      if (!Number.isInteger(n) || !ok(n)) throw new Error(`--${name}: '${x}' is not ${what}`);
+      return n;
+    });
+  const corrections = Object.keys(CORRECTIONS);
+  const set: Partial<SimConstants> = {};
+  for (const k of oneOf<(typeof SET_OPTIONS)[number]>('set', list('set', ''), SET_OPTIONS)) set[k] = true;
+  const flags: AuditOptions['flags'] = {};
+  for (const k of oneOf<(typeof FLAG_OPTIONS)[number]>('flags', list('flags', ''), FLAG_OPTIONS)) flags[k] = true;
+  return {
+    lines: on.has('lines'),
+    nofootprints: on.has('nofootprints'),
+    versions: list('versions', '3.0.0,3.0.1').map((v) => {
+      if (!isSimulationVersion(v))
+        throw new Error(`--versions: unknown '${v}'; known: ${Object.keys(SIMULATION_VERSIONS).join(', ')}`);
+      return v;
+    }),
+    stages: integers('stages', '1,2,3,4', (n) => n >= 1 && n <= 4, 'a stage from 1 to 4'),
+    profiles: oneOf('profiles', list('profiles', '2023AM,2023PM'), [...Object.keys(PROFILES), 'light', 'heavy']),
+    seeds: integers('seeds', '20261212,71,72', (n) => n >= 0, 'a whole-number seed'),
+    minutes: number('minutes', 30, (n) => Number.isFinite(n) && n > 0, 'a number of minutes above 0'),
+    trains: number('trains', 600, (n) => Number.isFinite(n) && n >= 0, 'a number of seconds, 0 or more'),
+    set,
+    flags,
+    add: oneOf<CorrectionId>('add', list('add', ''), corrections),
+    remove: oneOf<CorrectionId>('remove', list('remove', ''), corrections),
+    json: raw.json,
+    records: raw.records,
+  };
 }
 
 function main(): void {
-  const a = args(process.argv.slice(2));
+  let a: AuditOptions;
+  try {
+    a = parseArgs(process.argv.slice(2));
+  } catch (e) {
+    console.error(`compliance-audit: ${(e as Error).message}`);
+    process.exitCode = 2;
+    return;
+  }
   if (a.lines) {
     for (const l of lineChecks())
       console.log(
@@ -407,18 +529,7 @@ function main(): void {
       );
     return;
   }
-  const versions = (a.versions ?? '3.0.0,3.0.1').split(',') as SimulationVersion[];
-  const stages = (a.stages ?? '1,2,3,4').split(',').map(Number);
-  const profiles = (a.profiles ?? '2023AM,2023PM').split(',');
-  const seeds = (a.seeds ?? '20261212,71,72').split(',').map(Number);
-  const minutes = Number(a.minutes ?? 30);
-  const trains = Number(a.trains ?? 600);
-  const set: Record<string, boolean> = {};
-  for (const k of (a.set ?? '').split(',').filter(Boolean)) set[k] = true;
-  const flags: Record<string, boolean> = {};
-  for (const k of (a.flags ?? '').split(',').filter(Boolean)) flags[k] = true;
-  const add = (a.add ?? '').split(',').filter(Boolean) as CorrectionId[];
-  const remove = (a.remove ?? '').split(',').filter(Boolean) as CorrectionId[];
+  const { versions, stages, profiles, seeds, minutes, trains, set, flags, add, remove } = a;
   const paths = a.nofootprints ? undefined : auditPaths();
   const all: AuditSummary[] = [];
   const recordsOut: string[] = [];
@@ -428,7 +539,7 @@ function main(): void {
         const group: AuditSummary[] = [];
         for (const seed of seeds) {
           const { summary, observer } = audit(
-            { version, stage, profile, seed, minutes, trains, set: set as Partial<SimConstants>, flags, add, remove },
+            { version, stage, profile, seed, minutes, trains, set, flags, add, remove },
             paths,
           );
           group.push(summary);

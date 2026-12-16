@@ -99,6 +99,19 @@ How the issues are tested:
 | KI-50 | A study lost a train the engine refused, and sampled train calls every 5 s, so two trains close together were taken for one                                                        | Study gap           | `tests/unit/state-transitions.test.ts`                                       |
 | KI-51 | A study's cycle count and zone-hold time included the warm-up                                                                                                                      | Study gap           | `tests/unit/state-transitions.test.ts`                                       |
 | KI-52 | The site scene removed a departing train while its last cars were still on the drawn track                                                                                         | Preserved quirk     | `tests/unit/site-live.test.ts`                                               |
+| KI-53 | After a restart or a change of stage the site scene could draw a vehicle on the path of an earlier vehicle with the same id                                                        | Corrected (drawing) | `tests/unit/site-live.test.ts`                                               |
+| KI-54 | While a run was halted the site scene moved its trains back and forth by up to a step's travel                                                                                     | Corrected (drawing) | `tests/unit/site-live.test.ts`                                               |
+| KI-55 | The zone alarm did not end a Sweetwater or Temple Street green that was running when it was raised                                                                                 | Engineering failure | `tests/safety/model-checks.test.ts`                                          |
+| KI-56 | A left out of Temple Street held at the red southbound signal stopped a northbound right on red (stages 1 to 3)                                                                    | Model limitation    | `tests/unit/yield-rules.test.ts`                                             |
+| KI-57 | At the existing signal a southbound driver too late to stop at the bar north of Temple Street stopped in its mouth                                                                 | Model limitation    | `tests/unit/yield-rules.test.ts`                                             |
+| KI-58 | With the northbound left protected only, the end of its arrow stopped every northbound left dead at its line                                                                       | Model limitation    | `tests/unit/arrow-end.test.ts`                                               |
+| KI-59 | The northbound left arrow went from green straight to flashing yellow when its protected interval ended                                                                            | Display defect      | `tests/unit/arrow-end.test.ts`                                               |
+| KI-60 | A driver held for the first vehicle across its path in the list of crossings, not the nearest, and a combination truck saw one beyond the track too late                           | Model limitation    | `tests/unit/across-ahead.test.ts`                                            |
+| KI-61 | After a train the unified signal gave Sweetwater or Temple Street its green 3 to 6 s before the gate arms were up                                                                  | Model limitation    | `tests/unit/face-permission.test.ts`                                         |
+| KI-62 | On the site geometry a bay-length study option stretched the taper of the turn lane, or turned it inside out                                                                       | Study gap           | `tests/unit/bay-options.test.ts`                                             |
+| KI-63 | A congestion episode ended by the run while a later train was at the crossing reported the earlier train's clearing time                                                           | Study gap           | `tests/unit/episode-cleared.test.ts`                                         |
+| KI-64 | The face of a held turn went to red with no yellow, showed yellow again whenever US 78 cleared, and a halted frame showed the legacy faces                                         | Display defect      | `tests/unit/face-permission.test.ts`                                         |
+| KI-65 | On the site geometry the scorecard's left-turn queue discharge test is never exercised: its staging is timed for the model geometry                                                | Validation gap      | `tests/unit/site-geometry-set.test.ts`                                       |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -466,17 +479,20 @@ states with no alarm. `tests/safety/model-checks.test.ts` demonstrates it. The p
 stalls a southbound vehicle (KI-03), so no published figure is affected; but the design as modelled has no response
 to a northbound vehicle stopped on the tracks.
 
-**Corrected in 2.0.0** (`ctl4` in `src/signals/controller.ts`, `standingNorthbound` in
-`src/simulation/occupancy.ts`). At every step the unified signal looks for a northbound-direction vehicle standing in
-the zone (`nbDir`, seen by the detection, stopped for at least `K.zoneStill`) and raises the alarm for it, with the
-same response as before: Sweetwater and Temple are locked out until the zone is empty, and US 78 runs as the alarm
-already allowed. The check is limited to northbound vehicles on purpose. A southbound vehicle in the zone blocks US
+**Corrected in 2.0.0** (`ctl4` in `src/signals/controller.ts`, `standingNorthbound` in `src/simulation/occupancy.ts`).
+At every step the unified signal looks for a northbound-direction vehicle standing in the zone (`nbDir`, seen by the
+detection, stopped for at least `K.zoneStill`) and raises the alarm for it, with the same response as before: Sweetwater
+and Temple are locked out until the zone is empty, and US 78 runs as the alarm already allowed. "Locked out" holds only
+from the next clearance: a green of Sweetwater or Temple that was running when the alarm was raised ran its course,
+because the states that serve them never read the alarm. Before this correction the alarm could only be raised in the
+clearance state, where no such green runs; raised at any step, it can come during one. That is KI-55, corrected in 3.0.1
+only; 2.0.0 keeps it. The check is limited to northbound vehicles on purpose. A southbound vehicle in the zone blocks US
 78's clearance, and US 78's green ends when one waits, so the legacy clearance-state check already reaches it; a
 northbound vehicle there has passed its last signal, so standing is never waiting for a green. A first version that
-looked for any standing vehicle at every step also raised the alarm for southbound left turns waiting for a gap
-during their own green: in five 2023 AM hours on the unified signal's plan C the alarms rose from 16 to 60 and the
-time under alarm from 164 s to 960 s. That changes how the design operates in ordinary traffic, not only the defect,
-so it was not adopted. The criterion in `tests/safety/model-checks.test.ts` passes on 2.0.0 and still fails on 1.0.0.
+looked for any standing vehicle at every step also raised the alarm for southbound left turns waiting for a gap during
+their own green: in five 2023 AM hours on the unified signal's plan C the alarms rose from 16 to 60 and the time under
+alarm from 164 s to 960 s. That changes how the design operates in ordinary traffic, not only the defect, so it was not
+adopted. The criterion in `tests/safety/model-checks.test.ts` passes on 2.0.0 and still fails on 1.0.0.
 
 Measured effect, 2.0.0 with KI-27, KI-28 and this correction against 2.0.0 with KI-27 and KI-28: the 18 rail rows
 and the 272 scorecard cells are identical, and in five 2023 AM and five 2053 AM hours on each of the unified signal's
@@ -1272,6 +1288,276 @@ the trains the engine kept, so a long train vanished with up to 14 of its cars s
 its direction, speed and arrival after the engine has let it go, in simulated time, until its last car has left the
 drawn track; a restart or a stage change clears it.
 
+## KI-53: a vehicle drawn on an earlier vehicle's path after a restart
+
+A restart or a change of stage (`reset`) numbers vehicles from 1 again. The site scene's live view kept, by id, the
+path each vehicle was last seen on and the changes of path it had made, and forgot them only for ids missing from a
+view. When an id came back as another vehicle before the next view (the engine had advanced in between, as the page's
+start-up and a stage change do), the new vehicle was taken to have changed path from the old one's and was drawn on
+the old one's line: 290 to 440 m from where the engine had it, in the case found. The footprints given to the
+intersection detector came from the same poses.
+
+**Corrected in the 3.0.x scene** (drawing only; no switch, no result changes): the live view keeps the engine's
+vehicle object for each id, and forgets what it kept for an id when the id comes back on another vehicle. Tested in
+`tests/unit/site-live.test.ts` (a view kept across a restart draws every vehicle where a fresh view does).
+
+## KI-54: trains moved back and forth while a run was halted
+
+The site scene places a train between steps by the driver's fraction of a step (simulated time less the part of a
+step still to come). A halted engine (`S.halt`, after a strike) takes no more steps, but the driver keeps running and
+its fraction keeps cycling, so every train was drawn sliding back and forth by up to its travel in one step, about a
+metre, twenty times a second, for as long as the run stood halted.
+
+**Corrected in the 3.0.x scene** (drawing only; no switch, no result changes): while the engine is halted its trains
+are drawn at its present time. Tested in `tests/unit/site-live.test.ts`. The earlier page's 3D renderer
+(`src/rendering/three/render.ts`) places trains the same way, as the legacy page did, and is left as it is.
+
+## KI-55: the zone alarm did not end a running green
+
+The unified signal's alarm for a vehicle standing in the clear zone (`S.zoneHold`) says "Sweetwater and Temple are
+locked out until the zone is empty", and the controller reads it in the clearance state (the next movement is then
+US 78) and while US 78 runs (it holds US 78 and keeps Sweetwater and Temple from being called). The states that serve
+Sweetwater and Temple (`SW`, `SWN`, `TEMPLE` in `ctl4`, `src/signals/controller.ts`) never read it. In the legacy
+controller that did not matter, because the alarm was raised only in the clearance state. Since KI-29 (2.0.0) a
+northbound vehicle standing in the zone raises it at any step, so it can come while one of their greens runs, and that
+green ran its course: up to the movement's longest green, feeding vehicles into the zone the alarm had just locked out.
+Found by an external review of the code after 3.0.1's state-transition corrections.
+
+A northbound car stopped on the tracks during the Sweetwater green with southbound traffic coming: the alarm is raised
+4 s later (`K.zoneStill`) and the green ran on another 20 s, 17 s beyond the alarm and the heads' 3 s minimum green;
+during the Temple Street green, 7 s beyond. The same on every version from 1.0.0, where the alarm itself comes only at
+the next clearance. `tests/safety/model-checks.test.ts` states the criterion for both greens.
+
+In ordinary traffic it does not arise: in three 60-minute 2023 AM and three 2023 PM hours at stage 4 on 2.0.0 and on
+3.0.1, every alarm was raised in the clearance state or while US 78 ran, and no Sweetwater or Temple green ran under an
+alarm. It needs a northbound vehicle to stop in the zone during their green: a stall, a breakdown, a queue from beyond
+Temple Street. Nor does it arise in the published rail study: in each of its 27 stage-4 runs on 2.0.0 (nine railroad and
+failure scenarios, among them a vehicle stalled in the zone for 60 s, the exit blocked and detector failure, three
+seeds each; `study/configs/rail.json`), the alarm never stood while Sweetwater or Temple Street had the green, so those
+runs are the same with the correction.
+
+**Corrected in 3.0.1** (switch KI-55): when the alarm stands while Sweetwater or Temple Street has the green, the
+controller goes at once to the clearance, and from it to US 78. The green ends through the ordinary yellow and all-red;
+the heads' 3 s minimum green still applies, so a green that has only just come up runs 3 s. Ending a green before its
+own minimum on an alarm is a choice of this model, like a preemption, not a documented feature of the proposed
+controller. 2.0.0, whose corrected results are published, keeps the defect: correcting it there needs a new version and
+its studies re-run.
+
+## KI-56: a Temple Street left at the red signal stopped a northbound right on red
+
+KI-41 has a northbound driver turning right on red at US 78 wait for a southbound left that is about to turn into
+the same eastbound lane (`southboundLeftComing`, `src/simulation/conflicts.ts`). A left standing at its own red signal
+is not about to turn, and the rule skips it, but only if it came down Sweetwater Road (`origin === 'SB'`). At stage 4
+that makes no difference: the southbound head there stands north of Temple Street, and a left out of Temple Street
+joins the path beyond it. At stages 1 to 3 the head is the southbound signal at US 78, which holds a left out of Temple
+Street like any other; the rule took such a left, standing at that red signal, for one about to turn, and the
+northbound right waited for as long as it stood there. Found by an external review of the code after 3.0.1.
+
+**Corrected in 3.0.1** (switch KI-56): at stages 1 to 3 a southbound left standing at the red southbound signal is
+held whatever its origin. Stage 4 is unchanged. Tested in `tests/unit/yield-rules.test.ts`: with KI-41 alone a right
+on red waits the whole minute behind a Temple Street left at the red signal and turns behind a Sweetwater left; with
+KI-56 it turns as soon behind either. In the 2023 AM and PM hours at each of stages 1 to 3 (seed 71) it never acts: a
+northbound right waited on red at 678 to 8,366 steps an hour, and never behind a Temple Street left at the red signal.
+
+It does act in the sustained 2023 AM hour at the existing signal of `tests/site/occupancy.test.ts` (trains at 10 and
+40 minutes), and the change of timing that follows brings out a footprint overlap of the eastbound through and right
+paths there (`EB0×ER`, 1.9 m, at 3088 s): that test passes without KI-56 and fails with it. The overlap is not KI-56's:
+`tests/site/occupancy.test.ts` already finds the same kind (`EB0×ER`, 1.0 to 1.8 m) in other runs of 3.0.1 without
+it, at the commit before the review (5612d37), and those runs fail there too. It is open and not yet explained.
+
+## KI-57: a driver too late for the bar north of Temple Street stopped in its mouth
+
+KI-42 moved the stop of a southbound driver who leaves the mouth of Temple Street clear (stages 1 to 3) from the point
+where a left into Temple Street begins (`G.twWaitPoint`, 2.6 m past the bar on the site) back to the bar painted north
+of it (`K.tLine`). It chose the bar for every driver not yet past it, whether or not the driver could still stop
+there, and the stop is made only if it can be (`hold`). A driver who could no longer stop at the bar but could still
+stop at the earlier point therefore stopped at neither: 0.5 to 3 m short of the bar at 5 to 7 m/s, the driver ran
+on and came to rest 4.6 m past the bar, in the mouth of Temple Street, which the rule is there to keep clear. Found by
+an external review of the code after 3.0.1.
+
+**Corrected in 3.0.1** (switch KI-57): the bar applies to a driver who can still stop at it; one who cannot stops at
+the earlier point if it still can. Tested in `tests/unit/yield-rules.test.ts`: with KI-42 alone the late driver stops
+more than a metre past the earlier point; with KI-57 at it, with no hard stop, and a driver with room still stops at
+the bar. In the 2023 AM and PM hours at each of stages 1 to 3 (seed 71): without KI-57 one southbound vehicle came to
+rest in the mouth (stage 1, AM), with it none; the vehicles that came to rest at the earlier point rather than at the
+bar went from 0 to 3 an hour more, each one too late for the bar or queued behind one that was; a run's counters
+differ in three of the six hours.
+
+## KI-58: the end of a protected-only left arrow stopped drivers dead
+
+Under the unified signal the northbound left can be set to move on its green arrow only (`K.nlProt`, the option of
+arrangement P). The rule that does it (`src/simulation/behavior.ts`) made every northbound left yield the moment the
+arrow was no longer protected, with no check that the driver could still stop, unlike every other reason to stop at
+that line; a driver in the last metres was brought to rest at the line in one step (the engine counts these as `hard`
+stops). With northbound lefts every 2.5 s and southbound cars every 6 s, ten minutes at stage 4 gave 3 such stops on
+3.0.1 and 2 on 2.0.0, each just after the arrow ended. The rule is the legacy engine's, so every version has it.
+Found by an external review of the code after 3.0.1.
+
+**Corrected in 3.0.1** (switch KI-58): a driver who can no longer stop when the arrow ends goes on, as at the end of
+any green; one who can stop does. In the same ten minutes no driver is stopped dead, and the four who go on enter
+under the yellow arrow, 0.3 to 0.7 s after it came up. Tested in `tests/unit/arrow-end.test.ts`. The option is set by
+every timing plan that prohibits southbound lefts or protects the northbound one (`study/runner/run.ts`, and the page's
+plan selector), so it is in plans of the published studies; 1.0.0 and 2.0.0 keep the defect.
+
+## KI-59: the protected northbound left arrow skipped its yellow
+
+The northbound left arrow (`updateArrows`, `src/signals/indications.ts`) shows a green arrow while the left is
+protected and a flashing yellow arrow while it is permissive. When the protected interval ended with the through green
+still up beside it, which is every time the controller leaves the protected phase for the next (at the existing signal
+and at stage 4 alike), the arrow went from green straight to flashing yellow, with no steady yellow. In 30 minutes of
+the 2023 PM hour on 3.0.1 the arrow went from green to flashing yellow 14 times at stage 1 and 6 times at stage 4, and
+never from green to yellow. The rule is the legacy engine's, so every version has it. Found by an external review of
+the code after 3.0.1.
+
+**Corrected in 3.0.1** (switch KI-59): a protected arrow that ends shows its yellow for the yellow interval and only
+then flashes. In the same 30 minutes every one of those ends goes from green to yellow. Vehicles do not read the arrow
+(the rule that makes northbound lefts yield is in `src/simulation/behavior.ts`, and with the left protected only,
+KI-58), so no vehicle moves differently: 15 minutes at stages 1 and 4 give the same vehicles at every step and the
+same counters with and without the switch. Tested in `tests/unit/arrow-end.test.ts`. 1.0.0 and 2.0.0 keep the defect.
+
+Under a plan that protects the northbound left (`K.nlProt`), the driver KI-58 lets go on when the arrow ends now enters
+under its yellow, not under a flashing arrow the face shows as red. The summary of permissions
+(`movementPermission`, `src/signals/permissions.ts`) and the compliance observer (`src/site/compliance.ts`) read that
+yellow as the yellow rule's, as at any other line, rather than as a left the plan prohibits: such an entry is
+`committed` when the driver could not stop as the yellow began. Without this, `tests/unit/face-permission.test.ts`
+(every left under the plan turns on its arrow) failed from the KI-58 change on; the test now also accepts a left
+committed under the arrow's yellow. Neither is read by the engine.
+
+## KI-60: the point held at for a vehicle across the path
+
+With KI-41 nobody drives into a vehicle that is across its path: `acrossAhead` (`src/simulation/conflicts.ts`) gives
+the point where the driver holds, short of the crossing by that crossing's own clearance (or, for a vehicle too long
+to stand there without standing on the track, the bar before the track), and the driver holds there if it can still
+stop. The crossings of each path are listed by where the paths meet, but the hold points are not in the same order:
+on the site geometry set they are out of order on the eastbound left, the northbound left, the westbound left, the
+southbound lane and the eastbound lanes, by up to 1.6 m. The rule took the first occupied crossing of the list, so:
+
+- with vehicles across two paths, a driver could be sent to the farther point and stop past the nearer one: an
+  eastbound left at 5 m/s, with cars across the southbound and the westbound lanes, stopped 1.6 m past the point
+  where it is clear of the westbound lanes; on 3.0.1, KI-37 catches it 0.3 m past that point;
+- where the nearer point was too close to stop for, the caller dropped it, and a farther point the driver could
+  still stop for was never looked at;
+- it stopped looking at the first crossing more than 30 m beyond the vehicle, measured to the crossing's own hold
+  point, not to the bar where a long vehicle holds; a combination truck southbound at 9 m/s, with a car across its
+  path beyond the track, first saw it less than its stopping distance from the bar and stopped on the track. On
+  3.0.1 KI-37 stops it at the bar; without KI-37 it stands on the track.
+
+Found by an external review of the code after 3.0.1. The rule is KI-41's, so only 3.0.1 has it.
+
+**Corrected in 3.0.1** (switch KI-60): every crossing ahead gives the point where this vehicle would hold (the bar
+for one that would stand on the track), the distance ahead is measured to that point, and the nearest occupied point
+the vehicle can still stop for is the one held at. In the staged situations above the eastbound left stops at the
+nearer point and the truck at the bar, without KI-37. In the 2023 AM and PM hours at stages 1 and 4 (seed 71) the two
+rules gave different points on 223 to 874 vehicle-steps an hour, but in each of them something else held the vehicle
+or neither point could be stopped for: every vehicle was at the same place at every step, and the counters were the
+same. Tested in `tests/unit/across-ahead.test.ts`.
+
+## KI-61: greens over the track before the arms were up
+
+When preemption ends at stage 4 the controller goes to its clearance state (`CLR`, `ctl4`,
+`src/signals/controller.ts`) and, once US 78 has cleared, releases the phase that was next: Sweetwater (`SW`, `SWN`)
+or Temple Street (`TEMPLE`). It did not look at the gate arms. With KI-44 the arms take `gateRise` (8 s, an assumed
+time) to go up after the release, the flashers run until they are up, and the crossing stays closed to road vehicles
+for that time. So after every train the southbound and northbound heads, or the Temple Street left, turned green while
+the arms were still rising: in the 2023 AM and PM hours on 3.0.1 (seeds 71, 815 and 20261212, a train each way), 2.9
+to 6.0 s before they were up, after each of the twelve trains. No vehicle drove under the arms (KI-44 holds them at
+the gate line), but the signal showed green toward a crossing whose flashers were running, and the turns from US 78
+toward the crossing are already held for that time (`turnLocked`, KI-44). Found by an external review of the code
+after 3.0.1. The arms' rise is KI-44's, so only 3.0.1 has it.
+
+**Corrected in 3.0.1** (switch KI-61): the clearance state releases Sweetwater or Temple Street only once the arms
+are up; until then it stays in all-red (US 78 is released at once if it is next, or if the zone is held). In the same
+twelve passages no green over the track comes up during the rise. This is an assumption of this model about the
+proposed controller, not a documented feature of it: whether the real controller would wait for the arms (a gate-up
+input, or a timed hold after the preemption ends) is for the signal agency to say (KI-08). It costs 3 to 6 s of
+all-red after each train. In one hour with a train every 12 minutes (2023 AM and PM, seeds 11 and 23, the default
+plan) the delay to all traffic went from 323.2 to 331.6 s, 507.5 to 405.4 s, 411.2 to 412.1 s and 399.6 to 409.8 s,
+and the vehicles served from 1316 to 1303, 1239 to 1310, 1506 to 1381 and 1458 to 1454: both ways, by amounts of the
+size of the difference between seeds, so four pairs do not separate the effect from the variation between runs.
+Tested in `tests/unit/face-permission.test.ts`.
+
+## KI-62: bay-length options and the taper of a turn lane
+
+The study options `wlBay` and `elBay` (`study/runner/run.ts`) set the length of the westbound and eastbound US 78
+left-turn bays by moving the point where the lane opens (`SWITCH.at`) to that length before the stop line. On the
+model geometry set that is the whole lane. The site geometry set also states where each lane is full width
+(`SWITCH.full`, read by KI-34): the westbound left opens 44.45 m before its stop line and is full width for the last
+34.32 m, a taper of 10.13 m; the eastbound left opens 32.69 m before its line, with a taper of 21 m. The options did
+not move that point, so on 3.0.0 and 3.0.1 a longer bay stretched the taper over the added length (91.4 m gives a
+taper of 57 m) and a bay shorter than the full-width part put the opening beyond it. Found by an external review of
+the code after 3.0.1.
+
+**Corrected in 3.0.1** (switch KI-62): on a geometry set that states the full-width point, the option moves it with
+the opening, so the taper keeps its length and the added length is full width; a bay shorter than its taper is
+refused with an error. The model set is unchanged. Tested in `tests/unit/bay-options.test.ts`.
+
+Not changed, and stated: the geometry study (`study/configs/geometry.json`) lengthens the westbound bay to 45.7, 61
+and 91.4 m against the model's 31.5 m. The site's bay is already 44.45 m to its opening, so on 3.0.x the first of
+those is almost the bay as it is. The lengths are the archive's and are kept; a study of the site's bay would choose
+its own. No run of 3.0.x is published.
+
+## KI-63: the clearing time of an episode that a later train joins
+
+KI-31 reports trains whose recoveries overlap as one congestion episode (`study/runner/run.ts`). Its `cleared` is
+when the last train's gates rose, or null when the run ended first. When a later train joined an episode, the record
+kept the earlier train's clearing time until the later one cleared, so a run that ended while the later train was at
+the crossing reported the episode as cleared before that train was even called. Its recovery was not affected (no
+recovery is counted while a train of the episode is at the crossing, and the clearing time is written again when it
+rises). In the rail study's "two trains, 5 min apart" at the existing signal on 2.0.0, ended at 1000 s: cleared at
+740 s, for an episode whose second train was called at 905 s and cleared at 1110 s. Found by an external review of
+the code after 3.0.1. Every version from 2.0.0 has it; no published result carries episode records.
+
+**Corrected in 3.0.1** (switch KI-63): the episode's clearing time is unset when a train joins it, so a run that ends
+during that train reports none. A run that sees the train clear is unchanged. Tested in
+`tests/unit/episode-cleared.test.ts`.
+
+## KI-64: the faces of held turns, between red and yellow
+
+With KI-40 a face never shows "go" for a turn the engine holds (`displayedIndications`, `src/signals/display.ts`):
+the face over the eastbound left and the one over the westbound right-turn lane show red while the turn lock holds
+those turns, and the northbound left arrow shows red in place of its flashing arrow under a plan that protects that
+left. The rule had no memory, and showed the yellow of the face's own heads:
+
+- a hold that began under a "go" face went to red at once, with no yellow: when the zone alarm is raised while US 78
+  is green, the eastbound left's flashing arrow and the westbound right's green ball went to red for one step, then
+  to yellow as US 78 cleared, then to red again;
+- for the same reason a held face showed yellow whenever US 78 cleared during the hold (red, yellow, red): twice for
+  each face in 25 minutes of the 2023 PM hour at stage 4 with two trains, and once for each with a car stalled in
+  the zone; under a plan that protects the northbound left, its arrow went from red to yellow three times in the same
+  25 minutes, the yellow that ends the flashing arrow the face does not show;
+- on the step a run halts (a vehicle on the track when a train arrives), the engine stops before it writes what it
+  holds, so the halted frame showed the legacy faces: the eastbound left flashing and the westbound right green while
+  both were held (KI-01, KI-02).
+
+Found by an external review of the code after 3.0.1 (the first two), and in checking it (the third). Only 3.0.1 has
+KI-40.
+
+**Corrected in 3.0.1** (switch KI-64): the engine records with what it holds until when each held face shows a
+clearance yellow (`S.held.clear`, `src/signals/indications.ts`). A hold that begins under a green or flashing face
+shows yellow for the yellow interval (one that begins under a yellow keeps that yellow's time), then red for as long
+as the hold lasts; the northbound arrow's yellow is shown under such a plan only when it ends a green arrow; and the
+record is restamped on the step a run halts, so the halted frame shows the faces of the step before. In the runs
+above every red-to-yellow change of a held face is gone, and the faces are otherwise the same. Display only: no
+vehicle reads the faces. Tested in `tests/unit/face-permission.test.ts`.
+
+## KI-65: the left-turn queue discharge test on the site geometry
+
+The scorecard's left-turn queue discharge test (`arrow-queue`, `src/simulation/scorecard.ts`) sends four eastbound
+left turns into the bay and fourteen westbound cars against them, at times chosen for the model geometry: there the
+westbound cars reach the eastbound left's conflict 41.6 m beyond the left's stop line, hold the lefts on their
+permissive indication, and the four are still queued when the green arrow comes up, whose discharge the test then
+times. On the site geometry (3.0.0 and 3.0.1) that distance is 77.3 m and the approaches are some 300 m longer, so
+the opposing cars arrive later: the lefts turn on the permissive indication before the stream reaches them, and the
+test ends "Only 1 (or 3) of the four vehicles were still queued when the arrow came up, so the discharge was not
+exercised" at every stage. That "fail" is a staging that did not set the scene, not a finding about the discharge.
+Delaying the four lefts does not cure it (tried from 2 to 15 s on 3.0.1: one stage passes at one delay, the others
+still are not exercised), because the queue has to meet the arrow in the signal cycle as well as the opposing
+stream. Nothing published uses the scorecard on 3.0.x, and the site page has no scorecard.
+
+Found by an external review of the code after 3.0.1. Not corrected: restaging the test for the site geometry is a
+change to an acceptance test, for its own reviewed change. `tests/unit/site-geometry-set.test.ts` demonstrates it on
+3.0.0 and 3.0.1, and fails once the discharge is exercised.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1304,3 +1590,13 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | Choosing a timing plan on the page restarts the stage under it.                                                                                                                                                                                                                             | KI-49               |
 | 3.0.1 (in development) | A study loses no train the engine refuses: it waits and is called when the crossing is free; train calls and releases are recorded at the step they happen.                                                                                                                                 | KI-50               |
 | 3.0.1 (in development) | A study's cycle count and zone-hold time start at the end of the warm-up.                                                                                                                                                                                                                   | KI-51               |
+| 3.0.1 (in development) | The zone alarm ends a Sweetwater or Temple Street green that is running when it is raised; the controller goes to the clearance, and from it to US 78.                                                                                                                                      | KI-55               |
+| 3.0.1 (in development) | At stages 1 to 3 a left out of Temple Street held at the red southbound signal no longer stops a northbound right on red.                                                                                                                                                                   | KI-56               |
+| 3.0.1 (in development) | A southbound driver too late to stop at the bar north of Temple Street stops where drivers stopped before KI-42, not in the mouth of Temple Street.                                                                                                                                         | KI-57               |
+| 3.0.1 (in development) | With the northbound left protected only, a driver who can no longer stop when its arrow ends goes on rather than being stopped dead.                                                                                                                                                        | KI-58               |
+| 3.0.1 (in development) | The northbound left arrow clears through its yellow when its protected interval ends. No vehicle's behaviour changes.                                                                                                                                                                       | KI-59               |
+| 3.0.1 (in development) | A vehicle that must hold for a vehicle across its path holds at the nearest such point it can still stop for, and a long vehicle looks ahead to the bar before the track.                                                                                                                   | KI-60               |
+| 3.0.1 (in development) | After a train, the unified signal releases Sweetwater or Temple Street only once the gate arms are up (an assumption about the proposed controller).                                                                                                                                        | KI-61               |
+| 3.0.1 (in development) | A bay-length study option keeps the taper of the turn lane on the site geometry, and a bay shorter than its taper is refused.                                                                                                                                                               | KI-62               |
+| 3.0.1 (in development) | A congestion episode that a later train joins has no clearing time until that train's gates rise.                                                                                                                                                                                           | KI-63               |
+| 3.0.1 (in development) | The face of a held turn clears through yellow when the hold begins and stays red while it lasts, and a halted frame keeps the faces of the step before. No vehicle's behaviour changes.                                                                                                     | KI-64               |

@@ -1,8 +1,9 @@
 // Ranking of timing-search results (the December 2026 study's selection of each hour's best plan).
 // Safety first: a plan is clean when no vehicle stood in the zone, on the tracks or in the US 78 intersection and no
-// arrow was shown with a conflicting vehicle inside (zoneStops + trackStops + boxStops + protBad = 0). Clean plans
-// rank ahead of the rest; within each group the lowest cost wins, where cost is seconds of delay per arriving vehicle
-// and a vehicle still unserved at the end counts as having waited half the run.
+// arrow was shown with a conflicting vehicle inside, no run halted, no green toward a coming train and no false
+// clearance (violations() = 0). Clean plans rank ahead of the rest; within each group the lowest cost wins, where
+// cost is seconds of delay per arriving vehicle and a vehicle still unserved at the end counts as having waited half
+// the run.
 // This is a grid search over listed values, not a global optimum; minimum greens, gaps and clearances are not varied.
 import { namedPlan } from '../runner/plans.ts';
 import type { Plan, SetResult } from '../runner/types.ts';
@@ -48,18 +49,28 @@ type Row = Pick<
   | 'trackStops'
   | 'boxStops'
   | 'protBad'
-> & {
-  variant?: string | null;
-};
+> &
+  Partial<Pick<SetResult, 'halts' | 'conflicts' | 'falseClear'>> & {
+    variant?: string | null;
+  };
 
-/** Safety events that disqualify a plan from the clean group. */
-export const violations = (r: Row): number => r.zoneStops + r.trackStops + r.boxStops + r.protBad;
+/**
+ * Safety events that disqualify a plan from the clean group: a vehicle standing in the zone, on the tracks or in the
+ * US 78 intersection, an arrow shown with a conflicting vehicle inside, and (counted since the review of 3.0.1) a run
+ * halted by a vehicle on the tracks at a train's arrival, a green toward the crossing in the last 5 s before a train,
+ * and a movement released on a timed clearance with a vehicle in its path. The archived grid has none of the last
+ * three, so its ranking is unchanged.
+ */
+export const violations = (r: Row): number =>
+  r.zoneStops + r.trackStops + r.boxStops + r.protBad + (r.halts ?? 0) + (r.conflicts ?? 0) + (r.falseClear ?? 0);
 
 /** Delay per arriving vehicle, unserved vehicles counted as having waited half the run. */
 export function cost(r: Row): number {
   const d = r.delayAll.mean ?? 0;
   const n = r.servedAll.mean ?? 0;
   const left = r.left.mean ?? 0;
+  // A row with no arriving vehicle has no delay per vehicle: refused, rather than ranked as NaN (which sorts anywhere).
+  if (n + left === 0) throw new Error(`Row ${String(r.plan)} (${r.profile}) has no arriving vehicles to rank`);
   return +((d * n + (left * r.dur) / 2) / (n + left)).toFixed(1);
 }
 

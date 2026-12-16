@@ -2,6 +2,7 @@
 // not set indications: indications.ts turns the wants into head states, honouring yellow, all-red and occupancy
 // interlocks. (Legacy mainDone, setPh, ctl13, go, leaveMain, ctl4.)
 import { clearFor } from './clearance.ts';
+import { gateOn } from './crossing.ts';
 import { log } from '../simulation/state.ts';
 import {
   occ,
@@ -177,6 +178,10 @@ export function ctl4(sim: Sim, c: Calls): Wants {
     if (who) raiseZoneHold(sim, who);
   }
   const hz = S.zoneHold;
+  // KI-55 (versions that correct it): the alarm locks Sweetwater and Temple out at once. Raised at any step since
+  // KI-29, it can come while one of their greens runs, which the legacy controller let run its course (the states
+  // below never read the alarm): the green ends now, through the ordinary clearance, and the clearance goes to US 78.
+  if (hz && sim.B.has('KI-55') && (S.st4 === 'SW' || S.st4 === 'SWN' || S.st4 === 'TEMPLE')) go(sim, 'CLR', 'MAIN');
   switch (S.st4) {
     case 'MAIN':
       W.M = 1;
@@ -266,9 +271,12 @@ export function ctl4(sim: Sim, c: Calls): Wants {
         if (nx === 'SW' && !sw) nx = tem ? 'TEMPLE' : 'MAIN';
         if (nx === 'TEMPLE' && !tem) nx = 'MAIN';
         if (hz) nx = 'MAIN';
-        // With the zone watch failed the controller cannot verify the north end, so it falls back on a fixed clearance
-        // time and says so.
-        if (clearFor(sim, nx, false) && (!f || el >= K.faultClear)) {
+        // KI-61 (versions that correct it): after a train, the phases that send traffic over the track (Sweetwater
+        // both ways, and the Temple Street left) wait in the all-red until the arms are up, as the turns from US 78
+        // toward it do (turnLocked, KI-44). The legacy controller released them
+        // as soon as US 78 had cleared, 3 to 6 s before the arms were up, with the flashers still running.
+        const forArms = nx !== 'MAIN' && sim.B.has('KI-61') && gateOn(sim);
+        if (!forArms && clearFor(sim, nx, false) && (!f || el >= K.faultClear)) {
           if (f) C.unverified++;
           if (!clearFor(sim, nx, true)) {
             C.falseClear++;
@@ -283,7 +291,7 @@ export function ctl4(sim: Sim, c: Calls): Wants {
             S.lastL = t;
           }
           go(sim, nx);
-        } else if ((who = standing(sim))) {
+        } else if (!forArms && (who = standing(sim))) {
           if (!hz) raiseZoneHold(sim, who);
           else hz.where = whereOf(sim, who);
           if (!zoneSouthBusy(sim)) go(sim, 'MAIN');

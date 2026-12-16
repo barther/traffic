@@ -9,6 +9,7 @@ import { resolve } from 'node:path';
 import { PROFILES as VOLUMES } from '../../src/simulation/demand.ts';
 import { webster } from '../analysis/stats.ts';
 import {
+  applicableOverrides,
   canonical,
   checkInteger,
   checkNumber,
@@ -187,6 +188,18 @@ function checkResume(
   for (const k of ['simulationVersion', 'legacyCoreSha256'])
     if (manifest[k] !== now.engine[k])
       refuse(`it was started with ${k} ${String(manifest[k])} and this checkout has ${String(now.engine[k])}`);
+  // A version in development gains corrections as they are made (src/simulation/version.ts), so the same version name
+  // can be two engines: compare the corrections too, where the batch recorded them.
+  if (Array.isArray(manifest.corrections)) {
+    const before = manifest.corrections as string[];
+    const after = (now.engine.corrections ?? []) as string[];
+    const added = after.filter((c) => !before.includes(c));
+    const removed = before.filter((c) => !after.includes(c));
+    if (added.length || removed.length || before.join() !== after.join())
+      refuse(
+        `its ${String(manifest.simulationVersion)} applied the corrections ${before.join(', ') || 'none'}; this checkout's applies ${after.join(', ') || 'none'} (added: ${added.join(', ') || 'none'}; removed: ${removed.join(', ') || 'none'})`,
+      );
+  }
   const was = (manifest.dataVersions || {}) as Record<string, string>;
   const changed = [...new Set([...Object.keys(was), ...Object.keys(now.data)])].filter((k) => was[k] !== now.data[k]);
   if (changed.length)
@@ -240,16 +253,24 @@ export async function runBatch(cfg: StudyConfig, opt: BatchOptions): Promise<Bat
   checkInteger(opt.maxRuns, 'max-runs', 1);
   checkNumber(opt.timeLimit, 'time-limit', 0);
   const now = new Date();
-  const jobs = expandConfig(cfg, shortHash, opt.overrides);
+  // Overrides are checked whole (a bad value is refused even where it would not act), and only those that act on this
+  // configuration are used and recorded.
+  expandConfig(cfg, shortHash, opt.overrides);
+  const { applied: overrides, ignored } = applicableOverrides(cfg, opt.overrides || {});
+  if (ignored.length)
+    log(
+      `${opt.command}: ${ignored.join(', ')} ${ignored.length > 1 ? 'do' : 'does'} not apply to a ${cfg.type} configuration; not used or recorded`,
+    );
+  const jobs = expandConfig(cfg, shortHash, overrides);
   const resolved = jobs.map((j) => ({
     key: j.key,
     units: j.units.map((u) => ({ id: u.id, type: u.type, options: u.options })),
   }));
-  const configHash = sha256(canonical({ config: cfg, overrides: opt.overrides || {}, jobs: resolved }));
+  const configHash = sha256(canonical({ config: cfg, overrides, jobs: resolved }));
   const unitMap = new Map<string, Unit>();
   for (const j of jobs) for (const u of j.units) unitMap.set(u.id, u);
 
-  const engine = engineInfo(opt.overrides?.simulation);
+  const engine = engineInfo(overrides.simulation);
   // What the batch's runs read depends on the version each runs on (a 3.0.0 run reads the site geometry set and the
   // observed trains), so the data recorded, and checked on resume, is that of the versions its runs use.
   const data = dataVersions(versionsUsed(jobs.flatMap((j) => j.units.map((u) => u.options))));
@@ -266,7 +287,18 @@ export async function runBatch(cfg: StudyConfig, opt: BatchOptions): Promise<Bat
     lock = acquireLock(dir);
   }
   try {
-    return await runLocked(dir, lock, { cfg, opt, log, now, jobs, resolved, configHash, unitMap, engine, data });
+    return await runLocked(dir, lock, {
+      cfg,
+      opt: { ...opt, overrides },
+      log,
+      now,
+      jobs,
+      resolved,
+      configHash,
+      unitMap,
+      engine,
+      data,
+    });
   } finally {
     lock.release();
   }

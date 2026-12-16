@@ -2,9 +2,9 @@
 // exercises the same code in the real Workers runtime (see docs/architecture/cloudflare.md).
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import worker, { isApiPath } from '../../worker/index.ts';
-import { SECURITY_HEADERS, etagOf, ifNoneMatch, json } from '../../worker/middleware/headers.ts';
+import { SECURITY_HEADERS, etagOf, forgetMemoizedBodies, ifNoneMatch, json } from '../../worker/middleware/headers.ts';
 import { DATASETS, INDEX } from '../../worker/data/published.ts';
 import {
   CALCULATION_NOTICE,
@@ -72,6 +72,48 @@ describe('API', () => {
     const etag = r.headers.get('ETag');
     expect(etag).toMatch(/^W\/"[0-9a-f]{16}"$/);
     expect((await get('/api/version', { headers: { 'If-None-Match': etag! } })).status).toBe(304);
+  });
+
+  it('GET /api/version without build-info.json: build fields null, the failure logged, the body released', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      let cancelled = false;
+      const missing: Env = {
+        ENVIRONMENT: 'test',
+        ASSETS: {
+          async fetch() {
+            const stream = new ReadableStream({ cancel: () => void (cancelled = true) });
+            return new Response(stream, { status: 404 });
+          },
+        },
+      };
+      const broken: Env = {
+        ENVIRONMENT: 'test',
+        ASSETS: {
+          async fetch() {
+            throw new Error('assets unavailable');
+          },
+        },
+      };
+      for (const e of [missing, broken]) {
+        const r = await worker.fetch(new Request('http://localhost/api/version'), e);
+        expect(r.status).toBe(200);
+        expect(await body(r)).toMatchObject({
+          app: 'sweetwater',
+          appVersion: null,
+          simulationVersion: SIMULATION_VERSION,
+          buildSimulationVersion: null,
+          gitCommit: null,
+        });
+      }
+      expect(cancelled).toBe(true);
+      expect(warn.mock.calls.map((c) => String(c[0]))).toEqual([
+        expect.stringMatching(/build-info\.json: HTTP 404/),
+        expect.stringMatching(/build-info\.json: assets unavailable/),
+      ]);
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it('GET /api/study/summary serves precomputed results with the model notice', async () => {
@@ -152,6 +194,29 @@ describe('API', () => {
     expect(rail.filters).toEqual({ stage: '4' });
   });
 
+  it('a misspelt or repeated filter is a 400, not the whole dataset; an absent field matches no filter value', async () => {
+    const typo = await get('/api/study/results/rail?stgae=4');
+    expect(typo.status).toBe(400);
+    expect((await body(typo)).error).toMatchObject({ status: 400, code: 'unknown_filter' });
+    expect(
+      String(((await body(await get('/api/study/results/rail?stgae=4'))).error as { message: string }).message),
+    ).toMatch(/'stgae'.*Known: profile, stage/);
+    const twice = await get('/api/study/results/rail?stage=4&stage=1');
+    expect(twice.status).toBe(400);
+    expect((await body(twice)).error).toMatchObject({ status: 400, code: 'repeated_filter' });
+    // No published row has a field named after every filter; asking for the string 'undefined' or 'null' on a field a
+    // row lacks must not select it.
+    for (const [id, ds] of Object.entries(DATASETS))
+      for (const f of ['profile', 'stage', 'plan', 'tag', 'scenario', 'variant', 'load'])
+        for (const v of ['undefined', 'null', '[object Object]']) {
+          const j = await body(await get(`/api/study/results/${id}?${f}=${encodeURIComponent(v)}`));
+          const expected = (ds.rows as Record<string, unknown>[]).filter(
+            (r) => r[f] != null && String(r[f]) === v && typeof r[f] !== 'object',
+          );
+          expect((j.rows as unknown[]).length, `${id} ${f}=${v}`).toBe(expected.length);
+        }
+  });
+
   it('a simulated dataset carries the simulated-results notice, with how to read zoneStops and zoneSec', async () => {
     const simulated = Object.values(DATASETS).filter((d) => producedBy(d.provenance.engine) === 'simulation');
     expect(simulated.length).toBeGreaterThan(0);
@@ -183,15 +248,18 @@ describe('API', () => {
     const saved = prov.engine;
     try {
       prov.engine = 'Webster formula (study/analysis/stats.ts)';
+      forgetMemoizedBodies(); // as a new deployment would
       expect((await body(await get('/api/study/results/rail'))).notice).toBe(
         `${CALCULATION_NOTICE} ${ZONE_FIELDS_NOTICE}`,
       );
       prov.engine = 'some other program';
+      forgetMemoizedBodies();
       const notice = String((await body(await get('/api/study/results/rail'))).notice);
       expect(notice).not.toMatch(/^Simulated results|^A calculation/);
       expect(notice).toMatch(/not field measurements/);
     } finally {
       prov.engine = saved;
+      forgetMemoizedBodies();
     }
     expect((await body(await get('/api/study/results/rail'))).notice).toBe(`${RESULTS_NOTICE} ${ZONE_FIELDS_NOTICE}`);
   });
@@ -322,6 +390,8 @@ describe('ETags and conditional requests', () => {
     const saved = prov.gitCommit;
     try {
       prov.gitCommit = 'republished-from-another-commit';
+      // The Worker serializes a bundled body once per isolate; a republished dataset arrives in a new deployment.
+      forgetMemoizedBodies();
       const after = await etagFor('/api/study/results/rail');
       expect(after).not.toBe(before);
       expect(await etagFor('/api/study/results/rail?stage=4')).not.toBe(filteredBefore);
@@ -329,6 +399,7 @@ describe('ETags and conditional requests', () => {
       expect((await get('/api/study/results/rail', { headers: { 'If-None-Match': after } })).status).toBe(304);
     } finally {
       prov.gitCommit = saved;
+      forgetMemoizedBodies();
     }
     expect(await etagFor('/api/study/results/rail')).toBe(before);
   });
@@ -340,15 +411,37 @@ describe('ETags and conditional requests', () => {
     const saved = entry.completedAt;
     try {
       entry.completedAt = '2099-01-01T00:00:00.000Z';
+      forgetMemoizedBodies();
       expect(await etagFor('/api/study/results')).not.toBe(index);
       expect(await etagFor('/api/study/summary')).not.toBe(summary);
       const r = await get('/api/study/summary', { headers: { 'If-None-Match': summary } });
       expect(r.status).toBe(200);
     } finally {
       entry.completedAt = saved;
+      forgetMemoizedBodies();
     }
     expect(await etagFor('/api/study/results')).toBe(index);
     expect(await etagFor('/api/study/summary')).toBe(summary);
+  });
+
+  it('serializes a bundled body once, and a filtered one for each request', async () => {
+    forgetMemoizedBodies();
+    const stringify = vi.spyOn(JSON, 'stringify');
+    try {
+      const first = await get('/api/study/results/rail');
+      const calls = stringify.mock.calls.length;
+      const again = await get('/api/study/results/rail');
+      const head = await get('/api/study/results/rail', { method: 'HEAD' });
+      const cached = await get('/api/study/results/rail', { headers: { 'If-None-Match': first.headers.get('ETag')! } });
+      expect(stringify.mock.calls.length).toBe(calls);
+      expect(await again.text()).toBe(await first.clone().text());
+      expect([again, head, cached].map((r) => r.headers.get('ETag'))).toEqual(Array(3).fill(first.headers.get('ETag')));
+      expect(cached.status).toBe(304);
+      await get('/api/study/results/rail?stage=4');
+      expect(stringify.mock.calls.length).toBeGreaterThan(calls);
+    } finally {
+      stringify.mockRestore();
+    }
   });
 
   it('If-None-Match uses weak comparison and accepts lists and *', async () => {

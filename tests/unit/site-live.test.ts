@@ -212,3 +212,79 @@ describe('a departing train', () => {
     expect(live.view().trains.length).toBe(0);
   }, 120_000);
 });
+
+describe('a restart or a change of stage', () => {
+  // reset() numbers vehicles from 1 again. What the view kept for an earlier vehicle (its path and changes of path)
+  // must not be applied to a new one that gets its id: a view kept across the restart draws every vehicle where a
+  // view made afresh does.
+  for (const advance of [0, 2, 8, 20])
+    it(`draws the new vehicles where a fresh view does, ${advance} s after the restart`, () => {
+      const sim = createSim({ version: '3.0.1' });
+      sim.setStage(1);
+      sim.S.flags.traffic = 3;
+      sim.S.profile = '2023AM';
+      const live = createLiveView(sim, paths, crossing, site.roadway);
+      for (let i = 0; i < 20 * 50; i++) {
+        sim.step();
+        live.view();
+      }
+      sim.setStage(1);
+      sim.add('SB', 'car', { cautious: true, tracked: true });
+      sim.advance(advance);
+      const kept = live.view();
+      const fresh = createLiveView(sim, paths, crossing, site.roadway).view();
+      expect(kept.vehicles.length).toBe(fresh.vehicles.length);
+      for (const v of kept.vehicles) {
+        const f = fresh.vehicles.find((o) => o.id === v.id)!;
+        expect(Math.hypot(v.position.x - f.position.x, v.position.y - f.position.y), `vehicle ${v.id}`).toBeLessThan(
+          1e-9,
+        );
+      }
+    });
+});
+
+describe('a halted run', () => {
+  it('draws its trains where the engine stopped, whatever the fraction of a step the driver passes', () => {
+    const sim = createSim({ version: '3.0.1' });
+    sim.setStage(1);
+    const live = createLiveView(sim, paths, crossing, site.roadway);
+    sim.addTrain(1);
+    sim.advance(60);
+    expect(live.view(1).trains.length).toBe(1);
+    // The engine halts (as it does on a strike) and takes no more steps; the driver's fraction keeps cycling.
+    sim.S.halt = 'test halt';
+    const heads = [0, 0.3, 0.7, 1].map((alpha) => live.view(alpha).trains[0].head);
+    for (const h of heads) expect(h).toBe(heads[3]);
+  });
+});
+
+describe('brake lights', () => {
+  it('are on while a vehicle slows and while it stands, and off while it keeps its speed or speeds up', () => {
+    const sim = createSim({ version: '3.0.1' });
+    sim.setStage(1);
+    sim.S.flags.traffic = 3;
+    sim.S.profile = '2023PM';
+    const live = createLiveView(sim, paths, crossing, site.roadway);
+    const was = new Map<number, { v: number; t: number }>();
+    let slowing = 0;
+    let moving = 0;
+    for (let i = 0; i < 20 * 300; i++) {
+      sim.step();
+      // Two frames of one step: the second shows what the first did.
+      live.view(0.5);
+      for (const d of live.view(1).vehicles) {
+        const v = sim.S.veh.find((o) => o.id === d.id)!;
+        const before = was.get(d.id);
+        was.set(d.id, { v: v.v, t: sim.S.t });
+        if (before === undefined) continue;
+        const accel = (v.v - before.v) / (sim.S.t - before.t);
+        expect(d.braking, `#${d.id} at ${v.v} m/s, ${accel} m/s²`).toBe(v.v < 0.05 || accel < -0.3);
+        if (v.v >= 0.05 && accel < -0.3) slowing++;
+        if (v.v >= 0.05 && accel >= 0) moving++;
+      }
+    }
+    // Both happened, many times over.
+    expect(slowing).toBeGreaterThan(100);
+    expect(moving).toBeGreaterThan(100);
+  }, 120_000);
+});

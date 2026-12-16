@@ -122,8 +122,9 @@ not record how it was started). It is written when an invocation starts, so an i
 when the batch completes. A study command continues only a batch that command started (the first word of the
 manifest's `startedWith`, or its `command` for an older batch); `rail --resume <a validate batch>` is a usage error that
 points to `run --resume <dir>`, which continues any batch. A resumed batch runs exactly what it was started with, from
-the `config.json` in its directory. It is refused when the simulation version, the legacy core hash or any data version
-differs from the manifest's: one batch never mixes two models. It is also refused at another git commit, or when the
+the `config.json` in its directory. It is refused when the simulation version, the corrections that version applies (recorded
+in the manifest; a version in development gains corrections as they are made, so its name alone does not fix the
+engine), the legacy core hash or any data version differs from the manifest's: one batch never mixes two models. It is also refused at another git commit, or when the
 working tree is clean where the batch's was dirty or the reverse, unless `--allow-commit-change` is given; the
 invocation then records `allowCommitChange` and the batch can only be published with `--allow-dirty`. Only the
 clean/dirty flag is compared, not the changes themselves: edits made to an already dirty working tree between
@@ -143,15 +144,22 @@ checkpoint lines that carry its id. The manifest is written to a temporary file 
 leaves it cut short. Batches made before schema 2 (invocations recorded only when they ended, checkpoint lines without
 `inv`) are still read and resumed.
 
+The first failure ends the invocation's worker pool (`study/runner/pool.ts`): an error a worker thread raises, a thread
+that exits before answering (an abort, running out of memory), or a checkpoint line that cannot be written. No result
+is checkpointed after it, so a line cut short by a full disk is the last line of the file and is repaired on resume;
+the other threads are stopped, and the invocation is recorded `failed`.
+
 While an invocation runs, the batch directory holds `batch.lock`, naming its process id, machine and start time; a
 second invocation of the same directory (two resumes started at once, say) is refused while that process runs. The lock
 is removed when the invocation ends. A lock left by a process that no longer runs on this machine, or written on another
 machine (a directory copied from elsewhere, such as a workflow artifact saved after its job was stopped, whose process
 cannot be checked from here), is taken over, and the invocation records it as `tookOverLock`; so is a lock file that
 names no process, once it is ten seconds old (a younger one may still be being written). Two invocations can find the
-same lock stale at once, so a stale lock is removed only by the one holding `batch.lock.takeover` for that instant, and
-only if it is still the file examined; the other gives way. That file exists only for an instant; if an invocation is
-killed in it, the next refuses to run and asks for the directory to be checked and the file deleted.
+same lock stale at once, so a stale lock is replaced only by the one holding `batch.lock.takeover` for that instant, and
+only if it is still the file examined; the other gives way. The takeover file names the invocation, and is renamed over
+the stale lock, so the directory is never without a lock while it changes hands. That file exists only for an instant;
+if an invocation is killed in it, the next refuses to run and asks for the directory to be checked and the file
+deleted.
 
 ## Comparing
 

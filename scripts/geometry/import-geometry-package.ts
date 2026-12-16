@@ -155,6 +155,35 @@ function fail(message: string): never {
   throw new Error(`import-geometry-package: ${message}`);
 }
 
+/**
+ * Whether a measured difference is within its limit. Written so that NaN (an unreadable number in the package, which
+ * Math.max and Math.abs carry through) is never within it: `NaN > limit` is false and would let the check pass.
+ */
+export const within = (value: number, limit: number): boolean => value <= limit;
+
+/**
+ * Reads the vertices of the package's terrain mesh as a 1 m grid: heights keyed by integer "x,y". A vertex whose
+ * coordinates are not whole metres or whose height is not a number stops the import; keying by the parsed number means
+ * "3" and "3.0" in the file are the same grid point, as the bilinear lookup expects.
+ */
+export function terrainGrid(obj: string): { grid: Map<string, number>; lo: number; hi: number } {
+  const grid = new Map<string, number>();
+  let lo = Infinity;
+  let hi = -Infinity;
+  for (const l of obj.split('\n')) {
+    if (!l.startsWith('v ')) continue;
+    const [x, y, z] = l.trim().split(/\s+/).slice(1).map(Number);
+    if (!Number.isInteger(x) || !Number.isInteger(y) || !Number.isFinite(z))
+      fail(`terrain mesh vertex is not a height on a whole-metre grid: ${l.trim()}`);
+    const key = `${x},${y}`;
+    if (grid.has(key)) fail(`terrain mesh has two vertices at ${key}`);
+    grid.set(key, z);
+    lo = Math.min(lo, x, y);
+    hi = Math.max(hi, x, y);
+  }
+  return { grid, lo, hi };
+}
+
 function csv(text: string): Record<string, string>[] {
   const [head, ...rows] = text.trim().split(/\r?\n/);
   const keys = head.split(',');
@@ -298,7 +327,7 @@ function main(dir: string, output: string): void {
           xy: xy[i],
         });
   }
-  if (worst > TRANSFORM_TOLERANCE)
+  if (!within(worst, TRANSFORM_TOLERANCE))
     fail(`a GeoJSON vertex projects ${worst.toFixed(4)} m from its local vertex (limit ${TRANSFORM_TOLERANCE} m)`);
 
   // 4. Joins.
@@ -314,22 +343,14 @@ function main(dir: string, output: string): void {
   for (const p of paths) {
     const row = lengths.get(p.name)!;
     const len = polylineLength(p.xy);
-    if (Math.abs(len - Number(row.local_m)) > 0.002) fail(`${p.name}: length ${len} m, package says ${row.local_m}`);
+    if (!within(Math.abs(len - Number(row.local_m)), 0.002))
+      fail(`${p.name}: length ${len} m, package says ${row.local_m}`);
     const ratio = len / (p.gridLengthUSft * US_SURVEY_FOOT);
-    if (Math.abs(ratio - 1) > 5e-4) fail(`${p.name}: local metres / grid feet ratio ${ratio}`);
+    if (!within(Math.abs(ratio - 1), 5e-4)) fail(`${p.name}: local metres / grid feet ratio ${ratio}`);
   }
 
   // 6. Terrain: coverage of the mesh and heights along every path.
-  const grid = new Map<string, number>();
-  let lo = Infinity;
-  let hi = -Infinity;
-  for (const l of content['terrain/ground.obj'].toString('utf8').split('\n')) {
-    if (!l.startsWith('v ')) continue;
-    const [, x, y, z] = l.split(/\s+/);
-    grid.set(`${x},${y}`, Number(z));
-    lo = Math.min(lo, Number(x), Number(y));
-    hi = Math.max(hi, Number(x), Number(y));
-  }
+  const { grid, lo, hi } = terrainGrid(content['terrain/ground.obj'].toString('utf8'));
   const side = hi - lo + 1;
   if (grid.size !== side * side || lo !== -hi) fail(`terrain mesh is not a square 1 m grid about the origin`);
   const coverage = { xMin: lo, xMax: hi, yMin: lo, yMax: hi };
@@ -354,7 +375,7 @@ function main(dir: string, output: string): void {
     if (h === null) outside.set(r.path, (outside.get(r.path) ?? 0) + 1);
     else sampleWorst = Math.max(sampleWorst, Math.abs(h - theirs!));
   }
-  if (sampleWorst > 2e-4) fail(`heights differ from the package's path samples by up to ${sampleWorst} m`);
+  if (!within(sampleWorst, 2e-4)) fail(`heights differ from the package's path samples by up to ${sampleWorst} m`);
   for (const p of paths)
     if ((outside.get(p.name) ?? 0) !== Number(lengths.get(p.name)!.samples_outside_terrain))
       fail(`${p.name}: samples outside the terrain differ from path-lengths.csv`);
@@ -461,6 +482,8 @@ function main(dir: string, output: string): void {
   );
 }
 
-const dir = process.argv[2];
-if (!dir) fail('give the path of the unpacked Sweetwater-Geometry directory, and optionally the output file');
-main(resolve(dir), resolve(process.argv[3] ?? DEFAULT_OUTPUT));
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
+  const dir = process.argv[2];
+  if (!dir) fail('give the path of the unpacked Sweetwater-Geometry directory, and optionally the output file');
+  main(resolve(dir), resolve(process.argv[3] ?? DEFAULT_OUTPUT));
+}

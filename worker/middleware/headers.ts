@@ -67,15 +67,25 @@ export function ifNoneMatch(header: string | null, etag: string): boolean {
   return (header.match(/(?:W\/)?"[^"]*"/g) ?? []).some((t) => opaque(t) === opaque(etag));
 }
 
+/** Serialized bodies and their tags, by memo key: kept for the life of the Worker isolate. */
+const MEMO = new Map<string, { text: string; etag: string }>();
+
+/** Forgets every memoized body. Only tests need it: they change bundled data in place, which a deployment cannot. */
+export const forgetMemoizedBodies = (): void => MEMO.clear();
+
 /**
  * A JSON response with security headers and a cache policy. A `revalidate` response carries a weak ETag computed from
  * the exact serialized body, so the tag changes whenever any byte of the body changes; a successful response whose
  * tag matches If-None-Match is answered with 304. `no-store` responses (health, errors) carry no ETag.
+ *
+ * `memo` names a body built only from data bundled with the Worker, which therefore never changes while the isolate
+ * lives: it is serialized and tagged once, and later requests (HEAD and 304 included) reuse the text and the tag. A
+ * body that depends on anything else (the request's filters, a fetched asset, the time) must not be given one.
  */
 export function json(
   request: Request,
   body: unknown,
-  init: { status?: number; cache?: CachePolicy; headers?: Record<string, string> } = {},
+  init: { status?: number; cache?: CachePolicy; headers?: Record<string, string>; memo?: string } = {},
 ): Response {
   const cache = init.cache ?? 'no-store';
   const status = init.status ?? 200;
@@ -85,9 +95,19 @@ export function json(
     'Cache-Control': CACHE[cache],
     ...init.headers,
   });
-  const text = JSON.stringify(body, null, 1);
+  let text: string;
+  let etag: string | undefined;
+  const memo = init.memo === undefined ? undefined : MEMO.get(init.memo);
+  if (memo) ({ text, etag } = memo);
+  else {
+    text = JSON.stringify(body, null, 1);
+    if (init.memo !== undefined) {
+      etag = etagOf(text);
+      MEMO.set(init.memo, { text, etag });
+    }
+  }
   if (cache === 'revalidate') {
-    const etag = etagOf(text);
+    etag ??= etagOf(text);
     headers.set('ETag', etag);
     if (status >= 200 && status < 300 && ifNoneMatch(request.headers.get('If-None-Match'), etag))
       return new Response(null, { status: 304, headers });

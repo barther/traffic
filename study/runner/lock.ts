@@ -1,7 +1,7 @@
 // A lock on a batch directory, so that two invocations never run one batch at once. Two resumes of one directory
 // would both append to its checkpoint and rewrite its manifest: one's record of what it ran, and on which commit, could
 // be lost, and some runs would run twice. The lock is a file in the directory naming the process that holds it.
-import { readFileSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
+import { readFileSync, renameSync, statSync, unlinkSync, writeFileSync } from 'node:fs';
 import { hostname } from 'node:os';
 import { resolve } from 'node:path';
 
@@ -117,9 +117,10 @@ export function acquireLock(dir: string): BatchLock {
     if (held ? running(held) : Date.now() - examined.mtimeMs < UNREADABLE_GRACE_MS) throw locked(held);
     if (attempt >= 3) throw new BatchLockedError(`Could not lock ${dir}: ${file} keeps reappearing`);
     // Stale. Two invocations may find it stale at once, and one may already have replaced it by its own lock by the time
-    // the other acts; so a stale lock is removed only by the holder of a second exclusive file, the takeover file, and
+    // the other acts; so a stale lock is replaced only by the holder of a second exclusive file, the takeover file, and
     // only if it is still the very file examined (same inode, time and content: a new file can reuse a deleted one's
-    // inode). Moving it aside instead would leave a moment with no lock, in which a third invocation could start.
+    // inode). The takeover file already names this process, so it is renamed over the stale lock: the lock is replaced
+    // in one step, with no moment in which there is none, and the takeover file is gone with it.
     try {
       writeFileSync(takeover, content, { flag: 'wx' });
     } catch (e) {
@@ -132,6 +133,7 @@ export function acquireLock(dir: string): BatchLock {
         `${takeover} was left by an invocation that stopped while it was taking over a stale lock of ${dir}. Make sure no study is running on that directory, then delete ${takeover} and ${file}.`,
       );
     }
+    let replaced = false;
     try {
       const now = stat(file);
       const holder = readHolder(file);
@@ -140,12 +142,14 @@ export function acquireLock(dir: string): BatchLock {
         now.mtimeMs === examined.mtimeMs &&
         (held === null ? holder === null : same(holder, held));
       if (unchanged) {
-        unlinkSync(file);
+        renameSync(takeover, file);
+        replaced = true;
         tookOver = held ?? { unreadable: true };
       }
     } finally {
-      removeIfPresent(takeover);
+      if (!replaced) removeIfPresent(takeover);
     }
+    if (replaced) break;
   }
   let released = false;
   const release = (): void => {

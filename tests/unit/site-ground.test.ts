@@ -10,7 +10,7 @@ import { sweptPathAudit } from '../../scripts/site/swept-path-audit.ts';
 import { combination, layCombination } from '../../src/simulation/bodies.ts';
 import { createSim, type Simulation } from '../../src/simulation/engine.ts';
 import { bodiesAt, committed, junctionOf, touching, type Box } from '../../src/simulation/ground.ts';
-import { leaderOf } from '../../src/simulation/routing.ts';
+import { leaderOf, trMergeU } from '../../src/simulation/routing.ts';
 import type { Vehicle } from '../../src/simulation/types.ts';
 import { behaviorOf } from '../../src/simulation/version.ts';
 import { articulatedBodies } from '../../src/site/actors/articulation.ts';
@@ -311,6 +311,42 @@ describe('KI-37: junctions', () => {
       for (const o of findOverlaps(b.live.footprints())) before = Math.max(before, o.depth);
     }
     expect(before).toBeGreaterThan(0.2);
+  }, 120_000);
+
+  it('a Temple Street right turn does not pull out beside a semi whose rear still covers the merge (stop control)', () => {
+    // The independent review: templeBlocked and northboundInTheWay read a northbound vehicle's FRONT, so a long one
+    // whose front is past the merge no longer holds a Temple Street right turn though its trailer still covers the
+    // merge. On 3.0.1 the ground rule (KI-37) holds the turn at the stop sign while the semi stands there.
+    const script = (simulation: '3.0.0' | '3.0.1') => {
+      const { sim, live } = setUp({ simulation, stage: 1, profile: 'none', seed: 1, duration: 0 });
+      const merge = trMergeU(sim.context);
+      const car = sim.add('TR', 'car')!;
+      const semi = sim.add('NB', 'semi')!;
+      // Standing with its front 10 m past the merge and its rear 12.4 m short of it, for 90 s.
+      semi.x = merge + 10;
+      semi.v = 0;
+      semi.stall = { x: merge + 10, until: 90 };
+      let left: { t: number; semiRear: number; semiV: number } | null = null;
+      let depth = 0;
+      for (let i = 0; i < 20 * 120; i++) {
+        sim.step();
+        live.view();
+        if (!left && car.x > sim.K.tStop + 0.5)
+          left = { t: sim.S.t, semiRear: semi.x - semi.len - merge, semiV: semi.v };
+        for (const o of findOverlaps(live.footprints())) depth = Math.max(depth, o.depth);
+      }
+      return { left: left!, depth };
+    };
+    const before = script('3.0.0');
+    // 3.0.0: the car leaves the stop sign while the semi stands across the merge.
+    expect(before.left.t).toBeLessThan(60);
+    expect(before.left.semiRear).toBeLessThan(0);
+    expect(before.left.semiV).toBe(0);
+    // 3.0.1: it waits until the semi has moved off (and so may follow it in), and nothing overlaps.
+    const after = script('3.0.1');
+    expect(after.left.t).toBeGreaterThan(90);
+    expect(after.left.semiV).toBeGreaterThan(1);
+    expect(after.depth).toBe(0);
   }, 120_000);
 
   it('the separating-axis test of the engine agrees with the detector', () => {

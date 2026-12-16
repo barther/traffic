@@ -159,6 +159,42 @@ describe('after a train, under the unified signal, while the gate arms go up (KI
   });
 });
 
+describe('KI-61: after a train, the unified signal releases the movements over the track once the arms are up', () => {
+  /** Stage 4 in the 2023 PM hour, a train in each direction: the greens over the track that came up during the rise. */
+  function greens(remove: 'KI-61'[]) {
+    const out: string[] = [];
+    let after = 0;
+    for (const dir of [1, -1]) {
+      const sim = traffic(engineWith('3.0.1', { remove }), 4);
+      sim.advance(300);
+      sim.addTrain(dir);
+      const was: Record<string, string> = {};
+      for (let i = 0; i < 20 * 300; i++) {
+        sim.step();
+        const S = sim.S;
+        for (const k of ['TS', 'XN', 'TL'] as const) {
+          const up = S.heads[k].s === 'G' && was[k] !== 'G' && S.preEndT != null && S.t >= S.preEndT;
+          if (up && gateOn(sim.context))
+            out.push(`${k} ${(S.preEndT! + CROSSING_TIMING.gateRise - S.t).toFixed(2)} s early`);
+          else if (up) after++;
+          was[k] = S.heads[k].s;
+        }
+      }
+    }
+    return { out, after };
+  }
+
+  it('without KI-61: Sweetwater or Temple Street gets its green while the arms are still rising', () => {
+    expect(greens(['KI-61']).out.length).toBeGreaterThan(0);
+  }, 60_000);
+
+  it('with KI-61: none does; they get it after', () => {
+    const r = greens([]);
+    expect(r.out).toEqual([]);
+    expect(r.after).toBeGreaterThan(0);
+  }, 60_000);
+});
+
 describe('during a zone hold of the unified signal (a vehicle standing in the clear zone)', () => {
   function hold(version: SimulationVersion) {
     const sim = traffic(createSim({ version }), 4);
@@ -234,10 +270,15 @@ describe('under a plan of the unified signal that prohibits or protects lefts (K
     expect(r.seen.NLA.has('F')).toBe(false);
     expect(r.greenArrow).toBeGreaterThan(0);
     expect(r.bad).toEqual([]);
-    // And the left that turns only on its arrow turned only on its arrow.
+    // And the left that turns only on its arrow turned only on its arrow, or under the arrow's yellow, unable to stop
+    // when it began (KI-58, KI-59).
     const lefts = r.o.records.filter((x) => x.path === 'NL');
     expect(lefts.length).toBeGreaterThan(0);
-    for (const x of lefts) expect(x.cls, x.reason).toBe('protected');
+    for (const x of lefts) {
+      if (x.cls === 'committed') expect(x.displayed, x.reason).toBe('Y');
+      else expect(x.cls, x.reason).toBe('protected');
+    }
+    expect(lefts.some((x) => x.cls === 'protected')).toBe(true);
   }, 60_000);
 
   it('3.0.1 without such a plan: the faces flash and the lefts are permissive, as displayed', () => {
@@ -263,4 +304,124 @@ describe('the summary of permissions at the unified signal', () => {
     expect(at('3.0.0')).toEqual(['stop/stop']);
     expect(at('3.0.1')).toEqual(['permitted/permissive']);
   }, 60_000);
+});
+
+describe('KI-64: the faces of held movements clear through yellow and then stay red', () => {
+  type Face = 'EBL' | 'WBR' | 'NLA';
+  /** The changes of the faces named, as pairs (from, to), over `steps` steps; `at(i)` runs before step i. */
+  function changes(sim: Simulation, faces: Face[], steps: number, at?: (i: number) => void): Record<string, number> {
+    const out: Record<string, number> = {};
+    let prev = displayedIndications(sim.S);
+    for (let i = 0; i < steps; i++) {
+      at?.(i);
+      sim.step();
+      const d = displayedIndications(sim.S);
+      for (const k of faces)
+        if (d[k] !== prev[k]) out[`${k} ${prev[k]}${d[k]}`] = (out[`${k} ${prev[k]}${d[k]}`] ?? 0) + 1;
+      prev = d;
+    }
+    return out;
+  }
+
+  /** Stage 4, no traffic, US 78 green: a northbound car stops in the zone and the alarm holds both turns. */
+  function holdUnderGo(remove: 'KI-64'[]) {
+    const sim = engineWith('3.0.1', { remove });
+    sim.setStage(4);
+    sim.S.flags.external = true;
+    sim.advance(30);
+    const d = displayedIndications(sim.S);
+    expect([d.EBL, d.WBR]).toEqual(['F', 'G']);
+    const v = sim.add('NB', 'car')!;
+    v.x = 322;
+    v.v = 0;
+    v.stall = { x: v.x, until: 1e9 };
+    return changes(sim, ['EBL', 'WBR'], 20 * 30);
+  }
+
+  it('without KI-64: a hold that begins under a flashing arrow or a green ball shows red, then yellow, then red', () => {
+    expect(holdUnderGo(['KI-64'])).toEqual({
+      'EBL FR': 1,
+      'EBL RY': 1,
+      'EBL YR': 1,
+      'WBR GR': 1,
+      'WBR RY': 1,
+      'WBR YR': 1,
+    });
+  });
+
+  it('with KI-64: it shows yellow, then red', () => {
+    expect(holdUnderGo([])).toEqual({ 'EBL FY': 1, 'EBL YR': 1, 'WBR GY': 1, 'WBR YR': 1 });
+  });
+
+  /** Stage 4 in the 2023 PM hour, a southbound car stalled in the zone for two minutes: the hold begins in all-red. */
+  function stalled(remove: 'KI-64'[]) {
+    const sim = traffic(engineWith('3.0.1', { remove }), 4);
+    sim.advance(150);
+    const v = sim.S.veh.find((x) => x.path === 'SB' && x.x < sim.K.tLine - 20)!;
+    v.stall = { x: sim.G.zoneStallPoint, until: sim.S.t + 120 };
+    return changes(sim, ['EBL', 'WBR'], 20 * 400);
+  }
+
+  it('without KI-64: a held face shows yellow while US 78 clears during the hold (red, yellow, red)', () => {
+    const r = stalled(['KI-64']);
+    expect(r['EBL RY']).toBeGreaterThan(0);
+    expect(r['WBR RY']).toBeGreaterThan(0);
+  }, 60_000);
+
+  it('with KI-64: no held face goes from red to yellow', () => {
+    const r = stalled([]);
+    expect(r['EBL RY']).toBeUndefined();
+    expect(r['WBR RY']).toBeUndefined();
+    expect(r['EBL RF']).toBeGreaterThan(0);
+  }, 60_000);
+
+  /** Stage 4 under a plan that protects the northbound left, the 2023 PM hour, a train each way. */
+  function protectedLeft(remove: 'KI-64'[]) {
+    const sim = traffic(engineWith('3.0.1', { remove }), 4, { noSBL: true, nlProt: true });
+    return changes(sim, ['NLA'], 20 * 1500, (i) => {
+      if (i === 20 * 200) sim.addTrain(1);
+      if (i === 20 * 900) sim.addTrain(-1);
+    });
+  }
+
+  it('without KI-64: the protected-only northbound arrow shows yellow after its red (the flashing arrow it hides)', () => {
+    expect(protectedLeft(['KI-64'])['NLA RY']).toBeGreaterThan(0);
+  }, 120_000);
+
+  it('with KI-64: only after its green', () => {
+    const r = protectedLeft([]);
+    expect(r['NLA RY']).toBeUndefined();
+    expect(r['NLA GY']).toBeGreaterThan(0);
+  }, 120_000);
+
+  /** Stage 1, no traffic: a car stalled on the track when a train arrives halts the run. The faces of that frame. */
+  function halted(remove: 'KI-64'[]) {
+    const sim = engineWith('3.0.1', { remove });
+    sim.setStage(1);
+    sim.S.flags.external = true;
+    sim.advance(20);
+    const v = sim.add('SB', 'car')!;
+    v.x = (sim.K.trkN + sim.K.trkS) / 2;
+    v.v = 0;
+    v.stall = { x: v.x, until: 1e9 };
+    sim.addTrain(1);
+    let before = displayedIndications(sim.S);
+    for (let i = 0; i < 20 * 120 && !sim.S.halt; i++) {
+      before = displayedIndications(sim.S);
+      sim.step();
+    }
+    expect(sim.S.halt).toBeTruthy();
+    return { before, after: displayedIndications(sim.S) };
+  }
+
+  it('without KI-64: the frame a run halts on falls back to the legacy faces, which show "go" for the held turns', () => {
+    const r = halted(['KI-64']);
+    expect([r.before.EBL, r.before.WBR]).toEqual(['R', 'R']);
+    expect([r.after.EBL, r.after.WBR]).toEqual(['F', 'G']);
+  });
+
+  it('with KI-64: it shows the faces of the step before', () => {
+    const r = halted([]);
+    expect(r.after).toEqual(r.before);
+  });
 });

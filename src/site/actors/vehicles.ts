@@ -285,6 +285,9 @@ export class VehicleLayer {
 
   /** Takes in the view: a new simulated time moves every vehicle's current pose to its previous one. */
   private ingest(view: SiteView): void {
+    // Simulated time gone back (a restart or a change of stage) numbers the vehicles from 1 again: an id that comes
+    // back is another vehicle, and keeps nothing of the one before (its wheels, steering, trailer).
+    if (view.time < this.time) this.records.clear();
     const step = view.step ?? 0.05;
     const advanced = view.time - this.time;
     const newStep = view.time !== this.time;

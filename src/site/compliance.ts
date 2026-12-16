@@ -18,7 +18,8 @@
 //   right-on-red         a right turn on red after a complete stop, where no rule forbids it; the stop is verified
 //                        here from the vehicle's own speed and position, not taken from the engine
 //   committed            entered on yellow by a vehicle that could not stop when the yellow began, by the engine's
-//                        own stopping rule (sigStop: 3 m/s²), evaluated here at the same instant
+//                        own stopping rule (sigStop: 3 m/s²), evaluated here at the same instant; for the
+//                        northbound left under a plan that protects it, the yellow of its arrow
 //   preemption-clearance the track-clearance green of railroad preemption (stages 1 to 3)
 //   repeater-traverse    stage 4: passing a paired repeater location, which is not a stop line at that stage
 //   stop-sign            Temple Street under stop control (stages 1 to 3), after a complete stop
@@ -433,6 +434,12 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
       return onRed(false);
     }
     if (line.path === 'NL') {
+      // Under a plan that protects the left, its yellow arrow is the yellow rule's (KI-58: a driver who could not stop
+      // when the arrow ended goes on). Otherwise, the arrow's yellow at the end of its protected interval with the
+      // through green still up (KI-59) lets the left turn after yielding, as under the flashing arrow that follows.
+      if (H.NLA.s === 'Y' && S.stage === 4 && K.nlProt) return onYellow('NLA');
+      if (H.NLA.s === 'Y' && h.s === 'G')
+        return out('permissive', 'yellow arrow ending the protected interval, after yielding');
       if (h.s === 'G') {
         if (H.NLA.s === 'G') return out('protected', 'green arrow');
         if (S.stage === 4 && K.nlProt)
@@ -475,7 +482,12 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
     for (const line of linesOn(sim, b.path)) {
       if (b.x > line.at + 0.2) continue;
       if (line.control === 'signal') {
-        const heads: HeadKey[] = line.path === 'EL' || line.path === 'WL' ? ['ML', 'M'] : [line.head!];
+        const heads: HeadKey[] =
+          line.path === 'EL' || line.path === 'WL'
+            ? ['ML', 'M']
+            : line.path === 'NL'
+              ? ['NLA', line.head!]
+              : [line.head!];
         for (const k of heads) {
           const h = S.heads[k];
           if (h.s !== 'Y') continue;
@@ -582,6 +594,9 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
    */
   function standingCause(v: Vehicle, depth = 0): string {
     const near = (x: number): boolean => Math.abs(v.x - x) < 0.35;
+    // Held short of a vehicle across its path: the engine holds there only under KI-41 (behavior.ts), on every path
+    // that crosses another, southbound through US 78 as well as northbound.
+    const across = (): boolean => sim.B.has('KI-41') && acrossAhead(sim, v) !== null;
     if (v.stall && S.t < v.stall.until) return 'stalled vehicle';
     const L = v._L;
     // Behind another vehicle: the cause is whatever holds the head of that queue.
@@ -612,6 +627,7 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
       }
       if (v.turn === 'TW' && near(sim.G.twWaitPoint) && nbNearTemple(sim))
         return 'permissive left waiting for a gap (southbound left into Temple Street)';
+      if (across()) return 'a vehicle is across the lane ahead';
       if (S.flags.blocked) return 'blocked receiving lane';
     } else if (v.path === 'NB') {
       if (near(K.nbRR)) {
@@ -619,7 +635,7 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
         if (L && 'id' in L && L.v < 0.05) return behind(L);
         return 'no receiving space beyond the track';
       }
-      if (acrossAhead(sim, v) !== null) return 'a vehicle is across the lane ahead';
+      if (across()) return 'a vehicle is across the lane ahead';
     } else if (v.path === 'TL' || v.path === 'TR') return 'Temple Street turn waiting to join Sweetwater Road';
     else if (sim.TURN[v.path]) return 'turn waiting for its receiving lane';
     return 'unexplained';

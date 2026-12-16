@@ -11,6 +11,7 @@ import datetime as _dt
 import hashlib
 import json
 import os
+import threading
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -43,10 +44,20 @@ class Cache:
             d.mkdir(parents=True, exist_ok=True)
         self.manifest_path = self.downloads / "manifest.json"
         self.manifest = json.loads(self.manifest_path.read_text()) if self.manifest_path.exists() else {}
-        self.session = requests.Session()
-        self.session.headers["User-Agent"] = USER_AGENT
+        # requests.Session is not safe to share between threads (fetch_many downloads on several): one per thread.
+        self._local = threading.local()
         self.expected = {}  # rel -> sha256 recorded in data/site/sources.json by the run that produced the committed data
         self.changed = []  # files whose content differs from that record
+
+    @property
+    def session(self):
+        """This thread's HTTP session."""
+        session = getattr(self._local, "session", None)
+        if session is None:
+            session = requests.Session()
+            session.headers["User-Agent"] = USER_AGENT
+            self._local.session = session
+        return session
 
     def expect(self, records_path):
         """Load the hashes of the committed data set so that a fresh download can be compared with them."""
@@ -104,27 +115,32 @@ class Cache:
             for attempt in range(retries):
                 try:
                     r = self.session.get(url, params=params, timeout=timeout)
-                    if r.status_code in (403, 407):
-                        r.raise_for_status()  # policy denial: do not retry
-                    if r.status_code >= 400:
-                        raise requests.HTTPError(f"{r.status_code} for {url}")
-                    data = r.content
-                    break
-                except requests.HTTPError as err:
-                    last = err
-                    if "403" in str(err) or "407" in str(err):
-                        raise
                 except requests.RequestException as err:
                     last = err
+                else:
+                    if r.status_code in (403, 407):
+                        r.raise_for_status()  # policy denial: do not retry
+                    if r.status_code < 400:
+                        data = r.content
+                        break
+                    # Retried on any other status; decided by the status, not by digits in the URL.
+                    last = requests.HTTPError(f"{r.status_code} for {url}", response=r)
                 time.sleep(2 + 3 * attempt)
             else:
                 raise RuntimeError(f"could not fetch {url}: {last}")
+            # A source published as immutable whose download does not match its record is refused before anything is
+            # written: a corrupt file is neither cached nor entered in the manifest.
+            got = sha256_bytes(data)
+            want = self.expected.get(rel)
+            if want and want[1] and got != want[0]:
+                raise RuntimeError(f"{rel}: sha256 {got} differs from the {want[0]} recorded in data/site/sources.json. "
+                                   "This source is published as immutable; the download is corrupt or the archive changed. Nothing was written.")
             tmp = path.with_name(path.name + ".part")
             tmp.write_bytes(data)
             os.replace(tmp, path)
             self.manifest[rel] = {
                 "url": r.url if params else url,
-                "sha256": sha256_bytes(data),
+                "sha256": got,
                 "bytes": len(data),
                 "retrieved": _dt.datetime.now(_dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
             }

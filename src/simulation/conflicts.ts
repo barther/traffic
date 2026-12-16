@@ -70,11 +70,14 @@ export function oppBusy(sim: Sim, v: Vehicle): boolean {
   let d: number;
   // KI-41 (versions that correct it): see inTheWay, below.
   const fix = sim.B.has('KI-41');
+  // The gap this turn needs from the opposing through traffic: the same for every opposing vehicle (one path), so
+  // worked out once, when the first is met.
+  let need: number | undefined;
   for (i = 0; i < S.veh.length; i++) {
     o = S.veh[i];
     if (heldBack(sim, o)) continue;
     if (fix && (o.path === 'WB0' || o.path === 'EB0') && (o.path === 'WB0') === east) {
-      const need = gapNeeded(sim, v, toClear(sim, v, v.path, o.path));
+      need ??= gapNeeded(sim, v, toClear(sim, v, v.path, o.path));
       if (inTheWay(o, east ? sim.G.wbConflictForEL : sim.G.ebConflictForWL, need, 5, v)) return true;
     }
     if (east) {
@@ -181,11 +184,13 @@ export function nbNearTemple(sim: Sim, extra?: number, turner?: Vehicle): boolea
   // from US 78 and one still gathering speed; and a right turn into Temple Street in progress is taking the lane this
   // left turns into.
   const fix = sim.B.has('KI-41');
+  // The gap the turn needs depends only on the turner: worked out once, when the first vehicle is looked at.
+  let need: number | undefined;
   for (let i = 0; i < S.veh.length; i++) {
     const o = S.veh[i];
     if (fix) {
       if (o.path === 'TE' && o.x - o.len < K.tlEnd - K.tStop) return true;
-      const need = gapNeeded(sim, turner, turner && toClear(sim, turner, 'TW', 'NB'), extra || 0);
+      need ??= gapNeeded(sim, turner, turner && toClear(sim, turner, 'TW', 'NB'), extra || 0);
       if (northboundInTheWay(sim, o, sim.G.nbTempleConflict, need, 4)) return true;
     }
     if (o.path !== 'NB' || o.x - o.len >= sim.G.nbTempleReach) continue;
@@ -352,6 +357,7 @@ export function acrossAhead(sim: Sim, v: Vehicle): number | null {
   const list = sim.G.crossings?.[v.path];
   if (!list) return null;
   const { S, K } = sim;
+  if (sim.B.has('KI-60')) return nearestHold(sim, v, list);
   for (let k = 0; k < list.length; k++) {
     const c = list[k];
     // A little short of where it would be clear, so that a vehicle holding here is not itself across the other path.
@@ -367,6 +373,42 @@ export function acrossAhead(sim: Sim, v: Vehicle): number | null {
     }
   }
   return null;
+}
+
+/**
+ * KI-60 (versions that correct it): acrossAhead over every crossing ahead. The crossings are listed by where the paths
+ * meet, but a vehicle holds short of each by that crossing's own clearance, so the hold points are not in the same
+ * order (up to 1.6 m out on the site geometry), and a long vehicle that would stand on the track holds at the bar
+ * before it, well short of the crossing. The legacy loop returned the first occupied crossing of the list and stopped
+ * looking at the first crossing more than AHEAD beyond the vehicle, both by the crossing's own hold point; the caller
+ * then dropped a point the vehicle could no longer stop for, so a nearer point was missed for a farther one, a farther
+ * one the vehicle could still stop for was never looked at, and a combination truck first saw a vehicle across its path
+ * beyond the track too late to stop at the bar. Here each occupied crossing gives the point where this vehicle would
+ * hold (the bar for one that would stand on the track), the distance ahead is measured to that point, and the nearest
+ * point the vehicle can still stop for is returned (the caller's rule: K.brake), else the nearest.
+ */
+function nearestHold(sim: Sim, v: Vehicle, list: readonly PathCrossing[]): number | null {
+  const { S, K } = sim;
+  // How far the vehicle needs to stop, by the caller's rule (hold in behavior.ts).
+  const reach = (v.v * v.v) / (2 * K.brake) - 0.05;
+  let nearest: number | null = null;
+  let stoppable: number | null = null;
+  for (let k = 0; k < list.length; k++) {
+    const c = list[k];
+    const hp = c.at - c.clear - 0.3;
+    if (v.x > hp + 0.2) continue;
+    let at = hp;
+    if (v.path === 'NB' && hp > K.nbTrkA && hp - v.len < K.nbTrkB && v.x <= K.nbRR + 0.2) at = K.nbRR;
+    if (v.path === 'SB' && hp > K.trkN && hp - v.len < K.trkS && v.x <= K.rrLine + 0.2) at = K.rrLine;
+    if (at - v.x > AHEAD) continue;
+    const canStop = at - v.x >= reach;
+    // Only a point nearer than those already found can change the answer.
+    if (!(nearest === null || at < nearest || (canStop && (stoppable === null || at < stoppable)))) continue;
+    if (!S.veh.some((o) => o !== v && covers(sim, o, c.path, c.otherAt, c.otherClear))) continue;
+    if (nearest === null || at < nearest) nearest = at;
+    if (canStop && (stoppable === null || at < stoppable)) stoppable = at;
+  }
+  return stoppable ?? nearest;
 }
 
 /** The crossing of the path `a` with the path `b`, as `a` has it; undefined where the geometry does not state it. */
@@ -408,7 +450,10 @@ export function southboundLeftComing(sim: Sim): boolean {
   for (let i = 0; i < S.veh.length; i++) {
     const o = S.veh[i];
     if (o.path !== 'SB' || o.turn !== 'SL') continue;
-    if (h.s === 'R' && o.x <= ln + 0.3 && o.origin === 'SB') continue;
+    // Held at its own signal. At stage 4 that is the southbound head north of Temple Street, which a left out of
+    // Temple Street joins the path beyond; at stages 1 to 3 it is the southbound signal at US 78, which holds a left
+    // out of Temple Street like any other (KI-56: KI-41 as first made asked for a southbound origin at every stage).
+    if (h.s === 'R' && o.x <= ln + 0.3 && (o.origin === 'SB' || (!st4 && sim.B.has('KI-56')))) continue;
     const d = K.boxN - o.x;
     if (d < reach(o, K.gapLeft) + 4) return true;
   }

@@ -137,6 +137,52 @@ describe('the zone alarm at stage 4', () => {
   });
 });
 
+describe('the zone alarm ends the movements it locks out', () => {
+  /**
+   * A northbound car stops on the tracks while Sweetwater (or Temple Street) has the green, with southbound traffic
+   * coming. Returns how long a Sweetwater or Temple Street green ball was shown more than the alarm's own delay
+   * (K.zoneStill) and the heads' minimum green (3 s) after it stopped, and whether the alarm was raised.
+   */
+  function stopDuringGreen(version: SimulationVersion, during: 'SW' | 'TEMPLE'): { late: number; alarm: boolean } {
+    const sim = createSim({ version }) as Loose;
+    sim.setStage(4);
+    const { S, K } = sim;
+    let stoppedAt: number | null = null;
+    let late = 0;
+    let alarm = false;
+    for (let i = 0; i < 20 * 200; i++) {
+      if (i % 40 === 0) sim.add('SB', 'car');
+      if (during === 'TEMPLE' && i % 60 === 0) sim.add('TL', 'car');
+      sim.step();
+      const green = (k: string): boolean => S.heads[k].s === 'G';
+      if (stoppedAt === null && S.st4 === during && green(during === 'SW' ? 'TS' : 'TL')) {
+        const v = sim.add('NB', 'car');
+        v.x = K.nbRR;
+        v.v = 0;
+        v.stall = { x: K.nbRR, until: 1e9 };
+        stoppedAt = S.t;
+      }
+      if (stoppedAt === null) continue;
+      if (S.zoneAlarm) alarm = true;
+      if (S.t > stoppedAt + K.zoneStill + 3 + K.dt && ['TS', 'XN', 'TL', 'TR'].some(green)) late += K.dt;
+    }
+    expect(stoppedAt).not.toBeNull();
+    return { late, alarm };
+  }
+
+  criterion('KI-55', 'a vehicle stopped in the zone during the Sweetwater green ends that green', (version) => {
+    const r = stopDuringGreen(version, 'SW');
+    expect(r.alarm).toBe(true);
+    expect(r.late).toBe(0);
+  });
+
+  criterion('KI-55', 'a vehicle stopped in the zone during the Temple Street green ends that green', (version) => {
+    const r = stopDuringGreen(version, 'TEMPLE');
+    expect(r.alarm).toBe(true);
+    expect(r.late).toBe(0);
+  });
+});
+
 describe('the stalled-vehicle scorecard test', () => {
   criterion('KI-30', 'passes only once both vehicles that waited behind the stall have been served', (version) => {
     const sim = createSim({ version }) as Loose;

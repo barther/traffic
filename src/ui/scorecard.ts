@@ -10,10 +10,11 @@
 // and demand, while a watched test runs on the page's engine, whose K keeps any timing plan chosen in the menu and
 // whose S keeps what reset() keeps, including the demand multiplier S.load; the two can disagree.
 // The group rows are positional (item 10): before test 0 and before test 7.
-import { runOne, type TestResult } from '../simulation/matrix.ts';
+import type { TestResult } from '../simulation/matrix.ts';
 import { TESTS, testApplies } from '../simulation/scorecard.ts';
 import type { Simulation } from '../simulation/engine.ts';
 import type { ScoreRequest, ScoreResponse } from '../workers/protocol.ts';
+import { scoreReply } from '../workers/score.ts';
 import type { Lookup } from './dom.ts';
 
 export const STAGE_NAMES: Record<number, string> = {
@@ -85,6 +86,8 @@ export class Scorecard {
   private worker: Worker | null = null;
   private queue: ScoreRequest[] = [];
   private cur: ScoreRequest | null = null;
+  /** The class and content of every result cell as last written, in table order; empty before the first render. */
+  private drawn: { cls: string; html: string }[] = [];
 
   constructor(o: ScorecardOptions) {
     this.$ = o.$;
@@ -109,6 +112,10 @@ export class Scorecard {
         this.done(e.data);
       };
       w.onerror = () => {
+        // The worker is given up (and its thread released); the tests go on in the page, the one in progress first.
+        w.onmessage = null;
+        w.onerror = null;
+        w.terminate();
         this.worker = null;
         if (this.cur) {
           this.queue.unshift(this.cur);
@@ -139,7 +146,7 @@ export class Scorecard {
     if (this.worker) this.worker.postMessage(q);
     else
       setTimeout(() => {
-        this.done({ g: q.g, stage: q.stage, id: q.id, res: runOne(q.stage, q.id, q.recall, q.version) });
+        this.done(scoreReply(q));
       }, 40);
   }
 
@@ -212,7 +219,12 @@ export class Scorecard {
     }
   }
 
-  /** Rebuilds the score table and the note under it (legacy renderScore). */
+  /**
+   * Draws the score table and the note under it (legacy renderScore), with the legacy page's markup. The table is
+   * written whole the first time; after that only a cell whose class or content changed is rewritten, so a result
+   * arriving (some sixty times while the tests run) no longer replaces every button: a click in progress on another
+   * cell is not lost, and keyboard focus stays where it was (put back on a rewritten cell that had it).
+   */
   render(): void {
     const $ = this.$;
     const st = this.sim.S.stage;
@@ -223,8 +235,13 @@ export class Scorecard {
     let h = '<tr><th scope="col">Test</th>';
     for (let s = 1; s <= 4; s++)
       h += '<th scope="col" class="' + (s === st ? 'cur' : '') + '">' + STAGE_NAMES[s] + '</th>';
-    if (table.tHead) table.tHead.innerHTML = h + '</tr>';
+    if (table.tHead) {
+      const ths = table.tHead.rows[0]?.cells;
+      if (this.drawn.length && ths?.length === 5) for (let s = 1; s <= 4; s++) ths[s].className = s === st ? 'cur' : '';
+      else table.tHead.innerHTML = h + '</tr>';
+    }
     let b = '';
+    const cells: { cls: string; html: string }[] = [];
     for (let i = 0; i < TESTS.length; i++) {
       const T = TESTS[i];
       if (i === 0 || i === 7)
@@ -247,11 +264,8 @@ export class Scorecard {
               : r.status === 'pend'
                 ? '&hellip;'
                 : 'n/a';
-        b +=
-          '<td class="' +
-          (s === st ? 'cur' : '') +
-          '">' +
-          (r.status === 'na'
+        const html =
+          r.status === 'na'
             ? '<span class="res na" title="Not applicable at this stage">n/a</span>'
             : '<button class="res ' +
               cls +
@@ -273,12 +287,24 @@ export class Scorecard {
               lab +
               '. Watch this test.">' +
               lab +
-              '</button>') +
-          '</td>';
+              '</button>';
+        cells.push({ cls: s === st ? 'cur' : '', html });
+        b += '<td class="' + (s === st ? 'cur' : '') + '">' + html + '</td>';
       }
       b += '</tr>';
     }
-    table.tBodies[0].innerHTML = b;
+    const tds = table.tBodies[0].getElementsByTagName('td');
+    if (this.drawn.length !== cells.length || tds.length !== cells.length) table.tBodies[0].innerHTML = b;
+    else {
+      const active = document.activeElement;
+      const focused = active && table.contains(active) ? active.id : '';
+      cells.forEach((c, k) => {
+        if (c.cls !== this.drawn[k].cls) tds[k].className = c.cls;
+        if (c.html !== this.drawn[k].html) tds[k].innerHTML = c.html;
+      });
+      if (focused && document.activeElement !== active) table.querySelector<HTMLElement>('#' + focused)?.focus();
+    }
+    this.drawn = cells;
     const n = $('note');
     if (watch) {
       const wt = TESTS.filter((x) => x.id === watch.id)[0];

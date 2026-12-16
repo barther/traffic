@@ -67,6 +67,26 @@ export const CORRECTIONS = {
     'The study runner loses no train: a train called while another is being served (which the engine refuses) waits and is called as soon as the crossing is free, and how long it waited is reported (trainCalls). Each train is recorded when it is called and when its gates rise at the step it happens, not at the next five-second sample, so two trains close together are not taken for one.',
   'KI-51':
     'What a study reports starts with the measured period: the number of Sweetwater cycles and the time the zone is held no longer include the warm-up.',
+  'KI-55':
+    'The zone alarm ends a Sweetwater or Temple Street green that is running when it is raised: the controller goes at once to the clearance, and from it to US 78. The legacy controller read the alarm only in the clearance state and at US 78, so a green it came during ran its course, up to the longest green of the movement, into the zone the alarm had just locked out.',
+  'KI-56':
+    'At stages 1 to 3 a left out of Temple Street waiting at the red southbound signal at US 78 is held there like any southbound left, and no longer stops a northbound right turn on red into the eastbound lane. KI-41 as first made treated only a vehicle that had come down Sweetwater Road as held, so a Temple Street left at the red signal kept the northbound right waiting for as long as it stood there.',
+  'KI-57':
+    'At the existing signal a southbound driver who leaves the mouth of Temple Street clear and can no longer stop at the bar painted north of it stops where drivers stopped before KI-42, 2.6 m on, if it still can. KI-42 as first made gave that driver the bar or nothing, so a driver 0.5 to 3 m short of the bar at 5 to 7 m/s ran past both and stopped in the mouth of Temple Street.',
+  'KI-58':
+    'Under the unified signal with the northbound left on its green arrow only (K.nlProt), a driver who can no longer stop when the arrow ends goes on, as at the end of any green. The rule stopped every northbound left at its line the moment the arrow ended, whatever its speed, so drivers in the last metres were brought to rest in one step.',
+  'KI-59':
+    'The northbound left arrow clears through its yellow when its protected interval ends, even while the northbound through green is still up, and only then may flash yellow: green, yellow, then red or flashing yellow. The legacy arrow went from green to flashing yellow for as long as the through green outlasted the protected phase, a step at least, so a protected turn became permissive with no yellow.',
+  'KI-60':
+    'A vehicle that must hold because another is across its path ahead holds at the nearest such point it can still stop for, the hold points of every crossing ahead compared, and a vehicle too long to stand short of a crossing beyond the track looks ahead to the bar before the track. The legacy rule took the first occupied crossing of the list, which is ordered by where the paths meet and not by where a vehicle holds, and looked only as far ahead as the crossing itself.',
+  'KI-61':
+    'Under the unified signal, after a train, the controller holds the phases that send traffic over the track (Sweetwater both ways and the Temple Street left) in the all-red until the gate arms are up, as the turns from US 78 toward the crossing are held (KI-44). The legacy controller released them as soon as US 78 had cleared, 3 to 6 s before the arms were up, with the flashers still running. An assumption of this model about the proposed controller, not a documented feature of it.',
+  'KI-62':
+    'A study option that sets the length of a US 78 left-turn bay (wlBay, elBay) moves the point where the lane is full width with the point where it opens, so the taper keeps its length, on a geometry set that states that point (the site set); a bay shorter than its taper is refused. The legacy option moved the opening alone: a longer bay stretched the taper, and a shorter one could put the opening beyond the full-width point.',
+  'KI-63':
+    "A congestion episode that a later train joins is not cleared until that train's gates rise: a run that ends while the later train is at the crossing reports the episode with no clearing time. The legacy record kept the earlier train's clearing time.",
+  'KI-64':
+    'The face of a turn the engine holds (the eastbound left, the westbound right) clears through its yellow when the hold begins under a "go" face, then stays red for the whole hold, whatever US 78 does meanwhile; under a plan that holds the northbound left, its arrow shows yellow only after its green; the frame on which a run halts shows the same faces. With KI-40 alone a held face went from green or a flashing arrow straight to red, and showed yellow whenever US 78 cleared during a hold (red, yellow, red). Display only: no vehicle reads the faces.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -102,6 +122,17 @@ export const SIMULATION_VERSIONS = {
     'KI-49',
     'KI-50',
     'KI-51',
+    // From the review of 3.0.1 against the code after it.
+    'KI-55',
+    'KI-56',
+    'KI-57',
+    'KI-58',
+    'KI-59',
+    'KI-60',
+    'KI-61',
+    'KI-62',
+    'KI-63',
+    'KI-64',
   ] as CorrectionId[],
 } as const;
 

@@ -5,6 +5,7 @@ import { LOS_SIG, LOS_STOP, stat } from '../../study/analysis/stats.ts';
 import {
   bestPlansFromRanking,
   canonical,
+  applicableOverrides,
   expandConfig,
   resolvePlanRef,
   validateRunOptions,
@@ -520,6 +521,25 @@ describe('compareRows: added and missing fields', () => {
     expect(c.differing[0].fields).toEqual([{ path: 'left.mean', a: undefined, b: 3 }]);
   });
 
+  it('an extra element of a list is a difference, never an added field, whichever side has it', () => {
+    const t = (n: number): { id: number } => ({ id: n });
+    const more = compareRows([{ ...ref, trains: [t(1), t(2), t(3)] }], [{ ...ref, trains: [t(1), t(2)] }]);
+    expect(more.identicalExceptAddedFields).toBe(0);
+    expect(more.differing[0].fields).toEqual([{ path: 'trains.length', a: 3, b: 2 }]);
+    expect(isIdentical(more, true)).toBe(false);
+    const fewer = compareRows([{ ...ref, trains: [t(1)] }], [{ ...ref, trains: [t(1), t(9)] }]);
+    expect(fewer.differing[0].fields).toEqual([{ path: 'trains.length', a: 1, b: 2 }]);
+    // Elements both lists have are compared field by field.
+    const changed = compareRows([{ ...ref, trains: [t(1), t(5)] }], [{ ...ref, trains: [t(1), t(2)] }]);
+    expect(changed.differing[0].fields).toEqual([{ path: 'trains.1.id', a: 5, b: 2 }]);
+  });
+
+  it('a list and an object with the same entries differ', () => {
+    const c = compareRows([{ ...ref, trains: [] }], [{ ...ref, trains: {} }]);
+    expect(c.differing[0].fields).toEqual([{ path: 'trains', a: [], b: {} }]);
+    expect(isIdentical(c, true)).toBe(false);
+  });
+
   it('identical rows pass; a row only in A fails', () => {
     expect(isIdentical(compareRows([ref], [ref]))).toBe(true);
     expect(isIdentical(compareRows([ref, { ...ref, stage: 2 }], [ref]))).toBe(false);
@@ -595,10 +615,40 @@ describe('ranking a timing search', () => {
     );
   });
 
+  it('a halted run, a green toward a coming train or a false clearance takes a plan out of the clean group', () => {
+    for (const k of ['halts', 'conflicts', 'falseClear']) {
+      const dirty = row('P30/20/8/8/10', 10, { [k]: 1 });
+      expect(violations(dirty)).toBe(1);
+      expect(rankGrid([row('P45/24/8/8/12', 40), dirty]).byProfile['2023AM'].P.name).toBe('P45/24/8/8/12');
+    }
+  });
+
+  it('refuses to rank a row with no arriving vehicles, whose cost would be NaN', () => {
+    const empty = row('P30/20/8/8/10', 0, { servedAll: { mean: 0 }, left: { mean: 0 } });
+    expect(() => cost(empty)).toThrow(/has no arriving vehicles to rank/);
+  });
+
   it('refuses a plan that appears twice in a group', () => {
     expect(() => rankGrid([row('P45/24/8/8/12', 40), row('P45/24/8/8/12', 30)])).toThrow(
       /plan P45\/24\/8\/8\/12 appears more than once/,
     );
+  });
+});
+
+describe('overrides a configuration of each type takes', () => {
+  const o = { seeds: 2, dur: 600, warm: 60, loads: [1.1], profiles: ['2023PM'], simulation: '3.0.1' as const };
+  it('a set configuration takes them all', () => {
+    expect(applicableOverrides({ name: 'x', type: 'sets' } as never, o)).toEqual({ applied: o, ignored: [] });
+  });
+  it('a rail row has no load', () => {
+    const { applied, ignored } = applicableOverrides({ name: 'x', type: 'rail' } as never, o);
+    expect(ignored).toEqual(['loads']);
+    expect(applied).toEqual({ seeds: 2, dur: 600, warm: 60, profiles: ['2023PM'], simulation: '3.0.1' });
+  });
+  it('a Webster row is a calculation: only the profiles (and the version, recorded with the engine) remain', () => {
+    const { applied, ignored } = applicableOverrides({ name: 'x', type: 'webster' } as never, o);
+    expect(ignored).toEqual(['seeds', 'dur', 'warm', 'loads']);
+    expect(applied).toEqual({ profiles: ['2023PM'], simulation: '3.0.1' });
   });
 });
 

@@ -47,7 +47,12 @@ export function step(sim: Sim): void {
   spawnAuto(sim);
   while (S.script.length && S.script[0].at <= S.t) S.script.shift()!.fn();
   updatePreempt(sim);
-  if (S.halt) return;
+  if (S.halt) {
+    // KI-64 (versions that correct it): the heads stand as they were, and so does what the engine holds; restamped so
+    // that the halted frame shows the faces of the step before, not the legacy mapping.
+    if (S.held && sim.B.has('KI-64')) S.held = { ...S.held, t: S.t };
+    return;
+  }
   const c = readCalls(sim);
   const W = S.pre ? wantPreempt(sim) : S.stage === 4 ? ctl4(sim, c) : ctl13(sim, c);
   updateHeads(sim, W, !!S.pre);

@@ -17,6 +17,11 @@ const mean = (v: unknown): number | null =>
 
 const CRITERION_LEAD_S = 90;
 
+/** A row matches a filter only on a field it has, holding a plain value equal to the filter's: `?tag=undefined` no
+ * longer selects the rows without a tag. */
+const matches = (field: unknown, v: string): boolean =>
+  (typeof field === 'string' || typeof field === 'number' || typeof field === 'boolean') && String(field) === v;
+
 /** The top-level notice on every response carrying simulated results (summary, results index, simulated datasets). */
 export const RESULTS_NOTICE =
   'Simulated results from a model of the intersection, not field measurements. Geometry, railroad timing and calibration are unverified; see the known-issues document. Regression parity with the original model does not mean the engineering criteria are met.';
@@ -134,7 +139,7 @@ export const summary: Handler = ({ request }) => {
       datasets: INDEX.datasets,
       baseline: rows,
     },
-    { cache: 'revalidate' },
+    { cache: 'revalidate', memo: 'study/summary' },
   );
 };
 
@@ -170,7 +175,7 @@ export const profiles: Handler = ({ request }) => {
       },
       profiles: out,
     },
-    { cache: 'revalidate' },
+    { cache: 'revalidate', memo: 'study/profiles' },
   );
 };
 
@@ -178,7 +183,7 @@ const FILTERS = ['profile', 'stage', 'plan', 'tag', 'scenario', 'variant', 'load
 
 export const results: Handler = ({ request, url, params }) => {
   const id = params.id;
-  if (!id) return json(request, { notice: INDEX_NOTICE, ...INDEX }, { cache: 'revalidate' });
+  if (!id) return json(request, { notice: INDEX_NOTICE, ...INDEX }, { cache: 'revalidate', memo: 'study/results' });
   const ds = findDataset(id);
   if (!ds)
     throw new ApiError(
@@ -186,16 +191,35 @@ export const results: Handler = ({ request, url, params }) => {
       'unknown_dataset',
       `No published dataset '${id}'. Known: ${Object.keys(DATASETS).join(', ')}`,
     );
+  // A filter the API does not know (a misspelt one, say) or a filter given twice is an error, not silently ignored:
+  // otherwise a typo would return the whole dataset as if it were the filtered rows.
+  const keys = [...url.searchParams.keys()];
+  const unknown = [...new Set(keys.filter((k) => !(FILTERS as readonly string[]).includes(k)))];
+  if (unknown.length > 0)
+    throw new ApiError(
+      400,
+      'unknown_filter',
+      `Unknown filter ${unknown.map((k) => `'${k}'`).join(', ')}. Known: ${FILTERS.join(', ')}`,
+    );
+  const repeated = [...new Set(keys.filter((k, i) => keys.indexOf(k) !== i))];
+  if (repeated.length > 0)
+    throw new ApiError(
+      400,
+      'repeated_filter',
+      `Filter ${repeated.map((k) => `'${k}'`).join(', ')} given more than once; each filter takes one value`,
+    );
   let rows = ds.rows as Row[];
   const applied: Record<string, string> = {};
   for (const f of FILTERS) {
     const v = url.searchParams.get(f);
     if (v != null) {
       applied[f] = v;
-      rows = rows.filter((r) => String(r[f]) === v);
+      rows = rows.filter((r) => matches(r[f], v));
     }
   }
   const filtered = Object.keys(applied).length > 0;
   const out = { notice: datasetNotice(ds), ...ds };
-  return json(request, filtered ? { ...out, filters: applied, rows } : out, { cache: 'revalidate' });
+  // The whole dataset is the bundled data alone; a filtered one depends on the request and is serialized each time.
+  if (filtered) return json(request, { ...out, filters: applied, rows }, { cache: 'revalidate' });
+  return json(request, out, { cache: 'revalidate', memo: `study/results/${id}` });
 };

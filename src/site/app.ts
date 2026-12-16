@@ -15,6 +15,7 @@ import type { SimulationVersion } from '../simulation/version.ts';
 import { createControls, type ViewOptions } from '../ui/controls.ts';
 import { Dashboard } from '../ui/dashboard.ts';
 import { lookup } from '../ui/dom.ts';
+import { wireCsvCopy } from '../ui/study/study.ts';
 import { createLiveView, sitePaths, type LiveView } from './live.ts';
 import { mountMovementPanel, type MovementPanel } from './movement-panel.ts';
 import { mountSiteViewer, type SiteViewer } from './viewer.ts';
@@ -53,6 +54,8 @@ export function createSiteApp(root: HTMLElement, version: SimulationVersion): Si
   // The controls are wired before the viewer replaces the earlier page's map, whose view buttons they also look up.
   const controls = createControls({ $, sim, driver, scorecard, view, three: () => null });
   const dashboard = new Dashboard($, sim);
+  // The published study findings are below the simulator on this page too, with their results table.
+  wireCsvCopy(root);
   $('note').textContent = noTests(version);
   scenarios(doc, $('lbl-fault'), sim);
   // The movement selector and the account of demand by movement, after the performance table (3.0.1 on).
@@ -63,10 +66,14 @@ export function createSiteApp(root: HTMLElement, version: SimulationVersion): Si
   let live: LiveView | null = null;
   let alpha = 1;
   let domT = 0;
-  void viewer.loaded.then(({ data, crossing }) => {
-    live = createLiveView(sim, sitePaths(data.roadway), crossing, data.roadway);
-    viewer.connect(() => live!.view(alpha));
-  });
+  viewer.loaded.then(
+    ({ data, crossing }) => {
+      live = createLiveView(sim, sitePaths(data.roadway), crossing, data.roadway);
+      viewer.connect(() => live!.view(alpha));
+    },
+    // The viewer says on the page why the site did not load (no WebGL, a file that failed); nothing to connect.
+    () => undefined,
+  );
 
   function frame(now: number): void {
     const wasPaused = driver.paused;

@@ -329,7 +329,14 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     // north of it (K.tLine, the north end of the boxed lane), not at the point where a left into Temple Street begins,
     // which is past that bar. A driver turning left there still pulls up to the turn, and one already past the bar
     // stops where the rule always stopped it.
-    const atBar = sim.B.has('KI-42') && !st4 && v.turn !== 'TW' && v.x <= K.tLine + 0.2;
+    // KI-57 (versions that correct it): a driver who can no longer stop at the bar stops where the rule stopped
+    // drivers before KI-42, if it still can, rather than at neither.
+    const atBar =
+      sim.B.has('KI-42') &&
+      !st4 &&
+      v.turn !== 'TW' &&
+      v.x <= K.tLine + 0.2 &&
+      (!sim.B.has('KI-57') || hold(sim, v, K.tLine + 0.2));
     const kc = atBar ? K.tLine : sim.G.twWaitPoint;
     if (
       !st4 &&
@@ -449,7 +456,10 @@ export function limitFor(sim: Sim, v: Vehicle): number {
         hold(sim, v, tc.stop)
       )
         yieldTo = true;
-      if (tc.yieldSB && K.nlProt && st4 && !prot) yieldTo = true; // option: the northbound left moves on its green arrow only
+      // Option: the northbound left moves on its green arrow only. KI-58 (versions that correct it): a driver who can
+      // no longer stop when the arrow ends goes on, as at the end of any green, rather than being stopped dead at the
+      // line.
+      if (tc.yieldSB && K.nlProt && st4 && !prot && (!sim.B.has('KI-58') || hold(sim, v, tc.stop))) yieldTo = true;
       const noRoom = !room && hold(sim, v, tc.stop);
       if (noRoom && !red && !locked && !yieldTo && v.v < 0.05 && !v.heldCnt) {
         v.heldCnt = true;

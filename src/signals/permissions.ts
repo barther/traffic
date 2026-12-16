@@ -21,6 +21,16 @@ export function arrowProtected(sim: Sim, tc: TurnDef): boolean {
   return tc.head === 'ML' ? H.ML.s === 'G' : !!tc.yieldSB && H.NLA.s === 'G';
 }
 
+/**
+ * The northbound left arrow shows its steady yellow. Under K.nlProt at stage 4 that yellow ends the left's protected
+ * interval, together with the through green or, in versions that correct KI-59, before it; a driver who could not
+ * stop when the arrow ended goes on under it (KI-58), so the plan does not hold the left while it shows: the yellow
+ * rule does.
+ */
+function arrowYellow(sim: Sim, tc: TurnDef): boolean {
+  return !!tc.yieldSB && sim.S.heads.NLA.s === 'Y';
+}
+
 /** Turns toward the railroad (eastbound left, westbound right) are held during preemption and while the zone is held. */
 export function turnLocked(sim: Sim, tc: TurnDef): boolean {
   const S = sim.S;
@@ -47,14 +57,14 @@ export type MovementPermission = 'protected' | 'permitted' | 'permissive' | 'sto
 /**
  * Lefts held by the plan's options under the unified signal (stage 4), whatever the faces show: the southbound left
  * onto US 78 when the plan prohibits it (K.noSBL or K.noSL; its arrivals are removed from demand, KI-05), and the
- * northbound left under K.nlProt except while its green arrow is displayed (behavior.ts holds it then). Not read by
- * the engine, which applies the same rules inline.
+ * northbound left under K.nlProt except while its arrow is green or yellow (behavior.ts holds it otherwise). Not read
+ * by the engine, which applies the same rules inline.
  */
 function heldByPlan(sim: Sim, key: string, tc: TurnDef): boolean {
   const { S, K } = sim;
   if (S.stage !== 4) return false;
   if (key === 'SL' && (K.noSBL || K.noSL)) return true;
-  return !!tc.yieldSB && K.nlProt && !arrowProtected(sim, tc);
+  return !!tc.yieldSB && K.nlProt && !arrowProtected(sim, tc) && !arrowYellow(sim, tc);
 }
 
 /**
@@ -72,6 +82,10 @@ export function movementPermission(sim: Sim, key: string): MovementPermission {
   const H = sim.S.heads;
   if (turnLocked(sim, tc) || heldByPlan(sim, key, tc)) return 'prohibited';
   if (arrowProtected(sim, tc)) return 'protected';
+  // KI-59: the arrow's yellow at the end of its protected interval, the through green still up. Under a plan that
+  // protects the left it stops the turn, as any yellow does; otherwise the left goes on turning after yielding, as
+  // under the flashing arrow that follows.
+  if (arrowYellow(sim, tc) && H[tc.head].s === 'G') return sim.S.stage === 4 && sim.K.nlProt ? 'stop' : 'permissive';
   if (permissiveOnThroughGreen(sim, tc)) return 'permissive';
   if (tc.yieldSB && H.NLA.s === 'F') return 'permissive';
   // KI-40 (versions that correct it): the southbound turns are served by the southbound head of the stage, which

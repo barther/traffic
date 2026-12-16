@@ -468,6 +468,12 @@ export interface HeldMovements {
   WR: boolean;
   SL: boolean;
   NL: boolean;
+  /**
+   * KI-64 (versions that correct it): the clearance shown on the faces of held movements. EL, WR: until when the face
+   * shows yellow after the hold began under a "go" face (null: red). NL: the northbound left arrow's yellow ends a
+   * green arrow (a yellow after the flashing one is a hold of the plan's, shown red).
+   */
+  clear?: { EL: number | null; WR: number | null; NL: boolean };
 }
 
 export interface SimState {

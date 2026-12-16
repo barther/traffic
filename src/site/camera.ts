@@ -54,6 +54,15 @@ const FOV_DRIVER = 62;
 const FOV_FOLLOW = 46;
 /** Height of the driver's eye above the road, metres. */
 export const EYE_HEIGHT = 1.2;
+/**
+ * How far behind a vehicle's front the driver's eye is, metres, at most: a bus or a truck is driven from its front,
+ * not from its middle (the subject's position is the middle of the whole vehicle, a tractor and semitrailer
+ * included). A car's eye stays where it was, a little ahead of its middle.
+ */
+export const EYE_BEHIND_FRONT = 2.1;
+
+/** Metres ahead of a subject's middle the driver's eye is. */
+export const eyeAhead = (length: number): number => Math.max(length * 0.06, length / 2 - EYE_BEHIND_FRONT);
 
 const MOVE_KEYS: Record<string, [number, number, number, number]> = {
   // forward, right, up, turn
@@ -93,6 +102,8 @@ export class SiteCamera {
   private look = { yaw: 0, pitch: 0 };
   private chase = { yaw: 0, elevation: 14, distance: 16 };
   private readonly smoothed = new THREE.Vector3(1, 0, 0);
+  /** The subject `smoothed` follows: a new one is taken as it is, not turned to from the last one's heading. */
+  private smoothedFor: Subject | null = null;
   private readonly keys = new Set<string>();
   /** Height of the ground at a site point (scene Y), so that the target sits on it. */
   private readonly ground: (x: number, y: number) => number;
@@ -170,10 +181,13 @@ export class SiteCamera {
 
   /** Mouse, wheel and keyboard control. Dragging or zooming a preset view other than overhead makes it the free view. */
   attach(el: HTMLElement): void {
-    let drag: { x: number; y: number; pan: boolean; moved: number; t: number } | null = null;
+    // One pointer drags at a time: a second finger's moves are not taken for the first's.
+    let drag: { id: number; x: number; y: number; pan: boolean; moved: number; t: number } | null = null;
     el.tabIndex = 0;
     el.addEventListener('pointerdown', (e) => {
+      if (drag) return;
       drag = {
+        id: e.pointerId,
         x: e.clientX,
         y: e.clientY,
         pan: e.button !== 0 || e.shiftKey || this.view === 'overhead',
@@ -184,7 +198,7 @@ export class SiteCamera {
       el.focus({ preventScroll: true });
     });
     el.addEventListener('pointermove', (e) => {
-      if (!drag) return;
+      if (!drag || e.pointerId !== drag.id) return;
       const dx = e.clientX - drag.x;
       const dy = e.clientY - drag.y;
       drag.x = e.clientX;
@@ -205,15 +219,18 @@ export class SiteCamera {
       this.apply();
     });
     el.addEventListener('pointerup', (e) => {
-      if (drag && drag.moved < 5 && e.timeStamp - drag.t < 600 && this.onClick) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (drag.moved < 5 && e.timeStamp - drag.t < 600 && this.onClick) {
         const box = el.getBoundingClientRect();
         this.onClick(((e.clientX - box.left) / box.width) * 2 - 1, -((e.clientY - box.top) / box.height) * 2 + 1);
       }
       drag = null;
     });
-    el.addEventListener('pointercancel', () => {
-      drag = null;
-    });
+    const end = (e: PointerEvent): void => {
+      if (drag && e.pointerId === drag.id) drag = null;
+    };
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', end);
     el.addEventListener('contextmenu', (e) => e.preventDefault());
     el.addEventListener(
       'wheel',
@@ -306,13 +323,16 @@ export class SiteCamera {
     if (this.attached) {
       if (s) {
         // The direction the camera takes follows the subject's heading a little late, so that it does not twitch.
-        const k = dt > 0 ? 1 - Math.exp(-dt * (this.view === 'driver' ? 12 : 4)) : 1;
+        // A different subject (another vehicle, which may be heading the other way) is taken as it is: easing toward
+        // the opposite heading would pass through no direction at all, or never leave the old one.
+        const k = dt > 0 && s === this.smoothedFor ? 1 - Math.exp(-dt * (this.view === 'driver' ? 12 : 4)) : 1;
+        this.smoothedFor = s;
         this.smoothed.lerp(s.forward, k).normalize();
         if (this.view === 'driver') {
           _eye
             .copy(s.position)
             .addScaledVector(s.up, EYE_HEIGHT)
-            .addScaledVector(s.forward, s.length * 0.06)
+            .addScaledVector(s.forward, eyeAhead(s.length))
             .addScaledVector(s.left, Math.min(0.36, s.length * 0.08));
           const yaw = (this.look.yaw * Math.PI) / 180;
           const pitch = (this.look.pitch * Math.PI) / 180;

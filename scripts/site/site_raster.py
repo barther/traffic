@@ -59,9 +59,11 @@ def smooth_fill(a, sigma_cells):
 def hillshade(z, cell, azimuth=315.0, altitude=45.0, z_factor=1.0):
     """Standard hillshade of a north-up elevation raster (row 0 = north). Returns 0..255 uint8."""
     dz_dy, dz_dx = np.gradient(z * z_factor, cell)  # rows increase southwards
-    dz_dy = -dz_dy
+    dz_dy = -dz_dy  # now the rise northwards
     slope = np.arctan(np.hypot(dz_dx, dz_dy))
-    aspect = np.arctan2(dz_dy, -dz_dx)
+    # The direction the slope faces (downhill), counter-clockwise from east: (-dz/dx, -dz/dy north). With +dz_dy here
+    # the light came from 225 degrees (south-west) where 315 was asked for.
+    aspect = np.arctan2(-dz_dy, -dz_dx)
     az = np.radians(360.0 - azimuth + 90.0)
     alt = np.radians(altitude)
     shade = np.sin(alt) * np.cos(slope) + np.cos(alt) * np.sin(slope) * np.cos(az - aspect)

@@ -98,9 +98,6 @@ export class ThreeView {
     G.hemi.intensity = p.hemi;
     G.sun.color.copy(lin(p.sun));
     G.sun.intensity = p.sunI;
-    G.lamps.forEach((l) => {
-      l.intensity = p.lamp;
-    });
     G.R.toneMappingExposure = p.expo;
     G.big.material.color.copy(lin(p.land));
     m.road.color.copy(lin(p.road));
@@ -249,7 +246,6 @@ export class ThreeView {
       o.inner.rotation.z = reduce ? 0 : o.pitch;
       const tm = v.v < 0.05 ? G.m.tlOn : G.m.tl;
       if (o.tl.material !== tm) o.tl.material = tm;
-      o.pool.visible = dark;
       if (v === tv) tg = g;
     }
     this.vmap.forEach((ob, key) => {

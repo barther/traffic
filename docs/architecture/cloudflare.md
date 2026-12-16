@@ -26,6 +26,10 @@ The data are the curated datasets in `study/results/published/`, bundled into th
 (`worker/data/published.ts`). The Worker never runs a simulation; heavy computation stays in the browser or in the
 headless study runner.
 
+A filter selects the rows whose field holds exactly that value; a row without the field never matches (so
+`?tag=undefined` returns no rows, not the untagged ones). Any other query parameter (a misspelt filter, say) is a 400
+`unknown_filter`, and a filter given twice a 400 `repeated_filter`, rather than the whole dataset.
+
 Every successful `/api/study/*` response has a top-level `notice` saying what its data are, and that they are not field
 measurements: simulated results (model output), a calculation, or model input. Each dataset also keeps its own
 `provenance.note`. A dataset's notice follows the engine its provenance records (`provenance.engine`, written by
@@ -54,7 +58,9 @@ model), both resolved through `data/reference/sources.json`, so the timing plans
 Dataset ids are looked up as own properties only, so a name such as `constructor` or `__proto__` is an unknown dataset
 (404).
 
-`gitDirty` is `true` when the build's working tree had changes to tracked files or untracked files that are not
+`gitCommit` is the commit checked out for the build (`git rev-parse HEAD`); the workflows check out the commit they
+deploy, which is not always the tip of `main`, so `GITHUB_SHA` is used only when git cannot be run. `gitDirty` is
+`true` when the build's working tree had changes to tracked files or untracked files that are not
 ignored, `false` when it was clean, and `null` only when git could not be run (`scripts/build/write-build-info.ts`).
 
 ## Headers
@@ -71,7 +77,10 @@ ignored, `false` when it was clean, and `null` only when git could not be run (`
   FNV-1a of the exact JSON text of the body. Any change to the body (data, provenance, the dataset index, a notice,
   the Worker's own fields) changes the ETag; it identifies the body and is not a security measure. `If-None-Match` uses
   weak comparison (`W/"x"` matches `"x"`), accepts a list of tags and `*`, and a match gets `304` with no body.
-  `/api/health` and error responses are `no-store` with no ETag.
+  `/api/health` and error responses are `no-store` with no ETag. A body built only from data bundled with the Worker
+  (the summary, the profiles, the results index and each unfiltered dataset) is serialized and tagged once per isolate
+  and reused for later requests, `HEAD` and `304` included; a filtered dataset is serialized for each request. Bundled
+  data cannot change inside a deployment, so the text and the tag are the same either way.
 - Note: `_headers` applies to every response under a path, so a request for a missing file under `/assets/` returns
   the 404 page with the immutable cache header. Fingerprinted names are only referenced by the page of the same
   build, so this is not expected to matter.

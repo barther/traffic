@@ -40,7 +40,8 @@ export interface ScenePalette {
 
 /**
  * The legacy page's two scene palettes. The page shows the daylight scene only (isDark() in the legacy page always
- * returned false; see DARK in render.ts); the night palette is kept with it, unused, exactly as it was.
+ * returned false; see DARK in render.ts); the night palette is kept with it, unused, exactly as it was. `lamp`, the
+ * intensity of the night scene's street lamps, is read by nothing: the lamps are no longer built (scene.ts).
  */
 export const PAL: { day: ScenePalette; night: ScenePalette } = {
   day: {
@@ -284,7 +285,6 @@ export interface Materials {
   cream: THREE.MeshLambertMaterial;
   paint: THREE.MeshLambertMaterial[];
   freight: THREE.MeshLambertMaterial[];
-  pool: THREE.MeshBasicMaterial;
   blob: THREE.MeshBasicMaterial;
   road: THREE.MeshLambertMaterial;
   ballast: THREE.MeshLambertMaterial;

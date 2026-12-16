@@ -11,6 +11,7 @@ import registry from '../../data/reference/sources.json' with { type: 'json' };
 import { SITE_GEOMETRY, loadSite, siteGeometryText } from '../../scripts/geometry/site-geometry.ts';
 import { createSim } from '../../src/simulation/engine.ts';
 import { FIXED, buildConstants, buildGeometry, buildSwitches, buildTurns } from '../../src/simulation/parameters.ts';
+import { runOne } from '../../src/simulation/matrix.ts';
 import { TESTS, testApplies } from '../../src/simulation/scorecard.ts';
 import { VERSION_GEOMETRY, behaviorOf } from '../../src/simulation/version.ts';
 import { legacyCore } from '../support/legacy.ts';
@@ -381,6 +382,16 @@ describe('simulation 3.0.0 runs on the site geometry', () => {
         expect(paths.has(p), `stage ${stage}: no vehicle was seen on ${p}`).toBe(true);
       expect(sim.S.counters.served + sim.S.counters.nbServed).toBeGreaterThan(50);
     }, 120_000);
+
+    it(`stage ${stage}: KI-65, the left-turn queue discharge test is not exercised on the site geometry`, () => {
+      for (const version of ['3.0.0', '3.0.1'] as const) {
+        const r = runOne(stage, 'arrow-queue', 10, version);
+        expect(r.status, version).toBe('fail');
+        expect(r.note, version).toMatch(/^Only [0-3] of the four vehicles were still queued .* not exercised\.$/);
+      }
+      // On the model geometry it is exercised, and passes.
+      expect(runOne(stage, 'arrow-queue', 10, '2.0.0').status).toBe('pass');
+    });
 
     // The two sustained heavy-traffic tests (10 and 15 simulated minutes of heavy traffic on paths of 700 m) take over
     // a minute per stage and are left to the engineering suites; they run on the same code.
