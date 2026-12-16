@@ -671,7 +671,7 @@ export interface Sim {
    * by the engine, rebuilt at each step and whenever a vehicle changes path (pathChanged) or the list of vehicles
    * changes. Holds nothing the results depend on.
    */
-  idx?: { gen: number; t: number; veh: Vehicle[]; len: number; at: Map<Vehicle, number>; by: Map<string, Vehicle[]> };
+  idx?: { gen: number; t: number; veh: Vehicle[]; len: number; by: Map<string, Vehicle[]> };
   /** Bumped whenever the engine moves a vehicle onto another path. */
   gen?: number;
 }
