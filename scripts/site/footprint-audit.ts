@@ -25,7 +25,13 @@ import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { createWithBehavior, type Simulation } from '../../src/simulation/engine.ts';
 import { PROFILE_KEYS } from '../../src/simulation/demand.ts';
-import { CORRECTIONS, behaviorOf, isSimulationVersion, type CorrectionId, type SimulationVersion } from '../../src/simulation/version.ts';
+import {
+  CORRECTIONS,
+  behaviorOf,
+  isSimulationVersion,
+  type CorrectionId,
+  type SimulationVersion,
+} from '../../src/simulation/version.ts';
 import { findOverlaps, OverlapLedger, type Footprint, type PairRecord } from '../../src/site/footprints.ts';
 import { createLiveView, sitePaths, type LiveView, type PoseRule } from '../../src/site/live.ts';
 import { project, type SitePaths } from '../../src/site/paths.ts';
@@ -113,8 +119,8 @@ export function setUp(o: AuditOptions): { sim: Simulation; live: LiveView } {
   const { site, paths, crossing } = siteContext();
   const B = behaviorOf(o.simulation);
   const out = new Set(o.without);
-  const corrections = B.corrections.filter(id => !out.has(id));
-  const sim = createWithBehavior({...B, corrections, has: id => !out.has(id) && B.has(id)});
+  const corrections = B.corrections.filter((id) => !out.has(id));
+  const sim = createWithBehavior({ ...B, corrections, has: (id) => !out.has(id) && B.has(id) });
   sim.S.seed = o.seed;
   if (o.profile === 'light' || o.profile === 'heavy') sim.S.flags.traffic = o.profile === 'light' ? 1 : 2;
   else if (o.profile === 'none') sim.S.flags.external = true;
@@ -137,8 +143,8 @@ export function audit(o: AuditOptions): AuditResult {
   if (!Number.isSafeInteger(every) || every < 1) throw new Error('--every needs a positive integer');
   if (!Number.isInteger(o.stage) || o.stage < 1 || o.stage > 4) throw new Error('--stage needs 1 to 4');
   if (!Number.isSafeInteger(o.seed) || o.seed < 0) throw new Error('--seed needs a nonnegative integer');
-  if (o.trains?.some(t => !Number.isFinite(t) || t < 0)) throw new Error('--trains needs nonnegative times');
-  for (const id of o.without ?? []) if (!Object.hasOwn(CORRECTIONS,id)) throw new Error('Unknown correction '+id);
+  if (o.trains?.some((t) => !Number.isFinite(t) || t < 0)) throw new Error('--trains needs nonnegative times');
+  for (const id of o.without ?? []) if (!Object.hasOwn(CORRECTIONS, id)) throw new Error('Unknown correction ' + id);
   const { sim, live } = setUp(o);
   const ledger = new OverlapLedger(every * sim.K.dt * 1.5);
   const trains = [...(o.trains ?? [])].sort((a, b) => a - b);
@@ -269,17 +275,17 @@ export function report(r: AuditResult, list: number): string {
 }
 
 function main(argv: string[]): void {
-  const values = new Map<string,string>();
-  for (let i=0;i<argv.length;i++) {
+  const values = new Map<string, string>();
+  for (let i = 0; i < argv.length; i++) {
     const flag = argv[i];
     if (flag === '--abreast') continue;
     if (!/^--(simulation|stage|profile|seed|duration|every|trains|without|poses|list|json)$/.test(flag))
-      throw new Error('Unknown argument '+flag);
+      throw new Error('Unknown argument ' + flag);
     const value = argv[++i];
-    if (!value?.trim() || value.startsWith('--') || values.has(flag)) throw new Error(flag+' needs one value');
-    values.set(flag,value);
+    if (!value?.trim() || value.startsWith('--') || values.has(flag)) throw new Error(flag + ' needs one value');
+    values.set(flag, value);
   }
-  const arg = (name:string,fallback:string) => values.get('--'+name) ?? fallback;
+  const arg = (name: string, fallback: string) => values.get('--' + name) ?? fallback;
   const simulation = arg('simulation', '3.0.1');
   if (!isSimulationVersion(simulation)) throw new Error(`Unknown simulation version '${simulation}'`);
   const poses = arg('poses', '');
@@ -297,7 +303,8 @@ function main(argv: string[]): void {
     ...(poses ? { poses: poses as PoseRule } : {}),
   };
   const listArg = arg('list', '25');
-  if (listArg !== 'all' && (!Number.isSafeInteger(Number(listArg)) || Number(listArg)<0)) throw new Error('--list needs a nonnegative integer or all');
+  if (listArg !== 'all' && (!Number.isSafeInteger(Number(listArg)) || Number(listArg) < 0))
+    throw new Error('--list needs a nonnegative integer or all');
   const result = audit(options);
   console.log(report(result, listArg === 'all' ? Infinity : Number(listArg)));
   const json = arg('json', '');

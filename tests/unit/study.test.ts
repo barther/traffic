@@ -740,9 +740,9 @@ describe('recovery reporting (KI-31)', () => {
   });
 
   it('preserves train requests by replication when aggregating a rail scenario', () => {
-    const trainCalls = {asked:2, called:1,deferred:0,deferredSec:0,waitingAtEnd:1};
-    const row = railAggregate('two trains',1,'2023PM','existing',[{...runs[0],trainCalls},runs[1]]);
-    expect(row.trainCalls).toEqual([trainCalls,null]);
+    const trainCalls = { asked: 2, called: 1, deferred: 0, deferredSec: 0, waitingAtEnd: 1 };
+    const row = railAggregate('two trains', 1, '2023PM', 'existing', [{ ...runs[0], trainCalls }, runs[1]]);
+    expect(row.trainCalls).toEqual([trainCalls, null]);
   });
 
   it('the rail table reports recovered, interrupted and unrecovered trains and episodes in separate columns', () => {
@@ -757,9 +757,9 @@ describe('recovery reporting (KI-31)', () => {
   });
 });
 
-it('hashes the occupancy, synthetic movement and rail inputs before resume',()=>{
+it('hashes the occupancy, synthetic movement and rail inputs before resume', () => {
   const versions = dataVersions(['3.0.1']);
-  for(const key of ['siteGround','vehicleBodies','syntheticMovements','railEquipment'])
+  for (const key of ['siteGround', 'vehicleBodies', 'syntheticMovements', 'railEquipment'])
     expect(versions[key]).toMatch(/^[a-f0-9]{16}$/);
   expect(dataVersions(['3.0.0']).siteGround).toBeUndefined();
 });

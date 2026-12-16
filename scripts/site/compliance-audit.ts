@@ -115,7 +115,7 @@ export function setUp(c: AuditCase): Simulation {
   const set = new Set(B.corrections);
   for (const id of c.add ?? []) set.add(id);
   for (const id of c.remove ?? []) set.delete(id);
-  const sim = createWithBehavior({ ...B, corrections: [...set], has: id => set.has(id) });
+  const sim = createWithBehavior({ ...B, corrections: [...set], has: (id) => set.has(id) });
   // Before setStage, whose reset reads K (S.mainNeed starts at K.mainMin).
   Object.assign(sim.K, c.set ?? {});
   sim.S.seed = c.seed;

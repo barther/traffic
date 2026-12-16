@@ -136,11 +136,18 @@ function interpolate(xs: readonly number[], ys: readonly number[], x: number): n
 const smooth = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 
 /** KI-70: move the taper along the through lane, keeping the turn beyond the stop unchanged. */
-export function bayLine(through: GroundLine, turn: GroundLine, open: number, full: number, stop: number, at: number): GroundLine {
+export function bayLine(
+  through: GroundLine,
+  turn: GroundLine,
+  open: number,
+  full: number,
+  stop: number,
+  at: number,
+): GroundLine {
   const end = at + (full - open);
-  const d = [...through.d.filter(t => t < at), at];
+  const d = [...through.d.filter((t) => t < at), at];
   for (let t = at + 0.5; t < stop; t += 0.5) d.push(t);
-  d.push(stop, ...turn.d.filter(t => t > stop));
+  d.push(stop, ...turn.d.filter((t) => t > stop));
   const x: number[] = [];
   const y: number[] = [];
   for (const t of d) {
@@ -151,7 +158,7 @@ export function bayLine(through: GroundLine, turn: GroundLine, open: number, ful
       y.push(q.y);
       continue;
     }
-    const source = t < end ? open + (t - at) : full + (stop - full) * (t - end) / (stop - end);
+    const source = t < end ? open + (t - at) : full + ((stop - full) * (t - end)) / (stop - end);
     const a = onLine(through, source);
     const b = onLine(turn, source);
     x.push(p.x + b.x - a.x);
