@@ -155,9 +155,11 @@ is removed when the invocation ends. A lock left by a process that no longer run
 machine (a directory copied from elsewhere, such as a workflow artifact saved after its job was stopped, whose process
 cannot be checked from here), is taken over, and the invocation records it as `tookOverLock`; so is a lock file that
 names no process, once it is ten seconds old (a younger one may still be being written). Two invocations can find the
-same lock stale at once, so a stale lock is removed only by the one holding `batch.lock.takeover` for that instant, and
-only if it is still the file examined; the other gives way. That file exists only for an instant; if an invocation is
-killed in it, the next refuses to run and asks for the directory to be checked and the file deleted.
+same lock stale at once, so a stale lock is replaced only by the one holding `batch.lock.takeover` for that instant, and
+only if it is still the file examined; the other gives way. The takeover file names the invocation, and is renamed over
+the stale lock, so the directory is never without a lock while it changes hands. That file exists only for an instant;
+if an invocation is killed in it, the next refuses to run and asks for the directory to be checked and the file
+deleted.
 
 ## Comparing
 
