@@ -54,6 +54,15 @@ const FOV_DRIVER = 62;
 const FOV_FOLLOW = 46;
 /** Height of the driver's eye above the road, metres. */
 export const EYE_HEIGHT = 1.2;
+/**
+ * How far behind a vehicle's front the driver's eye is, metres, at most: a bus or a truck is driven from its front,
+ * not from its middle (the subject's position is the middle of the whole vehicle, a tractor and semitrailer
+ * included). A car's eye stays where it was, a little ahead of its middle.
+ */
+export const EYE_BEHIND_FRONT = 2.1;
+
+/** Metres ahead of a subject's middle the driver's eye is. */
+export const eyeAhead = (length: number): number => Math.max(length * 0.06, length / 2 - EYE_BEHIND_FRONT);
 
 const MOVE_KEYS: Record<string, [number, number, number, number]> = {
   // forward, right, up, turn
@@ -93,6 +102,8 @@ export class SiteCamera {
   private look = { yaw: 0, pitch: 0 };
   private chase = { yaw: 0, elevation: 14, distance: 16 };
   private readonly smoothed = new THREE.Vector3(1, 0, 0);
+  /** The subject `smoothed` follows: a new one is taken as it is, not turned to from the last one's heading. */
+  private smoothedFor: Subject | null = null;
   private readonly keys = new Set<string>();
   /** Height of the ground at a site point (scene Y), so that the target sits on it. */
   private readonly ground: (x: number, y: number) => number;
@@ -312,13 +323,16 @@ export class SiteCamera {
     if (this.attached) {
       if (s) {
         // The direction the camera takes follows the subject's heading a little late, so that it does not twitch.
-        const k = dt > 0 ? 1 - Math.exp(-dt * (this.view === 'driver' ? 12 : 4)) : 1;
+        // A different subject (another vehicle, which may be heading the other way) is taken as it is: easing toward
+        // the opposite heading would pass through no direction at all, or never leave the old one.
+        const k = dt > 0 && s === this.smoothedFor ? 1 - Math.exp(-dt * (this.view === 'driver' ? 12 : 4)) : 1;
+        this.smoothedFor = s;
         this.smoothed.lerp(s.forward, k).normalize();
         if (this.view === 'driver') {
           _eye
             .copy(s.position)
             .addScaledVector(s.up, EYE_HEIGHT)
-            .addScaledVector(s.forward, s.length * 0.06)
+            .addScaledVector(s.forward, eyeAhead(s.length))
             .addScaledVector(s.left, Math.min(0.36, s.length * 0.08));
           const yaw = (this.look.yaw * Math.PI) / 180;
           const pitch = (this.look.pitch * Math.PI) / 180;
