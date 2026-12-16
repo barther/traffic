@@ -108,6 +108,7 @@ How the issues are tested:
 | KI-59 | The northbound left arrow went from green straight to flashing yellow when its protected interval ended                                                                            | Display defect      | `tests/unit/arrow-end.test.ts`                                               |
 | KI-60 | A driver held for the first vehicle across its path in the list of crossings, not the nearest, and a combination truck saw one beyond the track too late                           | Model limitation    | `tests/unit/across-ahead.test.ts`                                            |
 | KI-61 | After a train the unified signal gave Sweetwater or Temple Street its green 3 to 6 s before the gate arms were up                                                                  | Model limitation    | `tests/unit/face-permission.test.ts`                                         |
+| KI-62 | On the site geometry a bay-length study option stretched the taper of the turn lane, or turned it inside out                                                                       | Study gap           | `tests/unit/bay-options.test.ts`                                             |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1472,6 +1473,26 @@ and the vehicles served from 1316 to 1303, 1239 to 1310, 1506 to 1381 and 1458 t
 size of the difference between seeds, so four pairs do not separate the effect from the variation between runs.
 Tested in `tests/unit/face-permission.test.ts`.
 
+## KI-62: bay-length options and the taper of a turn lane
+
+The study options `wlBay` and `elBay` (`study/runner/run.ts`) set the length of the westbound and eastbound US 78
+left-turn bays by moving the point where the lane opens (`SWITCH.at`) to that length before the stop line. On the
+model geometry set that is the whole lane. The site geometry set also states where each lane is full width
+(`SWITCH.full`, read by KI-34): the westbound left opens 44.45 m before its stop line and is full width for the last
+34.32 m, a taper of 10.13 m; the eastbound left opens 32.69 m before its line, with a taper of 21 m. The options did
+not move that point, so on 3.0.0 and 3.0.1 a longer bay stretched the taper over the added length (91.4 m gives a
+taper of 57 m) and a bay shorter than the full-width part put the opening beyond it. Found by an external review of
+the code after 3.0.1.
+
+**Corrected in 3.0.1** (switch KI-62): on a geometry set that states the full-width point, the option moves it with
+the opening, so the taper keeps its length and the added length is full width; a bay shorter than its taper is
+refused with an error. The model set is unchanged. Tested in `tests/unit/bay-options.test.ts`.
+
+Not changed, and stated: the geometry study (`study/configs/geometry.json`) lengthens the westbound bay to 45.7, 61
+and 91.4 m against the model's 31.5 m. The site's bay is already 44.45 m to its opening, so on 3.0.x the first of
+those is almost the bay as it is. The lengths are the archive's and are kept; a study of the site's bay would choose
+its own. No run of 3.0.x is published.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1511,3 +1532,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | The northbound left arrow clears through its yellow when its protected interval ends. No vehicle's behaviour changes.                                                                                                                                                                       | KI-59               |
 | 3.0.1 (in development) | A vehicle that must hold for a vehicle across its path holds at the nearest such point it can still stop for, and a long vehicle looks ahead to the bar before the track.                                                                                                                   | KI-60               |
 | 3.0.1 (in development) | After a train, the unified signal releases Sweetwater or Temple Street only once the gate arms are up (an assumption about the proposed controller).                                                                                                                                        | KI-61               |
+| 3.0.1 (in development) | A bay-length study option keeps the taper of the turn lane on the site geometry, and a bay shorter than its taper is refused.                                                                                                                                                               | KI-62               |

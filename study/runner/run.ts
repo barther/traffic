@@ -93,9 +93,25 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
   // the same positions); 0, like a missing option, means the model's bay, as in the legacy script.
   // The stop lines are those of the engine's own geometry set (the model's, for the frozen legacy engine, which does
   // not expose its turn table).
+  // KI-62 (versions that correct it): on a geometry set that states where a turn lane is full width (sw.full, the
+  // site set), the option moves that point with the opening, so the taper keeps its length; a bay shorter than its
+  // taper is refused. The legacy option moved the opening alone: a longer bay stretched the taper, and one shorter
+  // than the full-width part put the opening beyond the point where the lane is full width.
+  const keepTaper = !!sim.behavior?.has('KI-62');
+  const bay = (key: 'WL' | 'EL', stop: number, length: number): void => {
+    const sw = sim.SWITCH[key]!;
+    const at = stop - length;
+    if (keepTaper && sw.full !== undefined) {
+      const taper = sw.full - sw.at;
+      if (length < taper)
+        throw new Error(`${key} bay of ${length} m is shorter than its taper (${taper.toFixed(2)} m) on this geometry`);
+      sw.full = at + taper;
+    }
+    sw.at = at;
+  };
   if (sim.SWITCH) {
-    if (o.wlBay) sim.SWITCH.WL!.at = (sim.TURN?.WL?.stop ?? WB_LEFT_STOP) - o.wlBay;
-    if (o.elBay) sim.SWITCH.EL!.at = (sim.TURN?.EL?.stop ?? EB_LEFT_STOP) - o.elBay;
+    if (o.wlBay) bay('WL', sim.TURN?.WL?.stop ?? WB_LEFT_STOP, o.wlBay);
+    if (o.elBay) bay('EL', sim.TURN?.EL?.stop ?? EB_LEFT_STOP, o.elBay);
   }
   // Where a 'stall' event stops its vehicle, on this engine's geometry (on the model set: STALL_X and its companions).
   const stallX = sim.G ? sim.G.zoneStallPoint : STALL_X;
