@@ -274,7 +274,7 @@ describe(`simulation ${AFTER}, stage 4: the conditions the request names (engine
     );
   }
 
-  it.fails(
+  it(
     'KI-43: after a stall north of the track, no vehicle stops at a paired repeater location for a signal',
     () => {
       const r = zone('arrangement P, a vehicle stalled north of the track for 90 s', {
