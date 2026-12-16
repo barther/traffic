@@ -2,7 +2,7 @@
 // exercises the same code in the real Workers runtime (see docs/architecture/cloudflare.md).
 import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import worker, { isApiPath } from '../../worker/index.ts';
 import { SECURITY_HEADERS, etagOf, ifNoneMatch, json } from '../../worker/middleware/headers.ts';
 import { DATASETS, INDEX } from '../../worker/data/published.ts';
@@ -72,6 +72,48 @@ describe('API', () => {
     const etag = r.headers.get('ETag');
     expect(etag).toMatch(/^W\/"[0-9a-f]{16}"$/);
     expect((await get('/api/version', { headers: { 'If-None-Match': etag! } })).status).toBe(304);
+  });
+
+  it('GET /api/version without build-info.json: build fields null, the failure logged, the body released', async () => {
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+    try {
+      let cancelled = false;
+      const missing: Env = {
+        ENVIRONMENT: 'test',
+        ASSETS: {
+          async fetch() {
+            const stream = new ReadableStream({ cancel: () => void (cancelled = true) });
+            return new Response(stream, { status: 404 });
+          },
+        },
+      };
+      const broken: Env = {
+        ENVIRONMENT: 'test',
+        ASSETS: {
+          async fetch() {
+            throw new Error('assets unavailable');
+          },
+        },
+      };
+      for (const e of [missing, broken]) {
+        const r = await worker.fetch(new Request('http://localhost/api/version'), e);
+        expect(r.status).toBe(200);
+        expect(await body(r)).toMatchObject({
+          app: 'sweetwater',
+          appVersion: null,
+          simulationVersion: SIMULATION_VERSION,
+          buildSimulationVersion: null,
+          gitCommit: null,
+        });
+      }
+      expect(cancelled).toBe(true);
+      expect(warn.mock.calls.map((c) => String(c[0]))).toEqual([
+        expect.stringMatching(/build-info\.json: HTTP 404/),
+        expect.stringMatching(/build-info\.json: assets unavailable/),
+      ]);
+    } finally {
+      warn.mockRestore();
+    }
   });
 
   it('GET /api/study/summary serves precomputed results with the model notice', async () => {
