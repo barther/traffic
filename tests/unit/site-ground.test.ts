@@ -7,7 +7,7 @@ import { describe, expect, it } from 'vitest';
 import ground from '../../data/geometry/site-ground.json' with { type: 'json' };
 import site from '../../data/geometry/site-geometry.json' with { type: 'json' };
 import { audit, setUp, siteContext } from '../../scripts/site/footprint-audit.ts';
-import { sweptPathAudit } from '../../scripts/site/swept-path-audit.ts';
+import { sweptObjects, sweptPathAudit } from '../../scripts/site/swept-path-audit.ts';
 import { combination, layCombination } from '../../src/simulation/bodies.ts';
 import { createSim, type Simulation } from '../../src/simulation/engine.ts';
 import {
@@ -476,4 +476,9 @@ it('KI-68: the unified Temple scorecard serves both turns', () => {
   sim.startTest('temple');
   sim.advance(120);
   expect(sim.S.test?.status).toBe('pass');
+});
+
+it('the stage 4 swept audit checks the proposed right lane against registered equipment', () => {
+  const pole = sweptObjects(4).find(r=>r.type==='semi' && r.movement==='TR' && r.object==='utility-pole');
+  expect(pole?.inside).toBeGreaterThan(0.8);
 });
