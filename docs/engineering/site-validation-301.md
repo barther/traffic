@@ -45,3 +45,11 @@ Run `node scripts/site/recovery-check.ts` for the current pair. For the before c
 Before KI-73 the northbound right on red and westbound left locked together. After the extra hour, 1,307 arrivals were still pending and 198 vehicles remained on the network. With KI-73 the trucks cleared. All four runs accounted for every arrival, and the no-train results matched exactly before and after the change.
 
 The train was called at 600.1 s with 47 vehicles unserved and cleared at 804.7 s. Neither train run returned to 47 during the measured hour. Recovery is censored at 2,795.3 s after clearance. The 408 s drain has a different starting time and no new demand. It cannot be reported as train recovery. The corrected train run ended with 54 more unserved vehicles than the control, mostly on US 78. This single pair leaves full-demand recovery unresolved and cannot establish steady-state capacity.
+
+## Reading the site acceptance tests
+
+The stage 4 arrangement C test uses 2023 AM seeds 71 and 72 and PM seed 71. Across those three 22-minute simulated runs, 24 vehicles stood for at least one second in the clearance zone, with 191.2 vehicle-seconds stopped. No vehicle stood on the track for two seconds. The track is only part of the zone. The broader no-stop criterion still fails (KI-21).
+
+Permissive lefts and their queues explained 108.4 vehicle-seconds (56.7%), below the existing 60% attribution threshold. The other causes included queues behind turning vehicles and lack of receiving space. All four stops at the repeater were permissive lefts. Removing KI-73 gave the same results. Removing KI-67 through KI-73 together produced one qualifying track stop and a left-turn share of 114.3 / 193.35 (59.1%). These comparisons do not isolate which earlier change removed the stop.
+
+At stages 1 and 3 a lone semitrailer cannot wait beyond the northbound lane at the rail stop bar (KI-41). The southbound signal stays red while it waits at Temple Street. After 60 s it takes the modeled right-turn diversion. All six combinations of these stages and requested TL-SB, TL-SR and TL-SL routes failed to complete the intended route. The tests preserve the completion criterion separately and require the diverted movements to be accounted for, the right to complete and the vehicle to exit. The same lone vehicles completed the intended routes at stages 2 and 4.

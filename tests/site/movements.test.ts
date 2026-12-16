@@ -28,12 +28,15 @@ describe('coverage: every permitted route, every vehicle type, every stage', () 
   // That is the existing condition the staged plan starts from (the recall of stage 2 is its first answer), and
   // the legacy engine and 3.0.0 behave the same. It is stated here, not worked around: at stage 1 those vehicles
   // are expected to be still waiting at the bar before the track, and their routes are shown to be completed at
-  // stages 2 to 4, on the same geometry.
+  // stages 2 to 4, on the same geometry. KI-41 also keeps a semi on Temple Street when it cannot fit
+  // beyond the northbound lane. With no other traffic calling green at stages 1 and 3 it diverts after 60 s.
+  const diverts = (stage: number, id: string, type: VehicleTypeName) =>
+    (stage === 1 || stage === 3) && id.startsWith('TL-') && type === 'semi';
   const LONG: VehicleTypeName[] = ['bus', 'su', 'semi'];
   const OVER_THE_TRACK = ['SB', 'SR', 'SL', 'TL-SB', 'TL-SR', 'TL-SL'];
 
   for (const stage of [1, 2, 3, 4])
-    it(`stage ${stage}: a lone vehicle of each of the five types completes each of the twenty routes and leaves the model${stage === 1 ? ' (but a long vehicle southbound over the track, which the existing signal never serves alone)' : ''}`, () => {
+    it(`stage ${stage}: account for every lone route and type, including blocked and diverted movements`, () => {
       const slowest = { seconds: 0, what: '' };
       const notServed: string[] = [];
       for (const route of ROUTES)
@@ -42,11 +45,13 @@ describe('coverage: every permitted route, every vehicle type, every stage', () 
           const v = sim.add(route.path, type, { ...route.options })!;
           expect(v, `${route.id} ${type}: entered`).not.toBeNull();
           const used = new Set<string>();
+          let diversionWait: number | undefined;
           let t = 0;
           while (sim.S.veh.length && t < 900) {
             sim.step();
             t += sim.K.dt;
             if (sim.S.veh.length) used.add(v.path);
+            if (v.path === 'TR' && diversionWait === undefined) diversionWait = v.headT;
           }
           const what = `stage ${stage}, ${route.id}, ${type}`;
           expect(unaccounted(sim.context), what).toEqual([]);
@@ -60,6 +65,16 @@ describe('coverage: every permitted route, every vehicle type, every stage', () 
             continue;
           }
           const stats = byMovement(sim);
+          if (diverts(stage, route.id, type)) {
+            expect(diversionWait, what).toBeGreaterThanOrEqual(60);
+            expect([...used], what).toEqual(['TL', 'TR', 'NB']);
+            for (const m of MOVEMENTS) {
+              expect(stats[m].diverted, what).toBe(route.movements.includes(m) ? 1 : 0);
+              expect(stats[m].completed, what).toBe(m === 'TR' ? 1 : 0);
+            }
+            expect(t, what).toBeLessThan(400);
+            continue;
+          }
           for (const m of MOVEMENTS)
             expect(stats[m].completed, `${what}: ${m}`).toBe(route.movements.includes(m) ? 1 : 0);
           // It was on the path of every turn it made.
@@ -69,9 +84,22 @@ describe('coverage: every permitted route, every vehicle type, every stage', () 
       // Alone on the network nothing else waits long: the slowest is a stopped bus, a stop sign or a signal cycle.
       expect(slowest.seconds, slowest.what).toBeLessThan(400);
       expect(notServed.sort()).toEqual(
-        stage === 1 ? OVER_THE_TRACK.flatMap((r) => LONG.map((ty) => `${r} ${ty}`)).sort() : [],
+        stage === 1
+          ? OVER_THE_TRACK.flatMap((r) => LONG.filter((ty) => !diverts(stage, r, ty)).map((ty) => `${r} ${ty}`)).sort()
+          : [],
       );
     }, 600_000);
+
+  // Keep the original completion criterion separate from the positive checks of the diversion above.
+  for (const stage of [1, 3])
+    for (const route of ROUTES.filter((r) => diverts(stage, r.id, 'semi')))
+      it.fails(`KI-41: a lone semi completes ${route.id} at stage ${stage}`, () => {
+        const { sim } = setUp({ simulation: '3.0.1', stage, profile: 'none', seed: 1, duration: 0 });
+        sim.add(route.path, 'semi', { ...route.options });
+        while (sim.S.veh.length && sim.S.t < 900) sim.step();
+        const stats = byMovement(sim);
+        expect(route.movements.map((m) => stats[m].completed)).toEqual(route.movements.map(() => 1));
+      });
 
   it('with a train called as each vehicle sets off, every route is still completed (stages 2 and 4; car, bus and tractor-trailer)', () => {
     for (const stage of [2, 4])
