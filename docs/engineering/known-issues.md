@@ -111,6 +111,7 @@ How the issues are tested:
 | KI-62 | On the site geometry a bay-length study option stretched the taper of the turn lane, or turned it inside out                                                                       | Study gap           | `tests/unit/bay-options.test.ts`                                             |
 | KI-63 | A congestion episode ended by the run while a later train was at the crossing reported the earlier train's clearing time                                                           | Study gap           | `tests/unit/episode-cleared.test.ts`                                         |
 | KI-64 | The face of a held turn went to red with no yellow, showed yellow again whenever US 78 cleared, and a halted frame showed the legacy faces                                         | Display defect      | `tests/unit/face-permission.test.ts`                                         |
+| KI-65 | On the site geometry the scorecard's left-turn queue discharge test is never exercised: its staging is timed for the model geometry                                                | Validation gap      | `tests/unit/site-geometry-set.test.ts`                                       |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1538,6 +1539,24 @@ as the hold lasts; the northbound arrow's yellow is shown under such a plan only
 record is restamped on the step a run halts, so the halted frame shows the faces of the step before. In the runs
 above every red-to-yellow change of a held face is gone, and the faces are otherwise the same. Display only: no
 vehicle reads the faces. Tested in `tests/unit/face-permission.test.ts`.
+
+## KI-65: the left-turn queue discharge test on the site geometry
+
+The scorecard's left-turn queue discharge test (`arrow-queue`, `src/simulation/scorecard.ts`) sends four eastbound
+left turns into the bay and fourteen westbound cars against them, at times chosen for the model geometry: there the
+westbound cars reach the eastbound left's conflict 41.6 m beyond the left's stop line, hold the lefts on their
+permissive indication, and the four are still queued when the green arrow comes up, whose discharge the test then
+times. On the site geometry (3.0.0 and 3.0.1) that distance is 77.3 m and the approaches are some 300 m longer, so
+the opposing cars arrive later: the lefts turn on the permissive indication before the stream reaches them, and the
+test ends "Only 1 (or 3) of the four vehicles were still queued when the arrow came up, so the discharge was not
+exercised" at every stage. That "fail" is a staging that did not set the scene, not a finding about the discharge.
+Delaying the four lefts does not cure it (tried from 2 to 15 s on 3.0.1: one stage passes at one delay, the others
+still are not exercised), because the queue has to meet the arrow in the signal cycle as well as the opposing
+stream. Nothing published uses the scorecard on 3.0.x, and the site page has no scorecard.
+
+Found by an external review of the code after 3.0.1. Not corrected: restaging the test for the site geometry is a
+change to an acceptance test, for its own reviewed change. `tests/unit/site-geometry-set.test.ts` demonstrates it on
+3.0.0 and 3.0.1, and fails once the discharge is exercised.
 
 ## Change log
 
