@@ -2,6 +2,7 @@
 // not set indications: indications.ts turns the wants into head states, honouring yellow, all-red and occupancy
 // interlocks. (Legacy mainDone, setPh, ctl13, go, leaveMain, ctl4.)
 import { clearFor } from './clearance.ts';
+import { turnLocked } from './permissions.ts';
 import { gateOn } from './crossing.ts';
 import { log } from '../simulation/state.ts';
 import {
@@ -157,7 +158,7 @@ export function ctl4(sim: Sim, c: Calls): Wants {
   const sb = (c.a || c.fb) && !blk;
   const tem = (c.d && !blk) || c.e;
   const sw = sb || c.nb || c.nl;
-  const left = c.el || c.wl;
+  const left = c.wl || (c.el && (!sim.B.has('KI-71') || !turnLocked(sim, sim.TURN.EL!)));
   S.callSB = c.a || c.fb || c.d;
   if (!sw) S.swSince = null;
   else if (S.swSince == null) S.swSince = t;

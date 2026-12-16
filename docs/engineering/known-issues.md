@@ -117,6 +117,7 @@ How the issues are tested:
 | KI-68 | Temple right was counted as a left | Engineering failure | `tests/unit/site-ground.test.ts` |
 | KI-69 | Scorecard turns recorded as through traffic | Engineering failure | `tests/unit/site-ground.test.ts` |
 | KI-70 | Turn bay options left vehicles on the old pavement line | Engineering failure | `tests/unit/bay-options.test.ts` |
+| KI-71 | An eastbound call could request an unusable arrow | Engineering failure | `tests/unit/site-ground.test.ts` |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1657,3 +1658,7 @@ Corrected in development on 3.0.1 only. Tracked cars declare their turn before a
 ## KI-70: Turn bay options left vehicles on the old pavement line
 
 Corrected in development on 3.0.1 only. For study sensitivity only, the ground follows the through line to the selected opening. The site taper offsets are applied there and the full-width offsets are resampled to meet the original stop line. This is hypothetical geometry, not a surveyed design. Default lines are unchanged.
+
+## KI-71: An eastbound call could request an unusable arrow
+
+Corrected in development on 3.0.1 only. The unified controller skips an eastbound left request while the railroad lock holds it, both leaving MAIN and leaving clearance. Westbound calls still receive service.

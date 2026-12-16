@@ -2,6 +2,7 @@
 // of the body of another whatever path each is on. These are the fast checks of the pieces; the sustained runs that
 // count overlaps are in tests/site/occupancy.test.ts.
 import { readFileSync } from 'node:fs';
+import { ctl4 } from '../../src/signals/controller.ts';
 import { describe, expect, it } from 'vitest';
 import ground from '../../data/geometry/site-ground.json' with { type: 'json' };
 import site from '../../data/geometry/site-geometry.json' with { type: 'json' };
@@ -408,4 +409,17 @@ it('KI-69: the first arrow queue vehicle is admitted as a left turn', () => {
   sim.startTest('arrow-queue');
   for (let i = 0; i < 15; i++) sim.step();
   expect(sim.S.veh.find(v => v.turn === 'EL')?.route).toEqual(['EL']);
+});
+
+it.each(['MAIN', 'CLR'] as const)('KI-71: %s serves only usable left calls during gate rise', (phase) => {
+  for (const wl of [false,true]) {
+    const sim = quiet('3.0.1',4);
+    const S = sim.S;
+    S.t = 100;
+    S.preEndT = 99;
+    S.st4 = phase;
+    S.heads.M.s = phase === 'MAIN' ? 'G' : 'R';
+    ctl4(sim.context, {el:true,wl,a:false,b:false,c:false,d:false,e:false,nb:false,nl:false,fb:false,recall:false});
+    expect(S.st4).toBe(wl ? 'ML' : 'MAIN');
+  }
 });
