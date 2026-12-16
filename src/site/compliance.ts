@@ -594,6 +594,9 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
    */
   function standingCause(v: Vehicle, depth = 0): string {
     const near = (x: number): boolean => Math.abs(v.x - x) < 0.35;
+    // Held short of a vehicle across its path: the engine holds there only under KI-41 (behavior.ts), on every path
+    // that crosses another, southbound through US 78 as well as northbound.
+    const across = (): boolean => sim.B.has('KI-41') && acrossAhead(sim, v) !== null;
     if (v.stall && S.t < v.stall.until) return 'stalled vehicle';
     const L = v._L;
     // Behind another vehicle: the cause is whatever holds the head of that queue.
@@ -624,6 +627,7 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
       }
       if (v.turn === 'TW' && near(sim.G.twWaitPoint) && nbNearTemple(sim))
         return 'permissive left waiting for a gap (southbound left into Temple Street)';
+      if (across()) return 'a vehicle is across the lane ahead';
       if (S.flags.blocked) return 'blocked receiving lane';
     } else if (v.path === 'NB') {
       if (near(K.nbRR)) {
@@ -631,7 +635,7 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
         if (L && 'id' in L && L.v < 0.05) return behind(L);
         return 'no receiving space beyond the track';
       }
-      if (acrossAhead(sim, v) !== null) return 'a vehicle is across the lane ahead';
+      if (across()) return 'a vehicle is across the lane ahead';
     } else if (v.path === 'TL' || v.path === 'TR') return 'Temple Street turn waiting to join Sweetwater Road';
     else if (sim.TURN[v.path]) return 'turn waiting for its receiving lane';
     return 'unexplained';

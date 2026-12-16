@@ -193,6 +193,39 @@ describe('KI-41: nobody drives into a vehicle that is across its path', () => {
   });
 });
 
+describe('KI-41: the observer names the cause when a southbound vehicle holds short of one across its path', () => {
+  /**
+   * Stage 4: a southbound car is let into the zone, and once it is past Temple Street a truck breaks down in its
+   * eastbound left, across the southbound lanes ahead of it.
+   */
+  function held(add: CorrectionId[]) {
+    const sim = engine(4, add);
+    // US 78 keeps its usual minimum here, so that the southbound car is let in.
+    sim.K.mainMin = engineWith('3.0.0', { add }).K.mainMin;
+    const o = observeCompliance(sim, paths);
+    const cross = sim.G.crossings!.SB.find((c) => c.path === 'EL')!;
+    // Placed at rest short of the zone, so that its start from rest is not a stop in the zone.
+    const car = place(sim, 'SB', sim.K.tLine - 40);
+    for (let i = 0; i < 20 * 300 && car.x < sim.K.tLine + 5; i++) o.step();
+    expect(car.x).toBeGreaterThanOrEqual(sim.K.tLine + 5);
+    const stuck = place(sim, 'EL', cross.otherAt + 1, 'su');
+    stuck.stall = { x: stuck.x, until: 1e9 };
+    o.advance(120);
+    const mine = o.zoneStanding().find((z) => z.id === car.id);
+    return { sim, car, cross, causes: Object.keys(mine?.byCause ?? {}) };
+  }
+
+  it('with KI-41: the car stands in the US 78 box short of the truck, and its stop is put down to the truck', () => {
+    const r = held(['KI-41']);
+    expect(r.car.path).toBe('SB');
+    expect(r.car.v).toBe(0);
+    expect(r.car.x).toBeGreaterThan(r.sim.K.xLine + 1);
+    expect(r.car.x).toBeLessThan(r.cross.at - r.cross.clear);
+    expect(r.causes).toContain('a vehicle is across the lane ahead');
+    expect(r.causes).not.toContain('unexplained');
+  });
+});
+
 describe('KI-41: a vehicle that has passed every crossing is in the way of nobody', () => {
   /**
    * A northbound car standing at the bar before the track, 1.5 m past the intersection: its rear is 3 m inside the
