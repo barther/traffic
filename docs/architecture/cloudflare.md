@@ -77,7 +77,10 @@ ignored, `false` when it was clean, and `null` only when git could not be run (`
   FNV-1a of the exact JSON text of the body. Any change to the body (data, provenance, the dataset index, a notice,
   the Worker's own fields) changes the ETag; it identifies the body and is not a security measure. `If-None-Match` uses
   weak comparison (`W/"x"` matches `"x"`), accepts a list of tags and `*`, and a match gets `304` with no body.
-  `/api/health` and error responses are `no-store` with no ETag.
+  `/api/health` and error responses are `no-store` with no ETag. A body built only from data bundled with the Worker
+  (the summary, the profiles, the results index and each unfiltered dataset) is serialized and tagged once per isolate
+  and reused for later requests, `HEAD` and `304` included; a filtered dataset is serialized for each request. Bundled
+  data cannot change inside a deployment, so the text and the tag are the same either way.
 - Note: `_headers` applies to every response under a path, so a request for a missing file under `/assets/` returns
   the 404 page with the immutable cache header. Fingerprinted names are only referenced by the page of the same
   build, so this is not expected to matter.

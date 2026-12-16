@@ -139,7 +139,7 @@ export const summary: Handler = ({ request }) => {
       datasets: INDEX.datasets,
       baseline: rows,
     },
-    { cache: 'revalidate' },
+    { cache: 'revalidate', memo: 'study/summary' },
   );
 };
 
@@ -175,7 +175,7 @@ export const profiles: Handler = ({ request }) => {
       },
       profiles: out,
     },
-    { cache: 'revalidate' },
+    { cache: 'revalidate', memo: 'study/profiles' },
   );
 };
 
@@ -183,7 +183,7 @@ const FILTERS = ['profile', 'stage', 'plan', 'tag', 'scenario', 'variant', 'load
 
 export const results: Handler = ({ request, url, params }) => {
   const id = params.id;
-  if (!id) return json(request, { notice: INDEX_NOTICE, ...INDEX }, { cache: 'revalidate' });
+  if (!id) return json(request, { notice: INDEX_NOTICE, ...INDEX }, { cache: 'revalidate', memo: 'study/results' });
   const ds = findDataset(id);
   if (!ds)
     throw new ApiError(
@@ -219,5 +219,7 @@ export const results: Handler = ({ request, url, params }) => {
   }
   const filtered = Object.keys(applied).length > 0;
   const out = { notice: datasetNotice(ds), ...ds };
-  return json(request, filtered ? { ...out, filters: applied, rows } : out, { cache: 'revalidate' });
+  // The whole dataset is the bundled data alone; a filtered one depends on the request and is serialized each time.
+  if (filtered) return json(request, { ...out, filters: applied, rows }, { cache: 'revalidate' });
+  return json(request, out, { cache: 'revalidate', memo: `study/results/${id}` });
 };

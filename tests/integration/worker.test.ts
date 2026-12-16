@@ -4,7 +4,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import worker, { isApiPath } from '../../worker/index.ts';
-import { SECURITY_HEADERS, etagOf, ifNoneMatch, json } from '../../worker/middleware/headers.ts';
+import { SECURITY_HEADERS, etagOf, forgetMemoizedBodies, ifNoneMatch, json } from '../../worker/middleware/headers.ts';
 import { DATASETS, INDEX } from '../../worker/data/published.ts';
 import {
   CALCULATION_NOTICE,
@@ -248,15 +248,18 @@ describe('API', () => {
     const saved = prov.engine;
     try {
       prov.engine = 'Webster formula (study/analysis/stats.ts)';
+      forgetMemoizedBodies(); // as a new deployment would
       expect((await body(await get('/api/study/results/rail'))).notice).toBe(
         `${CALCULATION_NOTICE} ${ZONE_FIELDS_NOTICE}`,
       );
       prov.engine = 'some other program';
+      forgetMemoizedBodies();
       const notice = String((await body(await get('/api/study/results/rail'))).notice);
       expect(notice).not.toMatch(/^Simulated results|^A calculation/);
       expect(notice).toMatch(/not field measurements/);
     } finally {
       prov.engine = saved;
+      forgetMemoizedBodies();
     }
     expect((await body(await get('/api/study/results/rail'))).notice).toBe(`${RESULTS_NOTICE} ${ZONE_FIELDS_NOTICE}`);
   });
@@ -387,6 +390,8 @@ describe('ETags and conditional requests', () => {
     const saved = prov.gitCommit;
     try {
       prov.gitCommit = 'republished-from-another-commit';
+      // The Worker serializes a bundled body once per isolate; a republished dataset arrives in a new deployment.
+      forgetMemoizedBodies();
       const after = await etagFor('/api/study/results/rail');
       expect(after).not.toBe(before);
       expect(await etagFor('/api/study/results/rail?stage=4')).not.toBe(filteredBefore);
@@ -394,6 +399,7 @@ describe('ETags and conditional requests', () => {
       expect((await get('/api/study/results/rail', { headers: { 'If-None-Match': after } })).status).toBe(304);
     } finally {
       prov.gitCommit = saved;
+      forgetMemoizedBodies();
     }
     expect(await etagFor('/api/study/results/rail')).toBe(before);
   });
@@ -405,15 +411,37 @@ describe('ETags and conditional requests', () => {
     const saved = entry.completedAt;
     try {
       entry.completedAt = '2099-01-01T00:00:00.000Z';
+      forgetMemoizedBodies();
       expect(await etagFor('/api/study/results')).not.toBe(index);
       expect(await etagFor('/api/study/summary')).not.toBe(summary);
       const r = await get('/api/study/summary', { headers: { 'If-None-Match': summary } });
       expect(r.status).toBe(200);
     } finally {
       entry.completedAt = saved;
+      forgetMemoizedBodies();
     }
     expect(await etagFor('/api/study/results')).toBe(index);
     expect(await etagFor('/api/study/summary')).toBe(summary);
+  });
+
+  it('serializes a bundled body once, and a filtered one for each request', async () => {
+    forgetMemoizedBodies();
+    const stringify = vi.spyOn(JSON, 'stringify');
+    try {
+      const first = await get('/api/study/results/rail');
+      const calls = stringify.mock.calls.length;
+      const again = await get('/api/study/results/rail');
+      const head = await get('/api/study/results/rail', { method: 'HEAD' });
+      const cached = await get('/api/study/results/rail', { headers: { 'If-None-Match': first.headers.get('ETag')! } });
+      expect(stringify.mock.calls.length).toBe(calls);
+      expect(await again.text()).toBe(await first.clone().text());
+      expect([again, head, cached].map((r) => r.headers.get('ETag'))).toEqual(Array(3).fill(first.headers.get('ETag')));
+      expect(cached.status).toBe(304);
+      await get('/api/study/results/rail?stage=4');
+      expect(stringify.mock.calls.length).toBeGreaterThan(calls);
+    } finally {
+      stringify.mockRestore();
+    }
   });
 
   it('If-None-Match uses weak comparison and accepts lists and *', async () => {
