@@ -1,0 +1,40 @@
+// Model diagnostic only. Positive clearance is a gap to the pole point, negative is penetration.
+// node scripts/site/temple-clearance.ts
+import equipment from '../../data/site/equipment.json' with { type: 'json' };
+import { createSim } from '../../src/simulation/engine.ts';
+import { bodiesAt, type Box } from '../../src/simulation/ground.ts';
+import { registrationOf } from '../../src/site/data.ts';
+
+const pole = equipment.items.find((i) => i.type === 'utility-pole' && i.xy[0] === -5.7 && i.xy[1] === 30.7);
+if (!pole) throw new Error('Review Temple corner pole selection against the equipment inventory');
+const { dx, dy } = registrationOf(equipment.digitizedOn);
+const px = pole.xy[0] + dx;
+const py = pole.xy[1] + dy;
+
+function clearance(b: Box): number {
+  const x = px - b.x;
+  const y = py - b.y;
+  const along = Math.abs(x * b.ux + y * b.uy) - b.length / 2;
+  const across = Math.abs(-x * b.uy + y * b.ux) - b.width / 2;
+  return Math.max(along, across) > 0 ? Math.hypot(Math.max(along, 0), Math.max(across, 0)) : Math.max(along, across);
+}
+
+for (const stage of [1, 4])
+  for (const type of ['car', 'moto', 'su', 'bus', 'semi'] as const) {
+    const sim = createSim({ version: '3.0.1' });
+    sim.setStage(stage);
+    sim.S.flags.external = true;
+    const v = sim.add('TR', type)!;
+    const gaps: number[] = [];
+    let samplesInside = 0;
+    while (sim.S.t < 240 && sim.S.veh.includes(v)) {
+      sim.step();
+      const gapsNow = bodiesAt(sim.context, v, v.x).map(clearance);
+      if (gapsNow.some((g) => g < 0)) samplesInside++;
+      gapsNow.forEach((g, i) => {
+        gaps[i] = Math.min(gaps[i] ?? Infinity, g);
+      });
+    }
+    if (v.path !== 'NB' || sim.S.veh.includes(v)) throw new Error('Temple right did not finish');
+    console.log({ stage, type, pole: [px, py], bodyClearanceM: gaps, samplesInside });
+  }
