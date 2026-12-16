@@ -26,6 +26,10 @@ The data are the curated datasets in `study/results/published/`, bundled into th
 (`worker/data/published.ts`). The Worker never runs a simulation; heavy computation stays in the browser or in the
 headless study runner.
 
+A filter selects the rows whose field holds exactly that value; a row without the field never matches (so
+`?tag=undefined` returns no rows, not the untagged ones). Any other query parameter (a misspelt filter, say) is a 400
+`unknown_filter`, and a filter given twice a 400 `repeated_filter`, rather than the whole dataset.
+
 Every successful `/api/study/*` response has a top-level `notice` saying what its data are, and that they are not field
 measurements: simulated results (model output), a calculation, or model input. Each dataset also keeps its own
 `provenance.note`. A dataset's notice follows the engine its provenance records (`provenance.engine`, written by

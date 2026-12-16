@@ -152,6 +152,29 @@ describe('API', () => {
     expect(rail.filters).toEqual({ stage: '4' });
   });
 
+  it('a misspelt or repeated filter is a 400, not the whole dataset; an absent field matches no filter value', async () => {
+    const typo = await get('/api/study/results/rail?stgae=4');
+    expect(typo.status).toBe(400);
+    expect((await body(typo)).error).toMatchObject({ status: 400, code: 'unknown_filter' });
+    expect(
+      String(((await body(await get('/api/study/results/rail?stgae=4'))).error as { message: string }).message),
+    ).toMatch(/'stgae'.*Known: profile, stage/);
+    const twice = await get('/api/study/results/rail?stage=4&stage=1');
+    expect(twice.status).toBe(400);
+    expect((await body(twice)).error).toMatchObject({ status: 400, code: 'repeated_filter' });
+    // No published row has a field named after every filter; asking for the string 'undefined' or 'null' on a field a
+    // row lacks must not select it.
+    for (const [id, ds] of Object.entries(DATASETS))
+      for (const f of ['profile', 'stage', 'plan', 'tag', 'scenario', 'variant', 'load'])
+        for (const v of ['undefined', 'null', '[object Object]']) {
+          const j = await body(await get(`/api/study/results/${id}?${f}=${encodeURIComponent(v)}`));
+          const expected = (ds.rows as Record<string, unknown>[]).filter(
+            (r) => r[f] != null && String(r[f]) === v && typeof r[f] !== 'object',
+          );
+          expect((j.rows as unknown[]).length, `${id} ${f}=${v}`).toBe(expected.length);
+        }
+  });
+
   it('a simulated dataset carries the simulated-results notice, with how to read zoneStops and zoneSec', async () => {
     const simulated = Object.values(DATASETS).filter((d) => producedBy(d.provenance.engine) === 'simulation');
     expect(simulated.length).toBeGreaterThan(0);
