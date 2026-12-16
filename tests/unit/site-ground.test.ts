@@ -397,3 +397,8 @@ it('KI-67: an eastbound right that has moved up from far away blocks the shared 
   b.x = a.x + 8;
   expect(groundLeader(sim.context, a, 20)).not.toBeNull();
 });
+
+it('KI-68: a Temple right keeps its identity while sharing the lane', () => {
+  const sim = quiet('3.0.1', 4);
+  expect(sim.add('TR', 'car')).toMatchObject({ path: 'TL', origin: 'TR', turn: 'R' });
+});

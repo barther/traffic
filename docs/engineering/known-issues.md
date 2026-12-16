@@ -114,6 +114,7 @@ How the issues are tested:
 | KI-65 | On the site geometry the scorecard's left-turn queue discharge test is never exercised: its staging is timed for the model geometry                                                | Validation gap      | `tests/unit/site-geometry-set.test.ts`                                       |
 | KI-66 | A tractor-trailer turning left out of Temple Street lost its claim on its way out at the join, and a car could stand in its trailer's sweep: neither could move again              | Engineering failure | `tests/unit/junction-claim.test.ts`, `tests/site/standstill.test.ts`         |
 | KI-67 | Stale positions hid nearby traffic | Engineering failure | `tests/unit/site-ground.test.ts` |
+| KI-68 | Temple right was counted as a left | Engineering failure | `tests/unit/site-ground.test.ts` |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1642,3 +1643,7 @@ only add an entry to this list, or correct its text, do not appear here.
 ## KI-67: Stale positions hid nearby traffic
 
 Corrected in development on 3.0.1 only. Cross-path distance checks use the current body. A cached position from far upstream could hide an eastbound right turn from through traffic.
+
+## KI-68: Temple right was counted as a left
+
+Corrected in development on 3.0.1 only. A Temple right keeps origin TR while entering on TL, so its completion on NB counts toward the scorecard.
