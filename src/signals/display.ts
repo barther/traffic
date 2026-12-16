@@ -19,7 +19,8 @@
 // (S.held, src/signals/indications.ts) and this function shows it: red on the eastbound left's face and on the face
 // over the westbound right-turn lane while the turn lock holds them, a red arrow in place of the flashing one for a
 // left a plan of the unified signal prohibits or protects. In every other version S.held is absent and the faces are
-// the legacy mapping, defects included. ML and M themselves are never changed.
+// the legacy mapping, defects included. ML and M themselves are never changed. With KI-64 a held face clears through
+// its yellow when the hold begins and then stays red (S.held.clear).
 import type { SignalState, SimState } from '../simulation/types.ts';
 
 export interface DisplayedIndications {
@@ -97,17 +98,23 @@ export function displayedIndications(
   const ml = mlFace(S);
   const sbl = sbArrowFace(S);
   const nla = nlaFace(S);
+  // KI-64 (versions that correct it, which record the clearance): a held movement's face shows the yellow that clears
+  // it when the hold began, then red for the whole hold; without the record, red or whatever yellow the face's own
+  // heads show (KI-40), which flashed red, yellow, red when US 78 cleared during a hold.
+  const clear = held?.clear;
+  const heldAt = (key: 'EL' | 'WR', shown: SignalState): SignalState =>
+    clear ? (S.t! < (clear[key] ?? -Infinity) ? 'Y' : 'R') : heldFace(shown);
   return {
     M: H.M.s,
     ML: ml,
-    EBL: held?.EL ? heldFace(ml) : ml,
+    EBL: held?.EL ? heldAt('EL', ml) : ml,
     WBL: ml,
-    WBR: held?.WR ? heldFace(H.M.s) : H.M.s,
+    WBR: held?.WR ? heldAt('WR', H.M.s) : H.M.s,
     SB: sbBall(S),
     // A left the plan prohibits has a red arrow; one it protects has no flashing arrow, only its green and yellow.
     SBL: held?.SL ? 'R' : sbl,
     XN: H.XN.s,
-    NLA: held?.NL && nla === 'F' ? 'R' : nla,
+    NLA: held?.NL && (nla === 'F' || (nla === 'Y' && clear && !clear.NL)) ? 'R' : nla,
     TL: st4 ? H.TL.s : '',
     TR: st4 ? H.TR.s : '',
   };

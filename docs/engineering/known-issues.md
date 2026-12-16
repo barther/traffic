@@ -110,6 +110,7 @@ How the issues are tested:
 | KI-61 | After a train the unified signal gave Sweetwater or Temple Street its green 3 to 6 s before the gate arms were up                                                                  | Model limitation    | `tests/unit/face-permission.test.ts`                                         |
 | KI-62 | On the site geometry a bay-length study option stretched the taper of the turn lane, or turned it inside out                                                                       | Study gap           | `tests/unit/bay-options.test.ts`                                             |
 | KI-63 | A congestion episode ended by the run while a later train was at the crossing reported the earlier train's clearing time                                                           | Study gap           | `tests/unit/episode-cleared.test.ts`                                         |
+| KI-64 | The face of a held turn went to red with no yellow, showed yellow again whenever US 78 cleared, and a halted frame showed the legacy faces                                         | Display defect      | `tests/unit/face-permission.test.ts`                                         |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1509,6 +1510,35 @@ the code after 3.0.1. Every version from 2.0.0 has it; no published result carri
 during that train reports none. A run that sees the train clear is unchanged. Tested in
 `tests/unit/episode-cleared.test.ts`.
 
+## KI-64: the faces of held turns, between red and yellow
+
+With KI-40 a face never shows "go" for a turn the engine holds (`displayedIndications`, `src/signals/display.ts`):
+the face over the eastbound left and the one over the westbound right-turn lane show red while the turn lock holds
+those turns, and the northbound left arrow shows red in place of its flashing arrow under a plan that protects that
+left. The rule had no memory, and showed the yellow of the face's own heads:
+
+- a hold that began under a "go" face went to red at once, with no yellow: when the zone alarm is raised while US 78
+  is green, the eastbound left's flashing arrow and the westbound right's green ball went to red for one step, then
+  to yellow as US 78 cleared, then to red again;
+- for the same reason a held face showed yellow whenever US 78 cleared during the hold (red, yellow, red): twice for
+  each face in 25 minutes of the 2023 PM hour at stage 4 with two trains, and once for each with a car stalled in
+  the zone; under a plan that protects the northbound left, its arrow went from red to yellow three times in the same
+  25 minutes, the yellow that ends the flashing arrow the face does not show;
+- on the step a run halts (a vehicle on the track when a train arrives), the engine stops before it writes what it
+  holds, so the halted frame showed the legacy faces: the eastbound left flashing and the westbound right green while
+  both were held (KI-01, KI-02).
+
+Found by an external review of the code after 3.0.1 (the first two), and in checking it (the third). Only 3.0.1 has
+KI-40.
+
+**Corrected in 3.0.1** (switch KI-64): the engine records with what it holds until when each held face shows a
+clearance yellow (`S.held.clear`, `src/signals/indications.ts`). A hold that begins under a green or flashing face
+shows yellow for the yellow interval (one that begins under a yellow keeps that yellow's time), then red for as long
+as the hold lasts; the northbound arrow's yellow is shown under such a plan only when it ends a green arrow; and the
+record is restamped on the step a run halts, so the halted frame shows the faces of the step before. In the runs
+above every red-to-yellow change of a held face is gone, and the faces are otherwise the same. Display only: no
+vehicle reads the faces. Tested in `tests/unit/face-permission.test.ts`.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1550,3 +1580,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | After a train, the unified signal releases Sweetwater or Temple Street only once the gate arms are up (an assumption about the proposed controller).                                                                                                                                        | KI-61               |
 | 3.0.1 (in development) | A bay-length study option keeps the taper of the turn lane on the site geometry, and a bay shorter than its taper is refused.                                                                                                                                                               | KI-62               |
 | 3.0.1 (in development) | A congestion episode that a later train joins has no clearing time until that train's gates rise.                                                                                                                                                                                           | KI-63               |
+| 3.0.1 (in development) | The face of a held turn clears through yellow when the hold begins and stays red while it lasts, and a halted frame keeps the faces of the step before. No vehicle's behaviour changes.                                                                                                     | KI-64               |

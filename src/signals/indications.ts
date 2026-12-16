@@ -3,6 +3,7 @@
 import { CONF, CONF4, STAGE_HEADS, UNIFIED_HEADS } from './phases.ts';
 import { boxBusy, mainBusy, turnBusy } from '../simulation/occupancy.ts';
 import { sbConflict, sweetwaterInTheWay } from '../simulation/conflicts.ts';
+import { mlFace } from './display.ts';
 import { heldMovements } from './permissions.ts';
 import type { Sim, SignalState, Wants } from '../simulation/types.ts';
 
@@ -75,11 +76,32 @@ export function updateArrows(sim: Sim): void {
     // only then turns permissive. The legacy arrow went from green straight to flashing yellow for that time.
     if (s === 'F' && sim.B.has('KI-59') && (a.s === 'G' || (a.s === 'Y' && t - a.since < K.yellow))) s = 'Y';
   } else s = H.XN.s === 'Y' ? 'Y' : 'R';
+  const arrowWas = a.s;
   if (a.s !== s) {
     a.s = s;
     a.since = t;
   }
   // KI-40 (versions that correct it): what the engine holds whatever the heads show is state too, written here with
   // the heads so that the displayed indications can show it (src/signals/display.ts).
-  if (sim.B.has('KI-40')) S.held = heldMovements(sim);
+  if (sim.B.has('KI-40')) {
+    const prev = S.held && Math.abs(S.held.t - (t - K.dt)) < 1e-6 ? S.held : null;
+    const held = heldMovements(sim);
+    // KI-64 (versions that correct it): a face that showed "go" when its movement came to be held clears through its
+    // yellow before it shows red, and stays red while the hold lasts, whatever US 78 does meanwhile; the northbound
+    // left arrow's yellow is shown under a plan that holds that left only when it ends a green arrow.
+    if (sim.B.has('KI-64')) {
+      const until = (key: 'EL' | 'WR', face: SignalState, yellowSince: number): number | null => {
+        if (!held[key]) return null;
+        if (prev?.[key]) return prev.clear?.[key] ?? null;
+        if (face === 'G' || face === 'F') return t + K.yellow;
+        return face === 'Y' ? yellowSince + K.yellow : null;
+      };
+      held.clear = {
+        EL: until('EL', mlFace(S), H.ML.s === 'Y' ? H.ML.since : H.M.since),
+        WR: until('WR', H.M.s, H.M.since),
+        NL: a.s === 'Y' && (a.since === t ? arrowWas === 'G' : !!prev?.clear?.NL),
+      };
+    }
+    S.held = held;
+  }
 }

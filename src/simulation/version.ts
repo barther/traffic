@@ -85,6 +85,8 @@ export const CORRECTIONS = {
     'A study option that sets the length of a US 78 left-turn bay (wlBay, elBay) moves the point where the lane is full width with the point where it opens, so the taper keeps its length, on a geometry set that states that point (the site set); a bay shorter than its taper is refused. The legacy option moved the opening alone: a longer bay stretched the taper, and a shorter one could put the opening beyond the full-width point.',
   'KI-63':
     "A congestion episode that a later train joins is not cleared until that train's gates rise: a run that ends while the later train is at the crossing reports the episode with no clearing time. The legacy record kept the earlier train's clearing time.",
+  'KI-64':
+    'The face of a turn the engine holds (the eastbound left, the westbound right) clears through its yellow when the hold begins under a "go" face, then stays red for the whole hold, whatever US 78 does meanwhile; under a plan that holds the northbound left, its arrow shows yellow only after its green; the frame on which a run halts shows the same faces. With KI-40 alone a held face went from green or a flashing arrow straight to red, and showed yellow whenever US 78 cleared during a hold (red, yellow, red). Display only: no vehicle reads the faces.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -130,6 +132,7 @@ export const SIMULATION_VERSIONS = {
     'KI-61',
     'KI-62',
     'KI-63',
+    'KI-64',
   ] as CorrectionId[],
 } as const;
 
