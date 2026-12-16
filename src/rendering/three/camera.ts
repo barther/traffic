@@ -88,11 +88,15 @@ export class CameraRig {
     cam.lookAt(cu.tx, 0, cu.tz);
   }
 
-  /** Drag to orbit (mouse also tilts), ctrl- or cmd-wheel to zoom. */
+  /**
+   * Drag to orbit (mouse also tilts), ctrl- or cmd-wheel to zoom. One pointer drags, with the primary button: a
+   * second finger, or a right click (which opens the context menu and may never send its pointerup), does not.
+   */
   attach(el: HTMLElement): void {
-    let drag: { x: number; y: number; touch: boolean } | null = null;
+    let drag: { id: number; x: number; y: number; touch: boolean } | null = null;
     el.addEventListener('pointerdown', (e) => {
-      drag = { x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch' };
+      if (drag || e.button !== 0) return;
+      drag = { id: e.pointerId, x: e.clientX, y: e.clientY, touch: e.pointerType === 'touch' };
       try {
         el.setPointerCapture(e.pointerId);
       } catch {
@@ -100,7 +104,7 @@ export class CameraRig {
       }
     });
     el.addEventListener('pointermove', (e) => {
-      if (!drag) return;
+      if (!drag || e.pointerId !== drag.id) return;
       const g = this.goal;
       const dx = e.clientX - drag.x;
       const dy = e.clientY - drag.y;
@@ -112,11 +116,12 @@ export class CameraRig {
       this.cur.pol = g.pol;
       this.markView('');
     });
-    const end = (): void => {
-      drag = null;
+    const end = (e: PointerEvent): void => {
+      if (drag && e.pointerId === drag.id) drag = null;
     };
     el.addEventListener('pointerup', end);
     el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', end);
     el.addEventListener(
       'wheel',
       (e) => {

@@ -170,10 +170,13 @@ export class SiteCamera {
 
   /** Mouse, wheel and keyboard control. Dragging or zooming a preset view other than overhead makes it the free view. */
   attach(el: HTMLElement): void {
-    let drag: { x: number; y: number; pan: boolean; moved: number; t: number } | null = null;
+    // One pointer drags at a time: a second finger's moves are not taken for the first's.
+    let drag: { id: number; x: number; y: number; pan: boolean; moved: number; t: number } | null = null;
     el.tabIndex = 0;
     el.addEventListener('pointerdown', (e) => {
+      if (drag) return;
       drag = {
+        id: e.pointerId,
         x: e.clientX,
         y: e.clientY,
         pan: e.button !== 0 || e.shiftKey || this.view === 'overhead',
@@ -184,7 +187,7 @@ export class SiteCamera {
       el.focus({ preventScroll: true });
     });
     el.addEventListener('pointermove', (e) => {
-      if (!drag) return;
+      if (!drag || e.pointerId !== drag.id) return;
       const dx = e.clientX - drag.x;
       const dy = e.clientY - drag.y;
       drag.x = e.clientX;
@@ -205,15 +208,18 @@ export class SiteCamera {
       this.apply();
     });
     el.addEventListener('pointerup', (e) => {
-      if (drag && drag.moved < 5 && e.timeStamp - drag.t < 600 && this.onClick) {
+      if (!drag || e.pointerId !== drag.id) return;
+      if (drag.moved < 5 && e.timeStamp - drag.t < 600 && this.onClick) {
         const box = el.getBoundingClientRect();
         this.onClick(((e.clientX - box.left) / box.width) * 2 - 1, -((e.clientY - box.top) / box.height) * 2 + 1);
       }
       drag = null;
     });
-    el.addEventListener('pointercancel', () => {
-      drag = null;
-    });
+    const end = (e: PointerEvent): void => {
+      if (drag && e.pointerId === drag.id) drag = null;
+    };
+    el.addEventListener('pointercancel', end);
+    el.addEventListener('lostpointercapture', end);
     el.addEventListener('contextmenu', (e) => e.preventDefault());
     el.addEventListener(
       'wheel',
