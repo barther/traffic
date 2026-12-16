@@ -119,6 +119,7 @@ How the issues are tested:
 | KI-70 | Turn bay options left vehicles on the old pavement line                                                                                                                            | Engineering failure | `tests/unit/bay-options.test.ts`                                             |
 | KI-71 | An eastbound call could request an unusable arrow                                                                                                                                  | Engineering failure | `tests/unit/site-ground.test.ts`                                             |
 | KI-72 | Projected bodies jumped at path joins                                                                                                                                              | Engineering failure | `tests/unit/site-ground.test.ts`                                             |
+| KI-73 | A northbound right on red can trap a westbound tractor-trailer turning on its protected arrow                                                                                      | Engineering failure | `tests/unit/yield-rules.test.ts`                                             |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1627,6 +1628,20 @@ Corrected in development on 3.0.1 only. The unified controller skips an eastboun
 
 Corrected in development on 3.0.1 only. Projected positions use the same join offset and easing distance as occupied positions, including the Temple right onto northbound Sweetwater.
 
+## KI-73: two tractor-trailers block each other on US 78
+
+At full 2023 PM demand, stage 1, seed 20261212 and an eastbound train at 600 s after warm-up,
+the northbound right (#529) started on red while the westbound left (#443) had a green arrow.
+The right crossed its line about half a second before the left. Both vehicles could enter before
+the ground check saw the other as committed. Their swept paths intersected and both stopped inside
+the junction. The all-red could no longer clear. The failed recovery in this run cannot establish
+the capacity of the existing signal.
+
+**Corrected on 3.0.1 with KI-73.** A northbound right on red waits for an articulated westbound
+left at the left-turn detector or beyond it on a protected green, and for one already turning.
+This is a modeled yielding rule. It changes no field timing or geometry. Both drivers still use
+the ordinary clearance checks. The two-vehicle regression isolates the conflict at stages 1 and 4.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1677,3 +1692,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | Turn bay options left vehicles on the old pavement line                                                                                                                                                                                                                                     | KI-70               |
 | 3.0.1 (in development) | An eastbound call could request an unusable arrow                                                                                                                                                                                                                                           | KI-71               |
 | 3.0.1 (in development) | Projected bodies jumped at path joins                                                                                                                                                                                                                                                       | KI-72               |
+| 3.0.1 (in development) | Hold a northbound right on red for a conflicting articulated westbound left.                                                                                                                                                                                                                | KI-73               |

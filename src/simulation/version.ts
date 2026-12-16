@@ -102,6 +102,8 @@ export const CORRECTIONS = {
     'The unified controller skips an eastbound left request while the railroad lock holds it, both leaving MAIN and leaving clearance. Westbound calls still receive service.',
   'KI-72':
     'Projected positions use the same join offset and easing distance as occupied positions, including the Temple right onto northbound Sweetwater.',
+  'KI-73':
+    'A northbound right on red yields to an articulated westbound left on its protected arrow or already turning. Their swept paths overlap before either has room to clear.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -157,6 +159,7 @@ export const SIMULATION_VERSIONS = {
     'KI-70',
     'KI-71',
     'KI-72',
+    'KI-73',
   ] as CorrectionId[],
 } as const;
 
