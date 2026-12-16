@@ -581,7 +581,7 @@ function clipHalf(ring: Polyline, p: number[], n: number[], keepPositive: boolea
  * 1. Such a building is given a gable roof with its ridge along the middle of the rectangle's long side, from the
  * eave height to the ridge height. That form is an assumption: the lidar heights are measured, the shape is not.
  */
-function buildingLayer(
+export function buildingLayer(
   data: SiteData,
   baseZ: number,
   roofColor: (x: number, y: number) => THREE.Color | null,
@@ -641,19 +641,23 @@ function buildingLayer(
       top = (p) => e + rise * (1 - Math.abs((p[0] - centre[0]) * n[0] + (p[1] - centre[1]) * n[1]) / half);
       halves = [clipHalf(ring, centre, n, true), clipHalf(ring, centre, n, false)].filter((h) => h.length >= 3);
     }
-    for (let i = 0; i < ring.length; i++) {
-      const a = ring[i];
-      const c = ring[(i + 1) % ring.length];
-      // Footprints run counter-clockwise: this winding faces outward.
-      quad(wallPos, wallCol, wall, [
-        [a[0], a[1], z0],
-        [c[0], c[1], z0],
-        [c[0], c[1], top(c)],
-        [a[0], a[1], top(a)],
-      ]);
-    }
-    if (gable && b.centre) {
-      // The two gable triangles: where the ridge line leaves the footprint, the wall rises to the ridge.
+    // Each wall once: the footprint's own edges, or under a gable roof split along its ridge the outline edges of the
+    // two halves, which are the same walls with the gable ends cut at the ridge so that they rise to it.
+    const split = gable && halves.length === 2;
+    if (!split)
+      for (let i = 0; i < ring.length; i++) {
+        const a = ring[i];
+        const c = ring[(i + 1) % ring.length];
+        // Footprints run counter-clockwise: this winding faces outward.
+        quad(wallPos, wallCol, wall, [
+          [a[0], a[1], z0],
+          [c[0], c[1], z0],
+          [c[0], c[1], top(c)],
+          [a[0], a[1], top(a)],
+        ]);
+      }
+    else {
+      // Where the ridge line leaves the footprint, the wall rises to the ridge (the two gable triangles).
       for (const h of halves)
         for (let i = 0; i < h.length; i++) {
           const a = h[i];
