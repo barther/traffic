@@ -456,8 +456,21 @@ export class Template {
       this.local.push(new THREE.Matrix4());
       this.world.push(new THREE.Matrix4());
     }
-    // The file's own geometries are not drawn: release them now. Its textures and materials are still in use.
+    // The file's own geometries are not drawn: release them now.
     scene.traverse((obj) => (obj as Partial<THREE.Mesh>).geometry?.dispose());
+    // Of its textures, only those a kept (textured) material shows are drawn. The others, the images of a model drawn
+    // flat in their mean colours, are never uploaded, but the file's materials still hold them and with them their
+    // decoded images, for as long as the template lives (eight 2048 x 2048 images, about 128 MB, for the school bus).
+    // Let them go now; the asset's own dispose() later disposes them again, which is harmless.
+    const shown = new Set<THREE.Texture>();
+    for (const group of groups.values())
+      if (group.role === 'textured')
+        for (const value of Object.values(group.material)) if (value instanceof THREE.Texture) shown.add(value);
+    for (const { texture } of asset.textures)
+      if (!shown.has(texture)) {
+        texture.dispose();
+        texture.image = null;
+      }
   }
 
   /**
