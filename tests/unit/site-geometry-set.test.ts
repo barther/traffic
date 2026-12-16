@@ -383,12 +383,13 @@ describe('simulation 3.0.0 runs on the site geometry', () => {
       expect(sim.S.counters.served + sim.S.counters.nbServed).toBeGreaterThan(50);
     }, 120_000);
 
-    it(`stage ${stage}: KI-65, the left-turn queue discharge test is not exercised on the site geometry`, () => {
-      for (const version of ['3.0.0', '3.0.1'] as const) {
-        const r = runOne(stage, 'arrow-queue', 10, version);
-        expect(r.status, version).toBe('fail');
-        expect(r.note, version).toMatch(/^Only [0-3] of the four vehicles were still queued .* not exercised\.$/);
-      }
+    it(`stage ${stage}: KI-65 exercises the four-car discharge on 3.0.1`, () => {
+      const before = runOne(stage, 'arrow-queue', 10, '3.0.0');
+      expect(before.status).toBe('fail');
+      expect(before.note).toMatch(/^Only [0-3] of the four vehicles were still queued .* not exercised\.$/);
+      const after = runOne(stage, 'arrow-queue', 10, '3.0.1');
+      expect(after.status, after.note).toBe('pass');
+      expect(after.note).toContain('Average spacing at the stop line');
       // On the model geometry it is exercised, and passes.
       expect(runOne(stage, 'arrow-queue', 10, '2.0.0').status).toBe('pass');
     });
