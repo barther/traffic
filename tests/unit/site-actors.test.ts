@@ -423,6 +423,17 @@ describe('vehicles between simulation steps', () => {
     expect(layer.drawn().map((v) => v.id)).toEqual([8]);
   });
 
+  it('after a restart (simulated time gone back) an id that comes back is a new vehicle, with nothing of the old', () => {
+    const layer = new VehicleLayer(library, ground, new THREE.Group());
+    for (let i = 0; i <= 20; i++) layer.draw(view(300 + i * 0.05, 1, [car(1, 100 + i * 0.5)]), ctx());
+    expect(layer.get(1)!.roll).toBeCloseTo(10, 6);
+    // Restarted: vehicle 1 is another car, elsewhere. Its wheels start from rest, not from the old car's 10 m.
+    layer.draw(view(0.05, 1, [car(1, 5)]), ctx());
+    layer.draw(view(0.1, 1, [car(1, 5.5)]), ctx());
+    expect(layer.get(1)!.roll).toBeCloseTo(0.5, 6);
+    expect(layer.get(1)!.position.x).toBeCloseTo(5.5, 9);
+  });
+
   it('headings are counter-clockwise from east; a compass bearing converts', () => {
     expect(headingOfBearing(90)).toBeCloseTo(0, 12);
     expect(headingOfBearing(0)).toBeCloseTo(Math.PI / 2, 12);

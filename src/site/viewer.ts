@@ -226,6 +226,8 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
   let fixed: ActorView | null = null;
   let script: { options: FixtureOptions; t0: number } | null = null;
   let current: ActorView | null = null;
+  // Simulated time of the last view drawn.
+  let viewTime = -Infinity;
   let actors: Actors | null = null;
   let camera: SiteCamera | null = null;
   let site: SiteScene | null = null;
@@ -496,6 +498,10 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
         ? fixtureView(data.roadway, stage.track.crossing, { ...script.options, time: clock - script.t0 })
         : (fixed ?? source?.() ?? null);
       state.source = script || fixed ? 'fixture' : current ? 'connected' : 'none';
+      // Simulated time gone back (a restart or a change of stage): the vehicle selected is gone, and its id may come
+      // back on another vehicle, which the driver and follow views are not to take for it.
+      if (current && current.time < viewTime && state.selected !== null) select(null);
+      if (current) viewTime = current.time;
       fixtureNotice.hidden = state.source !== 'fixture';
       // The place as it is at the view's plan stage: the stop bars the unified signal removes (scene.ts).
       const arranged = site!.setStage(current?.stage);
