@@ -354,7 +354,7 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
     s: 0,
     hold: false,
   };
-  const rideSubject: Subject = {
+  let rideSubject: Subject = {
     position: new THREE.Vector3(),
     forward: new THREE.Vector3(1, 0, 0),
     up: new THREE.Vector3(0, 1, 0),
@@ -448,6 +448,8 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
     rideSelect.addEventListener('change', () => {
       ride.spec = RIDES.find((r) => r.id === rideSelect!.value) ?? RIDES[0];
       ride.line = rideLine(data.roadway, ride.spec);
+      // A new subject resets camera heading smoothing, including opposite rides.
+      rideSubject = { ...rideSubject };
       ride.s = 0;
       ride.hold = false;
       state.ride = ride.spec.id;

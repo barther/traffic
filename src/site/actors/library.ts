@@ -81,9 +81,9 @@ export class ModelLibrary {
       })
       .catch((e: unknown) => {
         console.error(e instanceof Error ? e.message : String(e));
-        const generation = this.generation;
+        // Clearing model instances does not cancel the shared manifest retry.
         setTimeout(() => {
-          if (generation === this.generation) this.manifestRequest = null;
+          this.manifestRequest = null;
         }, MANIFEST_RETRY_MS);
         throw e;
       });
