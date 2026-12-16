@@ -49,18 +49,17 @@ describe(`simulation ${AFTER}: every crossing of a controlled line is authorized
       );
 
   for (const profile of ['light', 'heavy'] as const)
-    it(
-      `synthetic ${profile} traffic, every stage, one seed`,
-      () => {
-        for (const stage of STAGES) {
+    for (const stage of STAGES)
+      it(
+        `synthetic ${profile} traffic, stage ${stage}, one seed`,
+        () => {
           const { list, sum } = runs(AFTER, { stage, profile, minutes: 20 }, [71]);
           expect(unauthorizedOf(list), `stage ${stage}`).toEqual([]);
           expect(sum.inconsistencies, `stage ${stage}`).toEqual({});
           expect(overlapsOf(list), `stage ${stage}`).toEqual([]);
-        }
-      },
-      LONG,
-    );
+        },
+        LONG,
+      );
 });
 
 describe('the classification is not empty: each lawful class occurs, for every vehicle type', () => {

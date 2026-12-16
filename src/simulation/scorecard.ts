@@ -4,6 +4,7 @@
 // that each test reaches the same verdict as the legacy engine (docs/architecture/regression-parity.md).
 import { addTrain } from '../signals/preemption.ts';
 import { headMax, waitMax } from './metrics.ts';
+import { turnStep } from './routing.ts';
 import { sbDir } from './occupancy.ts';
 import { log, reset } from './state.ts';
 import { add } from './vehicles.ts';
@@ -171,6 +172,22 @@ export function startTest(sim: Sim, id: string): void {
         at(sim, 2 + i * 2.8, () => {
           addV('WB0', 'car');
         });
+    }
+  } else if (id === 'arrow-queue' && sim.B.has('KI-65')) {
+    // Stage the queues at rest, front bumpers at the actual lines. Use normal
+    // admission for routes and accounting. The controller runs from reset.
+    for (const left of [true, false]) {
+      const line = left ? sim.TURN.EL!.stop : sim.K.xWB;
+      for (i = 0; i < (left ? 4 : 14); i++) {
+        const v = addV(left ? 'EB0' : 'WB0', 'car', left ? { turn: 'EL' } : null);
+        if (!v) throw new Error('Cannot stage the discharge queue');
+        v.x = line - i * (v.len + v.T.gap);
+        v.v = 0;
+        if (left) {
+          turnStep(sim, v, 0);
+          T.tr.push(v);
+        }
+      }
     }
   } else if (id === 'arrow-queue') {
     for (i = 0; i < 4; i++)

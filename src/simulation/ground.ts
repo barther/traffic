@@ -93,30 +93,44 @@ interface Point {
   uy: number;
 }
 
+// Site lines are immutable. Index their segments once, preserving the exact
+// interpolation and endpoint arithmetic even where several vertices share a metre.
+interface Segment {
+  len: number;
+  ux: number;
+  uy: number;
+}
+const segments = new WeakMap<GroundLine, { pieces: Segment[]; starts: number[] }>();
+function indexLine(line: GroundLine) {
+  const pieces: Segment[] = [];
+  const starts: number[] = [];
+  const D = line.d;
+  for (let i = 0; i < D.length - 1; i++) {
+    const dx = line.x[i + 1] - line.x[i];
+    const dy = line.y[i + 1] - line.y[i];
+    const len = Math.hypot(dx, dy) || 1;
+    pieces.push({ len, ux: dx / len, uy: dy / len });
+    for (let m = Math.max(0, Math.ceil(D[i])); m < D[i + 1]; m++) starts[m] = i;
+  }
+  const index = { pieces, starts };
+  segments.set(line, index);
+  return index;
+}
+
 /** The point of a line at a distance along it; beyond either end, on the straight continuation of its last piece. */
 function onLine(line: GroundLine, d: number): Point {
   const D = line.d;
-  const n = D.length;
-  let lo = 0;
-  if (d >= D[n - 1]) lo = n - 2;
-  else if (d > D[0]) {
-    let hi = n - 1;
-    while (hi - lo > 1) {
-      const mid = (lo + hi) >> 1;
-      if (D[mid] <= d) lo = mid;
-      else hi = mid;
-    }
-  }
+  const { pieces, starts } = segments.get(line) ?? indexLine(line);
+  let lo = d >= D[D.length - 1] ? D.length - 2 : (starts[Math.floor(d)] ?? 0);
+  while (lo < D.length - 2 && D[lo + 1] <= d) lo++;
   const hi = lo + 1;
-  const dx = line.x[hi] - line.x[lo];
-  const dy = line.y[hi] - line.y[lo];
-  const len = Math.hypot(dx, dy) || 1;
+  const { len, ux, uy } = pieces[lo];
   // Distances are the path's own; between two kept points they are spread evenly along the piece.
   const t = (d - D[lo]) / (D[hi] - D[lo] || 1);
   const inside = t >= 0 && t <= 1;
   // Beyond an end the vehicle is on the straight continuation, a metre of path to a metre of ground.
   const k = inside ? t * len : t < 0 ? d - D[lo] : len + (d - D[hi]);
-  return { x: line.x[lo] + (dx / len) * k, y: line.y[lo] + (dy / len) * k, ux: dx / len, uy: dy / len };
+  return { x: line.x[lo] + ux * k, y: line.y[lo] + uy * k, ux, uy };
 }
 
 function interpolate(xs: readonly number[], ys: readonly number[], x: number): number {
@@ -471,19 +485,23 @@ function shapeOf(sim: Sim, b: Vehicle): Shape {
  * the start of its present path). Kept for as long as the vehicle's route stays the same, so that looking along a
  * route at every step lays each place once.
  */
-function atMark(sim: Sim, v: Vehicle, n: number): Box[] {
+function marksFor(sim: Sim, v: Vehicle) {
   const key = `${v.path}|${v.turn}|${v.us ?? ''}|${v.toT ? 1 : 0}|${sim.K.abreast ? 1 : 0}|${sim.S.stage}`;
   let m = v._marks;
   if (!m || m.key !== key) m = v._marks = { key, at: new Map() };
-  let r = m.at.get(n);
+  return m.at;
+}
+
+function atMark(sim: Sim, v: Vehicle, n: number, marks: Map<number, Box[]>): Box[] {
+  let r = marks.get(n);
   if (!r) {
-    if (m.at.size > 400) {
+    if (marks.size > 400) {
       // Forget the marks the vehicle has passed.
       const passed = Math.floor(v.x / GRID);
-      for (const k of m.at.keys()) if (k < passed) m.at.delete(k);
+      for (const k of marks.keys()) if (k < passed) marks.delete(k);
     }
     r = bodiesAt(sim, v, n * GRID);
-    m.at.set(n, r);
+    marks.set(n, r);
   }
   return r;
 }
@@ -495,8 +513,11 @@ function atMark(sim: Sim, v: Vehicle, n: number): Box[] {
 function laid(sim: Sim, b: Vehicle, ahead: number): Box[] {
   const out: Box[] = [];
   const every = Math.round(CLAIM / GRID);
-  for (let n = (Math.floor(b.x / CLAIM) + 1) * every; n * GRID < b.x + ahead; n += every)
-    out.push(...atMark(sim, b, n));
+  const first = (Math.floor(b.x / CLAIM) + 1) * every;
+  if (first * GRID < b.x + ahead) {
+    const marks = marksFor(sim, b);
+    for (let n = first; n * GRID < b.x + ahead; n += every) out.push(...atMark(sim, b, n, marks));
+  }
   out.push(...bodiesAt(sim, b, b.x + ahead));
   return out;
 }
@@ -797,9 +818,10 @@ function lookAhead(sim: Sim, a: Vehicle, reach: number): LeaderStub | null {
   const hit = (rects: Box[], c: (typeof cands)[0]): boolean =>
     meets(rects, c.g.rects, c.clear) || (c.sweep && meetsClaim(rects, claimOf(sim, c.b, c.g, c.whole), c.clear));
   const last = Math.ceil((a.x + horizon) / GRID);
+  const marks = marksFor(sim, a);
   for (let mark = Math.floor(a.x / GRID) + 1; mark <= last && cands.length; mark++) {
     const s = mark * GRID;
-    const rects = atMark(sim, a, mark);
+    const rects = atMark(sim, a, mark, marks);
     for (let n = cands.length - 1; n >= 0; n--) {
       const c = cands[n];
       if (!hit(rects, c)) continue;

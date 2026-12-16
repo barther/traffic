@@ -13,6 +13,7 @@
 //
 // All of this is model output. It is not an observation of traffic.
 import { describe, expect, it } from 'vitest';
+import { behaviorOf } from '../../src/simulation/version.ts';
 import { audit, type AuditOptions, type AuditResult } from '../../scripts/site/footprint-audit.ts';
 
 /** What a run found, in a form that prints usefully when a criterion fails. */
@@ -79,6 +80,9 @@ describe('before: what the detector finds on simulation 3.0.0 (measurements, 30 
 });
 
 describe('each correction on its own (3.0.1 less the others; stage 1, 2023 AM, 30 minutes, seed 20261212)', () => {
+  // Keep the historical single-correction measurements isolated as new corrections are added.
+  const allExcept = (only: 'KI-36' | 'KI-37') => behaviorOf('3.0.1').corrections.filter((id) => id !== only);
+
   it('KI-36 alone: the shared lanes are one lane, nothing enters inside another, 13 pairs are left for KI-37', () => {
     const r = audit({
       simulation: '3.0.1',
@@ -86,7 +90,7 @@ describe('each correction on its own (3.0.1 less the others; stage 1, 2023 AM, 3
       profile: '2023AM',
       seed: 20261212,
       duration: 1800,
-      without: ['KI-37'],
+      without: allExcept('KI-36'),
     });
     expect(r.spawnedInside.length).toBe(0);
     expect(r.ledger.summary().pairs).toBe(13);
@@ -103,7 +107,7 @@ describe('each correction on its own (3.0.1 less the others; stage 1, 2023 AM, 3
       profile: '2023AM',
       seed: 20261212,
       duration: 900,
-      without: ['KI-36'],
+      without: allExcept('KI-37'),
     });
     // The entry itself is KI-36's: a vehicle that appears inside another cannot be kept out of it by braking.
     expect(r.spawnedInside.length).toBeGreaterThan(5);

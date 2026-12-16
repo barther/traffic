@@ -429,3 +429,41 @@ describe('KI-56: a left out of Temple Street held at the red southbound signal (
     expect(r.turned).toBe(rightOnRed(['KI-41'], 'SB').turned);
   });
 });
+
+describe('KI-73: simultaneous westbound left and northbound right by articulated trucks', () => {
+  function pair(stage: number, remove: CorrectionId[]) {
+    const sim = engineWith('3.0.1', { remove });
+    sim.setStage(stage);
+    const S = sim.S;
+    S.flags.external = true;
+    S.t = 10;
+    S.ph = 'ML';
+    S.st4 = 'ML';
+    S.heads.M.s = 'R';
+    S.heads.ML.s = 'G';
+    S.heads.ML.since = S.lastL = S.t;
+    const left = sim.add('WL', 'semi')!;
+    const right = sim.add('NB', 'semi', { turn: 'NR' })!;
+    left.x = sim.TURN.WL!.stop;
+    right.x = sim.K.nbLine;
+    left.v = right.v = 0;
+    right.rtT = 1;
+    // The driver turning on red would start just before the one on the arrow.
+    left.rf = 1.1;
+    right.rf = 0.85;
+    sim.advance(3);
+    const positionAtStart = right.x;
+    sim.advance(57);
+    return { left, right, positionAtStart, line: sim.K.nbLine };
+  }
+
+  it.each([1, 4])('stage %i: the protected left clears, then the right can finish', (stage) => {
+    const before = pair(stage, ['KI-73']);
+    expect(before.left).toMatchObject({ path: 'WL', v: 0 });
+    expect(before.right).toMatchObject({ path: 'NR', v: 0 });
+    const after = pair(stage, []);
+    expect(after.positionAtStart).toBe(after.line);
+    expect(after.left.path).toBe('SB');
+    expect(after.right.path).toBe('EB0');
+  });
+});

@@ -2,6 +2,7 @@
 // hold, safeV, fullStop, nrOK, rtorOK, rtorTemple, templeBlocked, stopHold, courtesy, limitFor). Vehicles read the
 // authoritative head states and the movement permissions in signals/permissions.ts; they never read what a display
 // shows.
+import { articulated } from './bodies.ts';
 import { gateOn } from '../signals/crossing.ts';
 import { arrowProtected, permissiveOnThroughGreen, turnLocked } from '../signals/permissions.ts';
 import {
@@ -83,6 +84,15 @@ export function nrOK(sim: Sim, v: Vehicle): boolean {
   for (i = 0; i < S.veh.length; i++) {
     o = S.veh[i];
     if (o.path === 'SL') return false;
+    // KI-73: a westbound articulated left sweeps into the northbound right.
+    // Yield at the red before either front enters, including driver reaction time.
+    if (
+      o.path === 'WL' &&
+      sim.B.has('KI-73') &&
+      articulated(o.type) &&
+      (o.x > sim.TURN.WL!.stop + 0.3 || (H.ML.s === 'G' && o.x >= sim.G.wlLoop[0]))
+    )
+      return false;
     if (o.path === 'EB0' && o.x < sim.G.ebRightOnRedReach) {
       d = K.xEB - o.x;
       if (o.x > K.xEB + 0.3) return false;

@@ -127,22 +127,6 @@ test('the place by stage: span wire, the stop sign and the interior stop bars, s
   for (let i = 0; i < 8; i++) await page.locator('button[aria-label="Zoom in"]').click({ force: true });
   await frames(page, 3);
   const gl = page.locator('#site-gl');
-  await gl.scrollIntoViewIfNeeded();
-  const box = (await gl.boundingBox())!;
-  // The overhead view looks down on (0, -10) and shows 120 m x 0.8^8 either side of it, north up.
-  const half = 120 * 0.8 ** 8;
-  const at = (x: number, y: number): { x: number; y: number } => ({
-    x: box.x + box.width / 2 + (x / (2 * half)) * box.height,
-    y: box.y + box.height / 2 - ((y + 10) / (2 * half)) * box.height,
-  });
-  /** Mean brightness (0 to 255) of a 0.4 m square of the picture about a site point. */
-  const brightness = async (x: number, y: number): Promise<number> => {
-    const c = at(x, y);
-    const px = Math.max(2, Math.round((0.4 / (2 * half)) * box.height));
-    const png = await page.screenshot({ clip: { x: c.x - px / 2, y: c.y - px / 2, width: px, height: px } });
-    const { data } = await sharp(png).removeAlpha().raw().toBuffer({ resolveWithObject: true });
-    return data.reduce((s, v) => s + v, 0) / data.length;
-  };
   // A point in the middle of each bar (site metres): the three inside the unified intersection, and two that stay.
   const BARS = {
     'sww-x-sb-box': [-6.2, 4.36],
@@ -152,8 +136,20 @@ test('the place by stage: span wire, the stop sign and the interior stop bars, s
     'us78w-eb-through': [-5.66, -28.16],
   } as const;
   const measure = async (): Promise<Record<string, number>> => {
+    // The fixture notice above the canvas can move it between stages. Sample all five
+    // locations in one canvas screenshot, independent of its page position and scroll.
+    const image = sharp(await gl.screenshot({ timeout: SLOW }));
+    const { width, height } = await image.metadata();
+    // The overhead camera looks down on (0, -10), north up, after eight zoom steps.
+    const scale = height / (240 * 0.8 ** 8);
+    const px = Math.max(2, Math.round(0.4 * scale));
     const out: Record<string, number> = {};
-    for (const [id, p] of Object.entries(BARS)) out[id] = await brightness(p[0], p[1]);
+    for (const [id, [x, y]] of Object.entries(BARS)) {
+      const left = Math.round(width / 2 + x * scale - px / 2);
+      const top = Math.round(height / 2 - (y + 10) * scale - px / 2);
+      const data = await image.clone().extract({ left, top, width: px, height: px }).removeAlpha().raw().toBuffer();
+      out[id] = data.reduce((sum, value) => sum + value, 0) / data.length;
+    }
     return out;
   };
   const before = await measure();

@@ -119,6 +119,7 @@ How the issues are tested:
 | KI-70 | Turn bay options left vehicles on the old pavement line                                                                                                                            | Engineering failure | `tests/unit/bay-options.test.ts`                                             |
 | KI-71 | An eastbound call could request an unusable arrow                                                                                                                                  | Engineering failure | `tests/unit/site-ground.test.ts`                                             |
 | KI-72 | Projected bodies jumped at path joins                                                                                                                                              | Engineering failure | `tests/unit/site-ground.test.ts`                                             |
+| KI-73 | A northbound right on red can trap a westbound tractor-trailer turning on its protected arrow                                                                                      | Engineering failure | `tests/unit/yield-rules.test.ts`                                             |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1553,7 +1554,7 @@ The scorecard's left-turn queue discharge test (`arrow-queue`, `src/simulation/s
 left turns into the bay and fourteen westbound cars against them, at times chosen for the model geometry: there the
 westbound cars reach the eastbound left's conflict 41.6 m beyond the left's stop line, hold the lefts on their
 permissive indication, and the four are still queued when the green arrow comes up, whose discharge the test then
-times. On the site geometry (3.0.0 and 3.0.1) that distance is 77.3 m and the approaches are some 300 m longer, so
+times. On the original site fixture (3.0.0 and early 3.0.1) that distance is 77.3 m and the approaches are some 300 m longer, so
 the opposing cars arrive later: the lefts turn on the permissive indication before the stream reaches them, and the
 test ends "Only 1 (or 3) of the four vehicles were still queued when the arrow came up, so the discharge was not
 exercised" at every stage. That "fail" is a staging that did not set the scene, not a finding about the discharge.
@@ -1561,9 +1562,12 @@ Delaying the four lefts does not cure it (tried from 2 to 15 s on 3.0.1: one sta
 still are not exercised), because the queue has to meet the arrow in the signal cycle as well as the opposing
 stream. Nothing published uses the scorecard on 3.0.x, and the site page has no scorecard.
 
-Found by an external review of the code after 3.0.1. Not corrected: restaging the test for the site geometry is a
-change to an acceptance test, for its own reviewed change. `tests/unit/site-geometry-set.test.ts` demonstrates it on
-3.0.0 and 3.0.1, and fails once the discharge is exercised.
+**Corrected on 3.0.1 only (KI-65).** The fixture starts the same four eastbound lefts and fourteen opposing
+cars stopped at their respective lines, spaced by vehicle length plus the model standstill gap. The lefts enter
+through the usual admission and turn logic. The controller starts normally. No phase is forced. The test measures
+discharge of an existing queue, not whether that queue will form in traffic. It still requires four stopped cars
+at green, the first starting within 2.5 s, successive starts at most 1.6 s apart and average crossing spacing at
+most 2.8 s. The 3.0.0 test retains the original failure and the model versions keep their original scripts.
 
 ## KI-66: a deadlock behind a left out of Temple Street
 
@@ -1624,6 +1628,20 @@ Corrected in development on 3.0.1 only. The unified controller skips an eastboun
 
 Corrected in development on 3.0.1 only. Projected positions use the same join offset and easing distance as occupied positions, including the Temple right onto northbound Sweetwater.
 
+## KI-73: two tractor-trailers block each other on US 78
+
+At full 2023 PM demand, stage 1, seed 20261212 and an eastbound train at 600 s after warm-up,
+the northbound right (#529) started on red while the westbound left (#443) had a green arrow.
+The right crossed its line about half a second before the left. Both vehicles could enter before
+the ground check saw the other as committed. Their swept paths intersected and both stopped inside
+the junction. The all-red could no longer clear. The failed recovery in this run cannot establish
+the capacity of the existing signal.
+
+**Corrected on 3.0.1 with KI-73.** A northbound right on red waits for an articulated westbound
+left at the left-turn detector or beyond it on a protected green, and for one already turning.
+This is a modeled yielding rule. It changes no field timing or geometry. Both drivers still use
+the ordinary clearance checks. The two-vehicle regression isolates the conflict at stages 1 and 4.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1666,6 +1684,7 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | A bay-length study option keeps the taper of the turn lane on the site geometry, and a bay shorter than its taper is refused.                                                                                                                                                               | KI-62               |
 | 3.0.1 (in development) | A congestion episode that a later train joins has no clearing time until that train's gates rise.                                                                                                                                                                                           | KI-63               |
 | 3.0.1 (in development) | The face of a held turn clears through yellow when the hold begins and stays red while it lasts, and a halted frame keeps the faces of the step before. No vehicle's behaviour changes.                                                                                                     | KI-64               |
+| 3.0.1 (in development) | Start the discharge scorecard with the queues at the site stop lines. Only the scripted test changes.                                                                                                                                                                                       | KI-65               |
 | 3.0.1 (in development) | A vehicle committed to a junction keeps its way through it until its rear has passed onto its next path, so a tractor-trailer turning out of Temple Street cannot be shut in by a car standing in its trailer's sweep.                                                                      | KI-66               |
 | 3.0.1 (in development) | Stale positions hid nearby traffic                                                                                                                                                                                                                                                          | KI-67               |
 | 3.0.1 (in development) | Temple right was counted as a left                                                                                                                                                                                                                                                          | KI-68               |
@@ -1673,3 +1692,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | Turn bay options left vehicles on the old pavement line                                                                                                                                                                                                                                     | KI-70               |
 | 3.0.1 (in development) | An eastbound call could request an unusable arrow                                                                                                                                                                                                                                           | KI-71               |
 | 3.0.1 (in development) | Projected bodies jumped at path joins                                                                                                                                                                                                                                                       | KI-72               |
+| 3.0.1 (in development) | Hold a northbound right on red for a conflicting articulated westbound left.                                                                                                                                                                                                                | KI-73               |

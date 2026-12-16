@@ -127,23 +127,34 @@ describe(`simulation ${AFTER}, stage 4: does the proposal keep its zone clear? (
     LONG,
   );
 
-  it.fails(
+  it(
     'KI-21: as proposed (C), no vehicle stands on the track',
     () => expect(onTrack(zone('arrangement C', {}, TWO).list)).toBe(0),
     LONG,
   );
 
   it(
-    'KI-21: as proposed (C), what stands in the zone waits for a gap to turn left, or behind a vehicle that does',
+    'KI-21: as proposed (C), southbound repeater stops are lefts waiting for a gap',
     () => {
       const { sum } = zone('arrangement C', {}, TWO);
       expect(sum.zone.vehicles).toBeGreaterThan(10);
+      // The stops at the southbound repeater location are those lefts, at the head of their queue.
+      expect(sum.repeaterStops.vehicles).toBeGreaterThan(0);
+      for (const k of Object.keys(sum.repeaterStops.byCause)) expect(k).toMatch(/^xLine: permissive left/);
+    },
+    LONG,
+  );
+
+  // KI-21: the previous attribution does not hold on the current geometry and behavior.
+  // Keep the threshold separate so a change in track stops or repeater causes cannot satisfy this test.
+  it.fails(
+    'KI-21: as proposed (C), permissive lefts and their queues explain over 60% of time stopped in the zone',
+    () => {
+      const { sum } = zone('arrangement C', {}, TWO);
       const lefts = Object.entries(sum.zone.byCause)
         .filter(([k]) => /permissive left/.test(k))
         .reduce((n, [, e]) => n + e.seconds, 0);
       expect(lefts / sum.zone.seconds).toBeGreaterThan(0.6);
-      // The stops at the southbound repeater location are those lefts, at the head of their queue.
-      for (const k of Object.keys(sum.repeaterStops.byCause)) expect(k).toMatch(/^xLine: permissive left/);
     },
     LONG,
   );
@@ -263,7 +274,7 @@ describe(`simulation ${AFTER}, stage 4: the conditions the request names (engine
     );
   }
 
-  it.fails(
+  it(
     'KI-43: after a stall north of the track, no vehicle stops at a paired repeater location for a signal',
     () => {
       const r = zone('arrangement P, a vehicle stalled north of the track for 90 s', {
