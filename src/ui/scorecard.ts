@@ -10,10 +10,11 @@
 // and demand, while a watched test runs on the page's engine, whose K keeps any timing plan chosen in the menu and
 // whose S keeps what reset() keeps, including the demand multiplier S.load; the two can disagree.
 // The group rows are positional (item 10): before test 0 and before test 7.
-import { runOne, type TestResult } from '../simulation/matrix.ts';
+import type { TestResult } from '../simulation/matrix.ts';
 import { TESTS, testApplies } from '../simulation/scorecard.ts';
 import type { Simulation } from '../simulation/engine.ts';
 import type { ScoreRequest, ScoreResponse } from '../workers/protocol.ts';
+import { scoreReply } from '../workers/score.ts';
 import type { Lookup } from './dom.ts';
 
 export const STAGE_NAMES: Record<number, string> = {
@@ -109,6 +110,10 @@ export class Scorecard {
         this.done(e.data);
       };
       w.onerror = () => {
+        // The worker is given up (and its thread released); the tests go on in the page, the one in progress first.
+        w.onmessage = null;
+        w.onerror = null;
+        w.terminate();
         this.worker = null;
         if (this.cur) {
           this.queue.unshift(this.cur);
@@ -139,7 +144,7 @@ export class Scorecard {
     if (this.worker) this.worker.postMessage(q);
     else
       setTimeout(() => {
-        this.done({ g: q.g, stage: q.stage, id: q.id, res: runOne(q.stage, q.id, q.recall, q.version) });
+        this.done(scoreReply(q));
       }, 40);
   }
 
