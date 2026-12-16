@@ -1355,6 +1355,12 @@ on red waits the whole minute behind a Temple Street left at the red signal and 
 KI-56 it turns as soon behind either. In the 2023 AM and PM hours at each of stages 1 to 3 (seed 71) it never acts: a
 northbound right waited on red at 678 to 8,366 steps an hour, and never behind a Temple Street left at the red signal.
 
+It does act in the sustained 2023 AM hour at the existing signal of `tests/site/occupancy.test.ts` (trains at 10 and
+40 minutes), and the change of timing that follows brings out a footprint overlap of the eastbound through and right
+paths there (`EB0×ER`, 1.9 m, at 3088 s): that test passes without KI-56 and fails with it. The overlap is not KI-56's:
+`tests/site/occupancy.test.ts` already finds the same kind (`EB0×ER`, 1.0 to 1.8 m) in other runs of 3.0.1 without
+it, at the commit before the review (5612d37), and those runs fail there too. It is open and not yet explained.
+
 ## KI-57: a driver too late for the bar north of Temple Street stopped in its mouth
 
 KI-42 moved the stop of a southbound driver who leaves the mouth of Temple Street clear (stages 1 to 3) from the point
