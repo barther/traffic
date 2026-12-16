@@ -109,6 +109,7 @@ How the issues are tested:
 | KI-60 | A driver held for the first vehicle across its path in the list of crossings, not the nearest, and a combination truck saw one beyond the track too late                           | Model limitation    | `tests/unit/across-ahead.test.ts`                                            |
 | KI-61 | After a train the unified signal gave Sweetwater or Temple Street its green 3 to 6 s before the gate arms were up                                                                  | Model limitation    | `tests/unit/face-permission.test.ts`                                         |
 | KI-62 | On the site geometry a bay-length study option stretched the taper of the turn lane, or turned it inside out                                                                       | Study gap           | `tests/unit/bay-options.test.ts`                                             |
+| KI-63 | A congestion episode ended by the run while a later train was at the crossing reported the earlier train's clearing time                                                           | Study gap           | `tests/unit/episode-cleared.test.ts`                                         |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1493,6 +1494,21 @@ and 91.4 m against the model's 31.5 m. The site's bay is already 44.45 m to its 
 those is almost the bay as it is. The lengths are the archive's and are kept; a study of the site's bay would choose
 its own. No run of 3.0.x is published.
 
+## KI-63: the clearing time of an episode that a later train joins
+
+KI-31 reports trains whose recoveries overlap as one congestion episode (`study/runner/run.ts`). Its `cleared` is
+when the last train's gates rose, or null when the run ended first. When a later train joined an episode, the record
+kept the earlier train's clearing time until the later one cleared, so a run that ended while the later train was at
+the crossing reported the episode as cleared before that train was even called. Its recovery was not affected (no
+recovery is counted while a train of the episode is at the crossing, and the clearing time is written again when it
+rises). In the rail study's "two trains, 5 min apart" at the existing signal on 2.0.0, ended at 1000 s: cleared at
+740 s, for an episode whose second train was called at 905 s and cleared at 1110 s. Found by an external review of
+the code after 3.0.1. Every version from 2.0.0 has it; no published result carries episode records.
+
+**Corrected in 3.0.1** (switch KI-63): the episode's clearing time is unset when a train joins it, so a run that ends
+during that train reports none. A run that sees the train clear is unchanged. Tested in
+`tests/unit/episode-cleared.test.ts`.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1533,3 +1549,4 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | A vehicle that must hold for a vehicle across its path holds at the nearest such point it can still stop for, and a long vehicle looks ahead to the bar before the track.                                                                                                                   | KI-60               |
 | 3.0.1 (in development) | After a train, the unified signal releases Sweetwater or Temple Street only once the gate arms are up (an assumption about the proposed controller).                                                                                                                                        | KI-61               |
 | 3.0.1 (in development) | A bay-length study option keeps the taper of the turn lane on the site geometry, and a bay shorter than its taper is refused.                                                                                                                                                               | KI-62               |
+| 3.0.1 (in development) | A congestion episode that a later train joins has no clearing time until that train's gates rise.                                                                                                                                                                                           | KI-63               |

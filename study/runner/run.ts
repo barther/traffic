@@ -173,6 +173,7 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
   };
   // KI-51 (versions that correct it): the cycles and the zone-hold time count from the end of the warm-up.
   const fromWarm = !!sim.behavior?.has('KI-51');
+  const episodeClears = !!sim.behavior?.has('KI-63');
   let cyclesAtWarm = 0;
   const stalled: { v: Vehicle; for: number; at: number | null; end?: boolean }[] = [];
   const unserved = (): Record<string, number> => {
@@ -296,8 +297,12 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
           }
           open = { called: ts, cleared: null, queueAtCall: n, recovery: null, censored: null };
           trains.push(open);
-          if (episode) episode.trains++;
-          else {
+          if (episode) {
+            episode.trains++;
+            // KI-63 (versions that correct it): the episode clears with its last train, which has not cleared yet.
+            // The legacy record kept the earlier train's time, which a run ending during this one reported.
+            if (episodeClears) episode.cleared = null;
+          } else {
             episode = {
               trains: 1,
               called: ts,

@@ -83,6 +83,8 @@ export const CORRECTIONS = {
     'Under the unified signal, after a train, the controller holds the phases that send traffic over the track (Sweetwater both ways and the Temple Street left) in the all-red until the gate arms are up, as the turns from US 78 toward the crossing are held (KI-44). The legacy controller released them as soon as US 78 had cleared, 3 to 6 s before the arms were up, with the flashers still running. An assumption of this model about the proposed controller, not a documented feature of it.',
   'KI-62':
     'A study option that sets the length of a US 78 left-turn bay (wlBay, elBay) moves the point where the lane is full width with the point where it opens, so the taper keeps its length, on a geometry set that states that point (the site set); a bay shorter than its taper is refused. The legacy option moved the opening alone: a longer bay stretched the taper, and a shorter one could put the opening beyond the full-width point.',
+  'KI-63':
+    "A congestion episode that a later train joins is not cleared until that train's gates rise: a run that ends while the later train is at the crossing reports the episode with no clearing time. The legacy record kept the earlier train's clearing time.",
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -127,6 +129,7 @@ export const SIMULATION_VERSIONS = {
     'KI-60',
     'KI-61',
     'KI-62',
+    'KI-63',
   ] as CorrectionId[],
 } as const;
 
