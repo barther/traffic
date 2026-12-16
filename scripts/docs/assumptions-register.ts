@@ -202,7 +202,7 @@ export function buildRegister(files: DataFile[] = dataFiles()): string {
     if (file === SOURCES_FILE) continue;
     const id = json.id ? `${String(json.id)}@${String(json.version ?? '-')}` : '-';
     const sources = Array.isArray(json.sources) ? json.sources.join(', ') : '';
-    const desc = typeof json.description === 'string' ? json.description : (json.$comment ?? '');
+    const desc = describe(json) ?? json.purpose ?? json.trackCountNote ?? json.effectiveResolution ?? json.pipeline ?? '';
     const own = entries.filter((e) => e.file === file && e.path !== '(whole file)').length;
     lines.push(`| \`${file}\` | ${cell(id)} | ${cell(sources)} | ${cell(desc)} | ${own} |`);
   }
