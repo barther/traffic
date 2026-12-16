@@ -127,13 +127,18 @@ export interface CrossingTimeline {
  */
 export function crossingTimeline(S: Pick<SimState, 'pre' | 'preEndT' | 'trains' | 'stage'>): CrossingTimeline | null {
   if (!S.pre || !S.trains.length) return null;
+  const pre = S.pre;
+  // The trains of this preemption: a train that cleared before it began (a train called while the arms were still
+  // going up after the one before) stays in S.trains for a few seconds, and is not this sequence's first arrival.
+  const ours = S.trains.filter((tr) => trainClearAt(tr) + 3 > pre.start);
+  const trains = ours.length ? ours : S.trains;
   const descent = closeAt(S);
   return {
     preempted: S.pre.start,
     lights: Math.max(S.pre.start, descent - CROSSING_TIMING.lightsLead),
     descent,
     down: descent + (1 - rising(S, descent)) * CROSSING_TIMING.gateDescent,
-    arrive: Math.min(...S.trains.map((tr) => tr.arriveAt)),
-    clear: Math.max(...S.trains.map(trainClearAt)),
+    arrive: Math.min(...trains.map((tr) => tr.arriveAt)),
+    clear: Math.max(...trains.map(trainClearAt)),
   };
 }

@@ -302,6 +302,10 @@ describe('successive trains', () => {
         const line = crossingTimeline(sim.S)!;
         expect(line.descent).toBe(called);
         expect(line.down).toBeCloseTo(called + (1 - atCall.arm) * T.gateDescent, 9);
+        // The first train, cleared before this preemption began, may still be in S.trains (for the shorter gaps
+        // here): the timeline is the second's, not the first's arrival minutes before the call.
+        expect(line.arrive).toBe(second.arriveAt);
+        expect(line.clear).toBe(trainClearAt(second));
         let previous: Sample = { ...crossingSequence(sim.S), t: sim.S.t, gateOn: sim.gateOn() };
         // The call itself moves nothing.
         expect(previous.arm).toBe(atCall.arm);
