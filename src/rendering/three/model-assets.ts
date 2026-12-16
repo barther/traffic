@@ -65,6 +65,8 @@ const failure = (url: string, reason: unknown): Error =>
 /** Loads one converted model. Rejects, creating nothing, when the file is missing or is not a plain glTF binary. */
 export function loadModelAsset(url: string): Promise<ModelAsset> {
   const textures: ModelTexture[] = [];
+  // Once the load has failed, a texture that arrives late is released at once: nothing will ever hold it.
+  let failed = false;
   const loader = new GLTFLoader();
   loader.register((parser: GLTFParser): GLTFLoaderPlugin => {
     const json = parser.json as GltfJson;
@@ -82,7 +84,8 @@ export function loadModelAsset(url: string): Promise<ModelAsset> {
         const source = image === undefined ? undefined : json.images?.[image];
         if (image === undefined || source === undefined) return null;
         return parser.loadTextureImage(index, source, images).then((texture) => {
-          textures.push({ texture, image });
+          if (failed) texture.dispose();
+          else textures.push({ texture, image });
           return texture;
         });
       },
@@ -101,6 +104,7 @@ export function loadModelAsset(url: string): Promise<ModelAsset> {
       },
       undefined,
       (e: unknown) => {
+        failed = true;
         disposeTextures();
         reject(failure(url, e));
       },

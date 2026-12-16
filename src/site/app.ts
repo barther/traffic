@@ -66,10 +66,14 @@ export function createSiteApp(root: HTMLElement, version: SimulationVersion): Si
   let live: LiveView | null = null;
   let alpha = 1;
   let domT = 0;
-  void viewer.loaded.then(({ data, crossing }) => {
-    live = createLiveView(sim, sitePaths(data.roadway), crossing, data.roadway);
-    viewer.connect(() => live!.view(alpha));
-  });
+  viewer.loaded.then(
+    ({ data, crossing }) => {
+      live = createLiveView(sim, sitePaths(data.roadway), crossing, data.roadway);
+      viewer.connect(() => live!.view(alpha));
+    },
+    // The viewer says on the page why the site did not load (no WebGL, a file that failed); nothing to connect.
+    () => undefined,
+  );
 
   function frame(now: number): void {
     const wasPaused = driver.paused;

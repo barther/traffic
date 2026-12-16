@@ -28,6 +28,9 @@ export interface LibraryStats {
 
 type Entry = { state: 'loading' } | { state: 'ready'; template: Template } | { state: 'failed'; error: string };
 
+/** Milliseconds before a manifest request that failed may be made again. */
+export const MANIFEST_RETRY_MS = 5000;
+
 /** Seconds a detailed template may go unused before it is released, unless the library is given another time. */
 const EVICT_AFTER = 20;
 
@@ -61,7 +64,11 @@ export class ModelLibrary {
     };
   }
 
-  /** Fetches the manifest once. Models can be asked for before it has arrived: they are simply not there yet. */
+  /**
+   * Fetches the manifest once. Models can be asked for before it has arrived: they are simply not there yet. A request
+   * that fails is logged, and the manifest is asked for again by the first caller after MANIFEST_RETRY_MS, so a
+   * transient failure does not leave the scene without models for good.
+   */
   loadManifest(): Promise<void> {
     this.manifestRequest ??= fetch(`${this.base}manifest.json`)
       .then((r) => {
@@ -71,6 +78,14 @@ export class ModelLibrary {
       .then((m) => {
         this.manifest = m;
         this.onChange?.();
+      })
+      .catch((e: unknown) => {
+        console.error(e instanceof Error ? e.message : String(e));
+        const generation = this.generation;
+        setTimeout(() => {
+          if (generation === this.generation) this.manifestRequest = null;
+        }, MANIFEST_RETRY_MS);
+        throw e;
       });
     return this.manifestRequest;
   }
@@ -107,23 +122,38 @@ export class ModelLibrary {
     const entry: Entry = { state: 'loading' };
     this.entries.set(key, entry);
     const generation = this.generation;
+    // Every key that shares the entry (a model with one file serves both levels) is given the same new entry, so that
+    // the keys still share one: eviction (end, trim) keeps a template another level draws with by that identity.
+    const settle = (next: Entry): void => {
+      for (const [k, e] of this.entries) if (e === entry) this.entries.set(k, next);
+    };
+    const failed = (e: unknown): void => {
+      const error = e instanceof Error ? e.message : String(e);
+      settle({ state: 'failed', error });
+      console.error(error);
+      this.onChange?.();
+    };
     loadModelAsset(this.base + file.file).then(
       (asset) => {
         if (generation !== this.generation) {
           asset.dispose();
           return;
         }
-        const template = new Template(asset, this.parent, this.shared, this.options(model, lod));
-        for (const [k, e] of this.entries) if (e === entry) this.entries.set(k, { state: 'ready', template });
+        let template: Template;
+        try {
+          template = new Template(asset, this.parent, this.shared, this.options(model, lod));
+        } catch (e) {
+          asset.dispose();
+          failed(e);
+          return;
+        }
+        settle({ state: 'ready', template });
         this.bytes += this.sizeOf(file.file);
         this.onChange?.();
       },
       (e: unknown) => {
         if (generation !== this.generation) return;
-        const error = e instanceof Error ? e.message : String(e);
-        for (const [k, x] of this.entries) if (x === entry) this.entries.set(k, { state: 'failed', error });
-        console.error(error);
-        this.onChange?.();
+        failed(e);
       },
     );
   }
@@ -139,7 +169,8 @@ export class ModelLibrary {
    */
   get(model: string, want: Lod, now: number): Template | null {
     if (!this.manifest) {
-      void this.loadManifest();
+      // A failure is logged by loadManifest; until the manifest is there, boxes are drawn.
+      this.loadManifest().catch(() => undefined);
       return null;
     }
     let found: Template | null = null;
@@ -157,7 +188,10 @@ export class ModelLibrary {
 
   /** Starts loading the light file of every model named, without waiting for a vehicle to need it. */
   preload(models: readonly string[]): void {
-    void this.loadManifest().then(() => models.forEach((m) => this.start(m, 'lod2')));
+    this.loadManifest().then(
+      () => models.forEach((m) => this.start(m, 'lod2')),
+      () => undefined,
+    );
   }
 
   /** Whether a model's file at a level is loaded. */
