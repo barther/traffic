@@ -6,7 +6,7 @@ import { ctl4 } from '../../src/signals/controller.ts';
 import { describe, expect, it } from 'vitest';
 import ground from '../../data/geometry/site-ground.json' with { type: 'json' };
 import site from '../../data/geometry/site-geometry.json' with { type: 'json' };
-import { setUp, siteContext } from '../../scripts/site/footprint-audit.ts';
+import { audit, setUp, siteContext } from '../../scripts/site/footprint-audit.ts';
 import { sweptPathAudit } from '../../scripts/site/swept-path-audit.ts';
 import { combination, layCombination } from '../../src/simulation/bodies.ts';
 import { createSim, type Simulation } from '../../src/simulation/engine.ts';
@@ -440,4 +440,12 @@ it('KI-72: the projected Temple right body matches its placement across the join
     expect(box.x).toBeCloseTo(actual.x,7);
     expect(box.y).toBeCloseTo(actual.y,7);
   }
+});
+
+it('the footprint audit removes shared lanes from the engine and live view together',()=>{
+  const options = {simulation:'3.0.1',stage:4,profile:'none',seed:1,duration:1} as const;
+  const {sim} = setUp({...options,without:['KI-36']});
+  expect(sim.SWITCH.TR).toBeUndefined();
+  expect(sim.behavior.has('KI-36')).toBe(false);
+  expect(()=>audit({...options,every:NaN})).toThrow(/every/);
 });
