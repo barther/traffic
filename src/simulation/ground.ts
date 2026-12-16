@@ -135,11 +135,36 @@ function interpolate(xs: readonly number[], ys: readonly number[], x: number): n
 
 const smooth = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 
+/** KI-70: move the taper along the through lane, keeping the turn beyond the stop unchanged. */
+export function bayLine(through: GroundLine, turn: GroundLine, open: number, full: number, stop: number, at: number): GroundLine {
+  const end = at + (full - open);
+  const d = [...through.d.filter(t => t < at), at];
+  for (let t = at + 0.5; t < stop; t += 0.5) d.push(t);
+  d.push(stop, ...turn.d.filter(t => t > stop));
+  const x: number[] = [];
+  const y: number[] = [];
+  for (const t of d) {
+    const p = onLine(through, t);
+    if (t <= at || t >= stop) {
+      const q = t >= stop ? onLine(turn, t) : p;
+      x.push(q.x);
+      y.push(q.y);
+      continue;
+    }
+    const source = t < end ? open + (t - at) : full + (stop - full) * (t - end) / (stop - end);
+    const a = onLine(through, source);
+    const b = onLine(turn, source);
+    x.push(p.x + b.x - a.x);
+    y.push(p.y + b.y - a.y);
+  }
+  return { d, x, y };
+}
+
 /** The line a path runs on at the present stage: the Temple Street right turn has the proposed lane's at stage 4. */
 function lineOf(sim: Sim, path: string): GroundLine | undefined {
   const lines = sim.G.ground!.lines;
   if (path === 'TR' && sim.S.stage === 4 && sim.SWITCH.TR && lines['TR@4']) return lines['TR@4'];
-  return lines[path];
+  return sim.SWITCH[path]?.bayLine ?? lines[path];
 }
 
 /** Where a path hands over to the next, as the engine does it (the same place as a distance on each), or null. */
@@ -535,7 +560,7 @@ function busyFor(sim: Sim, ground: Ground, st4: boolean): Record<string, number[
     return sw ? sw.at : 0;
   };
   const paths = Object.keys(ground.lines).filter((k) => !k.includes('@'));
-  const key = `${st4}|${paths.map((k) => start(k)).join(',')}`;
+  const key = `${st4}|${!!sim.SWITCH.WL?.bayLine}|${!!sim.SWITCH.EL?.bayLine}|${paths.map((k) => start(k)).join(',')}`;
   let byKey = BUSY.get(ground);
   if (!byKey) BUSY.set(ground, (byKey = new Map()));
   const known = byKey.get(key);

@@ -92,6 +92,7 @@ export const CORRECTIONS = {
   'KI-67': 'Cross-path distance checks use the current body. A cached position from far upstream could hide an eastbound right turn from through traffic.',
   'KI-68': 'A Temple right keeps origin TR while entering on TL, so its completion on NB counts toward the scorecard.',
   'KI-69': 'Tracked cars declare their turn before admission so requested and completed movements refer to the same route.',
+  'KI-70': 'For study sensitivity only, the ground follows the through line to the selected opening. The site taper offsets are applied there and the full-width offsets are resampled to meet the original stop line. This is hypothetical geometry, not a surveyed design. Default lines are unchanged.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -143,6 +144,7 @@ export const SIMULATION_VERSIONS = {
     'KI-67',
     'KI-68',
     'KI-69',
+    'KI-70',
   ] as CorrectionId[],
 } as const;
 

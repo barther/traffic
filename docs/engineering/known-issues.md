@@ -116,6 +116,7 @@ How the issues are tested:
 | KI-67 | Stale positions hid nearby traffic | Engineering failure | `tests/unit/site-ground.test.ts` |
 | KI-68 | Temple right was counted as a left | Engineering failure | `tests/unit/site-ground.test.ts` |
 | KI-69 | Scorecard turns recorded as through traffic | Engineering failure | `tests/unit/site-ground.test.ts` |
+| KI-70 | Turn bay options left vehicles on the old pavement line | Engineering failure | `tests/unit/bay-options.test.ts` |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1652,3 +1653,7 @@ Corrected in development on 3.0.1 only. A Temple right keeps origin TR while ent
 ## KI-69: Scorecard turns recorded as through traffic
 
 Corrected in development on 3.0.1 only. Tracked cars declare their turn before admission so requested and completed movements refer to the same route.
+
+## KI-70: Turn bay options left vehicles on the old pavement line
+
+Corrected in development on 3.0.1 only. For study sensitivity only, the ground follows the through line to the selected opening. The site taper offsets are applied there and the full-width offsets are resampled to meet the original stop line. This is hypothetical geometry, not a surveyed design. Default lines are unchanged.

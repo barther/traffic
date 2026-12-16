@@ -2,6 +2,7 @@
 // No rendering and no wall-clock dependence: the engine advances in fixed 0.05 s steps from seeded random streams.
 // Output fields, rounding and order are the legacy script's, so results compare exactly with the archived study.
 import { createSim as defaultCreateSim, type CreateSimOptions, type Simulation } from '../../src/simulation/engine.ts';
+import { bayLine } from '../../src/simulation/ground.ts';
 import { buildSwitches, buildTurns, FIXED } from '../../src/simulation/parameters.ts';
 import type { Vehicle } from '../../src/simulation/types.ts';
 import { behaviorOf } from '../../src/simulation/version.ts';
@@ -105,6 +106,10 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
       const taper = sw.full - sw.at;
       if (length < taper)
         throw new Error(`${key} bay of ${length} m is shorter than its taper (${taper.toFixed(2)} m) on this geometry`);
+      const lines = sim.G?.ground?.lines;
+      if (lines && sim.behavior?.has('KI-70') && Math.abs(at - sw.at) > 1e-9) {
+        sw.bayLine = bayLine(lines[sw.from], lines[key], sw.at, sw.full, stop, at);
+      }
       sw.full = at + taper;
     }
     sw.at = at;

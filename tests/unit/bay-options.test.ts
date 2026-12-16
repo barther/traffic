@@ -71,3 +71,15 @@ describe('KI-62: a bay option keeps the taper of the lane', () => {
     expect(r.stopWL - r.WL.at).toBeCloseTo(61, 6);
   });
 });
+
+it('KI-70: a long westbound bay separates before the old opening, without changing other runs', () => {
+  const { WL } = switches('3.0.1', { wlBay: 91.4 });
+  const line = WL.bayLine!;
+  const i = line.d.indexOf(WL.at);
+  const through = switches('3.0.1', { wlBay: 70 }).WL.bayLine!;
+  const j = through.d.indexOf(through.d.find(t => t > WL.full!)!);
+  const k = line.d.findIndex(t => t >= through.d[j]);
+  expect(Math.hypot(line.x[k] - through.x[j], line.y[k] - through.y[j])).toBeGreaterThan(3);
+  expect(i).toBeGreaterThan(0);
+  expect(switches('3.0.1', {}).WL.bayLine).toBeUndefined();
+});
