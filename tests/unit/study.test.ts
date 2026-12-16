@@ -31,6 +31,7 @@ import type {
   SetResult,
   TrainRecovery,
 } from '../../study/runner/types.ts';
+import { dataVersions } from '../../study/runner/output.ts';
 import { railAggregate } from '../../study/runner/scenarios.ts';
 import { table } from '../../study/analysis/report.ts';
 import geometry from '../../data/geometry/model-geometry.json' with { type: 'json' };
@@ -738,6 +739,12 @@ describe('recovery reporting (KI-31)', () => {
     expect(row.episodes).toEqual([runs[0].episodes, []]);
   });
 
+  it('preserves train requests by replication when aggregating a rail scenario', () => {
+    const trainCalls = {asked:2, called:1,deferred:0,deferredSec:0,waitingAtEnd:1};
+    const row = railAggregate('two trains',1,'2023PM','existing',[{...runs[0],trainCalls},runs[1]]);
+    expect(row.trainCalls).toEqual([trainCalls,null]);
+  });
+
   it('the rail table reports recovered, interrupted and unrecovered trains and episodes in separate columns', () => {
     const row = { ...railAggregate('two trains', 1, '2023PM', 'existing', runs) } as Record<string, unknown>;
     const [head, line] = table([row]).split('\n');
@@ -748,4 +755,11 @@ describe('recovery reporting (KI-31)', () => {
     expect(line).toContain('[][≥95]');
     expect(line).toContain('[2 trains 720][]');
   });
+});
+
+it('hashes the occupancy, synthetic movement and rail inputs before resume',()=>{
+  const versions = dataVersions(['3.0.1']);
+  for(const key of ['siteGround','vehicleBodies','syntheticMovements','railEquipment'])
+    expect(versions[key]).toMatch(/^[a-f0-9]{16}$/);
+  expect(dataVersions(['3.0.0']).siteGround).toBeUndefined();
 });

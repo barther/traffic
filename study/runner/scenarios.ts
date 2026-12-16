@@ -49,6 +49,7 @@ export interface RailRow {
   /** Per run: each train's recovery, and congestion episodes of two or more trains (versions that correct KI-31). */
   trains?: TrainRecovery[][];
   episodes?: CongestionEpisode[][];
+  trainCalls?: (RunResult['trainCalls'] | null)[];
 }
 
 /** The legacy rail command's row: counts summed over the runs, delay and unserved as mean and 95 % half-width. */
@@ -83,6 +84,7 @@ export function railAggregate(
     delayAll: stat(rs.map((r) => r.delayAll)),
     left: stat(rs.map((r) => r.left)),
     lead: Math.max(...rs.map((r) => r.lead)),
+    ...(rs.some((r) => r.trainCalls) ? { trainCalls: rs.map((r) => r.trainCalls ?? null) } : {}),
     ...(rs.some((r) => r.trains)
       ? { trains: rs.map((r) => r.trains ?? []), episodes: rs.map((r) => r.episodes ?? []) }
       : { recovery: rs.map((r) => r.recovery as number[]) }),

@@ -64,8 +64,14 @@ export function dataVersions(versions: readonly SimulationVersion[] = [SIMULATIO
     ...(site
       ? { siteGeometry: `${siteGeometry.id}@${siteGeometry.version}#${fileHash('data/geometry/site-geometry.json')}` }
       : {}),
+    ...(used.some(b => b.has('KI-37')) ? {
+      siteGround: fileHash('data/geometry/site-ground.json'),
+      vehicleBodies: fileHash('data/traffic/vehicle-bodies.json'),
+    } : {}),
+    ...(used.some(b => b.has('KI-38')) ? { syntheticMovements: fileHash('data/traffic/synthetic-movements.json') } : {}),
     ...(observed
       ? {
+          railEquipment: fileHash('data/traffic/rail-equipment.json'),
           trainObservations: `${trainObservations.id}@${trainObservations.version}#${fileHash('data/scenarios/train-observations.json')}`,
         }
       : {}),
