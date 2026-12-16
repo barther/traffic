@@ -662,13 +662,14 @@ function lookAhead(sim: Sim, a: Vehicle, reach: number): LeaderStub | null {
   const horizon = Math.max((a.v * a.v) / (2 * K.follow) + a.T.gap + 3, reach);
   if (alone(sim, a, horizon)) return null;
   const front = pointAt(sim, a, a.x);
+  const currentBodies = sim.B.has('KI-67');
   const veh = sim.S.veh;
   let cands: { b: Vehicle; g: Shape; clear: number; sweep: boolean; whole: boolean }[] | null = null;
   for (let i = 0; i < veh.length; i++) {
     const b = veh[i];
     if (b === a || (b.path === a.path && !otherFile(sim, a, b))) continue;
-    // Far away by where it was a step ago: not worth laying its body afresh. (A step moves it 0.6 m at most.)
-    const was = b._g;
+    // KI-67: a body can go many steps without a lookup. Let shapeOf validate its cache before culling.
+    const was = currentBodies ? undefined : b._g;
     if (was && (was.cx - front.x) ** 2 + (was.cy - front.y) ** 2 > (horizon + was.r + HOLD_MAX + 5) ** 2) continue;
     const g = shapeOf(sim, b);
     // A committed vehicle holds its whole way through the junction against one that was not committed before it.

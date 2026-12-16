@@ -89,6 +89,7 @@ export const CORRECTIONS = {
     'The face of a turn the engine holds (the eastbound left, the westbound right) clears through its yellow when the hold begins under a "go" face, then stays red for the whole hold, whatever US 78 does meanwhile; under a plan that holds the northbound left, its arrow shows yellow only after its green; the frame on which a run halts shows the same faces. With KI-40 alone a held face went from green or a flashing arrow straight to red, and showed yellow whenever US 78 cleared during a hold (red, yellow, red). Display only: no vehicle reads the faces.',
   'KI-66':
     "A vehicle that was committed to a junction when it passed onto its next path stays committed, and keeps its way through, until its rear has passed the join, even where it is still short of the next junction's line. A tractor-trailer turning left out of Temple Street at stages 1 to 3 lost its claim the moment its front joined the southbound lane, stood at the track with its trailer across the northbound lane, and a car turning in beside it stood in the ground the trailer would sweep: neither could move again, and the whole junction stopped with them.",
+  'KI-67': 'Cross-path distance checks use the current body. A cached position from far upstream could hide an eastbound right turn from through traffic.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -137,6 +138,7 @@ export const SIMULATION_VERSIONS = {
     'KI-64',
     // From the review of 3.0.1 after the corrections above.
     'KI-66',
+    'KI-67',
   ] as CorrectionId[],
 } as const;
 

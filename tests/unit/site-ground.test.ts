@@ -9,7 +9,7 @@ import { setUp, siteContext } from '../../scripts/site/footprint-audit.ts';
 import { sweptPathAudit } from '../../scripts/site/swept-path-audit.ts';
 import { combination, layCombination } from '../../src/simulation/bodies.ts';
 import { createSim, type Simulation } from '../../src/simulation/engine.ts';
-import { bodiesAt, committed, junctionOf, touching, type Box } from '../../src/simulation/ground.ts';
+import { bodiesAt, groundLeader, committed, junctionOf, touching, type Box } from '../../src/simulation/ground.ts';
 import { leaderOf, trMergeU } from '../../src/simulation/routing.ts';
 import type { Vehicle } from '../../src/simulation/types.ts';
 import { behaviorOf } from '../../src/simulation/version.ts';
@@ -384,3 +384,16 @@ describe('the live view at stage 4 (KI-36): the Temple Street right turn is draw
 });
 
 export type { Vehicle };
+
+it('KI-67: an eastbound right that has moved up from far away blocks the shared taper', () => {
+  const sim = quiet('3.0.1');
+  const a = sim.add('EB0', 'car')!;
+  a.x = sim.SWITCH.ER!.at - 3;
+  const b = sim.add('ER', 'car')!;
+  b.path = 'ER';
+  b.v = 0;
+  groundLeader(sim.context, a, 20);
+  expect(b._g?.x).toBe(0);
+  b.x = a.x + 8;
+  expect(groundLeader(sim.context, a, 20)).not.toBeNull();
+});
