@@ -144,6 +144,11 @@ checkpoint lines that carry its id. The manifest is written to a temporary file 
 leaves it cut short. Batches made before schema 2 (invocations recorded only when they ended, checkpoint lines without
 `inv`) are still read and resumed.
 
+The first failure ends the invocation's worker pool (`study/runner/pool.ts`): an error a worker thread raises, a thread
+that exits before answering (an abort, running out of memory), or a checkpoint line that cannot be written. No result
+is checkpointed after it, so a line cut short by a full disk is the last line of the file and is repaired on resume;
+the other threads are stopped, and the invocation is recorded `failed`.
+
 While an invocation runs, the batch directory holds `batch.lock`, naming its process id, machine and start time; a
 second invocation of the same directory (two resumes started at once, say) is refused while that process runs. The lock
 is removed when the invocation ends. A lock left by a process that no longer runs on this machine, or written on another
