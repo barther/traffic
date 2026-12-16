@@ -15,7 +15,8 @@ const engine = (fixed: boolean): EngineFactory => ({
   createSim(opts) {
     const sim = migratedEngine.createSim(opts);
     if (!fixed) return sim;
-    const behavior = { ...sim.behavior, has: (id: string) => id === 'KI-63' || sim.behavior.has(id as never) };
+    const own = sim.behavior!;
+    const behavior = { ...own, has: (id: string) => id === 'KI-63' || own.has(id as never) };
     return new Proxy(sim, { get: (t, k) => (k === 'behavior' ? behavior : Reflect.get(t, k)) }) as never;
   },
 });
