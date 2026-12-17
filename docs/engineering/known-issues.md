@@ -1700,7 +1700,7 @@ KI-70 now carries the measured offset in the through lane's tangent and normal f
 
 - KI-73 also covers an articulated westbound left at the detector when the through green permits a left, its turn is unlocked and the opposing gap is clear.
 - KI-74 preserves the braking limit for a separate obstruction beyond a nearer moving leader. Following speed still applies to the leader.
-- KI-75 waits for the rear of northbound traffic to clear the Temple conflict and merge. A front bumper passing the conflict does not free it.
+- KI-75 waits for the rear of northbound traffic to clear the relevant Temple conflict. A left crosses at the bar, while a right uses the merge 10.36 m farther downstream on the existing approach. A front bumper passing the conflict does not free it.
 - KI-76 uses the actual Temple bar in the braking test. The previous 0.2 m tolerance could select a bar the driver could no longer stop at and lose the downstream fallback.
 
 These switches affect development simulation 3.0.1 only. Reset also discards the last run's temporary signal holds. Previous development measurements do not certify the changed behavior.

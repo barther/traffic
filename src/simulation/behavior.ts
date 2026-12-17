@@ -175,10 +175,11 @@ export function templeBlocked(sim: Sim, v: Vehicle, ignoreQueue: boolean): boole
   const K = sim.K;
   // KI-41 (versions that correct it): traffic that could be at the turn before the driver is through it.
   if (sim.B.has('KI-41') && templeInTheWay(sim, v)) return true;
+  // A left crosses northbound traffic at the bar. Only a right uses the downstream merge.
+  const clearAt = sim.B.has('KI-75') && v.turn !== 'R' ? K.nbTLine : trMergeU(sim);
   for (let i = 0; i < S.veh.length; i++) {
     const o = S.veh[i];
-    if (o.path === 'NB' && o.x > K.nbTrkA - 3 && o.x - (sim.B.has('KI-75') ? o.len : 0) < trMergeU(sim) + 2)
-      return true;
+    if (o.path === 'NB' && o.x > K.nbTrkA - 3 && o.x - (sim.B.has('KI-75') ? o.len : 0) < clearAt + 2) return true;
     if (o.path === 'NB' && o.v > 4 && o.x > K.nbBoxEnd - 6 && o.x <= K.nbTrkA - 3) return true;
     if ((o.path === 'TR' || (o.path === 'TL' && o.x > K.tStop + 0.05)) && o !== v) return true;
     if (v.turn !== 'R' && o.path === 'SB') {

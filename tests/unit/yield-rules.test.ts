@@ -507,6 +507,12 @@ describe('follow-up of the 3.0.1 conflict review', () => {
     const turn = place(sim, 'TL', sim.K.tStop, 'car', 'R');
     semi.x = sim.G.trMergeExisting + 3;
     expect(templeBlocked(sim.context, turn, false)).toBe(true);
+    semi.x = sim.K.nbTLine + semi.len + 3;
+    expect(templeBlocked(sim.context, turn, false)).toBe(true);
+    turn.turn = 'L';
+    expect(templeBlocked(sim.context, turn, false)).toBe(false);
+    semi.x = sim.K.nbTLine + semi.len - 1;
+    expect(templeBlocked(sim.context, turn, false)).toBe(true);
   });
   it('reset discards a previous phase hold', () => {
     const sim = engineWith('3.0.1', {});
