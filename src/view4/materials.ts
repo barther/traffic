@@ -75,12 +75,13 @@ export function surface(m: T.MeshStandardMaterial, layer: string, tracks: T.Text
     const building = layer === 'buildings';
     s.uniforms.ruts = { value: tracks };
     s.uniforms.grain = { value: tile(road ? 'asphalt_02' : building ? 'asphalt_04' : 'grass_ground') };
+    s.uniforms.gravel = { value: tile('gravel_stones') };
     s.uniforms.wear = { value: tile('asphalt_04') };
     s.vertexShader =
       'varying vec3 vSite;\n' +
       s.vertexShader.replace('#include <begin_vertex>', '#include <begin_vertex>\nvSite=position;');
     s.fragmentShader =
-      'varying vec3 vSite; uniform sampler2D grain,wear,ruts;\n' +
+      'varying vec3 vSite; uniform sampler2D grain,wear,ruts,gravel;\n' +
       s.fragmentShader.replace(
         '#include <map_fragment>',
         `#include <map_fragment>
@@ -102,11 +103,30 @@ export function surface(m: T.MeshStandardMaterial, layer: string, tracks: T.Text
      : building
        ? `
  float side=step(.65,abs(normalize(cross(dFdx(vSite),dFdy(vSite))).y));
- vec2 wall=vec2(vSite.x+vSite.z,vSite.y);
- float mortar=step(.93,fract(wall.y*5.));
- diffuseColor.rgb*=mix((1.-.18*mortar)*(.35+texture2D(grain,wall*.3).r),dust+.16,side);
+ vec2 wall=vec2(dot(st,vec2(.94,.34))+dot(st,vec2(-.34,.94)),vSite.y);
+ vec2 brick=wall*vec2(4.,12.);
+ brick.x+=.5*mod(floor(brick.y),2.);
+ float joint=max(smoothstep(.91,.99,fract(brick.x)),smoothstep(.85,.97,fract(brick.y)));
+ float weather=texture2D(grain,wall*.34).r;
+ float variation=fract(sin(dot(floor(brick),vec2(12.31,6.47)))*4375.);
+ vec3 masonry=mix(vec3(.25,.103,.059)*(.69+.51*variation),vec3(.29,.235,.19),joint);
+ float seam=dot(st,vec2(.94,.34))*1.8;
+ float rib=smoothstep(.84,.99,fract(seam))*(1.-smoothstep(.18,.48,fwidth(seam)));
+ vec3 roof=mix(diffuseColor.rgb,vec3(.23,.235,.219),.61)*(.57+dust+.28*rib);
+ vec3 finish=mix(masonry,diffuseColor.rgb*.59,smoothstep(58.,98.,length(st)))*(.55+weather);
+ diffuseColor.rgb=mix(finish,roof,side);
  `
-       : `diffuseColor.rgb*=vec3(.50,.58,.36)*(.41+n*1.55);`
+       : `
+ diffuseColor.rgb*=vec3(.49,.54,.32)*(.36+n*1.52);
+ float edge=texture2D(ruts,st/204.8+.5).g;
+ float grit=texture2D(gravel,st*.67).r;
+ float verge=edge+(grit-.2)*.36+(dust-.4)*.52+(n-.43)*.41;
+ float local=1.-smoothstep(45.,93.,length(st));
+ diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.149,.158,.079)*(.29+n*1.35)*(.6+dust),local*.69);
+ vec3 soil=mix(vec3(.215,.093,.049),vec3(.23,.20,.16),smoothstep(.6,.94,verge));
+ vec3 shoulder=mix(vec3(.125,.141,.056)*(.35+n*1.42),soil*(.74+grit*2.3),smoothstep(.38,.76,verge));
+ diffuseColor.rgb=mix(diffuseColor.rgb,shoulder,smoothstep(.01,.59,verge)*(1.-smoothstep(91.,102.,max(abs(st.x),abs(st.y)))));
+ `
  }
  `,
       );

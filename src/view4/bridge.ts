@@ -92,6 +92,9 @@ export function bridge(site: SiteScene, scene: T.Scene, tracks: T.Texture) {
   }
   const objects = new Map<Old.Mesh, T.Mesh>();
   const layers = new Map<Old.Object3D, string>(Object.entries(site.layers).map(([k, v]) => [v, k]));
+  // Only the fleet fallback uses an instanced unit box directly under actors.
+  // Start the grace period when the batch appears, even after a slow site load.
+  let boxesAt: number | undefined;
   const alive = new Set<Old.Mesh>();
   function visit(o: Old.Object3D, layer = '') {
     layer = layers.get(o) ?? (o.name === 'actors' ? 'actors' : layer);
@@ -119,6 +122,16 @@ export function bridge(site: SiteScene, scene: T.Scene, tracks: T.Texture) {
         if (target.version !== source.version) target.version = source.version;
       }
       dst.visible = mesh.visible;
+      if (
+        mesh.isInstancedMesh &&
+        mesh.parent?.name === 'actors' &&
+        mesh.geometry.type === 'BoxGeometry' &&
+        (mesh.material as Old.MeshStandardMaterial).roughness === 0.8 &&
+        mesh.count
+      ) {
+        boxesAt ??= performance.now();
+        if (performance.now() - boxesAt < 2500) dst.visible = false;
+      }
       for (let p = mesh.parent; p && dst.visible; p = p.parent) dst.visible = p.visible;
       dst.matrix.fromArray(mesh.matrixWorld.elements);
       dst.matrixWorldNeedsUpdate = true;

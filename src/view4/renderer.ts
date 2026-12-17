@@ -15,10 +15,10 @@ export function createRenderer(): SiteRenderer {
   gpu.shadowMap.enabled = true;
   gpu.shadowMap.type = T.PCFSoftShadowMap;
   const scene = new T.Scene();
-  const haze = new T.FogExp2(0xaec2cc, 0.0045);
+  const haze = new T.FogExp2(0xb6c7ce, 0.0054);
   scene.background = new T.Color(0x9ec4e5);
   scene.environmentIntensity = 0.74;
-  const sun = new T.DirectionalLight(0xffe6bd, 3.8);
+  const sun = new T.DirectionalLight(0xffe2b3, 3.55);
   sun.position.set(-75, 49, -59);
   sun.castShadow = true;
   sun.shadow.mapSize.setScalar(small ? 1024 : 2048);
@@ -39,7 +39,7 @@ export function createRenderer(): SiteRenderer {
     plan = new T.OrthographicCamera();
   let driver: (camera: T.Camera) => void = () => {};
   let sync = () => {},
-    update = (_visible: boolean) => {};
+    update = (_visible: boolean, _position: T.Vector3) => {};
   let equipment = true;
   let width = 0,
     height = 0,
@@ -74,7 +74,6 @@ export function createRenderer(): SiteRenderer {
     },
     render(source, cam) {
       sync();
-      update(equipment);
       const camera = source.fog ? lens : plan;
       scene.fog = source.fog ? haze : null;
       camera.position.fromArray(cam.position.toArray());
@@ -82,6 +81,7 @@ export function createRenderer(): SiteRenderer {
       camera.projectionMatrix.fromArray(cam.projectionMatrix.elements);
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
       driver(camera);
+      update(equipment, camera.position);
       gpu.render(scene, camera);
       const next = quality(performance.now(), document.hidden);
       if (next !== scale) {
