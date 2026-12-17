@@ -1693,3 +1693,7 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | An eastbound call could request an unusable arrow                                                                                                                                                                                                                                           | KI-71               |
 | 3.0.1 (in development) | Projected bodies jumped at path joins                                                                                                                                                                                                                                                       | KI-72               |
 | 3.0.1 (in development) | Hold a northbound right on red for a conflicting articulated westbound left.                                                                                                                                                                                                                | KI-73               |
+
+### Follow-up review of 3.0.1
+
+KI-70 now carries the measured offset in the through lane's tangent and normal frame when a study option moves a bay opening around a curve. This can change hypothetical bay results. The surveyed inputs and default openings stay unchanged.

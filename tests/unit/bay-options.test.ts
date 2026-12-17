@@ -1,6 +1,7 @@
 // KI-62: the study options that set the length of a US 78 left-turn bay (wlBay, elBay), on the site geometry set,
 // which states where each turn lane opens (SWITCH.at) and where it is full width (SWITCH.full, KI-34).
 import { describe, expect, it } from 'vitest';
+import { bayLine } from '../../src/simulation/ground.ts';
 import type { Simulation } from '../../src/simulation/engine.ts';
 import { behaviorOf, type SimulationVersion } from '../../src/simulation/version.ts';
 import { migratedEngine, runOne, type EngineFactory } from '../../study/runner/run.ts';
@@ -82,4 +83,13 @@ it('KI-70: a long westbound bay separates before the old opening, without changi
   expect(Math.hypot(line.x[k] - through.x[j], line.y[k] - through.y[j])).toBeGreaterThan(3);
   expect(i).toBeGreaterThan(0);
   expect(switches('3.0.1', {}).WL.bayLine).toBeUndefined();
+});
+
+it('KI-70: rotate a relocated bay offset with the through lane', () => {
+  const through = { d: [0, 10, 30], x: [0, 10, 10], y: [0, 0, 20] };
+  const turn = { d: [0, 10, 12, 30], x: [0, 10, 7, 7], y: [0, 0, 2, 20] };
+  const moved = bayLine(through, turn, 10, 12, 30, 2);
+  const i = moved.d.indexOf(4);
+  expect([moved.x[i], moved.y[i]]).toEqual([4, 3]);
+  expect([moved.x.at(-1), moved.y.at(-1)]).toEqual([7, 20]);
 });

@@ -177,8 +177,13 @@ export function bayLine(
     const source = t < end ? open + (t - at) : full + ((stop - full) * (t - end)) / (stop - end);
     const a = onLine(through, source);
     const b = onLine(turn, source);
-    x.push(p.x + b.x - a.x);
-    y.push(p.y + b.y - a.y);
+    // Preserve the taper's longitudinal and lateral offsets in the local road frame.
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const along = dx * a.ux + dy * a.uy;
+    const across = dy * a.ux - dx * a.uy;
+    x.push(p.x + along * p.ux - across * p.uy);
+    y.push(p.y + along * p.uy + across * p.ux);
   }
   return { d, x, y };
 }
