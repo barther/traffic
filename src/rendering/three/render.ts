@@ -210,7 +210,7 @@ export class ThreeView {
     const st = S.stage;
     const c = S.calls || {};
     const dark = DARK;
-    const a = alphaI;
+    const a = S.halt ? 1 : alphaI;
     const t = S.t - (1 - a) * K.dt;
     if (this.stage !== st || this.dark !== dark || this.ov !== showOv) this.applyScene(showOv);
     if (this.box.clientWidth !== this.w || this.box.clientHeight !== this.h) this.resize();

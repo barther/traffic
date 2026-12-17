@@ -403,6 +403,12 @@ it('KI-67: an eastbound right that has moved up from far away blocks the shared 
   b.v = 0;
   groundLeader(sim.context, a, 20);
   expect(b._g?.x).toBe(0);
+  // A small move far upstream still leaves the cached envelope out of reach.
+  b.x = 1;
+  a._look = undefined;
+  groundLeader(sim.context, a, 20);
+  expect(b._g?.x).toBe(0);
+  a._look = undefined;
   b.x = a.x + 8;
   expect(groundLeader(sim.context, a, 20)).not.toBeNull();
 });

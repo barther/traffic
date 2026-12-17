@@ -103,7 +103,10 @@ export const CORRECTIONS = {
   'KI-72':
     'Projected positions use the same join offset and easing distance as occupied positions, including the Temple right onto northbound Sweetwater.',
   'KI-73':
-    'A northbound right on red yields to an articulated westbound left on its protected arrow or already turning. Their swept paths overlap before either has room to clear.',
+    'A northbound right on red yields to an articulated westbound left on its protected arrow, ready to turn permissively, or already turning. Their swept paths overlap before either has room to clear.',
+  'KI-74': 'A moving leader does not hide a further ground obstruction from braking.',
+  'KI-75': 'A northbound vehicle occupies the Temple conflict until its rear passes.',
+  'KI-76': 'Check stopping distance at the actual Temple bar when choosing the fallback line.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -160,6 +163,9 @@ export const SIMULATION_VERSIONS = {
     'KI-71',
     'KI-72',
     'KI-73',
+    'KI-74',
+    'KI-75',
+    'KI-76',
   ] as CorrectionId[],
 } as const;
 

@@ -13,7 +13,7 @@ import numpy as np
 import step_lidar
 import step_terrain
 from site_frame import EXTENT, Grid
-from site_raster import bin_stat, fill_nearest, hillshade, smooth_fill, stretch8, write_geotiff, write_png
+from site_raster import bin_stat, bounded_fill, hillshade, stretch8, write_geotiff, write_png
 
 CLASS_COLOURS = {
     0: (0, 0, 0),
@@ -32,10 +32,7 @@ def intensity_raster(pts, grid, classes=(1, 2)):
     keep = np.isin(pts["cls"], classes) & ((pts["flags"] & 0b0100) == 0)
     raw = bin_stat(grid, pts["x"][keep], pts["y"][keep], pts["intensity"][keep], "mean")
     count = bin_stat(grid, pts["x"][keep], pts["y"][keep], None, "count")
-    # Fill: Gaussian-weighted neighbours (sigma 0.35 m), then nearest cell up to 2 m; beyond that stays empty.
-    smooth = smooth_fill(raw, 0.35 / grid.cell)
-    filled = np.where(np.isnan(raw), smooth, raw)
-    filled = fill_nearest(filled, max_distance_cells=2.0 / grid.cell)
+    filled = bounded_fill(raw, 0.35 / grid.cell, 2.0 / grid.cell)
     return raw, filled, count
 
 

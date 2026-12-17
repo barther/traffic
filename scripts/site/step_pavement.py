@@ -24,7 +24,7 @@ import step_lidar
 import step_naip
 import step_osm
 from site_frame import FRAME_ID, ORIGIN_LAT, ORIGIN_LON, PAVEMENT_CORE, Grid
-from site_raster import bin_stat, fill_nearest, sample_bilinear, smooth_fill, write_geotiff, write_png
+from site_raster import bin_stat, bounded_fill, median_known, sample_bilinear, write_geotiff, write_png
 
 CELL = 0.25
 DARK_MAX = 4700.0  # raw intensity: asphalt and ballast are below this (asphalt median about 2700, grass about 8500)
@@ -75,12 +75,8 @@ def run(cache, log):
     g = ok & (pts["cls"] == 2)
     raw = bin_stat(grid, pts["x"][g], pts["y"][g], pts["intensity"][g], "mean")
     # Measure support from real returns only. A smoothed cell cannot extend the fill radius.
-    intensity = fill_nearest(raw, max_distance_cells=1.5 / CELL)
-    smooth = smooth_fill(raw, 0.5 / CELL)
-    use = np.isnan(raw) & np.isfinite(intensity) & np.isfinite(smooth)
-    intensity[use] = smooth[use]
-    known = ~np.isnan(intensity)
-    intensity = ndimage.median_filter(np.nan_to_num(intensity, nan=0.0), size=3)
+    intensity = median_known(bounded_fill(raw, 0.5 / CELL, 1.5 / CELL))
+    known = np.isfinite(intensity)
 
     # Flatness: spread of ground returns about a local mean plane (1.5 m), from the 0.5 m DEM.
     with np.load(cache.work / "rasters_50cm.npz") as z:
@@ -163,15 +159,15 @@ def run(cache, log):
     for k, colour in COLOURS.items():
         rgb[cls == k] = colour
     write_png(out / "pavement_classes_25cm.png", rgb, grid)
-    write_geotiff(out / "pavement_features_25cm.tif", np.stack([intensity.astype(np.float32), np.nan_to_num(rough, nan=-1).astype(np.float32),
+    write_geotiff(out / "pavement_features_25cm.tif", np.stack([np.nan_to_num(intensity, nan=0.0).astype(np.float32), np.nan_to_num(rough, nan=-1).astype(np.float32),
                                                                 np.nan_to_num(ndvi, nan=-2).astype(np.float32), np.nan_to_num(bright, nan=-1).astype(np.float32)]), grid)
     np.save(cache.work / "pavement_classes_25cm.npy", cls)
 
     area = {NAMES[k]: round(float((cls == k).sum()) * CELL * CELL, 0) for k in NAMES}
-    road_polys, road_areas = _polygons(roadway, grid, 25.0, 0.35, 6.0)
-    park_polys, park_areas = _polygons(parking, grid, 20.0, 0.5, 6.0)
-    conc_polys, conc_areas = _polygons(concrete, grid, 8.0, 0.35, 4.0)
-    ball_polys, ball_areas = _polygons(ballast, grid, 25.0, 0.5, 6.0)
+    road_polys, road_areas = _polygons(cls == 1, grid, 25.0, 0.35, 6.0)
+    park_polys, park_areas = _polygons(cls == 2, grid, 20.0, 0.5, 6.0)
+    conc_polys, conc_areas = _polygons(cls == 3, grid, 8.0, 0.35, 4.0)
+    ball_polys, ball_areas = _polygons(cls == 4, grid, 25.0, 0.5, 6.0)
     doc = {
         "frame": FRAME_ID,
         "origin": {"lon": ORIGIN_LON, "lat": ORIGIN_LAT},

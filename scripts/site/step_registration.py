@@ -30,7 +30,7 @@ import step_terrain
 from reg_image import half_level_edges, robust, strip, tile_shifts
 from site_frame import EXTENT, FRAME_ID, ORIGIN_LAT, ORIGIN_LON, Grid
 from site_paths import arclength, bearing, clip_to_box, normals, resample, tangents
-from site_raster import bin_stat, fill_nearest, smooth_fill
+from site_raster import bin_stat, bounded_fill
 
 NAIP_YEARS = (2025, 2023, 2021, 2019)
 ROADS = {
@@ -191,8 +191,7 @@ def intensity_on(grid, pts):
     """Lidar intensity of ground returns on an image grid, and the cells that hold or adjoin a return."""
     keep = (pts["cls"] == 2) & ((pts["flags"] & 0b0100) == 0)
     raw = bin_stat(grid, pts["x"][keep], pts["y"][keep], pts["intensity"][keep], "mean")
-    filled = np.where(np.isnan(raw), smooth_fill(raw, 1.2), raw)
-    filled = fill_nearest(filled, max_distance_cells=1.2 / grid.cell)
+    filled = bounded_fill(raw, 1.2, 1.2 / grid.cell)
     valid = ~np.isnan(filled)
     for cls, grow in ((6, 3.0), (5, 1.5)):
         k = pts["cls"] == cls

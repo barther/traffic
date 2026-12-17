@@ -56,6 +56,27 @@ def smooth_fill(a, sigma_cells):
     return out
 
 
+def bounded_fill(raw, sigma_cells, radius_cells):
+    """Smooth gaps only within radius of an original observation."""
+    filled = fill_nearest(raw, max_distance_cells=radius_cells)
+    smooth = smooth_fill(raw, sigma_cells)
+    use = np.isnan(raw) & np.isfinite(filled) & np.isfinite(smooth)
+    filled[use] = smooth[use]
+    return filled
+
+
+def median_known(a):
+    """3 by 3 median of measured or supported neighbours, preserving the unknown mask."""
+    known = np.isfinite(a)
+    out = ndimage.median_filter(a, size=3)
+    # Only windows touching a gap need a slower masked reduction.
+    edge = known & ~ndimage.minimum_filter(known, size=3)
+    windows = np.lib.stride_tricks.sliding_window_view(np.pad(a, 1, mode="symmetric"), (3, 3))
+    out[edge] = np.nanmedian(windows[edge], axis=(1, 2))
+    out[~known] = np.nan
+    return out
+
+
 def hillshade(z, cell, azimuth=315.0, altitude=45.0, z_factor=1.0):
     """Standard hillshade of a north-up elevation raster (row 0 = north). Returns 0..255 uint8."""
     dz_dy, dz_dx = np.gradient(z * z_factor, cell)  # rows increase southwards

@@ -90,7 +90,10 @@ export function nrOK(sim: Sim, v: Vehicle): boolean {
       o.path === 'WL' &&
       sim.B.has('KI-73') &&
       articulated(o.type) &&
-      (o.x > sim.TURN.WL!.stop + 0.3 || (H.ML.s === 'G' && o.x >= sim.G.wlLoop[0]))
+      (o.x > sim.TURN.WL!.stop + 0.3 ||
+        (o.x >= sim.G.wlLoop[0] &&
+          (H.ML.s === 'G' ||
+            (permissiveOnThroughGreen(sim, sim.TURN.WL!) && !turnLocked(sim, sim.TURN.WL!) && !oppBusy(sim, o)))))
     )
       return false;
     if (o.path === 'EB0' && o.x < sim.G.ebRightOnRedReach) {
@@ -157,7 +160,8 @@ export function rtorTemple(sim: Sim, v: Vehicle): boolean {
   if (S.heads.TR.s !== 'R' || !fullStop(sim, v, K.tStop)) return false;
   for (let i = 0; i < S.veh.length; i++) {
     const o = S.veh[i];
-    if (o.path === 'NB' && o.x > K.nbTrkA - 3 && o.x < trMergeU(sim) + 2) return false;
+    if (o.path === 'NB' && o.x > K.nbTrkA - 3 && o.x - (sim.B.has('KI-75') ? o.len : 0) < trMergeU(sim) + 2)
+      return false;
     if (o.path === 'NB' && o.v > 4 && o.x > K.nbBoxEnd - 6 && o.x <= K.nbTrkA - 3) return false;
     if (o.path === 'TR' && o !== v && o.x > K.tStop + 0.05) return false;
     if (o.path === 'TL' && o.x > K.tStop + 0.05) return false;
@@ -171,9 +175,11 @@ export function templeBlocked(sim: Sim, v: Vehicle, ignoreQueue: boolean): boole
   const K = sim.K;
   // KI-41 (versions that correct it): traffic that could be at the turn before the driver is through it.
   if (sim.B.has('KI-41') && templeInTheWay(sim, v)) return true;
+  // A left crosses northbound traffic at the bar. Only a right uses the downstream merge.
+  const clearAt = sim.B.has('KI-75') && v.turn !== 'R' ? K.nbTLine : trMergeU(sim);
   for (let i = 0; i < S.veh.length; i++) {
     const o = S.veh[i];
-    if (o.path === 'NB' && o.x > K.nbTrkA - 3 && o.x < trMergeU(sim) + 2) return true;
+    if (o.path === 'NB' && o.x > K.nbTrkA - 3 && o.x - (sim.B.has('KI-75') ? o.len : 0) < clearAt + 2) return true;
     if (o.path === 'NB' && o.v > 4 && o.x > K.nbBoxEnd - 6 && o.x <= K.nbTrkA - 3) return true;
     if ((o.path === 'TR' || (o.path === 'TL' && o.x > K.tStop + 0.05)) && o !== v) return true;
     if (v.turn !== 'R' && o.path === 'SB') {
@@ -346,7 +352,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       !st4 &&
       v.turn !== 'TW' &&
       v.x <= K.tLine + 0.2 &&
-      (!sim.B.has('KI-57') || hold(sim, v, K.tLine + 0.2));
+      (!sim.B.has('KI-57') || hold(sim, v, K.tLine + (sim.B.has('KI-76') ? 0 : 0.2)));
     const kc = atBar ? K.tLine : sim.G.twWaitPoint;
     if (
       !st4 &&
@@ -494,6 +500,10 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     const hp = acrossAhead(sim, v);
     if (hp !== null && hold(sim, v, hp)) cap(hp);
   }
+  // KI-74: preserve the moving leader's safe speed and brake for the independent
+  // obstruction as well, including after crossing the entry line. If the nearest
+  // leader is itself the block, normal following already handles it.
+  if (ground?.block !== undefined && sim.B.has('KI-74') && lr < ground.block) cap(ground.block - T.gap);
   // KI-37: a vehicle does not enter a junction while something stands, or is committed to pass, in the way it would
   // have to take through it: it waits at its stop line for the way to be free, as far as its rear leaving the
   // junction. A vehicle ahead that is moving the same way is followed in, as before.
