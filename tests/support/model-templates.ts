@@ -8,6 +8,7 @@ import { NodeIO, type Node as GltfNode } from '@gltf-transform/core';
 import * as THREE from 'three';
 import type { ModelAsset } from '../../src/rendering/three/model-assets.ts';
 import { fileOf, fitOf, type Lod, type Manifest } from '../../src/site/actors/fleet.ts';
+import { dressFreight } from '../../src/site/actors/freight.ts';
 import { REST, Template, type InstancePose, type SharedMaterials } from '../../src/site/actors/template.ts';
 import { ROOT } from './legacy.ts';
 
@@ -74,7 +75,9 @@ export interface BuiltTemplate {
 export async function templateOf(model: string, lod: Lod, fitted = true): Promise<BuiltTemplate> {
   const f = fileOf(MANIFEST, model, lod);
   const parent = new THREE.Group();
-  const template = new Template(await sceneOf(f.file), parent, shared(), {
+  const asset = await sceneOf(f.file);
+  if (fitted && model.startsWith('rail-well')) dressFreight(asset, model, false);
+  const template = new Template(asset, parent, shared(), {
     forward: f.front.direction === '+x' ? '+x' : '+z',
     centre: true,
     castShadow: false,
@@ -112,6 +115,7 @@ export function drawnPoints(
   const m = new THREE.Matrix4();
   const v = new THREE.Vector3();
   for (const part of parts) {
+    if (!part.mesh.count) continue;
     part.mesh.getMatrixAt(0, m);
     const position = part.mesh.geometry.attributes.position;
     let trailer = false;

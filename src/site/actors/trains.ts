@@ -5,7 +5,7 @@
 //
 // Fleet assignments, substitutions and multi-platform liveries are in fleet.ts.
 import * as THREE from 'three';
-import { bodiesWithin, railShade, trainOffsets, type RailModel } from './fleet.ts';
+import { bodiesWithin, unit as randomUnit, railShade, trainOffsets, type RailModel } from './fleet.ts';
 import { Line, type Ground } from './ground.ts';
 import type { ModelLibrary } from './library.ts';
 import type { InstanceColours, InstancePose } from './template.ts';
@@ -112,6 +112,8 @@ export class TrainLayer {
       }
       this.total += train.units.length;
       const dir = train.direction;
+      let service = 0;
+      for (const c of String(train.id)) service = Math.imul(service, 31) + c.charCodeAt(0);
       // Distances behind the head that lie on the site: station = head - dir * distance.
       const a = -TRACK_MARGIN;
       const b = track.length + TRACK_MARGIN;
@@ -130,8 +132,18 @@ export class TrainLayer {
         const template = this.library.get(body.model.model, detail ? 'lod1' : 'lod2', ctx.now);
         // The body rides on its two bogies: each on the rail at its own distance along the track.
         const stretch = template ? body.length / template.size.length : 1;
-        const fz = template?.bogies ? template.bogies.front * stretch : body.length * 0.32;
-        const rz = template?.bogies ? template.bogies.rear * stretch : -body.length * 0.32;
+        _pose.sharedFront = body.body > 0;
+        _pose.sharedRear = body.body + 1 < body.model.bodies;
+        const fz = _pose.sharedFront
+          ? body.length / 2
+          : template?.bogies
+            ? template.bogies.front * stretch
+            : body.length * 0.32;
+        const rz = _pose.sharedRear
+          ? -body.length / 2
+          : template?.bogies
+            ? template.bogies.rear * stretch
+            : -body.length * 0.32;
         this.rail(track, station + dir * fz, _p);
         this.rail(track, station + dir * rz, _q);
         _f.subVectors(_p, _q).normalize();
@@ -139,8 +151,16 @@ export class TrainLayer {
         _u.crossVectors(_f, _l).normalize();
         _p.lerpVectors(_q, _p, -rz / (fz - rz || 1));
         if (body.model.standIn) this.standIns++;
-        const shade = railShade(body.type, body.unit * 8 + body.body);
-        _tint.setRGB(shade, shade, shade).convertSRGBToLinear();
+        const diesel = body.type === 'locomotive';
+        const index = body.unit * 8 + body.body;
+        const shade = railShade(body.type, index);
+        const age = randomUnit(index, service);
+        if (diesel) _tint.setRGB(1, 1, 1);
+        else
+          _tint
+            .setRGB(shade, shade * (0.85 + 0.19 * age), shade * (0.69 + 0.41 * age))
+            .convertSRGBToLinear()
+            .multiplyScalar(0.56 + 0.54 * age);
         const unit: DrawnUnit = {
           train: train.id,
           unit: body.unit,
@@ -155,9 +175,19 @@ export class TrainLayer {
         };
         units.push(unit);
         if (template) {
+          // The second unit runs long hood forward. Keep the wheel roll in
+          // its local frame and leave the lead and remote facing forward.
+          const reverse = diesel && body.unit === 1;
+          if (reverse) {
+            _l.negate();
+            _f.negate();
+          }
           _world.makeBasis(_l, _u, _f).setPosition(_p);
+          _pose.railVariant = diesel
+            ? ((service >>> 0) + (body.unit === 0 ? 0 : reverse ? 1 : 2)) % 3
+            : (body.unit + body.body + (service >>> 0)) % 3;
           _pose.stretch = stretch;
-          _pose.roll = dir * train.head;
+          _pose.roll = (reverse ? -1 : 1) * dir * train.head;
           // The leading locomotive's headlight is lit; the others' lamps are dark.
           _colours.head.copy(body.unit === 0 ? HEADLIGHT : LAMP_OFF);
           template.add(_world, _pose, _colours);
