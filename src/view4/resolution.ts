@@ -8,8 +8,8 @@ export function resolutionControl() {
   return (now: number, hidden: boolean) => {
     const delta = now - (last ?? now);
     last = hidden ? undefined : now;
-    if (!hidden && delta > 0 && delta <= 250) {
-      elapsed += delta;
+    if (!hidden && delta > 0 && delta <= 2000) {
+      elapsed += Math.min(delta, 250);
       if (++frames === 30) {
         const ms = elapsed / frames;
         if (ms > 42) scale = Math.max(0.68, scale - 0.1);

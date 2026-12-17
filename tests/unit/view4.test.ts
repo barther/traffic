@@ -74,3 +74,18 @@ it('uploads both the Stage 4 terrain cut and its restoration without re-uploadin
     expect(dst.version).toBe(before + 1);
   }
 });
+
+it('steps down below four FPS but ignores hidden intervals and long pauses', () => {
+  const tick = resolutionControl();
+  let now = 0;
+  tick(now, false);
+  for (let i = 0; i < 30; i++) tick((now += 500), false);
+  expect(tick(now, true)).toBeCloseTo(0.9);
+  tick((now += 60000), false);
+  for (let i = 0; i < 30; i++) tick((now += 3000), false);
+  expect(tick(now, false)).toBeCloseTo(0.9);
+  // A single slow frame is capped so it cannot dominate a healthy window.
+  tick((now += 1800), false);
+  for (let i = 0; i < 29; i++) tick((now += 25), false);
+  expect(tick(now, false)).toBe(1);
+});

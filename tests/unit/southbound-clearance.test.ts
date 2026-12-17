@@ -1,13 +1,14 @@
 import { describe, expect, it } from 'vitest';
 import { limitFor } from '../../src/simulation/behavior.ts';
+import { engineWith } from '../site/support/behavior.ts';
 import { createSim } from '../../src/simulation/engine.ts';
 import { onTrackZone } from '../../src/simulation/occupancy.ts';
 
 describe('KI-80 southbound rail clearance', () => {
   // Arrange a Sweetwater call as the vehicle approaches. The existing controller
   // handles the green, gap-out, yellow and return to US 78 without further inputs.
-  function run(version: '3.0.1' | '3.0.2' | '3.0.3', type: 'bus' | 'su', turn: string, call = 34) {
-    const sim = createSim({ version });
+  function run(enabled: boolean, type: 'bus' | 'su', turn: string, call = 34) {
+    const sim = engineWith('3.0.1', { remove: enabled ? [] : ['KI-80'] });
     sim.setStage(1);
     const { K, S } = sim;
     S.flags.external = true;
@@ -42,33 +43,31 @@ describe('KI-80 southbound rail clearance', () => {
     };
   }
 
-  it('reproduces the bus straddling the tracks under both earlier rules', () => {
-    for (const version of ['3.0.1', '3.0.2'] as const) {
-      const result = run(version, 'bus', 'SR');
-      expect(result.onRails).toBe(true);
-      expect(result.x).toBeCloseTo(352.4);
-      expect(result.rear).toBeCloseTo(340.4);
-    }
+  it('reproduces the bus straddling the tracks without KI-80', () => {
+    const result = run(false, 'bus', 'SR');
+    expect(result.onRails).toBe(true);
+    expect(result.x).toBeCloseTo(352.4);
+    expect(result.rear).toBeCloseTo(340.4);
   });
 
   for (const type of ['bus', 'su'] as const)
     for (const turn of ['SR', '']) {
       it(type + ' clears on yellow going ' + (turn || 'straight'), () => {
-        const result = run('3.0.3', type, turn);
+        const result = run(true, type, turn);
         expect(result).toMatchObject({ entered: true, stopped: false, crossed: 'Y', turned: !!turn, onRails: false });
         if (type === 'bus') expect(result.dwell).toBeGreaterThanOrEqual(1.5);
       });
     }
 
   it('still stops on red when the yellow interval expires too early', () => {
-    const short = run('3.0.3', 'bus', 'SR', 33.5);
+    const short = run(true, 'bus', 'SR', 33.5);
     expect(short).toMatchObject({ entered: false, crossed: '', onRails: false });
     expect(short.x).toBeCloseTo(340.2);
   });
 
   for (const stage of [1, 2, 3])
     it('keeps the other stop constraints at stage ' + stage, () => {
-      const sim = createSim({ version: '3.0.3' });
+      const sim = createSim({ version: '3.0.1' });
       sim.setStage(stage);
       const { S, K } = sim;
       const v = sim.add('SB', 'bus')!;
