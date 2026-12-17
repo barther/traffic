@@ -76,7 +76,7 @@ def ncc_shift(ref, mov, valid, max_shift, min_valid=0.25, mov_valid=None):
     na = np.sqrt((a**2).sum())
     if na == 0:
         return None
-    scores = np.full((2 * m + 1, 2 * m + 1), -1.0)
+    scores = np.full((2 * m + 1, 2 * m + 1), np.nan)
     for dr in range(-m, m + 1):
         for dc in range(-m, m + 1):
             window = (slice(m + dr, h - m + dr), slice(m + dc, w - m + dc))
@@ -96,7 +96,9 @@ def ncc_shift(ref, mov, valid, max_shift, min_valid=0.25, mov_valid=None):
             nb = np.sqrt((b**2).sum())
             if nb > 0:
                 scores[dr + m, dc + m] = (a * b).sum() / (na * nb)
-    k = np.unravel_index(int(scores.argmax()), scores.shape)
+    if not np.isfinite(scores).any():
+        return None
+    k = np.unravel_index(int(np.nanargmax(scores)), scores.shape)
     peak = float(scores[k])
     if k[0] in (0, 2 * m) or k[1] in (0, 2 * m):
         return None  # the best match is at the edge of the search: not a real peak
@@ -104,6 +106,8 @@ def ncc_shift(ref, mov, valid, max_shift, min_valid=0.25, mov_valid=None):
     dc = k[1] - m
     # Parabolic sub-pixel refinement on each axis.
     def sub(a_, b_, c_):
+        if not np.isfinite([a_, b_, c_]).all():
+            return 0.0
         den = a_ - 2 * b_ + c_
         return 0.0 if den >= 0 else 0.5 * (a_ - c_) / den
 
