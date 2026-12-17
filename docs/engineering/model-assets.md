@@ -1,5 +1,10 @@
 # Model assets: converted visualization models that load under the site's Content-Security-Policy
 
+**Fleet update.** The measurements below describe the original conversion. The current manifest replaces the
+Innerscene bus with two CC0 school bus levels and adds seven pairs of North American freight models from
+`sweetwater-new-models.zip`. The light bus uses the round wheels from the detailed bus. These sixteen plain GLBs
+are checked in. The converter verifies their output hashes and keeps them when rebuilding the original assets.
+
 The requester supplied 33 glTF binary (GLB) models of road vehicles, rail vehicles and signal and crossing equipment
 (17 models; 16 of them in two levels of detail). This document describes the offline pipeline that converts them into
 files three.js r128 loads with no decoder, the loader for them, the check that runs on the page, and what was measured

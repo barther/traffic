@@ -106,11 +106,6 @@ export interface TemplateOptions {
   forward: '+z' | '+x';
   /** Put the origin on the ground under the middle of the model (vehicles); otherwise keep the file's origin. */
   centre: boolean;
-  /**
-   * Draw textured materials flat, in the mean colour of their texture (the school bus: eight 2048 x 2048 textures of
-   * nearly one colour each). Mean colours by image index, sRGB 0 to 255.
-   */
-  flatten?: Map<number, number[]>;
   castShadow: boolean;
   /** Nodes left out with everything under them (a part the scene draws itself). */
   omit?: RegExp;
@@ -263,6 +258,39 @@ export class Template {
   triangles = 0;
   /** Scene time this template last drew an instance, for eviction. */
   lastUsed = 0;
+  private readonly anchors = new Map<number, { node: number; point: THREE.Vector3 }>();
+  // Find the nearest body vertex in the fitted rest pose once per corner. Store it in the
+  // owning part's frame so a trailer lamp follows the hitch and yaw on every instance.
+  indicator(side: number, end: number, height: number, out: THREE.Vector3): boolean {
+    const key = side + 3 * end;
+    let anchor = this.anchors.get(key);
+    if (!anchor) {
+      const rest = [this.normal];
+      for (const n of this.nodes.slice(1))
+        rest.push(new THREE.Matrix4().compose(n.pos, n.quat, n.scale).premultiply(rest[n.parent]));
+      const target = new THREE.Vector3(side * this.size.width * 0.42, height, end * this.size.length * 0.5);
+      const local = new THREE.Vector3(),
+        point = new THREE.Vector3();
+      let best = Infinity;
+      for (const p of this.parts) {
+        if (p.node !== 0 && this.nodes[p.node].kind !== 'yaw') continue;
+        const vertices = p.geometry.getAttribute('position');
+        for (let i = 0; i < vertices.count; i++) {
+          local.fromBufferAttribute(vertices as THREE.BufferAttribute, i);
+          point.copy(local).applyMatrix4(rest[p.node]);
+          const d = point.distanceToSquared(target) - (p.role === (end > 0 ? 'head' : 'brake') ? 0.065 : 0);
+          if (d < best) {
+            best = d;
+            anchor = { node: p.node, point: local.clone() };
+          }
+        }
+      }
+      if (!anchor) return false;
+      this.anchors.set(key, anchor);
+    }
+    out.copy(anchor.point).applyMatrix4(this.world[anchor.node]);
+    return true;
+  }
   private readonly parts: Part[] = [];
   private readonly normal = new THREE.Matrix4();
   /** Turns a direction of the normalized frame into the file's frame. */
@@ -328,16 +356,12 @@ export class Template {
         let colour: THREE.Color | null = null;
         let keep: THREE.Material | null = null;
         if (!role) {
-          const image = material.map ? asset.textures.find((t) => t.texture === material.map)?.image : undefined;
-          const mean = image === undefined ? undefined : o.flatten?.get(image);
-          if (material.map && !mean) {
+          if (material.map) {
             role = 'textured';
             keep = material;
           } else {
             role = 'flat';
-            colour = mean
-              ? new THREE.Color(mean[0] / 255, mean[1] / 255, mean[2] / 255).convertSRGBToLinear()
-              : material.color.clone();
+            colour = material.color.clone();
           }
         }
         inverse.copy(objects[at].matrixWorld).invert();
@@ -437,6 +461,26 @@ export class Template {
 
     for (const group of groups.values()) {
       const geometry = merge(group.pieces, group.role === 'textured', group.role === 'flat');
+      // Keep the casting and normal detail, replace the imported chevrons with galvanized
+      // steel and dark flasher housings. Coordinates are metres in the gate's root frame.
+      if (/^level-crossing-gate_body[12]$/.test(group.material.name)) {
+        const steel = group.material as THREE.MeshStandardMaterial;
+        steel.map = null;
+        steel.metalnessMap = null;
+        steel.roughnessMap = null;
+        steel.color.set(0xffffff);
+        steel.metalness = 0.35;
+        steel.roughness = 0.53;
+        steel.vertexColors = true;
+        const pos = geometry.getAttribute('position');
+        const colours = new Float32Array(pos.count * 3);
+        for (let i = 0; i < pos.count; i++) {
+          const hood = Math.abs(pos.getY(i) - 2.7) < 0.33 && Math.abs(pos.getX(i)) > 0.12;
+          const shade = hood ? 0.022 : 0.54;
+          colours.set([shade * 0.95, shade, shade * 1.04], i * 3);
+        }
+        geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
+      }
       const lit = group.role === 'flat' || group.role === 'paint' || group.role === 'textured';
       const part: Part = {
         node: group.node,
@@ -458,10 +502,7 @@ export class Template {
     }
     // The file's own geometries are not drawn: release them now.
     scene.traverse((obj) => (obj as Partial<THREE.Mesh>).geometry?.dispose());
-    // Of its textures, only those a kept (textured) material shows are drawn. The others, the images of a model drawn
-    // flat in their mean colours, are never uploaded, but the file's materials still hold them and with them their
-    // decoded images, for as long as the template lives (eight 2048 x 2048 images, about 128 MB, for the school bus).
-    // Let them go now; the asset's own dispose() later disposes them again, which is harmless.
+    // Omitted parts and replaced finishes may have large textures. Release unreferenced images now.
     const shown = new Set<THREE.Texture>();
     for (const group of groups.values())
       if (group.role === 'textured')

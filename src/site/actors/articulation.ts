@@ -6,7 +6,7 @@
 // The result is the VehicleView.bodies the scene draws (types.ts, vehicles.ts) and the two rectangles a footprint of
 // the combination is made of. The lengths come from articulationOf() (fleet.ts): the simulation itself knows only the
 // overall length and width of the vehicle.
-import { beyondWheelbase } from '../../simulation/bodies.ts';
+import { beyondWheelbase } from '../../geometry/wheelbase.ts';
 import type { Articulation } from './fleet.ts';
 import type { VehicleBodyView } from './types.ts';
 

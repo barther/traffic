@@ -107,11 +107,12 @@ function stopTexture(): THREE.CanvasTexture {
 
 /** A gate arm's stripes: red and white, sixteen along its length. */
 function armTexture(): THREE.CanvasTexture {
-  const [cv, ctx] = canvas(128, 4);
-  for (let i = 0; i < 16; i++) {
-    ctx.fillStyle = i % 2 ? '#f0f0ec' : '#c2281f';
-    ctx.fillRect(i * 8, 0, 8, 4);
-  }
+  const [cv, ctx] = canvas(1024, 24);
+  ctx.fillStyle = '#f4f4ee';
+  ctx.fillRect(0, 0, 1024, 24);
+  ctx.fillStyle = '#bd2117';
+  ctx.transform(1, 0, -1, 1, 12, 0);
+  for (let i = 0; i <= 16; i += 2) ctx.fillRect(i * 64, 0, 64, 24);
   const t = new THREE.CanvasTexture(cv);
   t.encoding = THREE.sRGBEncoding;
   return t;
@@ -133,11 +134,10 @@ function crossbuckTexture(): THREE.CanvasTexture {
     ctx.font = '700 30px Overpass, Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    if (word === 'CROSSING') {
-      // The upper blade covers the middle of the lower: its word is split either side of the crossing point.
-      ctx.fillText('CROSS', -72, 2);
-      ctx.fillText('ING', 78, 2);
-    } else ctx.fillText(word, 0, 2);
+    if (word === 'RAILROAD') {
+      ctx.fillText('RAIL', -72, 2, 85);
+      ctx.fillText('ROAD', 72, 2, 85);
+    } else ctx.fillText(word, 0, 2, 228);
     ctx.restore();
   }
   const t = new THREE.CanvasTexture(cv);
@@ -634,7 +634,7 @@ export class Equipment {
         for (const side of [0, 1]) {
           const centre = this.ground.place(p.xy[0], p.xy[1], 3.85);
           _q.setFromAxisAngle(UP, Math.atan2(-Math.cos(p.heading), Math.sin(p.heading)) + side * Math.PI);
-          centre.add(_p.set(0, 0, 0.13).applyQuaternion(_q));
+          centre.add(_p.set(0, 0, 0.23).applyQuaternion(_q));
           mesh.setMatrixAt(i * 2 + side, _m.compose(centre, _q, _s.set(1, 1, 1)));
         }
       });

@@ -536,6 +536,19 @@ async function main(): Promise<void> {
   const sources = readSources();
 
   // Every input is checked before anything is written.
+  // The supplied North American fleet is already plain glTF. Keep those checked-in
+  // binaries (including the repaired bus wheels) when rebuilding the converted set.
+  const curated = join(ROOT, 'public/models');
+  const catalog = JSON.parse(readFileSync(join(curated, 'manifest.json'), 'utf8')) as {
+    models: { file: string; source: { archive?: string; bytes: number }; output: { sha256: string } }[];
+  };
+  const supplied = catalog.models
+    .filter((m) => m.source.archive === 'sweetwater-new-models.zip')
+    .map((model) => {
+      const bytes = readFileSync(join(curated, model.file));
+      if (sha256(bytes) !== model.output.sha256) fail(model.file + ': supplied model hash mismatch');
+      return { model, bytes };
+    });
   const inputs = sources.models.map((model) => {
     const path = join(sourceDir, model.file);
     if (!existsSync(path)) fail(`${model.file}: missing from ${sourceDir}`);
@@ -553,7 +566,7 @@ async function main(): Promise<void> {
   const plain = new NodeIO().registerExtensions(MATERIAL_EXTENSIONS);
   const generator = `sweetwater scripts/assets/convert-models.ts (glTF-Transform ${version('@gltf-transform/core')})`;
 
-  const models: unknown[] = [];
+  const models: { file: string }[] = [];
   let sourceTotal = 0;
   let outputTotal = 0;
   for (const { model, bytes } of inputs) {
@@ -654,7 +667,7 @@ async function main(): Promise<void> {
     writeFileSync(path, output);
     sourceTotal += bytes.length;
     outputTotal += output.length;
-    models.push({
+    const converted = {
       file: model.file,
       category: model.file.split('/')[0],
       model: lod ? name.slice(0, -lod.length - 1) : name,
@@ -686,16 +699,28 @@ async function main(): Promise<void> {
       lowestY: round(m.min[1]),
       // Where the file's origin is relative to the centre of the box, along x and z.
       originFromBoxCentre: { x: round(-centre[0]), z: round(-centre[2]) },
-    });
+    };
+    models.push(converted);
     console.log(
       `${model.file}: ${bytes.length} -> ${output.length} bytes, ${m.triangles} triangles, ${textures.length} textures`,
     );
   }
 
+  for (const { model, bytes } of supplied) {
+    const dest = join(outDir, model.file);
+    if (outDir !== curated) {
+      mkdirSync(dirname(dest), { recursive: true });
+      writeFileSync(dest, bytes);
+    }
+    sourceTotal += model.source.bytes;
+    outputTotal += bytes.length;
+    models.push(model);
+  }
+  models.sort((a, b) => (a.file < b.file ? -1 : a.file > b.file ? 1 : 0));
   const manifest = {
     id: 'model-assets',
     description:
-      'Converted visualization models written by scripts/assets/convert-models.ts from the files listed in scripts/assets/model-sources.json. Plain glTF 2.0 binaries: no required extension, float vertex attributes, PNG textures. Generic visual proxies: the simulation dimensions stay authoritative and the simulation does not read this file.',
+      'Converted visualization models written by scripts/assets/convert-models.ts from the files listed in scripts/assets/model-sources.json. Plain glTF 2.0 binaries: no required extension, float vertex attributes, PNG textures. Generic visual proxies: the simulation dimensions stay authoritative and the simulation does not read this file. School bus and North American freight cars supplied as plain GLBs in sweetwater-new-models.zip. The lighter bus uses the detailed bus wheel meshes to retain round wheel profiles.',
     licenceStatement: sources.licenceStatement,
     tools: {
       '@gltf-transform/core': version('@gltf-transform/core'),

@@ -387,7 +387,18 @@ test('a scripted view is drawn as given, with models, level of detail and releas
   for (let i = 1; i < units.length; i++)
     expect(units[i - 1].station - units[i].station).toBeCloseTo((units[i - 1].length + units[i].length) / 2, 6);
   // Types with no model of their own are drawn as stand-ins and counted as such.
-  const proper = ['locomotive', 'boxcar-50', 'boxcar-60', 'tank-car'];
+  const proper = [
+    'autorack',
+    'boxcar-50',
+    'boxcar-60',
+    'centerbeam',
+    'coal-gondola',
+    'covered-hopper',
+    'locomotive',
+    'tank-car',
+    'well-3',
+    'well-5',
+  ];
   expect(units.filter((u) => u.standIn).length).toBe(units.filter((u) => !proper.includes(u.type)).length);
   expect(s.actors!.standIns).toBe(units.filter((u) => u.standIn).length);
   expect(s.actors!.standIns).toBeGreaterThan(0);

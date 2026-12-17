@@ -562,18 +562,14 @@ export class VehicleLayer {
           this.patch(-(kingpin + v.length / 2), 1, w, _c, _d, r.up, _e);
         } else this.patch(-v.length / 2, v.length / 2, w, r.forward, r.left, r.up, r.position);
       }
-      if (v.turnSignal && blink && r.drawnAs !== 'box') {
+      if (v.turnSignal && blink && template) {
         const side = v.turnSignal === 'left' ? 1 : -1;
         const small = v.type === 'moto';
-        const across = side * (small ? 0.2 : Math.max(0.12, v.width / 2 - 0.14));
-        for (const along of [v.length / 2 - 0.04, -v.length / 2 + 0.04]) {
-          _b.copy(r.position)
-            .addScaledVector(r.left, across)
-            .addScaledVector(r.up, INDICATOR_HEIGHT[v.type])
-            .addScaledVector(r.forward, along);
+        for (const end of [-1, 1]) {
+          if (!template.indicator(side, end, INDICATOR_HEIGHT[v.type] / s, _b)) continue;
           _extra
             .makeBasis(r.left, r.up, r.forward)
-            .scale(small ? _a.set(0.09, 0.05, 0.09) : _a.set(0.24, 0.1, 0.09))
+            .scale(small ? _a.set(0.09, 0.05, 0.09) : _a.set(0.16, 0.08, 0.11))
             .setPosition(_b);
           this.extras.addLamp(_extra);
         }

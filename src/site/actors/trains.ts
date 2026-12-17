@@ -3,8 +3,7 @@
 // 2.5 km against 640 m); only the units that are on the site, plus a margin, are looked at and drawn each frame, and
 // since drawing is instanced per model nothing is created or freed as a train passes.
 //
-// The three rail models there are stand for twelve equipment types (fleet.ts): what has no model of its own is drawn
-// with the covered wagon, darker, as a stand-in.
+// Fleet assignments, substitutions and multi-platform liveries are in fleet.ts.
 import * as THREE from 'three';
 import { bodiesWithin, railShade, trainOffsets, type RailModel } from './fleet.ts';
 import { Line, type Ground } from './ground.ts';
