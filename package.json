@@ -48,7 +48,8 @@
   "dependencies": {
     "@fontsource/overpass": "5.3.1",
     "@fontsource/overpass-mono": "5.3.1",
-    "three": "0.128.0"
+    "three": "0.128.0",
+    "three4": "npm:three@0.180.0"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261210.1",
@@ -58,6 +59,7 @@
     "@playwright/test": "1.63.0",
     "@types/node": "22.20.8",
     "@types/three": "0.128.0",
+    "@types/three4": "npm:@types/three@0.180.0",
     "eslint": "10.17.0",
     "eslint-config-prettier": "10.2.0",
     "globals": "17.15.0",

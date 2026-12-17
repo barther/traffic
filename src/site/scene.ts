@@ -151,6 +151,7 @@ function paintRoadway(
   box: Box,
   pxPerM: number,
   hidden: readonly string[],
+  union: boolean,
   again?: { canvas: HTMLCanvasElement; part: Box },
 ): HTMLCanvasElement {
   const cv = again?.canvas ?? document.createElement('canvas');
@@ -183,7 +184,7 @@ function paintRoadway(
     ctx.beginPath();
     for (const poly of polys) for (const ring of poly) trace(ring, true);
     ctx.fillStyle = style;
-    ctx.fill('evenodd');
+    ctx.fill(union ? 'nonzero' : 'evenodd');
   };
   const R = data.roadway;
   fillAll(R.shoulders, '#8f8c85');
@@ -194,7 +195,7 @@ function paintRoadway(
   ctx.save();
   ctx.beginPath();
   for (const poly of R.pavement) for (const ring of poly) trace(ring, true);
-  ctx.clip('evenodd');
+  ctx.clip(union ? 'nonzero' : 'evenodd');
   // One cell of mottling every half metre, the same cells and the same shades whatever part of the tile is painted.
   // They are made as one small image, a pixel a cell, and drawn once, scaled up without smoothing. Drawing each cell
   // as a rectangle of its own (about 100,000 a tile, each inside the pavement clip) is fast in Chromium but not in
@@ -358,6 +359,7 @@ function roadwayLayer(
   baseZ: number,
   maxAnisotropy: number,
   hidden: readonly string[],
+  union: boolean,
 ): { group: THREE.Group; tiles: RoadwayTile[] } {
   const group = new THREE.Group();
   const tiles: RoadwayTile[] = [];
@@ -377,7 +379,7 @@ function roadwayLayer(
       const core = Math.max(Math.abs(box.x0), Math.abs(box.x1), Math.abs(box.y0), Math.abs(box.y1)) <= 160;
       const fine = data.terrainFine;
       const pxPerM = core ? CORE_PX_PER_M : 7;
-      const canvas = paintRoadway(data, box, pxPerM, hidden);
+      const canvas = paintRoadway(data, box, pxPerM, hidden, union);
       const tex = new THREE.CanvasTexture(canvas);
       tex.encoding = THREE.sRGBEncoding;
       tex.anisotropy = maxAnisotropy;
@@ -806,7 +808,10 @@ function vegetationLayer(
   return { group, dropped };
 }
 
-export function buildSiteScene(data: SiteData, renderer: THREE.WebGLRenderer): SiteScene {
+export function buildSiteScene(
+  data: SiteData,
+  renderer: { capabilities: { getMaxAnisotropy(): number }; unionPaint?: boolean },
+): SiteScene {
   const t = data.terrain;
   const baseZ = Math.round(heightAt(t, 0, 0));
   const scene = new THREE.Scene();
@@ -953,7 +958,28 @@ export function buildSiteScene(data: SiteData, renderer: THREE.WebGLRenderer): S
   const vegetation = vegetationLayer(data, surface, baseZ, (x, y) => sample(x, y, 1));
   // The roadway is painted as it is at one plan stage and painted again, where it differs, when the stage changes.
   let arrangement = stageArrangement(null);
-  const roadway = roadwayLayer(data, baseZ, maxAniso, arrangement.hiddenStopBars);
+  // Adjacent lane rings can wind in opposite directions. For union painting
+  // orient their outer boundaries alike, preserving holes and source coordinates.
+  const union = renderer.unionPaint === true;
+  function orient(polys: Polygon[]): Polygon[] {
+    return polys.map((poly) =>
+      poly.map((ring, i) => {
+        const area = ring.reduce((sum, [x, y], j) => {
+          const [u, v] = ring[(j + 1) % ring.length];
+          return sum + x * v - y * u;
+        }, 0);
+        return area > 0 === (i === 0) ? ring : ring.slice().reverse();
+      }),
+    );
+  }
+  const R = data.roadway;
+  const paintedData = union
+    ? {
+        ...data,
+        roadway: { ...R, pavement: orient(R.pavement), shoulders: orient(R.shoulders), concrete: orient(R.concrete) },
+      }
+    : data;
+  const roadway = roadwayLayer(paintedData, baseZ, maxAniso, arrangement.hiddenStopBars, union);
   const painted = (hidden: readonly string[]): number =>
     data.roadway.stopBars.filter((b) => !hidden.includes(b.lane)).length;
   const setStage = (stage: number | null | undefined): { stage: number; stopBars: number } | null => {
@@ -977,7 +1003,7 @@ export function buildSiteScene(data: SiteData, renderer: THREE.WebGLRenderer): S
       };
       for (const t of roadway.tiles) {
         if (part.x1 <= t.box.x0 || part.x0 >= t.box.x1 || part.y1 <= t.box.y0 || part.y0 >= t.box.y1) continue;
-        paintRoadway(data, t.box, t.pxPerM, next.hiddenStopBars, { canvas: t.canvas, part });
+        paintRoadway(paintedData, t.box, t.pxPerM, next.hiddenStopBars, union, { canvas: t.canvas, part });
         t.texture.needsUpdate = true;
       }
     }

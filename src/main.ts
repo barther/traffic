@@ -57,7 +57,12 @@ mountVersionLinks(root, version);
 // ?site=only shows the place alone and starts no simulation.
 if (VERSION_GEOMETRY[version] === 'site') {
   const site = version;
-  if (params.get('site') === 'only')
+  if (params.get('view') === '4' && params.get('site') !== 'only')
+    void Promise.all([import('./site/app.ts'), import('./view4/renderer.ts')]).then(([m, view]) => {
+      const app = m.createSiteApp(root, site, view.createRenderer);
+      Object.assign(globalThis, { sweetwater: { sim: app.sim, app }, sweetwaterSite: app.viewer });
+    });
+  else if (params.get('site') === 'only')
     void import('./site/viewer.ts').then((m) => {
       Object.assign(globalThis, { sweetwaterSite: m.mountSiteViewer(root, { version: site }) });
     });
