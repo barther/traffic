@@ -9,7 +9,7 @@ function curve(): TrackPoint[] {
   for (let i = 0; i <= 40; i++) {
     const a = i * 0.02;
     const [x, y] = [100 * Math.sin(a), 100 * (1 - Math.cos(a))];
-    pts.push({ x, y, z: 0.05 * x, tx: Math.cos(a), ty: Math.sin(a), top: 0.2 });
+    pts.push({ x, y, z: 0.05 * x + 0.2, tx: Math.cos(a), ty: Math.sin(a) });
   }
   return pts;
 }

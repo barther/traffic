@@ -42,27 +42,16 @@ export class Ground {
     return this.paved.some((ring) => insideRing(ring, x, y));
   }
 
-  /**
-   * Height of the top of the rail above the terrain at a point of a track whose direction there is (tx, ty): the
-   * rail's own height on open track, flush with the road where the track is in pavement, eased over 24 m between.
-   * Intersect the tangent with the paving edges so a moving bogie sees a continuous profile.
-   */
-  railTop(x: number, y: number, tx: number, ty: number): number {
-    if (this.inPavement(x, y)) return RAIL_TOP_PAVED;
-    let distance = 24;
-    for (const ring of this.paved)
-      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-        const a = ring[j],
-          b = ring[i];
-        const dx = b[0] - a[0],
-          dy = b[1] - a[1];
-        const cross = tx * dy - ty * dx;
-        if (Math.abs(cross) < 1e-9) continue;
-        const u = ((a[0] - x) * ty - (a[1] - y) * tx) / cross;
-        if (u >= 0 && u <= 1) distance = Math.min(distance, Math.abs(((a[0] - x) * dy - (a[1] - y) * dx) / cross));
-      }
-    const t = distance / 24;
-    return RAIL_TOP_PAVED + (RAIL_TOP - RAIL_TOP_PAVED) * t * t * (3 - 2 * t);
+  /** Scene, actors and View 4 share a profile even when they construct separate Lines. */
+  railProfile(line: Line): RailProfile {
+    let tracks = profiles.get(this.data);
+    if (!tracks) profiles.set(this.data, (tracks = new WeakMap()));
+    let profile = tracks.get(line.points);
+    if (!profile) {
+      profile = new RailProfile(this, line);
+      tracks.set(line.points, profile);
+    }
+    return profile;
   }
 
   /** Terrain height at a site point, metres NAVD88: the fine grid where it reaches, the site grid elsewhere. */
@@ -158,5 +147,71 @@ export class Line {
       }
     }
     return null;
+  }
+}
+
+const profiles = new WeakMap<SiteData, WeakMap<number[][], RailProfile>>();
+export const TRACK_GAUGE = 1.435;
+
+/** A rendering estimate of railhead elevation in metres NAVD88, indexed by track station. */
+export class RailProfile {
+  readonly step = 0.5;
+  private readonly heights: Float64Array;
+
+  constructor(g: Ground, line: Line) {
+    const count = Math.ceil(line.length / this.step) + 1;
+    const raw = new Float64Array(count);
+    const clearance = new Map<number, number>();
+    for (let i = 0; i < count; i++) {
+      const { x, y, tx, ty } = line.at(i * this.step);
+      const z = g.terrain(x, y);
+      const paved = g.inPavement(x, y);
+      // The return changes from ballast to panel at the road. Correct the
+      // reference surface BEFORE filtering so that step never reaches a wheel.
+      raw[i] = z + (paved ? RAIL_TOP_PAVED : RAIL_TOP);
+      if (paved) {
+        const dx = (ty * TRACK_GAUGE) / 2,
+          dy = (tx * TRACK_GAUGE) / 2;
+        const crown = Math.max(z, g.terrain(x + dx, y - dy), g.terrain(x - dx, y + dy));
+        clearance.set(i, crown + ROAD_LIFT + 0.012);
+      }
+    }
+
+    // Suppress individual return noise while retaining the long grade.
+    // Gaussian, sigma 8 m, truncated at three standard deviations.
+    const sigma = 8 / this.step;
+    const weights = Array.from({ length: 3 * sigma + 1 }, (_, i) => Math.exp(-0.5 * (i / sigma) ** 2));
+    const z = (this.heights = new Float64Array(count));
+    for (let i = 0; i < count; i++) {
+      let sum = 0,
+        total = 0;
+      for (let j = Math.max(0, i - 3 * sigma); j <= Math.min(count - 1, i + 3 * sigma); j++) {
+        const weight = weights[Math.abs(j - i)];
+        sum += raw[j] * weight;
+        total += weight;
+      }
+      z[i] = sum / total;
+    }
+
+    // Spread any extra clearance over the approaches. A pointwise clamp
+    // would copy the rough road surface straight back into the running line.
+    const lift = new Float64Array(count);
+    const reach = 40 / this.step;
+    for (const [i, minimum] of clearance) {
+      const extra = minimum - z[i];
+      if (extra <= 0) continue;
+      for (let j = Math.max(0, i - reach); j <= Math.min(count - 1, i + reach); j++) {
+        const factor = (1 + Math.cos((Math.PI * (j - i)) / reach)) / 2;
+        lift[j] = Math.max(lift[j], extra * factor);
+      }
+    }
+    for (let i = 0; i < count; i++) z[i] += lift[i];
+  }
+
+  at(station: number): number {
+    const z = this.heights;
+    const f = station / this.step;
+    const i = Math.max(0, Math.min(z.length - 2, Math.floor(f)));
+    return z[i] + (z[i + 1] - z[i]) * (f - i);
   }
 }

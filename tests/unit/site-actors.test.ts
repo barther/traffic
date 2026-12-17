@@ -116,6 +116,7 @@ describe('rail models', () => {
       'tank-car',
       'well-3',
       'well-5',
+      'well-single',
     ]);
     for (const [type, m] of Object.entries(RAIL_MODELS)) if (m.standIn) expect(m.needed, type).toBeTruthy();
     expect(railModelOf('something-new').standIn).toBe(true);

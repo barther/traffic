@@ -104,6 +104,7 @@ export function landscape(scene: T.Scene, actors: Actors, site: SiteScene) {
   concrete.wrapS = concrete.wrapT = T.RepeatWrapping;
   concrete.colorSpace = T.SRGBColorSpace;
   const panel = new T.MeshStandardMaterial({ map: concrete, color: 0xb7aba2, roughness: 0.92 });
+  const profile = g.railProfile(track);
   const rows = Array.from({ length: Math.floor(track.length * 4) + 1 }, (_, i) => {
     const p = track.at(i / 4);
     return { p, road: g.inPavement(p.x, p.y), d: i / 4 };
@@ -114,11 +115,11 @@ export function landscape(scene: T.Scene, actors: Actors, site: SiteScene) {
       indices: number[] = [];
     function row(p: (typeof rows)[number]['p'], d: number) {
       const start = positions.length / 3;
-      const lift = road ? (mat === rubber ? 0.028 : 0.033) : g.railTop(p.x, p.y, p.tx, p.ty);
+      const railY = profile.at(d) - g.baseZ;
       for (const w of columns) {
         const x = p.x - w * p.ty,
           y = p.y + w * p.tx;
-        const top = road ? g.y(x, y, lift) : ballastHeight(g, p, w, x, y, lift);
+        const top = road ? railY - (mat === rubber ? 0.012 : 0.007) : ballastHeight(g, w, x, y, railY);
         positions.push(x, top, -y);
         uv.push(d * 0.48, w * 0.48);
       }

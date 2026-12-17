@@ -27,6 +27,7 @@ export type PartRole = 'flat' | 'paint' | 'textured' | 'brake' | 'head' | 'lampA
 export type NodeKind =
   /** The model's root. */
   | 'root'
+  | 'wellTruck'
   /** Turns about its axle (local X) with distance travelled. */
   | 'spin'
   /** Turns about the vertical through it with the steering angle (a steering knuckle, an articulated front frame). */
@@ -75,6 +76,11 @@ export interface InstancePose {
   yaw: number;
   /** Stretch along the model's length (rail units); wheels stay round. */
   stretch: number;
+  /** Select one set of road numbers or reporting marks. */
+  railVariant?: number;
+  /** Shared trucks belong to the following platform at its leading joint. */
+  sharedFront?: boolean;
+  sharedRear?: boolean;
   /**
    * Where a trailer's kingpin is moved to from its place on the towing unit, metres of the model to the left and
    * forward: zero when the two bodies the trailer is drawn from meet at the kingpin, which they should.
@@ -120,6 +126,7 @@ const WHEEL = /^(wheel_[FRM][LR]?|trailer_wheel_\d+[LR]|wheelset_\d+)$/;
 const FRONT_WHEEL = /^wheel_F[LR]$/;
 
 function kindOf(name: string, underSteer: boolean): NodeKind | null {
+  if (name.startsWith('well_truck_')) return 'wellTruck';
   if (/^steer_F[LR]$/.test(name) || name === 'front_frame') return 'steer';
   if (name === 'fork') return 'steerLocal';
   if (name === 'trailer') return 'yaw';
@@ -681,7 +688,11 @@ export class Template {
         default:
           break;
       }
-      if (node.kind === 'yaw' && (pose.hitchX || pose.hitchZ)) {
+      if (pose.sharedFront && this.bogies && node.rest.z > 0 && (node.kind === 'spin' || node.kind === 'wellTruck')) {
+        _v.copy(node.pos);
+        _v.z += this.size.length / 2 - this.bogies.front;
+        _m.compose(_v, _q, _s);
+      } else if (node.kind === 'yaw' && (pose.hitchX || pose.hitchZ)) {
         // The offset is given in the normalized frame; the node stands in the file's.
         _v.set(pose.hitchX ?? 0, 0, pose.hitchZ ?? 0)
           .applyQuaternion(this.fromNormal)
@@ -704,6 +715,14 @@ export class Template {
       }
     }
     for (const part of this.parts) {
+      if (
+        pose.sharedRear &&
+        nodes[part.node].rest.z < 0 &&
+        (nodes[part.node].kind === 'spin' || nodes[part.node].kind === 'wellTruck')
+      )
+        continue;
+      const variant = part.material.userData.railVariant;
+      if (variant !== undefined && variant !== pose.railVariant) continue;
       if (part.count === part.capacity) this.grow(part, part.capacity * 2, part.mesh.castShadow);
       const mesh = part.mesh;
       mesh.setMatrixAt(part.count, this.world[part.node]);

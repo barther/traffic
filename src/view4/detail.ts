@@ -69,16 +69,8 @@ export function tread(g: Ground) {
 }
 
 // The bed follows the rail vertically and feathers into the shoulder at its edges.
-export function ballastHeight(
-  g: Ground,
-  p: { x: number; y: number },
-  w: number,
-  x: number,
-  y: number,
-  railLift: number,
-) {
-  const lift = 0.042 + railLift - RAIL_TOP;
-  const top = Math.max(g.y(p.x, p.y, lift), g.y(x, y, lift));
+export function ballastHeight(g: Ground, w: number, x: number, y: number, railY: number) {
+  const top = railY - RAIL_TOP + 0.042;
   const shoulder = Math.max(0, Math.min(1, (Math.abs(w) - 1.35) / 0.77));
   return top + shoulder * (g.y(x, y, 0.027) - top);
 }
@@ -92,6 +84,7 @@ export function verge(g: Ground, track: Track, r: () => number, group: T.Group) 
     5600,
   );
   const dummy = new T.Object3D();
+  const profile = g.railProfile(track);
   stone.count = 0;
   for (let i = 0; i < 8200; i++) {
     const d = (r() - 0.5) * 83;
@@ -109,7 +102,7 @@ export function verge(g: Ground, track: Track, r: () => number, group: T.Group) 
       const a = x + p.ty * shift,
         b = y - p.tx * shift;
       if (g.inPavement(a, b) || g.inPavement(p.x, p.y) || Math.abs(Math.abs(offset) - 0.7175) < 0.16) continue;
-      dummy.position.set(a, ballastHeight(g, p, offset, a, b, g.railTop(p.x, p.y, p.tx, p.ty)), -b);
+      dummy.position.set(a, ballastHeight(g, offset, a, b, profile.at(track.crossing + d) - g.baseZ), -b);
       const s = 0.013 + r() * 0.021;
       dummy.scale.set(s * 1.4, s * 0.69, s);
       dummy.rotation.set(r(), r() * 6, r());

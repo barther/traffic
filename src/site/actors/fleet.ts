@@ -418,6 +418,7 @@ export const RAIL_MODELS: Readonly<Record<string, RailModel>> = {
   gondola: { model: 'rail-gondola', standIn: true, bodies: 1, needed: 'mill gondola' },
   centerbeam: { model: 'rail-centerbeam', standIn: false, bodies: 1 },
   autorack: { model: 'rail-autorack', standIn: false, bodies: 1 },
+  'well-single': { model: 'rail-well-car', standIn: false, bodies: 1 },
   'well-3': { model: 'rail-well-car', standIn: false, bodies: 3 },
   'well-5': { model: 'rail-well-car-b', standIn: false, bodies: 5 },
 };

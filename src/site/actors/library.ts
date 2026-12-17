@@ -8,6 +8,7 @@
 // Everything on the GPU that vehicles, trains and equipment are drawn with is owned here, per model and never per
 // instance, so releasing it is one call (clear) and renderer.info returns to what it was.
 import * as THREE from 'three';
+import { dressFreight } from './freight.ts';
 import { loadModelAsset } from '../../rendering/three/model-assets.ts';
 import { fileOf, fitOf, type Lod, type Manifest } from './fleet.ts';
 import { Template, type SharedMaterials, type TemplateOptions } from './template.ts';
@@ -128,7 +129,11 @@ export class ModelLibrary {
       console.error(error);
       this.onChange?.();
     };
-    loadModelAsset(this.base + file.file).then(
+    const diesel = model === 'diesel-locomotive';
+    const assetReady = diesel
+      ? import('./road-diesel.ts').then(({ roadDiesel }) => roadDiesel(lod === 'lod1'))
+      : loadModelAsset(this.base + file.file);
+    assetReady.then(
       (asset) => {
         if (generation !== this.generation) {
           asset.dispose();
@@ -136,6 +141,7 @@ export class ModelLibrary {
         }
         let template: Template;
         try {
+          if (model.startsWith('rail-') && model !== 'rail-tank-wagon') dressFreight(asset, model, lod === 'lod1');
           template = new Template(asset, this.parent, this.shared, this.options(model, lod));
         } catch (e) {
           asset.dispose();
@@ -143,7 +149,7 @@ export class ModelLibrary {
           return;
         }
         settle({ state: 'ready', template });
-        this.bytes += this.sizeOf(file.file);
+        if (!diesel) this.bytes += this.sizeOf(file.file);
         this.onChange?.();
       },
       (e: unknown) => {
