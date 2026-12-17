@@ -524,8 +524,10 @@ describe('follow-up of the 3.0.1 conflict review', () => {
 });
 
 describe('KI-78 southbound clearance under braking', () => {
-  function queue(stage: number, speed: number, enabled = true) {
-    const sim = engine(stage, enabled ? ['KI-78'] : []);
+  function queue(stage: number, speed: number, version: '3.0.1' | '3.0.2' = '3.0.2', remove: CorrectionId[] = []) {
+    const sim = engineWith(version, { remove });
+    sim.setStage(stage);
+    sim.S.flags.external = true;
     const { K, S } = sim;
     const southbound = stage === 4 ? S.heads.TS : S.heads.XS;
     S.heads.M.s = 'R';
@@ -537,11 +539,27 @@ describe('KI-78 southbound clearance under braking', () => {
     car.cautious = true;
     return { sim, K, car, southbound, limit: () => limitFor(sim.context, car) };
   }
+
+  it('preserves the Stage 4 XS rule in 3.0.1 and switches to Temple only with KI-79', () => {
+    const old = queue(4, 3.9, '3.0.1');
+    const off = queue(4, 3.9, '3.0.2', ['KI-79']);
+    const current = queue(4, 3.9);
+    for (const q of [old, off, current]) {
+      q.sim.S.heads.XS.s = 'R';
+      expect(q.limit() > q.K.rrLine).toBe(q === current);
+      q.sim.S.heads.M.s = 'G';
+      expect(q.limit()).toBe(q.K.rrLine);
+      q.southbound.s = 'R';
+      q.sim.S.heads.XS.s = 'G';
+      expect(q.limit() > q.K.rrLine).toBe(q !== current);
+    }
+  });
+
   for (const stage of [1, 2, 3, 4]) {
     it('releases a moving queue only with projected storage at stage ' + stage, () => {
       const q = queue(stage, 3.9);
       expect(q.limit()).toBeGreaterThan(q.K.rrLine);
-      expect(queue(stage, 3.9, false).limit()).toBe(q.K.rrLine);
+      expect(queue(stage, 3.9, '3.0.2', ['KI-78']).limit()).toBe(q.K.rrLine);
       expect(queue(stage, 0).limit()).toBe(q.K.rrLine);
       expect(queue(stage, 1).limit()).toBe(q.K.rrLine);
       q.sim.S.pre = { start: q.sim.S.t - 60, phase: 'hold', clearAt: q.sim.S.t + 60 };

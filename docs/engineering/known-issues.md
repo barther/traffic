@@ -20,8 +20,10 @@ runner's `--simulation`, the page's `?simulation=`):
   the geometry set it runs on (`VERSION_GEOMETRY`); 1.0.0 and 2.0.0 keep the model set. It has no baselines, no study
   has been run on it, and nothing run on it can be published.
 - **3.0.1** is in development and is not released: 3.0.0 plus the corrections of the physical-correctness review
-  (the issues from KI-36 on), each a switch of its own. 3.0.0 stays selectable beside it, so that what each correction
+  (the corrections through KI-78), each a switch of its own. 3.0.0 stays selectable beside it, so that what each correction
   changes can be measured. The same limits apply: no study, nothing published.
+- **3.0.2** is an opt-in development version (`?simulation=3.0.2`). It adds KI-79 to 3.0.1 for Stage 4.
+  The page still defaults to 3.0.1. Development runs cannot be published.
 
 The results published under 1.0.0 (`study/results/published/`, served by the site) stay as published. The studies
 re-run on 2.0.0 are a separate corrected result set (`study/results/corrected/2.0.0/`), and the discrepancy report
@@ -1666,7 +1668,11 @@ KI-77 raises the interactive plan menu's eight-second Temple caps to the existin
 
 ## KI-78: Cautious southbound drivers stop behind a moving queue on green
 
-KI-78 allows a cautious southbound driver on green to count the distance a moving southbound leader would travel while braking immediately at the model's hard braking rate. The projected rear must leave the whole vehicle and gap south of the track, and the downstream exit must have room. Mandatory stops and gate holds take priority. Stage 4 requires a green Temple southbound head and red US 78 through head. The interior southbound signal is inactive there.
+KI-78 allows a cautious southbound driver on green to count the distance a moving southbound leader would travel while braking immediately at the model's hard braking rate. The projected rear must leave the whole vehicle and gap south of the track, and the downstream exit must have room. Mandatory stops and gate holds take priority.
+
+## KI-79: Stage 4 reads the inactive southbound head for KI-78
+
+Simulation 3.0.1 checks the interior signal even at Stage 4. Starting with development 3.0.2, Stage 4 requires a green Temple southbound head and red US 78 through head. The interior southbound signal is inactive there.
 
 ## Change log
 
@@ -1728,4 +1734,4 @@ KI-70 now carries the measured offset in the through lane's tangent and normal f
 
 These switches affect development simulation 3.0.1 only. Reset also discards the last run's temporary signal holds. Previous development measurements do not certify the changed behavior.
 
-- KI-78 now uses the active Stage 4 southbound signal. This can change Stage 4 results on development 3.0.1.
+- Development 3.0.2 adds KI-79 to 3.0.1. Only Stage 4 results with KI-78 enabled can change.

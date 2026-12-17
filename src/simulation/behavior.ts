@@ -376,7 +376,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
         // leader. A ground conflict, red, closed gate or mandatory stop never qualifies.
         else if (
           sim.B.has('KI-78') &&
-          (st4 ? H.TS.s === 'G' && H.M.s === 'R' : H.XS.s === 'G') &&
+          (st4 && sim.B.has('KI-79') ? H.TS.s === 'G' && H.M.s === 'R' : H.XS.s === 'G') &&
           v.cautious &&
           !room &&
           L &&
