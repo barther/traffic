@@ -316,7 +316,22 @@ function pointAt(sim: Sim, v: Vehicle, c: number): Point {
   const p = onLine(line, d);
   if (articulated(v.type) && sim.B.has('KI-81')) {
     const turn = sim.TURN[path] ? path : incoming;
-    if (turn === 'WL' || turn === 'EL' || turn === 'NL' || turn === 'SL') {
+    // The tractor on the opposing right needs to finish on the outside of
+    // its receiving lane. Otherwise its nose sweeps the westbound stop bar
+    // and neither combination has a clear path, even if the left waits.
+    if (turn === 'NR') {
+      const tc = sim.TURN.NR!;
+      const u = path === turn ? d - tc.end : path === tc.to ? d - tc.at : Infinity;
+      const w =
+        swing.NR.value *
+        smooth(1 + u / (tc.end - sim.SWITCH.NR!.at)) *
+        smooth(1 - (u - swing.hold.value) / swing.return.value);
+      if (w > 0) {
+        const out = onLine(lineOf(sim, tc.to)!, tc.at);
+        dx += w * out.uy;
+        dy -= w * out.ux;
+      }
+    } else if (turn === 'WL' || turn === 'EL' || turn === 'NL' || turn === 'SL') {
       const tc = sim.TURN[turn]!;
       // Measure continuously across the handover, both in a forecast and when
       // following the recorded legs back from the receiving lane to the trailer.

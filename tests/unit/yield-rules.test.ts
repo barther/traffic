@@ -464,13 +464,15 @@ describe('KI-73: simultaneous westbound left and northbound right by articulated
   }
 
   it.each([1, 4])('stage %i: the protected left clears, then the right can finish', (stage) => {
-    const before = pair(stage, ['KI-73']);
+    const before = pair(stage, ['KI-73', 'KI-81']);
     expect(before.left).toMatchObject({ path: 'WL', v: 0 });
     expect(before.right).toMatchObject({ path: 'NR', v: 0 });
-    const after = pair(stage, []);
-    expect(after.positionAtStart).toBe(after.line);
-    expect(after.left.path).toBe('SB');
-    expect(after.right.path).toBe('EB0');
+    // Check the original yield rule alone and with the wider tractor paths.
+    for (const after of [pair(stage, ['KI-81']), pair(stage, [])]) {
+      expect(after.positionAtStart).toBe(after.line);
+      expect(after.left.path).toBe('SB');
+      expect(after.right.path).toBe('EB0');
+    }
   });
 });
 
@@ -524,8 +526,8 @@ describe('follow-up of the 3.0.1 conflict review', () => {
 });
 
 describe('KI-78 southbound clearance under braking', () => {
-  function queue(stage: number, speed: number, version: '3.0.1' | '3.0.2' = '3.0.2', remove: CorrectionId[] = []) {
-    const sim = engineWith(version, { remove });
+  function queue(stage: number, speed: number, remove: CorrectionId[] = []) {
+    const sim = engineWith('3.0.1', { remove });
     sim.setStage(stage);
     sim.S.flags.external = true;
     const { K, S } = sim;
@@ -540,11 +542,10 @@ describe('KI-78 southbound clearance under braking', () => {
     return { sim, K, car, southbound, limit: () => limitFor(sim.context, car) };
   }
 
-  it('preserves the Stage 4 XS rule in 3.0.1 and switches to Temple only with KI-79', () => {
-    const old = queue(4, 3.9, '3.0.1');
-    const off = queue(4, 3.9, '3.0.2', ['KI-79']);
+  it('uses the Stage 4 XS rule without KI-79 and switches to Temple only with KI-79', () => {
+    const off = queue(4, 3.9, ['KI-79']);
     const current = queue(4, 3.9);
-    for (const q of [old, off, current]) {
+    for (const q of [off, current]) {
       q.sim.S.heads.XS.s = 'R';
       expect(q.limit() > q.K.rrLine).toBe(q === current);
       q.sim.S.heads.M.s = 'G';
@@ -559,7 +560,7 @@ describe('KI-78 southbound clearance under braking', () => {
     it('releases a moving queue only with projected storage at stage ' + stage, () => {
       const q = queue(stage, 3.9);
       expect(q.limit()).toBeGreaterThan(q.K.rrLine);
-      expect(queue(stage, 3.9, '3.0.2', ['KI-78']).limit()).toBe(q.K.rrLine);
+      expect(queue(stage, 3.9, ['KI-78']).limit()).toBe(q.K.rrLine);
       expect(queue(stage, 0).limit()).toBe(q.K.rrLine);
       expect(queue(stage, 1).limit()).toBe(q.K.rrLine);
       q.sim.S.pre = { start: q.sim.S.t - 60, phase: 'hold', clearAt: q.sim.S.t + 60 };

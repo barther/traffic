@@ -1,6 +1,6 @@
 {
   "id": "semi-left-turns",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "KI-81. Assumed tractor paths at US 78, fitted against a standing car at each adjacent stop bar using the site geometry and the articulated body model. Not surveyed truck paths or a design vehicle certification.",
   "sources": ["site-model-assumption"],
   "WL": {
@@ -58,5 +58,12 @@
     "basis": "assumed",
     "sources": ["site-model-assumption"],
     "description": "Eastbound left only. Keep the tractor south of the receiving lane join longer to reduce encroachment at the crossing."
+  },
+  "NR": {
+    "value": 0.2,
+    "unit": "m",
+    "basis": "assumed",
+    "sources": ["site-model-assumption"],
+    "description": "Northbound right tractor offset toward the right side of the receiving lane to clear a stopped westbound left."
   }
 }

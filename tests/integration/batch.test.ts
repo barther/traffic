@@ -142,7 +142,7 @@ describe('resuming', () => {
     async (simulation) => {
       const usual = manifestOf(join(tmp, 'a')).dataVersions as Record<string, string>;
       const hashes = ['railEquipment'];
-      if (simulation === '3.0.1') hashes.push('siteGround', 'vehicleBodies', 'syntheticMovements');
+      if (simulation === '3.0.1') hashes.push('siteGround', 'vehicleBodies', 'syntheticMovements', 'semiLeftTurns');
       const inputs = ['siteGeometry', 'trainObservations', ...hashes];
       for (const key of inputs) expect(usual).not.toHaveProperty(key);
       expect(usual.geometry).toMatch(/^sweetwater-model-geometry@\d+\.\d+\.\d+#[0-9a-f]{16}$/);

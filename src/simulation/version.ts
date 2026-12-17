@@ -111,13 +111,13 @@ export const CORRECTIONS = {
   'KI-78': 'Count assured moving-leader clearance at the southbound crossing on green.',
   'KI-79': 'Use Temple southbound green with US 78 red for KI-78 at Stage 4.',
   'KI-80': 'Allow committed southbound long vehicles to clear the tracks on yellow at the existing signal.',
-  'KI-81': 'Use a wider tractor line on the four US 78 left turns, including the return to the receiving lane.',
+  'KI-81': 'Adjust tractor paths on the four US 78 lefts and the opposing northbound right.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
 
 /** The behaviour versions the engine can run, each with the corrections it applies. */
-const versionsThrough301 = {
+export const SIMULATION_VERSIONS = {
   '1.0.0': [] as CorrectionId[],
   '2.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33'] as CorrectionId[],
   '3.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33', 'KI-34', 'KI-35'] as CorrectionId[],
@@ -173,16 +173,10 @@ const versionsThrough301 = {
     'KI-76',
     'KI-77',
     'KI-78',
+    'KI-79',
+    'KI-80',
+    'KI-81',
   ] as CorrectionId[],
-} as const;
-
-const corrections302: CorrectionId[] = [...versionsThrough301['3.0.1'], 'KI-79'];
-const corrections303: CorrectionId[] = [...corrections302, 'KI-80'];
-export const SIMULATION_VERSIONS = {
-  ...versionsThrough301,
-  '3.0.2': corrections302,
-  '3.0.3': corrections303,
-  '3.0.4': [...corrections303, 'KI-81'] as CorrectionId[],
 } as const;
 
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;
@@ -196,9 +190,6 @@ export const VERSION_GEOMETRY: Readonly<Record<SimulationVersion, GeometrySetNam
   '2.0.0': 'model',
   '3.0.0': 'site',
   '3.0.1': 'site',
-  '3.0.2': 'site',
-  '3.0.3': 'site',
-  '3.0.4': 'site',
 };
 
 /**
@@ -213,13 +204,13 @@ export const SIMULATION_VERSION: SimulationVersion = '2.0.0';
  * stays one click away (?simulation=<version>), and the study runner, the API and the published results are not
  * affected by this choice.
  */
-export const PAGE_SIMULATION_VERSION: SimulationVersion = '3.0.4';
+export const PAGE_SIMULATION_VERSION: SimulationVersion = '3.0.1';
 
 /**
  * Versions still in development: their set of corrections can still change, so nothing run on them is published
  * (study/runner/publish.ts refuses it). A version leaves this list in the change that releases it.
  */
-export const IN_DEVELOPMENT: readonly SimulationVersion[] = ['3.0.0', '3.0.1', '3.0.2', '3.0.3', '3.0.4'];
+export const IN_DEVELOPMENT: readonly SimulationVersion[] = ['3.0.0', '3.0.1'];
 
 /** The version that reproduces the legacy engine and the results published before the correctness release. */
 export const LEGACY_SIMULATION_VERSION: SimulationVersion = '1.0.0';

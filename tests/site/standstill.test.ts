@@ -24,12 +24,13 @@ import { engineWith } from './support/behavior.ts';
 const STANDSTILL_MAX = 600;
 const SLOW = 600_000;
 
-/** The rail study's first seed at a stage, with no events, on 3.0.1 (its options exactly, but demand and length). */
-function hour(stage: number, profile: string, load: number, dur: number): RunOptions {
+/** The rail study's first seed at a stage, on 3.0.1 (its options exactly, but demand and length). */
+function hour(stage: number, profile: string, load: number, dur: number, train = false): RunOptions {
   const job = expandConfig(rail as never, shortHash).find(
     (j) => j.kind === 'rail' && j.scenario === 'eastbound train' && j.stage === stage,
   )!;
-  return { ...structuredClone(job.units[0].options), simulation: '3.0.1', events: [], profile, load, dur };
+  const options = structuredClone(job.units[0].options);
+  return { ...options, simulation: '3.0.1', events: train ? options.events : [], profile, load, dur };
 }
 
 interface Standstill {
@@ -63,7 +64,11 @@ function longestStandstill(o: RunOptions, remove: CorrectionId[] = []): Standsti
       return sim as never;
     },
   };
-  runOne(o, factory);
+  const result = runOne(o, factory);
+  if (o.events?.length) {
+    expect(result.halt).toBe(false);
+    expect(result.trains).toHaveLength(1);
+  }
   return worst;
 }
 
@@ -96,3 +101,12 @@ describe('no vehicle stands still for good (KI-66)', () => {
         SLOW,
       );
 });
+
+it(
+  'KI-73: the full-demand 2023PM train hour clears the northbound right and westbound left',
+  () => {
+    const longest = longestStandstill(hour(1, '2023PM', 1, 3600, true));
+    expect(longest.seconds, longest.vehicle).toBeLessThan(STANDSTILL_MAX);
+  },
+  SLOW,
+);
