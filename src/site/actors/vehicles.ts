@@ -400,7 +400,11 @@ export class VehicleLayer {
       const dist = Math.hypot(x - ctx.eye.x, -y - ctx.eye.z, g.y(x, y) - ctx.eye.y) * ctx.lodScale;
       r.detail = dist < (r.detail ? LOD.detailOut : LOD.detailIn);
       r.boxed = dist > (r.boxed ? LOD.boxIn : LOD.boxOut);
-      const template: Template | null = r.boxed ? null : this.library.get(r.model, r.detail ? 'lod1' : 'lod2', ctx.now);
+      // Pose calculation (including the driver's hidden vehicle) can use
+      // resident geometry. Only a visible model should request or pin detail.
+      const template: Template | null = r.boxed
+        ? null
+        : ((r.detail ? this.library.peek(r.model, 'lod1') : null) ?? this.library.peek(r.model, 'lod2'));
       // A fitted model is as long as the simulated vehicle: the scale is 1 but for rounding.
       const s = template ? v.length / template.size.length : 1;
       r.scale = s;
@@ -521,6 +525,7 @@ export class VehicleLayer {
         r.drawnAs = 'culled';
         continue;
       }
+      if (!r.boxed) this.library.get(r.model, r.detail ? 'lod1' : 'lod2', ctx.now);
       if (template) {
         _world
           .makeBasis(r.left, r.up, r.forward)

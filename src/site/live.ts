@@ -329,16 +329,25 @@ export function createLiveView(
    * (combination, src/simulation/bodies.ts): the two bodies drawn are the two the detector tests and the engine
    * reserves.
    */
+  const poses = new WeakMap<Vehicle, { key: string; rects: Rect[] }>();
   function bodiesOf(v: Vehicle): Rect[] {
     if (rule === 'tangent') return [tangent(v)];
-    if (articulated(v.type))
-      return articulatedBodies(combination(v.len, v.T.w), (d) => locate(v, d), v.x).map((b) => ({
+    if (articulated(v.type)) {
+      // Several frames and the footprint observer can read one pose. A join,
+      // flare change or new vehicle must never inherit the previous geometry.
+      const key = [v.path, v.x, v.len, v.T.w, v.turn, v.from, S.stage, sim.K.abreast, legs.get(v.id)?.length].join('|');
+      const cached = poses.get(v);
+      if (cached?.key === key) return cached.rects;
+      const rects = articulatedBodies(combination(v.len, v.T.w), (d) => locate(v, d), v.x).map((b) => ({
         x: b.position.x,
         y: b.position.y,
         heading: b.heading,
         length: b.length,
         width: b.width,
       }));
+      poses.set(v, { key, rects });
+      return rects;
+    }
     return layBodies(bodySpecs(v.type, v.len), v.T.w, (back) => {
       const p = locate(v, v.x - back);
       const h = headingOfBearing(p.bearing);
@@ -410,7 +419,7 @@ export function createLiveView(
       width: v.T.w,
       position: { x: lead.x - Math.cos(lead.heading) * back, y: lead.y - Math.sin(lead.heading) * back },
       heading: lead.heading,
-      bodies: rects,
+      bodies: articulated(v.type) ? rects.map((r) => ({ ...r })) : rects,
     };
   }
 
@@ -463,7 +472,7 @@ export function createLiveView(
       return {
         time: S.t,
         stage: S.stage,
-        alpha,
+        alpha: S.halt ? 1 : alpha,
         step: sim.K.dt,
         vehicles,
         trains,

@@ -253,6 +253,7 @@ describe('a halted run', () => {
     expect(live.view(1).trains.length).toBe(1);
     // The engine halts (as it does on a strike) and takes no more steps; the driver's fraction keeps cycling.
     sim.S.halt = 'test halt';
+    expect(live.view(0.25).alpha).toBe(1);
     const heads = [0, 0.3, 0.7, 1].map((alpha) => live.view(alpha).trains[0].head);
     for (const h of heads) expect(h).toBe(heads[3]);
   });
