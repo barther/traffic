@@ -16,7 +16,7 @@ import { crossingSequence } from '../signals/crossing-sequence.ts';
 import { displayedIndications } from '../signals/display.ts';
 import { articulated, bodySpecs, combination, layBodies, type Rect } from '../simulation/bodies.ts';
 import type { Simulation } from '../simulation/engine.ts';
-import { JOIN_EASE, legHistory } from '../simulation/ground.ts';
+import { bodiesAt, JOIN_EASE, legHistory } from '../simulation/ground.ts';
 import { inFlareFile, laidInFlareFile } from '../simulation/routing.ts';
 import { visualConsist } from './consist.ts';
 import { TRAIN_OBSERVATIONS, type ConsistUnit } from '../simulation/train-observations.ts';
@@ -307,7 +307,7 @@ export function createLiveView(
 
   /**
    * The rectangles a vehicle occupies: by the rule in force, from the simulated length and width. A tractor and
-   * semitrailer is placed by the scene's own function (articulatedBodies) with the figures the engine uses
+   * semitrailer uses the engine footprints with KI-81. Earlier versions use articulatedBodies with the same figures
    * (combination, src/simulation/bodies.ts): the two bodies drawn are the two the detector tests and the engine
    * reserves.
    */
@@ -320,13 +320,15 @@ export function createLiveView(
       const key = [v.path, v.x, v.len, v.T.w, v.turn, v.from, S.stage, sim.K.abreast, legs.get(v.id)?.length].join('|');
       const cached = poses.get(v);
       if (cached?.key === key) return cached.rects;
-      const rects = articulatedBodies(combination(v.len, v.T.w), (d) => locate(v, d), v.x).map((b) => ({
-        x: b.position.x,
-        y: b.position.y,
-        heading: b.heading,
-        length: b.length,
-        width: b.width,
-      }));
+      const rects = sim.behavior.has('KI-81')
+        ? bodiesAt(sim.context, v, v.x)
+        : articulatedBodies(combination(v.len, v.T.w), (d) => locate(v, d), v.x).map((b) => ({
+            x: b.position.x,
+            y: b.position.y,
+            heading: b.heading,
+            length: b.length,
+            width: b.width,
+          }));
       poses.set(v, { key, rects });
       return rects;
     }

@@ -265,6 +265,7 @@ export class Template {
   triangles = 0;
   /** Scene time this template last drew an instance, for eviction. */
   lastUsed = 0;
+  private readonly wellCar: boolean;
   private readonly anchors = new Map<number, { node: number; point: THREE.Vector3 }>();
   // Find the nearest body vertex in the fitted rest pose once per corner. Store it in the
   // owning part's frame so a trailer lamp follows the hitch and yaw on every instance.
@@ -456,6 +457,7 @@ export class Template {
     const yaw = this.nodes.find((n) => n.kind === 'yaw');
     const towed = wheels.filter((w) => w.trailer);
     if (yaw && towed.length) this.trailer = { kingpin: yaw.rest.z, axles: mean(towed) };
+    this.wellCar = this.nodes.some((node) => node.kind === 'wellTruck');
     const sets = wheels.filter((w) => !w.trailer);
     if (this.nodes.some((n) => /^wheelset_/.test(n.name)) && sets.length >= 4) {
       const zs = sets.map((w) => w.z).sort((a, b) => a - b);
@@ -707,9 +709,15 @@ export class Template {
       else {
         // Stretched along the length: bodies and frames stretch, wheels only move with them and stay round.
         const kind = nodes[i].kind;
-        if (kind === 'spin' || kind === 'steerSpin') {
+        if (kind === 'spin' || kind === 'steerSpin' || kind === 'wellTruck') {
           _m.copy(this.local[i]);
-          _m.elements[14] *= pose.stretch;
+          if (this.wellCar && this.bogies) {
+            // Translate each complete truck about its centre. Both axles keep
+            // their original spacing relative to the bearings, including at a joint.
+            const front = nodes[i].rest.z > 0;
+            const centre = front ? (pose.sharedFront ? this.size.length / 2 : this.bogies.front) : this.bogies.rear;
+            _m.elements[14] += centre * (pose.stretch - 1);
+          } else _m.elements[14] *= pose.stretch;
         } else _m.makeScale(1, 1, pose.stretch).multiply(this.local[i]);
         w.multiplyMatrices(world, _m);
       }

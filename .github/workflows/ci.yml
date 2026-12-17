@@ -22,7 +22,8 @@ jobs:
   checks:
     name: Typecheck, lint, unit tests, build
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # The safety criteria exercise all retained simulation versions.
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5

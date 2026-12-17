@@ -1,3 +1,5 @@
+import * as THREE from 'three';
+import { dressFreight } from '../../src/site/actors/freight.ts';
 import { drawnPoints, templateOf } from '../support/model-templates.ts';
 import { REST } from '../../src/site/actors/template.ts';
 import { expect, it } from 'vitest';
@@ -58,3 +60,49 @@ for (const n of [3, 5]) {
     }
   });
 }
+
+for (const model of ['rail-well-car', 'rail-well-car-b']) {
+  it(model + ' preserves entire trucks as platform pitch changes', async () => {
+    const built = await templateOf(model, 'lod2');
+    for (const sharedFront of [false, true]) {
+      const rest = drawnPoints(built, { ...REST, sharedFront });
+      const stretch = 1.18;
+      const drawn = drawnPoints(built, { ...REST, sharedFront, stretch });
+      const bogies = built.template.bogies!;
+      let frames = 0;
+      let error = 0;
+      for (const [i, p] of rest.entries()) {
+        if (p.kind !== 'spin' && p.kind !== 'wellTruck') continue;
+        if (p.kind === 'wellTruck') frames++;
+        const centre = p.z < 0 ? bogies.rear : sharedFront ? built.template.size.length / 2 : bogies.front;
+        error = Math.max(error, Math.abs(drawn[i].z - p.z - centre * (stretch - 1)));
+      }
+      expect(frames).toBeGreaterThan(0);
+      expect(error).toBeLessThan(0.00001);
+    }
+    built.template.dispose();
+  });
+}
+
+it('releases discarded frames once and keeps shared geometry alive', () => {
+  const scene = new THREE.Group();
+  for (let i = 0; i < 4; i++) {
+    const axle = new THREE.Group();
+    axle.name = 'wheelset_' + i;
+    axle.position.set(0, 0.5, [-9, -7, 7, 9][i]);
+    scene.add(axle);
+  }
+  const steel = new THREE.MeshStandardMaterial();
+  steel.name = 'truck_steel';
+  const unique = new THREE.BoxGeometry();
+  const shared = new THREE.BoxGeometry();
+  const live = new THREE.Mesh(shared, new THREE.MeshStandardMaterial());
+  scene.add(new THREE.Mesh(unique, steel), new THREE.Mesh(shared, steel), live);
+  const disposed: string[] = [];
+  unique.addEventListener('dispose', () => disposed.push('frame'));
+  shared.addEventListener('dispose', () => disposed.push('shared'));
+  steel.addEventListener('dispose', () => disposed.push('steel'));
+  dressFreight({ scene, url: 'test', extensionsUsed: [], textures: [], dispose() {} }, 'rail-well-car', false);
+  expect(disposed.sort()).toEqual(['frame', 'steel']);
+  expect(live.parent).toBe(scene);
+});

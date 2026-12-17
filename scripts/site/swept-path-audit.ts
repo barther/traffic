@@ -5,14 +5,9 @@
  *
  *   node scripts/site/swept-path-audit.ts [--stage 1|4]
  *
- * It answers a static question: on the one line the engine gives each path, which turns can a vehicle of which type
- * not make while another vehicle waits where the lane model puts its stop line? The engine does not steer, so it
- * cannot give a long vehicle a wider line than a car's; where the answer is "touches", simulation 3.0.1 holds the
- * turning vehicle at its own stop line until the place is free (KI-37).
- *
- * This is geometry of the model: the lines are constructions on the public orthoimage and the bodies are
- * assumptions (data/traffic/vehicle-bodies.json). It is not a swept-path analysis of the real intersection, and the
- * off-tracking of a real trailer, which cuts further inside a turn than a chord of the line, is not in it.
+ * Reports static conflicts on the selected version's paths. The original 3.0.1
+ * audit uses the same line for every vehicle. KI-81 gives articulated left turns
+ * a wider line. All paths and body dimensions are model assumptions.
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -143,8 +138,8 @@ const SAME_LANE: [string, string][] = [
 ];
 
 /** Where a vehicle's body, laid on the line of its movement, passes over a located object of the site. */
-export function sweptObjects(stage: number): SweptObject[] {
-  const sim = createSim({ version: '3.0.1' });
+export function sweptObjects(stage: number, version: Simulation['version'] = '3.0.1'): SweptObject[] {
+  const sim = createSim({ version });
   sim.setStage(stage);
   const out: SweptObject[] = [];
   const items = objects();
@@ -164,8 +159,8 @@ export function sweptObjects(stage: number): SweptObject[] {
   return out;
 }
 
-export function sweptPathAudit(stage: number): SweptConflict[] {
-  const sim = createSim({ version: '3.0.1' });
+export function sweptPathAudit(stage: number, version: Simulation['version'] = '3.0.1'): SweptConflict[] {
+  const sim = createSim({ version });
   sim.setStage(stage);
   const c = sim.context;
   const out: SweptConflict[] = [];

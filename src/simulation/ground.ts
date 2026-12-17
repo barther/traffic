@@ -24,10 +24,10 @@
 // junction is yielded to. Who may enter in the first place is not decided here: the signals and the gap rules decide
 // that as before.
 //
-// What it does not do: it does not steer. A vehicle stays on its line, so a combination too long for a turn still
-// cuts the corner its line gives it; the rule keeps other vehicles out of where it will be, or holds it until they
-// have gone.
+// Vehicles follow fixed lines. KI-81 gives articulated lefts their own wider line at US 78.
+// There is no dynamic steering around obstructions.
 import data from '../../data/geometry/site-ground.json' with { type: 'json' };
+import swing from '../../data/traffic/semi-left-turns.json' with { type: 'json' };
 import { articulated, bodySpecs, layBodies, layCombination, TRAILER_HISTORY, type Rect } from './bodies.ts';
 import { inFlareFile, laidInFlareFile, trMergeU } from './routing.ts';
 import type { LeaderStub, Sim, Vehicle } from './types.ts';
@@ -233,6 +233,7 @@ export function noteLeg(sim: Sim, v: Vehicle, from: string): void {
 function pointAt(sim: Sim, v: Vehicle, c: number): Point {
   const K = sim.K;
   let path = v.path;
+  let incoming = v.legs?.[0]?.from;
   let d = c;
   let dx = 0;
   let dy = 0;
@@ -240,6 +241,7 @@ function pointAt(sim: Sim, v: Vehicle, c: number): Point {
     if (v.legs)
       for (const leg of v.legs) {
         if (leg.to !== path) break;
+        incoming = leg.from;
         if (d < leg.at) {
           path = leg.from;
           d = leg.end - (leg.at - d);
@@ -257,6 +259,7 @@ function pointAt(sim: Sim, v: Vehicle, c: number): Point {
       const tc = sim.TURN[path];
       if (tc) {
         if (d < tc.end) break;
+        incoming = path;
         from = path;
         d = tc.at + (d - tc.end);
         path = tc.to;
@@ -311,6 +314,35 @@ function pointAt(sim: Sim, v: Vehicle, c: number): Point {
   }
   const line = lineOf(sim, path) ?? lineOf(sim, v.path)!;
   const p = onLine(line, d);
+  if (articulated(v.type) && sim.B.has('KI-81')) {
+    const turn = sim.TURN[path] ? path : incoming;
+    if (turn === 'WL' || turn === 'EL' || turn === 'NL' || turn === 'SL') {
+      const tc = sim.TURN[turn]!;
+      // Measure continuously across the handover, both in a forecast and when
+      // following the recorded legs back from the receiving lane to the trailer.
+      const u = path === turn ? d - tc.end : path === tc.to ? d - tc.at : Infinity;
+      const span = tc.end - tc.stop;
+      const rise = smooth((u + span) / (span * swing.rise.value));
+      // An eastbound left continuing to Temple must be back on the lane
+      // centreline by the next turn, including when predicting across both joins.
+      const next = turn === 'EL' && v.toT ? sim.SWITCH.TE : undefined;
+      const run = next ? Math.min(swing.return.value, next.at - tc.at - swing.hold.value) : swing.return.value;
+      const w = swing[turn].value * rise * smooth(1 - (u - swing.hold.value) / run);
+      if (w > 0) {
+        const out = onLine(lineOf(sim, tc.to)!, tc.at);
+        // EL runs beside the crossing. Keep its apex farther south so the
+        // tractor needs less lateral room over the tracks.
+        if (turn === 'EL') {
+          const pastPeak = u + span * (1 - swing.rise.value);
+          const bias = swing.approach.value * rise * smooth(1 - pastPeak / swing.return.value);
+          dx -= bias * out.ux;
+          dy -= bias * out.uy;
+        }
+        dx += w * out.uy;
+        dy -= w * out.ux;
+      }
+    }
+  }
   p.x += dx;
   p.y += dy;
   // The side-by-side scenario: the right-hand file stands to the right of the southbound line between the track and

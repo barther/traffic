@@ -1,0 +1,62 @@
+{
+  "id": "semi-left-turns",
+  "version": "1.0.0",
+  "description": "KI-81. Assumed tractor paths at US 78, fitted against a standing car at each adjacent stop bar using the site geometry and the articulated body model. Not surveyed truck paths or a design vehicle certification.",
+  "sources": ["site-model-assumption"],
+  "WL": {
+    "value": 1.5,
+    "unit": "m",
+    "basis": "assumed",
+    "sources": ["site-model-assumption"],
+    "description": "Westbound left maximum displacement to the right of the receiving lane tangent"
+  },
+  "EL": {
+    "value": 1.55,
+    "unit": "m",
+    "basis": "assumed",
+    "sources": ["site-model-assumption"],
+    "description": "Eastbound left maximum displacement to the right of the receiving lane tangent"
+  },
+  "NL": {
+    "value": 2.25,
+    "unit": "m",
+    "basis": "assumed",
+    "sources": ["site-model-assumption"],
+    "description": "Northbound left maximum displacement to the right of the receiving lane tangent"
+  },
+  "SL": {
+    "value": 3,
+    "unit": "m",
+    "basis": "assumed",
+    "sources": ["site-model-assumption"],
+    "description": "Southbound left maximum displacement to the right of the receiving lane tangent"
+  },
+  "rise": {
+    "value": 0.6,
+    "unit": "fraction",
+    "basis": "assumed",
+    "sources": ["site-model-assumption"],
+    "description": "Fraction of the turn over which the tractor swings wide"
+  },
+  "hold": {
+    "value": 9,
+    "unit": "m",
+    "basis": "assumed",
+    "sources": ["site-model-assumption"],
+    "description": "Distance beyond the join before steering back"
+  },
+  "return": {
+    "value": 22,
+    "unit": "m",
+    "basis": "assumed",
+    "sources": ["site-model-assumption"],
+    "description": "Distance to ease back to lane centre"
+  },
+  "approach": {
+    "value": 3,
+    "unit": "m",
+    "basis": "assumed",
+    "sources": ["site-model-assumption"],
+    "description": "Eastbound left only. Keep the tractor south of the receiving lane join longer to reduce encroachment at the crossing."
+  }
+}
