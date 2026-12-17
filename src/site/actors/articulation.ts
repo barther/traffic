@@ -6,6 +6,7 @@
 // The result is the VehicleView.bodies the scene draws (types.ts, vehicles.ts) and the two rectangles a footprint of
 // the combination is made of. The lengths come from articulationOf() (fleet.ts): the simulation itself knows only the
 // overall length and width of the vehicle.
+import { beyondWheelbase } from '../../simulation/bodies.ts';
 import type { Articulation } from './fleet.ts';
 import type { VehicleBodyView } from './types.ts';
 
@@ -38,7 +39,7 @@ export function articulatedBodies(a: Articulation, at: LineAt, front: number): V
     for (let i = 0; curved && i < 26; i++) {
       const mid = (near + far) / 2;
       r = at(mid);
-      if (Math.hypot(f.x - r.x, f.y - r.y) > wheelbase) far = mid;
+      if (beyondWheelbase(f.x - r.x, f.y - r.y, wheelbase)) far = mid;
       else near = mid;
     }
     const d = Math.hypot(f.x - r.x, f.y - r.y) || 1;
