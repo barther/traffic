@@ -1,5 +1,5 @@
 import { insideRing } from '../site/actors/ground.ts';
-import { fasteners, verge } from './detail.ts';
+import { ballastHeight, fasteners, verge } from './detail.ts';
 import { streets } from './streets.ts';
 import type { Actors } from '../site/actors/actors.ts';
 import type { SiteScene } from '../site/scene.ts';
@@ -24,7 +24,7 @@ function spray() {
       y = 256 + l * Math.cos(a),
       rad = 18 + r() * 52;
     const light = (0.85 - y / 780) * 0.7 + r() * 0.26;
-    for (let k = 0; k < 380; k++) {
+    for (let k = 0; k < 56; k++) {
       const angle = r() * 6.283,
         d = Math.sqrt(r()) * rad;
       const h = light * (0.6 + r() * 0.8 - ((d * Math.cos(angle)) / rad) * 0.3);
@@ -33,8 +33,8 @@ function spray() {
       ctx.ellipse(
         x + Math.sin(angle) * d,
         y + d * Math.cos(angle),
+        4 + r() * 9,
         2 + r() * 5,
-        1 + r() * 2,
         r() * Math.PI,
         0,
         Math.PI * 2,
@@ -53,7 +53,7 @@ export function landscape(scene: T.Scene, actors: Actors, site: SiteScene) {
     dummy = new T.Object3D();
   const grove = new T.Group(),
     bed = new T.Group();
-  const { buildings, lines } = streets(g, actors.equipment.placements);
+  const { buildings, lines, existing, proposed } = streets(g, actors.equipment.placements);
   scene.add(grove, bed, buildings, lines);
   const paved = [...g.data.roadway.pavement, ...g.data.roadway.concrete];
   const trees = g.data.trees.filter(({ x, y }) => !paved.some(([ring]) => insideRing(ring, x, y)));
@@ -104,27 +104,39 @@ export function landscape(scene: T.Scene, actors: Actors, site: SiteScene) {
   concrete.wrapS = concrete.wrapT = T.RepeatWrapping;
   concrete.colorSpace = T.SRGBColorSpace;
   const panel = new T.MeshStandardMaterial({ map: concrete, color: 0xb7aba2, roughness: 0.92 });
-  function ribbon(left: number, right: number, road: boolean, mat: T.Material) {
+  const rows = Array.from({ length: Math.floor(track.length * 4) + 1 }, (_, i) => {
+    const p = track.at(i / 4);
+    return { p, road: g.inPavement(p.x, p.y), d: i / 4 };
+  });
+  function ribbon(columns: number[], road: boolean, mat: T.Material) {
     const positions: number[] = [],
       uv: number[] = [],
       indices: number[] = [];
-    for (let i = 0; i < Math.floor(track.length * 4); i++) {
-      const s = i * 0.25;
-      const a = track.at(s);
-      if (g.inPavement(a.x, a.y) !== road) continue;
-
-      const base = positions.length / 3;
-      for (const d of [s, s + (road && i % 8 === 0 && mat === panel ? 0.238 : 0.25)]) {
-        const p = track.at(d);
-        for (const w of [left, right]) {
-          const x = p.x - w * p.ty,
-            y = p.y + w * p.tx;
-          const lift = road ? (mat === rubber ? 0.028 : 0.033) : 0.042;
-          positions.push(x, g.y(x, y, lift), -y);
-          uv.push(d * 0.48, w * 0.48);
-        }
+    function row(p: (typeof rows)[number]['p'], d: number) {
+      const start = positions.length / 3;
+      const lift = road ? (mat === rubber ? 0.028 : 0.033) : g.railTop(p.x, p.y, p.tx, p.ty);
+      for (const w of columns) {
+        const x = p.x - w * p.ty,
+          y = p.y + w * p.tx;
+        const top = road ? g.y(x, y, lift) : ballastHeight(g, p, w, x, y, lift);
+        positions.push(x, top, -y);
+        uv.push(d * 0.48, w * 0.48);
       }
-      indices.push(base, base + 2, base + 1, base + 1, base + 2, base + 3);
+      return start;
+    }
+    let prev = -1;
+    for (let i = 0; i < rows.length - 1; i++) {
+      const { p, d, road: paved } = rows[i];
+      if (paved !== road) {
+        prev = -1;
+        continue;
+      }
+      const gap = mat === panel && i % 8 === 0;
+      const a = prev < 0 ? row(p, d) : prev;
+      const b = gap ? row(track.at(d + 0.238), d + 0.238) : row(rows[i + 1].p, rows[i + 1].d);
+      for (let k = 0; k < columns.length - 1; k += mat === panel ? 2 : 1)
+        indices.push(a + k, b + k, a + k + 1, a + k + 1, b + k, b + k + 1);
+      prev = gap ? -1 : b;
     }
     const geom = new T.BufferGeometry();
     geom.setAttribute('position', new T.Float32BufferAttribute(positions, 3));
@@ -135,19 +147,20 @@ export function landscape(scene: T.Scene, actors: Actors, site: SiteScene) {
     mesh.receiveShadow = true;
     bed.add(mesh);
   }
-  for (let i = -8; i < 8; i++) ribbon(i * 0.265, (i + 1) * 0.265, false, ballast);
+  ribbon(
+    Array.from({ length: 17 }, (_, i) => (i - 8) * 0.265),
+    false,
+    ballast,
+  );
   fasteners(site, bed);
   verge(g, track, r, grove);
-  ribbon(-1.47, 1.47, true, rubber);
-  for (const [a, b] of [
-    [-1.45, -0.84],
-    [-0.59, 0.59],
-    [0.84, 1.45],
-  ])
-    ribbon(a, b, true, panel);
+  ribbon([-1.47, 1.47], true, rubber);
+  ribbon([-1.45, -0.84, -0.59, 0.59, 0.84, 1.45], true, panel);
   return (visible: boolean) => {
     buildings.visible = site.layers.buildings.visible;
     lines.visible = visible;
+    proposed.visible = actors.equipment.unified;
+    existing.visible = !proposed.visible;
     grove.visible = site.layers.vegetation.visible;
     bed.visible = site.layers.rail.visible;
   };

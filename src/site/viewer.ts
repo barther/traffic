@@ -403,7 +403,9 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
       v === 'driver'
         ? picked
           ? `Driver's view from ${picked} (eye 1.2 m above the road). Drag to look around.`
-          : `Driver's view riding ${ride.spec.label} along the lane centreline at ${(ride.spec.speed / 0.44704).toFixed(0)} mph: ${ride.spec.speedBasis}. A camera ride, not a simulated vehicle. Drag to look around.`
+          : state.source !== 'none'
+            ? 'Waiting for a simulated car.'
+            : `Driver's view riding ${ride.spec.label} along the lane centreline at ${(ride.spec.speed / 0.44704).toFixed(0)} mph: ${ride.spec.speedBasis}. A camera ride, not a simulated vehicle. Drag to look around.`
         : v === 'follow'
           ? picked
             ? `Following ${picked}. Drag to orbit, wheel to change the distance.`
@@ -411,13 +413,13 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
           : v === 'free'
             ? 'Free camera: drag to orbit, shift-drag or right-drag to pan, wheel to zoom; W A S D or the arrow keys move, Q and E turn, R and F raise and lower (click the view first).'
             : 'Drag to orbit, shift-drag to pan, wheel to zoom. Click a vehicle to select it.';
-    if (rideSelect) rideSelect.hidden = v !== 'driver' || picked !== null;
+    if (rideSelect) rideSelect.hidden = v !== 'driver' || picked !== null || state.source !== 'none';
   }
 
   function start(data: SiteData): void {
     dataRef = data;
-    site = buildSiteScene(data, renderer);
-    const stage = new Actors(site.scene, data, site.baseZ);
+    site = buildSiteScene(data, renderer, options.version === '3.0.1');
+    const stage = new Actors(site.scene, data, site.baseZ, site.proposedLane);
     actors = stage;
     ride.line = rideLine(data.roadway, ride.spec);
     const cam = new SiteCamera(
@@ -523,7 +525,9 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
       current = script
         ? fixtureView(data.roadway, stage.track.crossing, { ...script.options, time: clock - script.t0 })
         : (fixed ?? source?.() ?? null);
-      state.source = script || fixed ? 'fixture' : current ? 'connected' : 'none';
+      const oldSource = state.source;
+      state.source = script || fixed ? 'fixture' : source ? 'connected' : 'none';
+      if (oldSource !== state.source) describe();
       // Simulated time gone back (a restart or a change of stage): the vehicle selected is gone, and its id may come
       // back on another vehicle, which the driver and follow views are not to take for it.
       if (current && current.time < viewTime && state.selected !== null) select(null);
@@ -532,6 +536,21 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
       // The place as it is at the view's plan stage: the stop bars the unified signal removes (scene.ts).
       const arranged = site!.setStage(current?.stage);
       if (arranged) state.stats = { ...state.stats, ...arranged };
+      // Bind before drawing, including on the first frame and after a car leaves the network.
+      if (cam.view === 'driver' && current && !current.vehicles.some((v) => v.id === state.selected)) {
+        let best = Infinity,
+          id: number | null = null;
+        for (const v of current.vehicles) {
+          if (v.type !== 'car') continue;
+          const { x, y } = v.position;
+          const score = Math.hypot(x + 10, y - 12) + (Math.sin(v.heading) < -0.65 && y > -3 ? 0 : 100);
+          if (score < best) {
+            best = score;
+            id = v.id;
+          }
+        }
+        if (id !== state.selected) select(id);
+      }
       stage.hide = cam.view === 'driver' ? state.selected : null;
       stage.update(current, dt, cam.active);
 
@@ -540,7 +559,7 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
       const picked = state.selected === null ? null : stage.vehicle(state.selected);
       if (state.selected !== null && !picked) select(null);
       if (picked) subject = picked;
-      else if (cam.view === 'driver') {
+      else if (cam.view === 'driver' && state.source === 'none') {
         if (!ride.hold) ride.s = (ride.s + ride.spec.speed * dt) % ride.line.length;
         const at = ride.line.at(ride.s);
         const g = stage.ground;

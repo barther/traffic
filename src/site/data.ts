@@ -33,7 +33,7 @@ export interface SiteData {
   orthoExtent: { x0: number; y0: number; x1: number; y1: number };
   roadway: Roadway;
   tracks: { name: string; centreline: Polyline }[];
-  buildings: { footprint: Polyline; groundZ: number; height: number }[];
+  buildings: { footprint: Polyline; groundZ: number; height: number; eaveHeight?: number }[];
   trees: { x: number; y: number; radius: number; height: number }[];
 }
 

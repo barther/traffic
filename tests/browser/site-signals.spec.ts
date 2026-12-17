@@ -86,7 +86,7 @@ function lit(kind: 'ball' | 'arrow', state: string, time: number): string {
 }
 const kindOf = (id: string): 'ball' | 'arrow' => (/-(EBL|WBL|SBL|NLA)$/.test(id) ? 'arrow' : 'ball');
 
-const SPAN_WIRE_EXISTING = { type: 'span-wire', heads: 10, messengers: 2, tethers: 2, strainPoles: 4, hangers: 10 };
+const SPAN_WIRE_EXISTING = { type: 'span-wire', heads: 10, messengers: 4, tethers: 4, strainPoles: 4, hangers: 10 };
 const SPAN_WIRE_PROPOSED = { type: 'span-wire', heads: 5, messengers: 1, tethers: 1, strainPoles: 2, hangers: 5 };
 const PROPOSED_HEADS = [
   'head-sww-n-sb-SB',
@@ -172,7 +172,7 @@ test('the place by stage: span wire, the stop sign and the interior stop bars, s
   expect(d.shown.proposed).toBe(true);
   expect(Object.keys(d.shown.heads).sort()).toEqual([...Object.keys(d.shown.signals.faces)].sort());
   expect(Object.keys(d.shown.heads).filter((id) => PROPOSED_HEADS.includes(id))).toHaveLength(5);
-  expect(d.stats).toMatchObject({ stopBars: 10, stage: 4 });
+  expect(d.stats).toMatchObject({ stopBars: 11, stage: 4 });
   const after = await measure();
   for (const id of ['sww-x-sb-box', 'sww-x-sb-us78', 'sww-x-nb-bar']) {
     // The bar is gone: the pavement there is asphalt now.
@@ -201,7 +201,7 @@ test('the place by stage: span wire, the stop sign and the interior stop bars, s
   d = await drawn(page);
   expect(d.shown.signals).toMatchObject({ stage: 4, stopSign: false });
   expect(d.shown.signals.proposed).toMatchObject(SPAN_WIRE_PROPOSED);
-  expect(d.stats.stopBars).toBe(10);
+  expect(d.stats.stopBars).toBe(11);
   expect(await page.evaluate(() => (globalThis as unknown as { stayed?: boolean }).stayed)).toBe(true);
   expect(problems.errors).toEqual([]);
 });
@@ -259,7 +259,7 @@ test('the running page: every face shows displayedIndications, and the repeaters
   await page.waitForFunction(() => globalThis.sweetwater!.sim.S.stage === 4, null, { timeout: SLOW });
   await frames(page, 3);
   const seen = await check(4, true);
-  expect((await drawn(page)).stats).toMatchObject({ stopBars: 10, stage: 4 });
+  expect((await drawn(page)).stats).toMatchObject({ stopBars: 11, stage: 4 });
   // The Temple Street faces are lit now (they have no indication at the other stages).
   expect([...seen].some((k) => /^T[LR]:[RYG]$/.test(k))).toBe(true);
 

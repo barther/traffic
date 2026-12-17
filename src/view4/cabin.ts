@@ -35,6 +35,15 @@ export function cabin(scene: T.Scene, actors: Actors) {
   wheel.position.set(0, -0.37, -0.424);
   wheel.rotation.x = -0.31;
   interior.add(wheel);
+  const hub = new T.Mesh(new T.CylinderGeometry(0.072, 0.076, 0.053, 32), dash);
+  hub.rotation.x = Math.PI / 2;
+  wheel.add(hub);
+  for (const a of [0, Math.PI, -Math.PI / 2]) {
+    const spoke = block(0.113 * Math.cos(a), 0.113 * Math.sin(a), 0, 0.137, 0.037, 0.026, metal);
+    spoke.rotation.z = a;
+    wheel.add(spoke);
+  }
+  wheel.add(block(0, 0.184, 0, 0.014, 0.041, 0.041, new T.MeshStandardMaterial({ color: 0xc7b798 })));
   const cluster = new T.Mesh(new T.SphereGeometry(1, 28, 14), rubber);
   cluster.position.set(0, -0.442, -0.64);
   cluster.scale.set(0.253, 0.14, 0.225);
@@ -51,6 +60,6 @@ export function cabin(scene: T.Scene, actors: Actors) {
     interior.up.copy(u);
     interior.lookAt(f.negate().add(camera.position));
     paint.color.set(car.colour);
-    wheel.rotation.z = -car.steer;
+    wheel.rotation.z = 10 * car.steer;
   };
 }

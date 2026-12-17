@@ -1,6 +1,6 @@
 {
  "id": "sweetwater-site-equipment",
- "version": "2.0.0",
+ "version": "2.1.0",
  "frame": "sweetwater-site/1",
  "digitizedOn": "usda-naip-2025",
  "sources": [
@@ -20,7 +20,7 @@
   "sources": [
    "requester-site-observation"
   ],
-  "note": "The existing traffic signal at US 78 and Sweetwater Road hangs from span wire between roadside poles; it is not on cantilever mast arms. Reported by the requester from local observation (December 2026). The public sources neither confirm nor contradict it: no wire or arm gives a lidar return or a recognisable shadow. Version 1.0.0 of this file recorded the support as unresolved and the scene drew mast arms (KI-46). WHICH poles the wires run between is not part of the report: see installations."
+  "note": "The requester reports a perimeter box span at US 78. The pole connections and face locations are estimates. The wires are unresolved in the public imagery."
  },
  "spanWire": {
   "sagRatio": {
@@ -67,9 +67,10 @@
    "basis": "estimated",
    "sources": [
     "usda-naip",
-    "usgs-lidar-ga-central-2018"
+    "usgs-lidar-ga-central-2018",
+    "requester-site-observation"
    ],
-   "note": "The span-wire arrangement drawn for the existing signal: two wires on the diagonals of the intersection. ESTIMATED. It is the simplest arrangement of wires between roadside poles that passes over both groups of objects the lidar shows hanging above the pavement and ends at poles the public sources show, with one pole added. It is not an as-built record: the wires themselves are not visible in any public source, the requester's report says span wire and no more, and a box span or a different pair of poles cannot be excluded. A signal plan or a ground photograph in the public record would resolve it.",
+   "note": "Reported perimeter box span, estimated connections. The two clusters of returns previously attributed to the diagonal wires remain recorded as unresolved evidence. Pole coordinates are unchanged.",
    "poles": [
     {
      "id": "pole-southwest",
@@ -82,39 +83,85 @@
       "usda-naip",
       "usgs-lidar-ga-central-2018"
      ],
-     "note": "NOT FOUND in the orthoimage or the lidar (see notFound). Added so that the north-east to south-west span has an end: on the straight line from the north-east pole through the eastern group of objects read as signal heads, 2 m beyond the point where that line leaves the junction outline, behind the south-west kerb return and about 5 m from the building there. Position +/- several metres along that line."
+     "note": "Estimated southwest corner retained from the previous reconstruction. No pole resolved in the orthoimage or lidar."
     }
    ],
    "spans": [
     {
-     "id": "span-northwest-southeast",
+     "id": "span-north",
      "from": "pole-northwest",
+     "to": "pole-northeast",
+     "carries": [
+      "sweetwater-nb-us78"
+     ],
+     "basis": "estimated",
+     "sources": [
+      "usda-naip",
+      "usgs-lidar-ga-central-2018",
+      "requester-site-observation"
+     ],
+     "note": "Estimated far-side support on the reported perimeter."
+    },
+    {
+     "id": "span-east",
+     "from": "pole-northeast",
      "to": "pole-southeast",
+     "carries": [
+      "us78-eb"
+     ],
+     "basis": "estimated",
+     "sources": [
+      "usda-naip",
+      "usgs-lidar-ga-central-2018",
+      "requester-site-observation"
+     ],
+     "note": "Estimated far-side support on the reported perimeter."
+    },
+    {
+     "id": "span-south",
+     "from": "pole-southeast",
+     "to": "pole-southwest",
+     "carries": [
+      "sweetwater-sb-us78"
+     ],
+     "basis": "estimated",
+     "sources": [
+      "usda-naip",
+      "usgs-lidar-ga-central-2018",
+      "requester-site-observation"
+     ],
+     "note": "Estimated far-side support on the reported perimeter."
+    },
+    {
+     "id": "span-west",
+     "from": "pole-southwest",
+     "to": "pole-northwest",
      "carries": [
       "us78-wb"
      ],
      "basis": "estimated",
      "sources": [
       "usda-naip",
-      "usgs-lidar-ga-central-2018"
+      "usgs-lidar-ga-central-2018",
+      "requester-site-observation"
      ],
-     "note": "From the pole in the north-west quadrant (located by its shadow) to the tall pole on the south-east corner (lidar). The western group of objects read as signal heads lies 0.4 m from this line, 7.4 m from the north-west pole, over the continuation of the westbound right-turn lane: the westbound faces are hung on this wire, one over the continuation of each westbound lane."
-    },
+     "note": "Estimated far-side support on the reported perimeter."
+    }
+   ],
+   "tiebacks": [
     {
-     "id": "span-northeast-southwest",
-     "from": "pole-northeast",
-     "to": "pole-southwest",
-     "carries": [
-      "us78-eb",
-      "sweetwater-nb-us78",
-      "sweetwater-sb-us78"
+     "id": "pole-northeast",
+     "xy": [
+      15.4,
+      -12.6
      ],
      "basis": "estimated",
      "sources": [
       "usda-naip",
-      "usgs-lidar-ga-central-2018"
+      "usgs-lidar-ga-central-2018",
+      "requester-site-observation"
      ],
-     "note": "From the pole between the track and US 78 east of Sweetwater Road (located by its shadow) through the eastern group of objects read as signal heads, which lies over the continuation of the eastbound left-turn lane about 21 m beyond its stop line, to the added south-west pole. The eastbound faces are hung on this wire, and so are the northbound and southbound faces, whose lanes pass under it 14 to 24 m beyond their stop lines (under the other wire the northbound through lane passes less than 10 m beyond its stop line). Which wire carries which approach is an inference from those distances, not an observation."
+     "note": "Estimated suspended junction of north and east wires. A tension wire runs to the located roadside pole to keep the perimeter away from the gates and the pole out of US 78."
     }
    ]
   },

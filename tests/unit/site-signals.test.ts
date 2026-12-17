@@ -73,7 +73,7 @@ const tetherOf = (s: SpanPlacement): SpanPlacement => spans.find((t) => t.id ===
 
 describe('what the equipment file records of the signal supports', () => {
   it('the existing signal hangs from span wire, as reported by the requester: not measured, not unresolved', () => {
-    expect(file.version).toBe('2.0.0');
+    expect(file.version).toBe('2.1.0');
     expect(file.signalSupport).toMatchObject({ type: 'span-wire', basis: 'reported', condition: 'existing' });
     expect(file.signalSupport.sources).toEqual(['requester-site-observation']);
     const source = (sources.sources as Record<string, { kind: string }>)['requester-site-observation'];
@@ -83,7 +83,7 @@ describe('what the equipment file records of the signal supports', () => {
   it('the arrangement of the existing wires is estimated from public sources; the proposed signal is assumed', () => {
     const [existing, proposed] = file.installations;
     expect(existing).toMatchObject({ id: 'us78-sweetwater', condition: 'existing', basis: 'estimated' });
-    expect(existing.sources).toEqual(['usda-naip', 'usgs-lidar-ga-central-2018']);
+    expect(existing.sources).toEqual(['usda-naip', 'usgs-lidar-ga-central-2018', 'requester-site-observation']);
     for (const x of [...existing.poles, ...existing.spans]) expect(x.basis, x.id).toBe('estimated');
     // Conceptual design assumptions, marked as such entry by entry.
     expect(proposed).toMatchObject({ id: 'temple-sweetwater', condition: 'proposed', basis: 'assumed' });
@@ -127,7 +127,7 @@ describe('both installations are span wire, and nothing floats', () => {
   });
 
   for (const [id, condition, wires, strainPoles, n] of [
-    ['us78-sweetwater', 'existing', 2, 4, 10],
+    ['us78-sweetwater', 'existing', 4, 4, 10],
     ['temple-sweetwater', 'proposed', 1, 2, 5],
   ] as const)
     it(`${condition} (${id}): every support is a wire between two poles, with its tether`, () => {
@@ -157,10 +157,12 @@ describe('both installations are span wire, and nothing floats', () => {
           const pole = poles.find((p) => p.id === poleId)!;
           expect(pole, poleId).toBeDefined();
           expect(pole.strain).toBe(true);
-          expect(pole.xy).toEqual(at);
+          expect(pole.junction ?? pole.xy).toEqual(at);
           const attachment = z - ground(at[0], at[1]);
           expect(attachment, `${s.id} at ${poleId}`).toBeGreaterThan(8);
-          expect(pole.height, poleId).toBeGreaterThanOrEqual(attachment + design.poleTop - 1e-9);
+          expect(pole.height + ground(pole.xy[0], pole.xy[1]), poleId).toBeGreaterThanOrEqual(
+            z + design.poleTop - 1e-9,
+          );
           ends.add(poleId);
         }
       }
@@ -196,19 +198,14 @@ describe('both installations are span wire, and nothing floats', () => {
     }
   });
 
-  it('the two existing wires cross, and are one height where they cross', () => {
-    const [a, b] = messengers.filter((s) => s.installation === 'us78-sweetwater');
-    // Where they cross in plan: solve a.from + t (a.to - a.from) = b.from + u (b.to - b.from).
-    const d1 = [a.to[0] - a.from[0], a.to[1] - a.from[1]];
-    const d2 = [b.to[0] - b.from[0], b.to[1] - b.from[1]];
-    const den = d1[0] * d2[1] - d1[1] * d2[0];
-    const t = ((b.from[0] - a.from[0]) * d2[1] - (b.from[1] - a.from[1]) * d2[0]) / den;
-    const u = ((b.from[0] - a.from[0]) * d1[1] - (b.from[1] - a.from[1]) * d1[0]) / den;
-    expect(t).toBeGreaterThan(0.1);
-    expect(t).toBeLessThan(0.9);
-    expect(u).toBeGreaterThan(0.1);
-    expect(u).toBeLessThan(0.9);
-    expect(wireAt(a, t).z).toBeCloseTo(wireAt(b, u).z, 6);
+  it('the existing four wires form a closed box with no diagonal', () => {
+    const box = messengers.filter((s) => s.condition === 'existing');
+    const corners = ['northwest', 'northeast', 'southeast', 'southwest'];
+    for (const [i, s] of box.entries()) {
+      expect(s.fromPole).toBe('pole-' + corners[i]);
+      expect(s.toPole).toBe('pole-' + corners[(i + 1) % 4]);
+      expect(s.to).toEqual(box[(i + 1) % 4].from);
+    }
   });
 
   it('a located pole that carries a wire keeps its place; where it is drawn taller than recorded, it says so', () => {
@@ -233,20 +230,14 @@ describe('both installations are span wire, and nothing floats', () => {
     expect(poles.find((p) => p.id === 'pole-southwest')).toMatchObject({ basis: 'estimated', condition: 'existing' });
   });
 
-  it('the wires pass over the two groups of objects the lidar shows hanging above the intersection', () => {
+  it('retains the two lidar clusters as conflicting evidence for the reported perimeter', () => {
     const groups = (equipmentFile.items ?? []).filter((i) => i.type === 'traffic-signal-heads');
     expect(groups).toHaveLength(2);
     for (const g of groups) {
       const at = [g.xy[0] + registration.dx, g.xy[1] + registration.dy];
-      const existing = messengers.filter((s) => s.condition === 'existing');
-      expect(Math.min(...existing.map((s) => fromWire(at, s))), `wire over ${g.xy}`).toBeLessThan(0.5);
-      // And a head hangs within 1.5 m of each, its top within 0.6 m of the height of the lidar returns.
-      const near = heads
-        .map((h) => ({ h, d: Math.hypot(h.xy[0] - at[0], h.xy[1] - at[1]) }))
-        .sort((a, b) => a.d - b.d)[0];
-      expect(near.d, `head near ${g.xy}`).toBeLessThan(1.5);
-      const top = near.h.z + (sectionsOf(near.h.kind) * SECTION) / 2 - ground(near.h.xy[0], near.h.xy[1]);
-      expect(Math.abs(top - g.heightM!), `top of ${near.h.id}: ${top.toFixed(2)} m`).toBeLessThan(0.6);
+      expect(
+        Math.min(...messengers.filter((s) => s.condition === 'existing').map((s) => fromWire(at, s))),
+      ).toBeGreaterThan(0.5);
     }
   });
 });
@@ -261,10 +252,11 @@ describe('where the heads hang', () => {
       // The top of the housing no higher than 7.8 m (25.6 ft).
       expect(h.z + (sectionsOf(h.kind) * SECTION) / 2 - under, h.id).toBeLessThanOrEqual(7.8);
     }
-    // Each wire is as low as the clearance allows: its lowest head is within 5 cm of the minimum, unless the wire was
-    // raised to meet the one it crosses.
+    // Each installation is as low as the clearance allows: its lowest head is within 5 cm of the minimum.
     const least = (id: string): number => Math.min(...heads.filter((h) => h.span === id).map((h) => h.clearance));
-    expect(least('span-northwest-southeast') - design.clearance).toBeLessThan(0.05);
+    expect(
+      Math.min(...messengers.filter((s) => s.condition === 'existing').map((s) => least(s.id))) - design.clearance,
+    ).toBeLessThan(0.05);
     expect(least('span-temple') - design.clearance).toBeLessThan(0.05);
     // No part of a tether is lower than 5.0 m above the ground under it, crest of the crossing included.
     for (const s of messengers)
@@ -325,7 +317,10 @@ describe('where the heads hang', () => {
     expect(gates).toHaveLength(2);
     const rail = cabinets.filter((c) => /railroad/.test(c.id));
     expect(rail).toHaveLength(1);
-    for (const s of messengers) {
+    const pole = poles.find((p) => p.id === 'pole-northeast')!;
+    expect(pole.junction).toBeDefined();
+    const tie = { ...messengers[0], from: pole.junction!, to: pole.xy };
+    for (const s of [...messengers, tie]) {
       for (const g of gates) expect(fromWire(g.xy, s), `${s.id} from ${g.id}`).toBeGreaterThan(10);
       for (const c of rail) expect(fromWire(c.xy, s), `${s.id} from ${c.id}`).toBeGreaterThan(5);
     }
@@ -353,8 +348,8 @@ describe('where the heads hang', () => {
       }
       return hit;
     };
-    for (const id of ['pole-southwest', 'pole-temple-east', 'pole-temple-west']) {
-      const p = poles.find((x) => x.id === id)!;
+    for (const p of poles.filter((p) => p.strain)) {
+      const id = p.id;
       expect(
         paved.some((ring) => inside(ring, p.xy[0], p.xy[1])),
         id,

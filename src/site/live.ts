@@ -11,8 +11,7 @@
 // car count and length (its actual cars are unknown), a vehicle is drawn by the middle of its length (the engine's
 // position is its front bumper), and where the end of one path and the line of the next do not meet exactly the
 // vehicle is eased across over a few metres.
-import movements from '../../data/site/movements.json' with { type: 'json' };
-import railroad from '../../data/site/railroad.json' with { type: 'json' };
+import { siteTrack } from './path-data.ts';
 import { crossingSequence } from '../signals/crossing-sequence.ts';
 import { displayedIndications } from '../signals/display.ts';
 import { articulated, bodySpecs, combination, layBodies, type Rect } from '../simulation/bodies.ts';
@@ -24,27 +23,10 @@ import type { Train, Vehicle } from '../simulation/types.ts';
 import { articulatedBodies } from './actors/articulation.ts';
 import { headingOfBearing, type GateView, type SiteView, type TrainView, type VehicleView } from './actors/types.ts';
 import type { Footprint } from './footprints.ts';
-import {
-  buildPaths,
-  pose,
-  shiftedPath,
-  type MovementsSpec,
-  type SitePath,
-  type SitePaths,
-  type TrackSpec,
-} from './paths.ts';
+import { pose, shiftedPath, type SitePath, type SitePaths } from './paths.ts';
 import { laneOf, stationOf, valueAt, type Roadway } from './roadway.ts';
 
-/** The site's one track, as the paths and the trains use it. */
-export function siteTrack(): TrackSpec {
-  const t = railroad.tracks[0];
-  return { name: t.name, centreline: t.centreline, gauge: t.gauge };
-}
-
-/** The sixteen paths on a roadway (already registered to the site frame): the lines the engine's geometry is of. */
-export function sitePaths(roadway: Roadway): SitePaths {
-  return buildPaths(roadway, movements as unknown as MovementsSpec, siteTrack());
-}
+export { sitePaths, siteTrack } from './path-data.ts';
 
 /** The one southbound approach lane between the track and US 78, whose flare the side-by-side scenario uses. */
 const FLARE_LANE = 'sww-x-sb-us78';

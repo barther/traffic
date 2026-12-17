@@ -11,7 +11,7 @@ export function tile(name: string) {
   return tex;
 }
 export function surface(m: T.MeshStandardMaterial, layer: string, tracks: T.Texture) {
-  if (layer === 'actors' && m.metalness > 0.15) {
+  if (layer === 'actors' && !m.map && !m.vertexColors && m.metalness > 0.15) {
     m.metalness = 0.42;
     m.roughness = 0.235;
     m.envMapIntensity = 1.35;
@@ -90,7 +90,7 @@ export function surface(m: T.MeshStandardMaterial, layer: string, tracks: T.Text
  ${
    road
      ? `
- float tire=texture2D(ruts,st/204.8+.5).r;
+ float tire=texture2D(ruts,st/204.8+.5).r*(1.-smoothstep(99.,102.4,max(abs(st.x),abs(st.y))));
  diffuseColor.rgb*=1.-.46*tire;
  float fine=texture2D(grain,st*1.84).r;
  float stripe=smoothstep(.32,.62,diffuseColor.r);

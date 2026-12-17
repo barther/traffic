@@ -110,7 +110,7 @@ function indexLine(line: GroundLine) {
     const dx = line.x[i + 1] - line.x[i];
     const dy = line.y[i + 1] - line.y[i];
     const len = Math.hypot(dx, dy) || 1;
-    stretch = Math.max(stretch, len / (D[i + 1] - D[i]));
+    stretch = Math.max(stretch, len / (D[i + 1] - D[i] || 1));
     pieces.push({ len, ux: dx / len, uy: dy / len });
     for (let m = Math.max(0, Math.ceil(D[i])); m < D[i + 1]; m++) starts[m] = i;
   }

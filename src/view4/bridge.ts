@@ -62,13 +62,33 @@ export function bridge(site: SiteScene, scene: T.Scene, tracks: T.Texture) {
       toneMapped: m.toneMapped,
     };
     if (m.isMeshStandardMaterial) {
-      const standard = new T.MeshStandardMaterial({ ...props, roughness: m.roughness, metalness: m.metalness });
+      const standard = new T.MeshStandardMaterial({
+        ...props,
+        normalMap: texture(m.normalMap),
+        normalScale: new T.Vector2(m.normalScale.x, m.normalScale.y),
+        roughnessMap: texture(m.roughnessMap),
+        metalnessMap: texture(m.metalnessMap),
+        aoMap: texture(m.aoMap),
+        aoMapIntensity: m.aoMapIntensity,
+        emissive: new T.Color(m.emissive.r, m.emissive.g, m.emissive.b),
+        emissiveMap: texture(m.emissiveMap),
+        emissiveIntensity: m.emissiveIntensity,
+        roughness: m.roughness,
+        metalness: m.metalness,
+      });
       surface(standard, layer, tracks);
       target = standard;
     } else target = new T.MeshBasicMaterial(props);
     materials.set(m, target);
     m.addEventListener('dispose', () => target!.dispose());
     return target;
+  }
+  const uploaded = new WeakMap<T.InstancedBufferAttribute, number>();
+  function sync(source: Old.BufferAttribute, target: T.InstancedBufferAttribute) {
+    if (uploaded.get(target) === source.version) return;
+    target.array.set(source.array);
+    target.needsUpdate = true;
+    uploaded.set(target, source.version);
   }
   const objects = new Map<Old.Mesh, T.Mesh>();
   const layers = new Map<Old.Object3D, string>(Object.entries(site.layers).map(([k, v]) => [v, k]));
@@ -100,12 +120,10 @@ export function bridge(site: SiteScene, scene: T.Scene, tracks: T.Texture) {
         const inst = dst as T.InstancedMesh;
         inst.count = mesh.count;
         if (inst.count && dst.visible) {
-          inst.instanceMatrix.array.set((mesh.instanceMatrix.array as Float32Array).subarray(0, inst.count * 16));
-          inst.instanceMatrix.needsUpdate = true;
+          sync(mesh.instanceMatrix, inst.instanceMatrix);
           if (mesh.instanceColor) {
             inst.instanceColor ??= new T.InstancedBufferAttribute(new Float32Array(mesh.instanceColor.count * 3), 3);
-            inst.instanceColor.array.set((mesh.instanceColor.array as Float32Array).subarray(0, inst.count * 3));
-            inst.instanceColor.needsUpdate = true;
+            sync(mesh.instanceColor, inst.instanceColor);
           }
         }
       }

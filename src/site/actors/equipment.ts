@@ -13,9 +13,10 @@
 // hanger clamped to the messenger with its foot clamped to the tether. Wires are drawn 25 and 15 mm thick, about
 // two and a half times their real size, so that they show at all.
 import * as THREE from 'three';
+import type { TempleLane } from '../temple-lane.ts';
 import { registrationOf, type SiteData } from '../data.ts';
 import { stageArrangement } from '../stage.ts';
-import type { Ground, Line } from './ground.ts';
+import { insideRing, type Ground, type Line } from './ground.ts';
 import { ModelLibrary, type LibraryStats } from './library.ts';
 import {
   placementsFor,
@@ -230,6 +231,14 @@ export interface SupportSummary {
 class SignalSet {
   readonly group = new THREE.Group();
   readonly summary: SupportSummary;
+  private readonly moves: { mesh: THREE.InstancedMesh; index: number; before: THREE.Matrix4; after: THREE.Matrix4 }[] =
+    [];
+  relocate(proposed: boolean) {
+    for (const { mesh, index, before, after } of this.moves) {
+      mesh.setMatrixAt(index, proposed ? after : before);
+      mesh.instanceMatrix.needsUpdate = true;
+    }
+  }
   private readonly heads: HeadState[] = [];
   private readonly lenses: THREE.InstancedMesh;
   private readonly arrows: THREE.InstancedMesh | null;
@@ -277,13 +286,14 @@ class SignalSet {
     // Placements carry elevations in the datum of the terrain; the scene's Y is that less its base height.
     const scenePoint = (xy: number[], z: number): THREE.Vector3 => new THREE.Vector3(xy[0], z - ground.baseZ, -xy[1]);
     const spans = placements.filter((p): p is SpanPlacement => p.type === 'span');
-    const strain = new Map<string, { foot: THREE.Vector3; top: number }>();
+    const strain = new Map<string, { foot: THREE.Vector3; top: number; junction?: number[] }>();
+    const tied = new Set<string>();
     let loose = 0;
     let hangers = 0;
     for (const p of placements) {
       if (p.type === 'pole') {
         const foot = ground.place(p.xy[0], p.xy[1]);
-        if (p.strain) strain.set(p.id, { foot: foot.clone(), top: foot.y + p.height });
+        if (p.strain) strain.set(p.id, { foot: foot.clone(), top: foot.y + p.height, junction: p.junction });
         poles.push(
           new THREE.Matrix4().compose(
             foot.add(new THREE.Vector3(0, p.height / 2, 0)),
@@ -317,6 +327,18 @@ class SignalSet {
       ] as const) {
         const at = scenePoint(end.xy, end.z);
         const pole = strain.get(id);
+        if (pole?.junction) {
+          const corner = scenePoint(pole.junction, end.z);
+          loose = Math.max(loose, corner.distanceTo(at));
+          at.x = pole.foot.x;
+          at.z = pole.foot.z;
+          const key = id + p.kind;
+          if (!tied.has(key)) {
+            bar(corner, at, p.kind === 'messenger' ? 0.025 : 0.015, wire);
+            block(corner, [0.13, 0.1, 0.13], steel);
+            tied.add(key);
+          }
+        }
         // Off the pole's axis in plan, or above its top or below its foot: the wire would hang from nothing.
         loose = Math.max(
           loose,
@@ -401,6 +423,14 @@ class SignalSet {
       );
       mesh.castShadow = true;
       poles.forEach((m, i) => mesh.setMatrixAt(i, m));
+      placements
+        .filter((p) => p.type === 'pole')
+        .forEach((p, index) => {
+          if (!p.proposedXY) return;
+          const foot = ground.place(p.proposedXY[0], p.proposedXY[1]);
+          foot.y += p.height / 2;
+          this.moves.push({ mesh, index, before: poles[index], after: poles[index].clone().setPosition(foot) });
+        });
     }
     if (bars.length) {
       const mesh = instanced(tinted(new THREE.BoxGeometry(1, 1, 1), srgb('#ffffff')), materials.hardware, bars.length);
@@ -540,7 +570,7 @@ export class Equipment {
   /** The plan stage of the view last drawn (null: none given, the existing arrangement). */
   private stage: number | null = null;
 
-  constructor(parent: THREE.Object3D, data: SiteData, ground: Ground, track: Line) {
+  constructor(parent: THREE.Object3D, data: SiteData, ground: Ground, track: Line, lane?: TempleLane | null) {
     this.ground = ground;
     this.group.name = 'equipment';
     parent.add(this.group);
@@ -551,6 +581,12 @@ export class Equipment {
       ground.terrain(x, y),
     );
     this.placements = found.placements;
+    if (lane)
+      for (const p of this.placements) {
+        if (p.type === 'pole' && !p.strain && insideRing(lane.ring, p.xy[0], p.xy[1])) {
+          p.proposedXY = [p.xy[0] + lane.shift[0], p.xy[1] + lane.shift[1]];
+        }
+      }
     this.source = found.source;
     this.located = found.placements.some(
       (p) => p.rule.startsWith('data/site/equipment.json') || p.basis === 'measured',
@@ -656,6 +692,9 @@ export class Equipment {
     }
   }
 
+  get unified() {
+    return this.sets.proposed.group.visible;
+  }
   /** Whether the gate model has loaded (the heads and signs are built at once). */
   get ready(): boolean {
     return !this.gates.length || this.library.ready('level-crossing-gate', 'lod2');
@@ -673,6 +712,7 @@ export class Equipment {
     this.stage = view?.stage ?? null;
     const unified = stageArrangement(this.stage).unified;
     if (this.sets.proposed.group.visible && !unified) this.sets.proposed.release();
+    if (this.unified !== unified) this.sets.existing.relocate(unified);
     this.sets.proposed.group.visible = unified;
     for (const e of this.extra) e.mesh.visible = e.when === 'always' || (e.when === 'existing') !== unified;
     this.sets.existing.show(signals, time);

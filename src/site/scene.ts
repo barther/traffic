@@ -9,6 +9,7 @@ import * as THREE from 'three';
 import { Ground, insideRing, RAIL_TOP } from './actors/ground.ts';
 import type { SiteData, Polygon, Polyline } from './data.ts';
 import { locate, stationOf, type PavementSymbol } from './roadway.ts';
+import { templeLane, type TempleLane } from './temple-lane.ts';
 import { stageArrangement } from './stage.ts';
 import { gradientAt, heightAt, type TerrainGrid } from './terrain.ts';
 
@@ -25,6 +26,7 @@ export interface SiteScene {
   /** Layers that can be shown or hidden. */
   layers: Record<SiteLayer, THREE.Object3D>;
   stats: Record<string, number>;
+  proposedLane: TempleLane | null;
   /**
    * Paints the roadway as it is at a plan stage (src/site/stage.ts): under the unified signal the stop bars inside
    * the unified intersection are not there. Returns the stage and the number of stop bars now painted when that
@@ -152,6 +154,7 @@ function paintRoadway(
   pxPerM: number,
   hidden: readonly string[],
   union: boolean,
+  lane: TempleLane | null,
   again?: { canvas: HTMLCanvasElement; part: Box },
 ): HTMLCanvasElement {
   const cv = again?.canvas ?? document.createElement('canvas');
@@ -190,6 +193,8 @@ function paintRoadway(
   fillAll(R.shoulders, '#8f8c85');
   fillAll(R.pavement, '#6a6b6c');
   fillAll(R.concrete, '#a9a59b');
+  const proposed = lane && hidden.length > 0;
+  if (proposed) fillAll([[lane.ring]], '#6a6b6c');
   // Wear: lighter wheel paths and darker centres are not drawn (they would be invented); only a fine mottling and
   // sparse patches, clipped to the pavement.
   ctx.save();
@@ -234,8 +239,16 @@ function paintRoadway(
     R.stopBars.filter((b) => !hidden.includes(b.lane)).map((b) => [b.ring]),
     '#e8e6df',
   );
+  if (proposed) {
+    ctx.beginPath();
+    trace(lane.line, false);
+    ctx.lineWidth = 0.15;
+    ctx.strokeStyle = '#e8e6df';
+    ctx.stroke();
+    fillAll([[lane.bar]], '#e8e6df');
+  }
   // Pavement symbols, drawn in their own frame: +y along the direction of travel, x to the driver's right.
-  for (const sym of R.symbols) {
+  for (const sym of proposed ? [...R.symbols, lane.arrow] : R.symbols) {
     ctx.save();
     ctx.translate(sym.xy[0], sym.xy[1]);
     ctx.rotate((-sym.headingDegrees * Math.PI) / 180);
@@ -355,6 +368,7 @@ const CORE_PX_PER_M =
     : 20;
 
 function roadwayLayer(
+  lane: TempleLane | null,
   data: SiteData,
   baseZ: number,
   maxAnisotropy: number,
@@ -366,7 +380,7 @@ function roadwayLayer(
   const R = data.roadway;
   const TILE = 160;
   // Bounds of everything paved, so that tiles with no roadway in them are not made at all.
-  const boxes = [...R.pavement, ...R.shoulders, ...R.concrete].map((poly) => {
+  const boxes = [...R.pavement, ...R.shoulders, ...R.concrete, ...(lane ? [[lane.ring]] : [])].map((poly) => {
     const xs = poly[0].map((p) => p[0]);
     const ys = poly[0].map((p) => p[1]);
     return { x0: Math.min(...xs), x1: Math.max(...xs), y0: Math.min(...ys), y1: Math.max(...ys) };
@@ -379,7 +393,7 @@ function roadwayLayer(
       const core = Math.max(Math.abs(box.x0), Math.abs(box.x1), Math.abs(box.y0), Math.abs(box.y1)) <= 160;
       const fine = data.terrainFine;
       const pxPerM = core ? CORE_PX_PER_M : 7;
-      const canvas = paintRoadway(data, box, pxPerM, hidden, union);
+      const canvas = paintRoadway(data, box, pxPerM, hidden, union, lane);
       const tex = new THREE.CanvasTexture(canvas);
       tex.encoding = THREE.sRGBEncoding;
       tex.anisotropy = maxAnisotropy;
@@ -397,7 +411,7 @@ function roadwayLayer(
       if (mctx) {
         mctx.setTransform(1 / step, 0, 0, -1 / step, -box.x0 / step, box.y1 / step);
         mctx.beginPath();
-        for (const poly of [...R.pavement, ...R.shoulders, ...R.concrete])
+        for (const poly of [...R.pavement, ...R.shoulders, ...R.concrete, ...(lane ? [[lane.ring]] : [])])
           for (const ring of poly) {
             ring.forEach((p, i) => (i ? mctx.lineTo(p[0], p[1]) : mctx.moveTo(p[0], p[1])));
             mctx.closePath();
@@ -532,7 +546,11 @@ function trackLayer(data: SiteData, ground: Ground, baseZ: number): THREE.Group 
         // Rotating about Y by q takes local X to (cos q, 0, -sin q); across the track is (-ty, tx) in the site
         // frame, which is (-ty, 0, -tx) in the scene.
         Q.setFromAxisAngle(UP, Math.atan2(a.tx, -a.ty));
-        M.compose(new THREE.Vector3(x, ground.terrain(x, y) - baseZ, -y), Q, new THREE.Vector3(1, 1, 1));
+        M.compose(
+          new THREE.Vector3(x, ground.terrain(x, y) - baseZ + a.top + (b.top - a.top) * f - RAIL_TOP, -y),
+          Q,
+          new THREE.Vector3(1, 1, 1),
+        );
         ties.setMatrixAt(n++, M);
       }
     ties.count = n;
@@ -553,6 +571,14 @@ interface BuildingRecord {
   ridgeHeight?: number;
   centre?: number[];
   rectangle?: { length: number; width: number; bearingDegrees: number; fillRatio: number };
+}
+
+export function isGable(b: BuildingRecord) {
+  const r = b.rectangle;
+  const eave = b.eaveHeight ?? b.height;
+  const ridge = b.ridgeHeight ?? b.height;
+  const pitch = r ? (ridge - eave) / (r.width / 2) : 0;
+  return !!r && !!b.centre && ridge - eave >= 1.5 && r.width <= 24 && r.fillRatio >= 0.6 && pitch >= 0.14 && pitch <= 1;
 }
 
 /** Wall colours: common ones, muted. Which building takes which is arbitrary (walls are not seen from above). */
@@ -613,9 +639,7 @@ export function buildingLayer(
     const r = b.rectangle;
     const eave = b.eaveHeight ?? b.height;
     const ridge = b.ridgeHeight ?? b.height;
-    const pitch = r ? (ridge - eave) / (r.width / 2) : 0;
-    const gable =
-      !!r && !!b.centre && ridge - eave >= 1.5 && r.width <= 24 && r.fillRatio >= 0.6 && pitch >= 0.14 && pitch <= 1;
+    const gable = isGable(b);
     // Height of the roof at a point: flat, or falling from the ridge line to the eaves either side of it.
     let top = (_p: number[]): number => flat;
     let halves: Polyline[] = [ring];
@@ -811,6 +835,7 @@ function vegetationLayer(
 export function buildSiteScene(
   data: SiteData,
   renderer: { capabilities: { getMaxAnisotropy(): number }; unionPaint?: boolean },
+  proposedTurn = true,
 ): SiteScene {
   const t = data.terrain;
   const baseZ = Math.round(heightAt(t, 0, 0));
@@ -872,7 +897,55 @@ export function buildSiteScene(
     const k = Math.floor((v - from) / COARSE + 1e-9);
     return [from + k * COARSE, (v - from) / COARSE - k];
   };
+  const surface = new Ground(data, baseZ);
+  const lane = proposedTurn ? templeLane(data.roadway) : null;
+  // Cut only the visual terrain sheet beneath the recessed track bed. The lidar
+  // and the surface queried for rails, wheels, roads and equipment stay intact.
+  const recess = new Map<number, number>();
+  const stepInner = Math.max(1, t.cell);
+  const stride = Math.round((inner.x1 - inner.x0) / stepInner) + 1;
+  function key(x: number, y: number) {
+    return Math.round((y - inner.y0) / stepInner) * stride + Math.round((x - inner.x0) / stepInner);
+  }
+  if (renderer.unionPaint)
+    for (const { centreline } of data.tracks) {
+      for (let i = 1; i < centreline.length; i++) {
+        const [x, y] = centreline[i - 1],
+          [u, v] = centreline[i];
+        const len = Math.hypot(u - x, v - y);
+        if (!len) continue;
+        const tx = (u - x) / len,
+          ty = (v - y) / len;
+        for (let d = 0; d < len; d += 0.5) {
+          const cx = x + tx * d,
+            cy = y + ty * d;
+          if (Math.abs(cx) > HALF - 6 || Math.abs(cy) > HALF - 6) continue;
+          const cut = RAIL_TOP - surface.railTop(cx, cy, tx, ty);
+          if (cut <= 0) continue;
+          for (let off = -2; off <= 2; off += 0.5) {
+            const k = key(cx - ty * off, cy + tx * off);
+            recess.set(k, Math.max(recess.get(k) ?? 0, cut * Math.min(1, 2.5 - Math.abs(off))));
+          }
+        }
+      }
+    }
+  // The metre grid beneath the new lane can crest above the finer road mesh.
+  // Clear just the underlay, including one cell around each edge. Do not move
+  // the road, change its sampled elevations or change the original terrain data.
+  const shoulder = new Set<number>();
+  if (lane)
+    for (const [x, y] of lane.line) {
+      for (let i = -2; i <= 2; i++)
+        for (let j = -2; j <= 2; j++) {
+          shoulder.add(key(x + i, y + j));
+          shoulder.add(key(x + lane.shift[0] + i, y + lane.shift[1] + j));
+        }
+    }
   const edge = (x: number, y: number): number | undefined => {
+    if (shoulder.has(key(x, y))) return Math.min(heightAt(t, x, y), surface.terrain(x, y)) - 0.12;
+    const cut = recess.get(key(x, y));
+    if (cut) return heightAt(t, x, y) - cut;
+
     const onX = Math.abs(x - inner.x0) < 1e-6 || Math.abs(x - inner.x1) < 1e-6;
     const onY = Math.abs(y - inner.y0) < 1e-6 || Math.abs(y - inner.y1) < 1e-6;
     if (onX) {
@@ -888,7 +961,7 @@ export function buildSiteScene(
   const groundMaterial = new THREE.MeshStandardMaterial({ map: orthoTex, roughness: 1, metalness: 0 });
   const ground = new THREE.Group();
   for (const [box, step, o] of [
-    [inner, Math.max(1, t.cell), { height: edge }],
+    [inner, stepInner, { height: edge }],
     [
       outer,
       COARSE,
@@ -953,7 +1026,6 @@ export function buildSiteScene(
     return n ? new THREE.Color(R / n / 255, G / n / 255, B / n / 255).convertSRGBToLinear() : null;
   };
 
-  const surface = new Ground(data, baseZ);
   const buildings = buildingLayer(data, baseZ, (x, y) => sample(x, y, 2));
   const vegetation = vegetationLayer(data, surface, baseZ, (x, y) => sample(x, y, 1));
   // The roadway is painted as it is at one plan stage and painted again, where it differs, when the stage changes.
@@ -979,9 +1051,10 @@ export function buildSiteScene(
         roadway: { ...R, pavement: orient(R.pavement), shoulders: orient(R.shoulders), concrete: orient(R.concrete) },
       }
     : data;
-  const roadway = roadwayLayer(paintedData, baseZ, maxAniso, arrangement.hiddenStopBars, union);
+
+  const roadway = roadwayLayer(lane, paintedData, baseZ, maxAniso, arrangement.hiddenStopBars, union);
   const painted = (hidden: readonly string[]): number =>
-    data.roadway.stopBars.filter((b) => !hidden.includes(b.lane)).length;
+    data.roadway.stopBars.filter((b) => !hidden.includes(b.lane)).length + (lane && hidden.length ? 1 : 0);
   const setStage = (stage: number | null | undefined): { stage: number; stopBars: number } | null => {
     const next = stageArrangement(stage);
     const was = arrangement;
@@ -991,7 +1064,7 @@ export function buildSiteScene(
     );
     if (!changed.length)
       return was.stage === next.stage ? null : { stage: next.stage, stopBars: painted(next.hiddenStopBars) };
-    for (const bar of changed) {
+    for (const bar of [...changed, ...(lane ? [{ ring: [...lane.ring, ...lane.bar] }] : [])]) {
       // The bar and half a metre round it, in every tile it reaches into.
       const xs = bar.ring.map((p) => p[0]);
       const ys = bar.ring.map((p) => p[1]);
@@ -1003,7 +1076,7 @@ export function buildSiteScene(
       };
       for (const t of roadway.tiles) {
         if (part.x1 <= t.box.x0 || part.x0 >= t.box.x1 || part.y1 <= t.box.y0 || part.y0 >= t.box.y1) continue;
-        paintRoadway(paintedData, t.box, t.pxPerM, next.hiddenStopBars, union, { canvas: t.canvas, part });
+        paintRoadway(paintedData, t.box, t.pxPerM, next.hiddenStopBars, union, lane, { canvas: t.canvas, part });
         t.texture.needsUpdate = true;
       }
     }
@@ -1024,6 +1097,7 @@ export function buildSiteScene(
     place: (x, y, above = 0) => new THREE.Vector3(x, heightAt(t, x, y) - baseZ + above, -y),
     sun,
     layers,
+    proposedLane: lane,
     stats: {
       terrainCells: t.nx * t.ny,
       buildings: data.buildings.length,
