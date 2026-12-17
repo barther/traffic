@@ -1607,7 +1607,8 @@ the same hour at stages 1 and 4, 2023 AM and PM, at the full and at 0.85 of the 
 At the KI-66 revision, full 2023 PM demand left the queue above its pre-train level at both 3000 and
 5400 seconds. The measurement correctly reported an end-censored observation. That alone does not establish
 the cause of non-recovery. To compare a completed recovery with an interrupted one, the 3.0.1 KI-31 measurement
-fixture uses 80% of design demand over 2000 seconds. The study configuration and assertions are unchanged.
+fixture uses 80% of design demand over 3000 seconds. KI-78 lowered the queue at the first call, so recovery can
+extend beyond 2000 seconds. The study configuration and assertions are unchanged.
 
 ## KI-67: Stale positions hid nearby traffic
 
