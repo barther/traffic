@@ -418,7 +418,11 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
 
   function start(data: SiteData): void {
     dataRef = data;
-    site = buildSiteScene(data, renderer, options.version === '3.0.1' || options.version === '3.0.2');
+    site = buildSiteScene(
+      data,
+      renderer,
+      options.version === '3.0.1' || options.version === '3.0.2' || options.version === '3.0.3',
+    );
     const stage = new Actors(site.scene, data, site.baseZ, site.proposedLane);
     actors = stage;
     ride.line = rideLine(data.roadway, ride.spec);
