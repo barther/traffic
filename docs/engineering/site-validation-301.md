@@ -36,15 +36,17 @@ Combined CPU time fell 12.6% in this pair. A single pair does not establish a ty
 
 Run `node scripts/site/recovery-check.ts` for the current pair. For the before case, use the same script with the engine at 63d7611. The test takes the first stage 1 eastbound train scenario in the rail study (2023 PM, seed 20261212), explicitly selects 3.0.1 and full demand, and repeats it with no events. The warm-up is 300 s and the measurement is 3,600 s. The longest standstill uses the site suite's half-metre criterion. The separate drain period stops new arrivals and keeps processing every pending vehicle for up to another 3,600 s.
 
-| Case                    | Signal cycles | Longest standstill (s) | Unserved at end | Time to empty after arrivals stop (s) |
-| ----------------------- | ------------: | ---------------------: | --------------: | ------------------------------------: |
-| Train before KI-73      |             8 |               2,745.55 |           1,530 |                Still blocked at 3,600 |
-| Train with KI-73        |            38 |                 258.25 |             110 |                                   408 |
-| No train, both versions |            42 |                 246.55 |              56 |                                 374.5 |
+| Case                   | Signal cycles | Longest standstill (s) | Unserved at end | Time to empty after arrivals stop (s) |
+| ---------------------- | ------------: | ---------------------: | --------------: | ------------------------------------: |
+| Train before KI-73     |             8 |               2,745.55 |           1,530 |                Still blocked at 3,600 |
+| Train through KI-81    |            38 |                 313.80 |             104 |                                374.55 |
+| No train through KI-81 |            41 |                 113.70 |              52 |                                188.35 |
 
-Before KI-73 the northbound right on red and westbound left locked together. After the extra hour, 1,307 arrivals were still pending and 198 vehicles remained on the network. With KI-73 the trucks cleared. All four runs accounted for every arrival, and the no-train results matched exactly before and after the change.
+Before KI-73 the northbound right on red and westbound left locked together. On the current simulation, #443 waited 313.8 s and cleared. Both current runs accounted for every arrival and drained to zero without halts or overlapping vehicle footprints at any step, including the drain.
 
-The train was called at 600.1 s with 47 vehicles unserved and cleared at 804.7 s. Neither train run returned to 47 during the measured hour. Recovery is censored at 2,795.3 s after clearance. The 408 s drain has a different starting time and no new demand. It cannot be reported as train recovery. The corrected train run ended with 54 more unserved vehicles than the control, mostly on US 78. This single pair leaves full-demand recovery unresolved and cannot establish steady-state capacity.
+The train was called at 600.1 s with 44 vehicles unserved and cleared at 804.7 s. The queue did not return to 44 during the measurement. Recovery is censored at 2,795.3 s after clearance. The 374.55 s drain starts after demand stops and cannot be reported as train recovery.
+
+The 32 footprint audits used both stages (1 and 4), all four 2023 and 2053 AM and PM profiles, seeds 20261212 and 1, and either no train or one called at 300 s. Runs lasted 900 s except for the Stage 1 no-train 2023 AM hours (3,600 s). Every step was sampled. No overlaps or halts occurred. One run exceeded the 600 s standstill criterion. With seed 20261212, a southbound queue formed behind a semi waiting for a permissive left at the railroad line. Car #846 stood for 1,451.8 s before moving again. Vehicle #753 was a car in both no-train AM hours. These runs do not establish that every long wait has been resolved.
 
 ## Reading the site acceptance tests
 

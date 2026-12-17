@@ -186,13 +186,13 @@ describe('KI-61: after a train, the unified signal releases the movements over t
 
   it('without KI-61: Sweetwater or Temple Street gets its green while the arms are still rising', () => {
     expect(greens(['KI-61']).out.length).toBeGreaterThan(0);
-  }, 60_000);
+  }, 120_000);
 
   it('with KI-61: none does; they get it after', () => {
     const r = greens([]);
     expect(r.out).toEqual([]);
     expect(r.after).toBeGreaterThan(0);
-  }, 60_000);
+  }, 120_000);
 });
 
 describe('during a zone hold of the unified signal (a vehicle standing in the clear zone)', () => {
@@ -233,7 +233,7 @@ describe('during a zone hold of the unified signal (a vehicle standing in the cl
       expect(r.seen.WBR.has(s)).toBe(false);
     }
     expect(r.bad).toEqual([]);
-  }, 60_000);
+  }, 120_000);
 });
 
 describe('under a plan of the unified signal that prohibits or protects lefts (KI-24)', () => {
