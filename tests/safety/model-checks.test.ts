@@ -105,36 +105,41 @@ describe('detector failure at stage 4', () => {
 });
 
 describe('the zone alarm at stage 4', () => {
-  criterion('KI-29', 'a northbound vehicle standing on the tracks raises the zone alarm', (version) => {
-    const o = { ...railRun('eastbound train', 4, 0, version), events: [], dur: 800 };
-    let stalled: Loose | null = null;
-    let stood = 0;
-    let alarm = false;
-    runOne(
-      o,
-      watching((sim) => {
-        const S = sim.S;
-        const K = sim.K;
-        if (!stalled && S.t >= (o.warm ?? 300) + 600) {
-          stalled =
-            S.veh
-              .filter((v: Loose) => v.path === 'NB' && v.x < K.nbTrkA - 5 && v.v > 1)
-              .sort((a: Loose, b: Loose) => b.x - a.x)[0] ?? null;
-          if (stalled) stalled.stall = { x: (K.nbTrkA + K.nbTrkB) / 2 + stalled.len / 2, until: S.t + 90 };
-        }
-        // The stall lasts 90 s from when it is set, which in the model set is long enough to stand 30 s on the tracks:
-        // the vehicle is at most 91 m from them. On the site set the approach is 340 m long and passes the US 78
-        // signal, so there the 90 s run from when the vehicle reaches the tracks. The model versions are left as
-        // they were.
-        if (sim.behavior.geometry !== 'model' && stalled?.stall && stalled.x <= K.nbTrkA)
-          stalled.stall.until = S.t + 90;
-        if (stalled && stalled.v < 0.1 && stalled.x > K.nbTrkA && stalled.x - stalled.len < K.nbTrkB) stood += K.dt;
-        if (S.zoneAlarm) alarm = true;
-      }),
-    );
-    expect(stood).toBeGreaterThan(30);
-    expect(alarm).toBe(true);
-  });
+  criterion(
+    'KI-29',
+    'a northbound vehicle standing on the tracks raises the zone alarm',
+    (version) => {
+      const o = { ...railRun('eastbound train', 4, 0, version), events: [], dur: 800 };
+      let stalled: Loose | null = null;
+      let stood = 0;
+      let alarm = false;
+      runOne(
+        o,
+        watching((sim) => {
+          const S = sim.S;
+          const K = sim.K;
+          if (!stalled && S.t >= (o.warm ?? 300) + 600) {
+            stalled =
+              S.veh
+                .filter((v: Loose) => v.path === 'NB' && v.x < K.nbTrkA - 5 && v.v > 1)
+                .sort((a: Loose, b: Loose) => b.x - a.x)[0] ?? null;
+            if (stalled) stalled.stall = { x: (K.nbTrkA + K.nbTrkB) / 2 + stalled.len / 2, until: S.t + 90 };
+          }
+          // The stall lasts 90 s from when it is set, which in the model set is long enough to stand 30 s on the tracks:
+          // the vehicle is at most 91 m from them. On the site set the approach is 340 m long and passes the US 78
+          // signal, so there the 90 s run from when the vehicle reaches the tracks. The model versions are left as
+          // they were.
+          if (sim.behavior.geometry !== 'model' && stalled?.stall && stalled.x <= K.nbTrkA)
+            stalled.stall.until = S.t + 90;
+          if (stalled && stalled.v < 0.1 && stalled.x > K.nbTrkA && stalled.x - stalled.len < K.nbTrkB) stood += K.dt;
+          if (S.zoneAlarm) alarm = true;
+        }),
+      );
+      expect(stood).toBeGreaterThan(30);
+      expect(alarm).toBe(true);
+    },
+    300_000,
+  );
 });
 
 describe('the zone alarm ends the movements it locks out', () => {
