@@ -1,7 +1,7 @@
 import type { Track } from '../site/actors/trains.ts';
 import * as T from 'three4';
 import type { SiteScene } from '../site/scene.ts';
-import { RAIL_TOP, type Ground } from '../site/actors/ground.ts';
+import { insideRing, RAIL_TOP, type Ground } from '../site/actors/ground.ts';
 import type { InstancedMesh } from 'three';
 
 // Plates and fasteners are relative to the actual tie instances, including
@@ -40,7 +40,7 @@ export function tread(g: Ground) {
   ctx.fillStyle = '#000';
   ctx.fillRect(0, 0, c.width, c.height);
   ctx.setTransform(10, 0, 0, -10, 1024, 1024);
-  ctx.strokeStyle = 'rgba(255,255,255,.14)';
+  ctx.strokeStyle = 'rgba(255,0,0,.14)';
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   for (const lane of g.data.roadway.lanes) {
@@ -61,6 +61,20 @@ export function tread(g: Ground) {
         ctx.stroke();
       }
     }
+  }
+  // Green carries distance bands outside the union. Red retains the tire mask.
+  const road = g.data.roadway;
+  const rings = [...road.pavement, ...road.shoulders, ...road.concrete];
+  ctx.globalCompositeOperation = 'lighten';
+  ctx.beginPath();
+  for (const [ring] of rings) {
+    ring.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)));
+    ctx.closePath();
+  }
+  for (let i = 28; i > 0; i--) {
+    ctx.strokeStyle = 'rgb(0,' + Math.round((255 * (29 - i)) / 28) + ',0)';
+    ctx.lineWidth = i * 0.285;
+    ctx.stroke();
   }
   const map = new T.CanvasTexture(c);
   // World Z increases southward, like the canvas rows.
@@ -136,4 +150,80 @@ export function verge(g: Ground, track: Track, r: () => number, group: T.Group) 
   const grass = new T.Mesh(geo, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }));
   stone.receiveShadow = true;
   group.add(grass, stone);
+}
+
+// Only dress exposed edges. Sample both sides to skip internal lane boundaries,
+// driveways, and the ballast corridor. The underlying road remains unchanged.
+export function roadsides(g: Ground, track: Track, group: T.Group, r: () => number) {
+  const { pavement, concrete, shoulders } = g.data.roadway;
+  const rings = [...pavement, ...concrete, ...shoulders].map(([ring]) => ring);
+  const paved = (x: number, y: number) => rings.some((ring) => insideRing(ring, x, y));
+  const rail = track.at(track.crossing);
+  const grass: number[] = [],
+    colors: number[] = [];
+  const curb = new T.InstancedMesh(new T.BoxGeometry(), new T.MeshStandardMaterial({ roughness: 0.96 }), 3000);
+  const obj = new T.Object3D();
+  curb.count = 0;
+  for (const ring of rings)
+    for (let i = 0; i < ring.length; i++) {
+      const [x, y] = ring[i],
+        [u, v] = ring[(i + 1) % ring.length];
+      const len = Math.hypot(u - x, v - y);
+      if (len < 0.08) continue;
+      const dx = (u - x) / len,
+        dy = (v - y) / len,
+        n = Math.ceil(len / 0.75),
+        step = len / n;
+      for (let j = 0; j < n; j++) {
+        const a = x + dx * (j + 0.5) * step,
+          b = y + dy * (j + 0.5) * step;
+        if (Math.hypot(a, b) > 100 || Math.abs((a - rail.x) * rail.ty - (b - rail.y) * rail.tx) < 3.6) continue;
+        const sign = paved(a - dy * 0.16, b + dx * 0.16) ? -1 : 1;
+        const nx = -dy * sign,
+          ny = dx * sign;
+        if (paved(a + nx * 0.16, b + ny * 0.16) || !paved(a - nx * 0.16, b - ny * 0.16)) continue;
+        const street = b < -13 && Math.abs(b - 0.4 * a + 16) < 18;
+        if (street && curb.count < 3000) {
+          const h0 = g.y(a - dx * step * 0.5, b - dy * step * 0.5),
+            h1 = g.y(a + dx * step * 0.5, b + dy * step * 0.5);
+          obj.position.set(a + nx * 0.1, (h0 + h1) * 0.5 + 0.025, -b - ny * 0.1);
+          obj.rotation.set(0, Math.atan2(dy, dx), Math.atan2(h1 - h0, step), 'YXZ');
+          obj.scale.set(step, 0.19, 0.21);
+          obj.updateMatrix();
+          curb.setMatrixAt(curb.count, obj.matrix);
+          curb.setColorAt(curb.count++, new T.Color(0xaba18e).multiplyScalar(0.78 + r() * 0.32));
+        }
+        for (let k = 0; k < 4; k++) {
+          const d = 0.33 + r() * 1.6,
+            t = (r() - 0.5) * step;
+          const px = a + nx * d + dx * t,
+            py = b + ny * d + dy * t;
+          if (paved(px, py)) continue;
+          const z = g.y(px, py),
+            h = 0.055 + r() ** 2 * 0.21;
+          const tint = new T.Color().setHSL(0.13 + 0.12 * r(), 0.4, 0.09 + r() * 0.11);
+          for (let w = 0; w < 6; w++) {
+            const X = px + r() * 0.16,
+              Z = -py + r() * 0.16;
+            grass.push(
+              X - 0.014,
+              z - 0.03,
+              Z,
+              X + 0.014,
+              z - 0.03,
+              Z + 0.01,
+              X + r() * 0.16 - 0.08,
+              z + h * (0.45 + r()),
+              Z + r() * 0.16 - 0.08,
+            );
+            for (const c of [0.28, 0.41, 1.45]) colors.push(tint.r * c, tint.g * c, tint.b * c);
+          }
+        }
+      }
+    }
+  const geo = new T.BufferGeometry();
+  geo.setAttribute('position', new T.Float32BufferAttribute(grass, 3));
+  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+  curb.receiveShadow = true;
+  group.add(curb, new T.Mesh(geo, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide })));
 }

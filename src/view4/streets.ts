@@ -23,6 +23,9 @@ export function streets(g: Ground, placements: Placement[]) {
     const ring = b.footprint;
     if (Math.hypot(...ring[0]) > 210) continue;
     const base = b.groundZ - g.baseZ;
+    // Site footprint indices identify the six foreground buildings. Finishes are illustrative.
+    const hero = [9, 25, 8, 3, 11, 13].includes(idx);
+    const shop = idx === 9 || idx === 3 || idx === 8;
     const pitched = isGable(b);
     const shade = [0x893d2b, 0x305555, 0x4f5556, 0x7c3225, 0x284653][idx % 5];
     for (let i = 0; i < ring.length; i++) {
@@ -48,6 +51,49 @@ export function streets(g: Ground, placements: Placement[]) {
       block(len / 2, 0.22, 0.04, len, 0.45, 0.1, 0x796452);
       if (!pitched) block(len / 2, b.height - 0.09, 0.02, len + 0.04, 0.2, 0.17, 0x534941);
       if (len < 2.7) continue;
+      if (!hero) continue;
+      const height = pitched ? (b.eaveHeight ?? b.height) : b.height;
+      const front = (x + (tx * len) / 2) * ty - (y + (ty * len) / 2) * tx < 0;
+      if (len > 5) {
+        // Downpipes with two straps, coping and a grime line below the roof.
+        block(0.26, height * 0.48, 0.12, 0.091, height * 0.94, 0.11, 0x615648);
+        for (const v of [0.45, height - 0.48]) block(0.26, v, 0.14, 0.137, 0.051, 0.14, 0xbfb6a4);
+        block(len / 2, height - 0.27, 0.06, len, 0.11, 0.15, 0x645341);
+        if (!pitched) block(len / 2, height + 0.06, 0.03, len, 0.13, 0.31, 0xb7ac96);
+      }
+      if (!pitched && len > 14) {
+        // Raised, louvred roof vent and a weathered coping above the entrance.
+        block(len * 0.7, height + 0.22, -2.3, 1, 0.47, 0.87, 0x79796e);
+        block(len * 0.7, height + 0.5, -2.3, 1.22, 0.105, 1.1, 0xb7afa3);
+        for (let j = 0; j < 4; j++) block(len * 0.7, height + 0.09 + j * 0.095, -1.85, 0.92, 0.053, 0.04, 0x393d39);
+        if (front) {
+          block(len * 0.5, height + 0.13, 0, len * 0.35, 0.51, 0.32, 0x794f3c);
+          block(len * 0.5, height + 0.41, 0, len * 0.35 + 0.14, 0.085, 0.46, 0xb3aa90);
+        }
+      }
+      if (!front || !shop) {
+        if (len < 6) continue;
+        const u = len * 0.51,
+          h = Math.min(3.1, height - 0.38),
+          w = Math.min(4.1, len * 0.54);
+        block(u, h / 2, 0.06, w + 0.27, h + 0.19, 0.14, 0x443e38);
+        block(u, h / 2, 0.15, w, h, 0.06, 0x98958a);
+        for (let j = 0.18; j < h; j += 0.21) block(u, j, 0.19, w, 0.032, 0.055, 0x615e54);
+        for (const sign of [-1, 1]) {
+          block(u + sign * (w / 2 + 0.31), 0.41, 0.49, 0.105, 0.86, 0.105, 0xd69a2d);
+        }
+        if (len > 12) {
+          block(2, 1.06, 0.12, 1.07, 2.12, 0.18, shade);
+          block(2.38, 1, 0.23, 0.08, 0.14, 0.05, 0xe7dfcb);
+          block(2, 2.22, 0.32, 1.37, 0.11, 0.78, 0x685543);
+          if (!front && len > 16) {
+            block(len - 2, 0.68, 1.07, 2.1, 1.25, 1.21, 0x374b41);
+            block(len - 2, 1.34, 1.07, 2.23, 0.13, 1.31, 0x282828);
+            for (const s of [-1, 1]) block(len - 2 + s * 0.83, 0.72, 1.69, 0.1, 1.13, 0.09, 0x2a382f);
+          }
+        }
+        continue;
+      }
       const bays = Math.max(1, Math.floor(len / 3.2)),
         pitch = (len - 0.6) / bays;
       const top = Math.min(2.58, (pitched ? (b.eaveHeight ?? b.height) : b.height) - 0.47);
@@ -56,6 +102,9 @@ export function streets(g: Ground, placements: Placement[]) {
       for (let k = 0; k < bays; k++) {
         const u = 0.3 + pitch * (k + 0.5),
           w = pitch - 0.36;
+        block(u, top + 0.22, 0.51, w + 0.25, 0.085, 1.06, shade);
+        block(u, top + 0.1, 1.02, w + 0.25, 0.21, 0.08, shade);
+        if (k % 3 === 0) block(u - w * 0.49, top * 0.5, 0.95, 0.08, top, 0.08, 0x51483d);
         const sill = k % 4 === 1 || bays === 1 ? 0.05 : 0.56;
         const h = top - sill;
         block(u, sill + h * 0.5, 0.06, w, h, 0.14, 0x302e27);
