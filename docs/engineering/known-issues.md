@@ -1666,7 +1666,7 @@ KI-77 raises the interactive plan menu's eight-second Temple caps to the existin
 
 ## KI-78: Cautious southbound drivers stop behind a moving queue on green
 
-KI-78 allows a cautious southbound driver on green to count the distance a moving southbound leader would travel while braking immediately at the model's hard braking rate. The projected rear must leave the whole vehicle and gap south of the track, and the downstream exit must have room. Mandatory stops and gate holds take priority.
+KI-78 allows a cautious southbound driver on green to count the distance a moving southbound leader would travel while braking immediately at the model's hard braking rate. The projected rear must leave the whole vehicle and gap south of the track, and the downstream exit must have room. Mandatory stops and gate holds take priority. Stage 4 requires a green Temple southbound head and red US 78 through head. The interior southbound signal is inactive there.
 
 ## Change log
 
@@ -1727,3 +1727,5 @@ KI-70 now carries the measured offset in the through lane's tangent and normal f
 - KI-73 also covers an articulated westbound left at the detector when the through green permits a left, its turn is unlocked and the opposing gap is clear.
 
 These switches affect development simulation 3.0.1 only. Reset also discards the last run's temporary signal holds. Previous development measurements do not certify the changed behavior.
+
+- KI-78 now uses the active Stage 4 southbound signal. This can change Stage 4 results on development 3.0.1.
