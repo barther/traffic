@@ -123,7 +123,24 @@ export interface SiteViewer {
   debug: SiteDebug;
 }
 
+export interface SiteRenderer {
+  unionPaint?: boolean;
+  domElement: HTMLCanvasElement;
+  capabilities: { getMaxAnisotropy(): number };
+  info: {
+    memory: { geometries: number; textures: number };
+    render: { calls: number; triangles: number };
+    programs?: unknown[] | null;
+  };
+  setPixelRatio(ratio: number): void;
+  setSize(width: number, height: number, style: boolean): void;
+  showEquipment?(visible: boolean): void;
+  setup?(site: SiteScene, actors: Actors, camera: SiteCamera, debug: SiteDebug): void;
+  render(scene: THREE.Scene, camera: THREE.Camera): void;
+}
+
 export interface SiteViewerOptions {
+  renderer?: () => SiteRenderer;
   /**
    * The page runs a simulation and will connect it: the notice then says that what moves is simulated, in place of
    * saying that nothing runs.
@@ -322,9 +339,18 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
   };
   let dataRef: SiteData | null = null;
 
-  let renderer: THREE.WebGLRenderer;
+  let renderer: SiteRenderer;
   try {
-    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    if (options.renderer) renderer = options.renderer();
+    else {
+      const legacy = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      legacy.outputEncoding = THREE.sRGBEncoding;
+      legacy.toneMapping = THREE.ACESFilmicToneMapping;
+      legacy.toneMappingExposure = 0.82;
+      legacy.shadowMap.enabled = true;
+      legacy.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer = legacy;
+    }
   } catch {
     state.error = 'WebGL is not available';
     status.textContent = 'The reconstructed site needs WebGL, which this browser does not provide.';
@@ -332,11 +358,6 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
     failed.catch(() => undefined);
     return { state: () => state, connect: () => undefined, loaded: failed, debug };
   }
-  renderer.outputEncoding = THREE.sRGBEncoding;
-  renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 0.82;
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.domElement.id = 'site-gl';
   renderer.domElement.setAttribute('role', 'img');
   renderer.domElement.setAttribute(
@@ -464,13 +485,16 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
       input.checked = true;
       input.addEventListener('change', () => {
         state.layers[id] = input.checked;
-        if (id === 'equipment') stage.equipment.visible = input.checked;
-        else site!.layers[id].visible = input.checked;
+        if (id === 'equipment') {
+          stage.equipment.visible = input.checked;
+          renderer.showEquipment?.(input.checked);
+        } else site!.layers[id].visible = input.checked;
       });
       label.append(input, el('span', '', LAYER_LABELS[id]));
       bar.append(label);
     }
     cam.attach(renderer.domElement);
+    renderer.setup?.(site, stage, cam, debug);
     state.stats = { ...site.stats, equipment: stage.equipment.placements.length };
     state.dataset = data.label;
     const where = stage.equipment.located ? 'located' : 'estimated';

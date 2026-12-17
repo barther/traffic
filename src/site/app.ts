@@ -18,7 +18,7 @@ import { lookup } from '../ui/dom.ts';
 import { wireCsvCopy } from '../ui/study/study.ts';
 import { createLiveView, sitePaths, type LiveView } from './live.ts';
 import { mountMovementPanel, type MovementPanel } from './movement-panel.ts';
-import { mountSiteViewer, type SiteViewer } from './viewer.ts';
+import { mountSiteViewer, type SiteViewer, type SiteViewerOptions } from './viewer.ts';
 
 /** Simulated seconds run before the page shows anything, so that the approaches are not empty (340 m at 11 m/s). */
 export const SITE_WARM_UP = 120;
@@ -39,7 +39,11 @@ const noTests = (version: string): string =>
   `The acceptance tests are not run on simulation ${version} yet: their scripts are timed for the approach lengths of the earlier model geometry.`;
 
 /** Wires the 3.0.0 page inside root (the element holding the page markup) and starts it. */
-export function createSiteApp(root: HTMLElement, version: SimulationVersion): SiteApp {
+export function createSiteApp(
+  root: HTMLElement,
+  version: SimulationVersion,
+  renderer?: SiteViewerOptions['renderer'],
+): SiteApp {
   const doc = root.ownerDocument;
   const $ = lookup(root);
   const sim = createSim({ version });
@@ -61,7 +65,7 @@ export function createSiteApp(root: HTMLElement, version: SimulationVersion): Si
   // The movement selector and the account of demand by movement, after the performance table (3.0.1 on).
   const movements = S.mv ? mountMovementPanel(doc, $('perf').closest('.panel') ?? $('perf'), sim) : null;
   doc.body.classList.add('site-live');
-  const viewer = mountSiteViewer(root, { live: true, version });
+  const viewer = mountSiteViewer(root, { live: true, version, renderer });
 
   let live: LiveView | null = null;
   let alpha = 1;

@@ -142,11 +142,11 @@ export class SiteCamera {
   }
 
   /** Puts the free camera at a distance from a point on the ground, looking toward a bearing from an elevation. */
-  place(x: number, y: number, range: number, bearing: number, elevation: number): void {
-    this.pose = { tx: x, ty: y, tz: this.ground(x, y), bearing, elevation, range };
-    this.lift = 0;
+  place(x: number, y: number, range: number, bearing: number, elevation: number, lift = 0, fov = FOV): void {
+    this.pose = { tx: x, ty: y, tz: this.ground(x, y) + lift, bearing, elevation, range };
+    this.lift = lift;
     this.view = 'free';
-    this.perspective.fov = FOV;
+    this.perspective.fov = fov;
     this.apply();
     this.onChange('free');
   }
