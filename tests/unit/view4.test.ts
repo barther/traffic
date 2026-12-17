@@ -52,3 +52,25 @@ it('keeps PBR maps and uploads only changed instance attributes', () => {
   expect(dst.instanceColor!.version).toBe(colour + 1);
   expect(dst.instanceColor!.getY(0)).toBe(1);
 });
+
+it('uploads both the Stage 4 terrain cut and its restoration without re-uploading unchanged frames', () => {
+  const scene = new Old.Scene();
+  const ortho = new Old.Mesh(new Old.PlaneGeometry(), new Old.MeshStandardMaterial());
+  scene.add(ortho);
+  const modern = new T.Scene();
+  const sync = bridge({ scene, layers: { ortho } } as unknown as SiteScene, modern, new T.Texture());
+  sync();
+  const src = ortho.geometry.attributes.position as Old.BufferAttribute;
+  const dst = (modern.children[0] as T.Mesh).geometry.attributes.position as T.BufferAttribute;
+  const original = src.getY(0);
+  for (const height of [original - 0.12, original]) {
+    const before = dst.version;
+    src.setY(0, height);
+    src.needsUpdate = true;
+    sync();
+    expect(dst.getY(0)).toBeCloseTo(height);
+    expect(dst.version).toBe(before + 1);
+    sync();
+    expect(dst.version).toBe(before + 1);
+  }
+});

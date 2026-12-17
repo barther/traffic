@@ -59,10 +59,13 @@ jobs:
       - name: Migrated engine reproduces every legacy baseline exactly
         run: npm run test:regression
 
-  browser:
-    name: Browser smoke test
+  browser-shards:
+    name: Chromium ${{ matrix.shard }}/4
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     runs-on: ubuntu-latest
-    # Software WebGL can take more than 20 minutes across the full smoke suite.
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@v5
@@ -75,14 +78,34 @@ jobs:
       - run: npx playwright install --with-deps chromium
       # The long checks of the 3.x scene (npm run test:browser:scene) take far longer than this job allows on software
       # rendering; they are run on their own.
-      - run: npm run test:browser
+      # Contiguous shards put all four site.spec.ts tests on one CPU. Assign adjacent
+      # tests to different runners while retaining a single worker per VM.
+      - name: Run one quarter of the smoke suite
+        run: |
+          FORCE_COLOR=0 npx playwright test --list --reporter=list > "$RUNNER_TEMP/smoke.txt"
+          awk -v shard=${{ matrix.shard }} '
+            /^  \[chromium\]/ && count++ % 4 == shard - 1
+            /^Total:/ { total = $2 }
+            END { if (!total || count != total) exit 1 }
+          ' "$RUNNER_TEMP/smoke.txt" > "$RUNNER_TEMP/shard.txt"
+          test -s "$RUNNER_TEMP/shard.txt"
+          npm run test:browser -- --test-list="$RUNNER_TEMP/shard.txt"
         env:
           PW_SKIP_SCENE: '1'
       - if: failure()
         uses: actions/upload-artifact@v4
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: |
             playwright-report
             test-results
           retention-days: 7
+
+  # Preserve the single required check name, including when a shard fails.
+  browser:
+    name: Browser smoke test
+    needs: browser-shards
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.browser-shards.result }}" = success

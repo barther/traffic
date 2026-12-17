@@ -112,6 +112,12 @@ export function bridge(site: SiteScene, scene: T.Scene, tracks: T.Texture) {
         scene.add(dst);
         objects.set(mesh, dst);
       }
+      // Both versions share the position array, but each owns its GPU upload counter.
+      if (layer === 'ortho') {
+        const source = mesh.geometry.attributes.position as Old.BufferAttribute;
+        const target = dst.geometry.attributes.position as T.BufferAttribute;
+        if (target.version !== source.version) target.version = source.version;
+      }
       dst.visible = mesh.visible;
       for (let p = mesh.parent; p && dst.visible; p = p.parent) dst.visible = p.visible;
       dst.matrix.fromArray(mesh.matrixWorld.elements);

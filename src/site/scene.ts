@@ -200,6 +200,7 @@ function paintRoadway(
   ctx.save();
   ctx.beginPath();
   for (const poly of R.pavement) for (const ring of poly) trace(ring, true);
+  if (proposed) trace(lane.ring, true);
   ctx.clip(union ? 'nonzero' : 'evenodd');
   // One cell of mottling every half metre, the same cells and the same shades whatever part of the tile is painted.
   // They are made as one small image, a pixel a cell, and drawn once, scaled up without smoothing. Drawing each cell
@@ -901,8 +902,6 @@ export function buildSiteScene(
         }
     }
   const edge = (x: number, y: number): number | undefined => {
-    if (shoulder.has(key(x, y))) return Math.min(heightAt(t, x, y), surface.terrain(x, y)) - 0.12;
-
     const onX = Math.abs(x - inner.x0) < 1e-6 || Math.abs(x - inner.x1) < 1e-6;
     const onY = Math.abs(y - inner.y0) < 1e-6 || Math.abs(y - inner.y1) < 1e-6;
     if (onX) {
@@ -917,6 +916,7 @@ export function buildSiteScene(
   };
   const groundMaterial = new THREE.MeshStandardMaterial({ map: orthoTex, roughness: 1, metalness: 0 });
   const ground = new THREE.Group();
+  let setShoulder: ((unified: boolean) => void) | undefined;
   for (const [box, step, o] of [
     [inner, stepInner, { height: edge }],
     [
@@ -932,6 +932,20 @@ export function buildSiteScene(
     ],
   ] as const) {
     const sheet = new THREE.Mesh(groundSheet(t, baseZ, box, step, 0, o), groundMaterial);
+    if (box === inner && shoulder.size) {
+      const position = sheet.geometry.attributes.position as THREE.BufferAttribute;
+      const edits = [...shoulder].map((index) => {
+        const x = position.getX(index);
+        const y = -position.getZ(index);
+        const original = position.getY(index);
+        const lowered = Math.min(original, surface.terrain(x, y) - baseZ) - 0.12;
+        return { index, original, lowered };
+      });
+      setShoulder = (unified) => {
+        for (const { index, original, lowered } of edits) position.setY(index, unified ? lowered : original);
+        position.needsUpdate = true;
+      };
+    }
     sheet.receiveShadow = true;
     // The orthoimage's own UVs: the sheet spans its box, the image spans its extent.
     const uv = sheet.geometry.attributes.uv as THREE.BufferAttribute;
@@ -1016,6 +1030,7 @@ export function buildSiteScene(
     const next = stageArrangement(stage);
     const was = arrangement;
     arrangement = next;
+    if (was.unified !== next.unified) setShoulder?.(next.unified);
     const changed = data.roadway.stopBars.filter(
       (b) => was.hiddenStopBars.includes(b.lane) !== next.hiddenStopBars.includes(b.lane),
     );

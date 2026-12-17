@@ -82,6 +82,7 @@ test.describe('the page', () => {
   test('KI-23: the performance list labels wrap one word per line, as in the legacy page', async ({ page }) => {
     await page.goto('/?simulation=2.0.0');
     await page.waitForFunction(() => (globalThis.sweetwater?.sim.S.t ?? 0) > 5);
+    await page.setViewportSize({ width: 1400, height: 1000 });
     const kv = await kvLayout(page);
     expect(kv.multiWord).toBeGreaterThan(5);
     expect(kv.oneWordPerLine).toBe(kv.multiWord);
