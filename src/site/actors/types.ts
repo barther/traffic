@@ -63,9 +63,9 @@ export interface VehicleView {
   readonly bodies?: readonly VehicleBodyView[];
 }
 
-/** One unit of a train: an entry of buildConsist(observation).units (src/simulation/train-observations.ts). */
+/** One unit of a visual consist, including any platforms reported together. */
 export interface TrainUnitView {
-  /** Equipment type of data/traffic/rail-equipment.json ('locomotive', 'boxcar-50', 'well-5', ...). */
+  /** Equipment catalogue type or a single intermodal platform ('well-single'). */
   readonly type: string;
   /** Length over couplers, metres. */
   readonly length: number;
@@ -73,7 +73,7 @@ export interface TrainUnitView {
 
 export interface TrainView {
   readonly id: number | string;
-  /** Locomotives first, in order from the head of the train. */
+  /** Head to tail, including any distributed power. */
   readonly units: readonly TrainUnitView[];
   /**
    * Where the head of the train is: metres along the track centreline (data/site/railroad.json, tracks[track]) from

@@ -350,6 +350,10 @@ the reported count is kept apart from the physical platforms: two trains (41 car
 average 170 ft and 138 ft per reported car, which is what articulated intermodal equipment gives when each
 articulated car is reported as one (a five-unit well car is about 265 ft). They are made up with such cars. The actual
 composition of every observed train, the locomotive count included, is unknown and is not presented as known.
+The renderer groups similar equipment into blocks using a local seed from the train ID and arrival time. The two
+long-average observations use intermodal platforms. For three locomotives the scene places one remote near 60%
+of the footage. Road numbers, markings, loads and power placement are illustrative. These choices do not certify
+a consist against operating rules or change the engine.
 Occupancy of the crossing is length plus crossing width over speed: about 1 minute for the fastest, over 5 minutes
 for the slowest.
 

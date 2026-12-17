@@ -18,7 +18,8 @@ import { articulated, bodySpecs, combination, layBodies, type Rect } from '../si
 import type { Simulation } from '../simulation/engine.ts';
 import { JOIN_EASE, legHistory } from '../simulation/ground.ts';
 import { inFlareFile, laidInFlareFile } from '../simulation/routing.ts';
-import { buildConsist, TRAIN_OBSERVATIONS, type ConsistUnit } from '../simulation/train-observations.ts';
+import { visualConsist } from './consist.ts';
+import { TRAIN_OBSERVATIONS, type ConsistUnit } from '../simulation/train-observations.ts';
 import type { Train, Vehicle } from '../simulation/types.ts';
 import { articulatedBodies } from './actors/articulation.ts';
 import { headingOfBearing, type GateView, type SiteView, type TrainView, type VehicleView } from './actors/types.ts';
@@ -121,7 +122,7 @@ export function createLiveView(
   const vehicleOf = new Map<number, Vehicle>();
   /** Each vehicle's speed at the last simulated time it was seen, and its acceleration up to then (brake lights). */
   const motion = new Map<number, { t: number; v: number; accel: number }>();
-  const consists = new Map<string, readonly ConsistUnit[]>();
+  const consists = new WeakMap<Train, readonly ConsistUnit[]>();
   let worst: LiveView['worstJoin'] = null;
   // The Temple Street right turn under the unified signal, in a version that gives it the proposed right-turn lane
   // (KI-36): the existing lane as far as the proposed one opens, then beside it. Earlier versions keep the vehicle on
@@ -147,11 +148,10 @@ export function createLiveView(
   const trainId = (tr: Train): string => `${tr.obs ?? 'train'}@${tr.arriveAt.toFixed(2)}`;
 
   function units(tr: Train): readonly ConsistUnit[] {
-    const key = tr.obs ?? 'K';
-    let u = consists.get(key);
+    let u = consists.get(tr);
     if (!u) {
       const o = TRAIN_OBSERVATIONS.find((x) => x.id === tr.obs);
-      if (o) u = buildConsist(o).units;
+      if (o) u = visualConsist(o, trainId(tr));
       else {
         // A version without observed trains: the engine's one consist (K.train), couplers included in each unit.
         const T = sim.K.train;
@@ -160,7 +160,7 @@ export function createLiveView(
           ...Array.from({ length: T.cars }, () => ({ type: 'boxcar-50', length: T.car + T.gap })),
         ];
       }
-      consists.set(key, u);
+      consists.set(tr, u);
     }
     return u;
   }
