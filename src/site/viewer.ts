@@ -8,6 +8,7 @@
 // view, the equipment stays dark and the notice says that no simulation runs. The debug hook can hand it a scripted
 // view for tests and screenshots; the page then says that what it shows is a test fixture.
 import * as THREE from 'three';
+import { behaviorOf, isSimulationVersion } from '../simulation/version.ts';
 import { Actors, type ActorStats } from './actors/actors.ts';
 import { fixtureView, type FixtureOptions } from './actors/fixture.ts';
 import { fleetTable, type FleetRow } from './actors/fleet.ts';
@@ -418,11 +419,8 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
 
   function start(data: SiteData): void {
     dataRef = data;
-    site = buildSiteScene(
-      data,
-      renderer,
-      options.version === '3.0.1' || options.version === '3.0.2' || options.version === '3.0.3',
-    );
+    const proposedLane = isSimulationVersion(options.version) && behaviorOf(options.version).has('KI-36');
+    site = buildSiteScene(data, renderer, proposedLane);
     const stage = new Actors(site.scene, data, site.baseZ, site.proposedLane);
     actors = stage;
     ride.line = rideLine(data.roadway, ride.spec);

@@ -36,16 +36,18 @@ describe('behaviour versions', () => {
   it('2.0.0 is released and the default, with every correction of the correctness release', () => {
     expect(SIMULATION_VERSION).toBe('2.0.0');
     // The page opens the simulation on the reconstructed site; studies, the API and published results keep 2.0.0.
-    expect(PAGE_SIMULATION_VERSION).toBe('3.0.3');
+    expect(PAGE_SIMULATION_VERSION).toBe('3.0.4');
     expect(IN_DEVELOPMENT).toContain(PAGE_SIMULATION_VERSION);
     // 3.0.0, the geographic reconstruction, is in development: selectable, never the default, never published.
-    expect(IN_DEVELOPMENT).toEqual(['3.0.0', '3.0.1', '3.0.2', '3.0.3']);
+    expect(IN_DEVELOPMENT).toEqual(['3.0.0', '3.0.1', '3.0.2', '3.0.3', '3.0.4']);
     // It keeps every correction of 2.0.0 and adds its own (KI-34: the taper of a turn lane; KI-35: observed trains).
     expect([...behaviorOf('3.0.0').corrections]).toEqual([...behaviorOf('2.0.0').corrections, 'KI-34', 'KI-35']);
     // 3.0.1, the physical-correctness release in development, keeps every correction of 3.0.0 and adds its own.
     expect([...behaviorOf('3.0.1').corrections].slice(0, behaviorOf('3.0.0').corrections.length)).toEqual([
       ...behaviorOf('3.0.0').corrections,
     ]);
+    expect(behaviorOf('3.0.3').has('KI-81')).toBe(false);
+    expect(behaviorOf('3.0.4').corrections).toEqual([...behaviorOf('3.0.3').corrections, 'KI-81']);
     expect(behaviorOf('3.0.2').has('KI-80')).toBe(false);
     expect(behaviorOf('3.0.3').corrections).toEqual([...behaviorOf('3.0.2').corrections, 'KI-80']);
     expect(behaviorOf('3.0.2').geometry).toBe('site');

@@ -96,7 +96,7 @@ Datasets are promoted to `study/results/published/` (served by the site) only by
 
 The study runner and the API run simulation version 2.0.0 by default, the correctness release; 1.0.0, which
 reproduces the legacy engine, stays selectable (`--simulation 1.0.0`, `?simulation=1.0.0`). The interactive page opens
-simulation 3.0.3, the reconstructed site (in development), and links every other version. The published datasets were produced by 1.0.0
+simulation 3.0.4, the reconstructed site (in development), and links every other version. The published datasets were produced by 1.0.0
 and stay as published; the studies re-run on 2.0.0 are a separate corrected result set (`study/results/corrected/`).
 See [known issues](docs/engineering/known-issues.md) for what each version changes.
 
@@ -194,7 +194,7 @@ regression baseline and the engineering limits of the study, including:
 - [Known issues](docs/engineering/known-issues.md), [running studies](docs/engineering/studies.md)
 - [Site reconstruction](docs/engineering/site-reconstruction.md): simulation 3.0.0, in development: the real
   intersection rebuilt from public lidar and orthoimagery, with the engine running on that geometry. The page opens
-  it by default, as 3.0.3 (with the corrections of the physical-correctness review); every version is linked from the page (`?simulation=<version>`). Nothing run on it is validated or
+  it by default, as 3.0.4 (with the corrections of the physical-correctness review); every version is linked from the page (`?simulation=<version>`). Nothing run on it is validated or
   published
 - [Signal equipment of the 3.0.1 scene](docs/engineering/site-3.0.1-signals.md): what the scene draws of the signals,
   their span wire and the Temple Street stop control, and what is established, reported, estimated and assumed.
