@@ -411,12 +411,20 @@ function roadwayLayer(
       if (mctx) {
         mctx.setTransform(1 / step, 0, 0, -1 / step, -box.x0 / step, box.y1 / step);
         mctx.beginPath();
-        for (const poly of [...R.pavement, ...R.shoulders, ...R.concrete, ...(lane ? [[lane.ring]] : [])])
+        for (const poly of [...R.pavement, ...R.shoulders, ...R.concrete])
           for (const ring of poly) {
             ring.forEach((p, i) => (i ? mctx.lineTo(p[0], p[1]) : mctx.moveTo(p[0], p[1])));
             mctx.closePath();
           }
         mctx.fill('nonzero');
+        // Composite the taper independently, just as in paintRoadway. Its winding
+        // can otherwise cancel the base pavement at driveways and the junction.
+        if (lane) {
+          mctx.beginPath();
+          lane.ring.forEach((p, i) => (i ? mctx.lineTo(p[0], p[1]) : mctx.moveTo(p[0], p[1])));
+          mctx.closePath();
+          mctx.fill();
+        }
         paved = mctx.getImageData(0, 0, mw, mh).data;
       }
       mask.width = mask.height = 0;
