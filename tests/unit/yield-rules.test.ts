@@ -522,3 +522,38 @@ describe('follow-up of the 3.0.1 conflict review', () => {
     expect(sim.S.held).toBeUndefined();
   });
 });
+
+describe('KI-78 southbound clearance under braking', () => {
+  function queue(stage: number, speed: number, enabled = true) {
+    const sim = engine(stage, enabled ? ['KI-78'] : []);
+    const { K, S } = sim;
+    S.heads.XS.s = 'G';
+    const lead = place(sim, 'SB', K.trkS + 10);
+    const car = place(sim, 'SB', K.rrLine - 1);
+    lead.x = K.trkS + car.len + car.T.gap + lead.len - 0.4;
+    lead.v = speed;
+    car.cautious = true;
+    return { sim, K, car, limit: () => limitFor(sim.context, car) };
+  }
+  for (const stage of [1, 2, 3, 4]) {
+    it('releases a moving queue only with projected storage at stage ' + stage, () => {
+      const q = queue(stage, 3.9);
+      expect(q.limit()).toBeGreaterThan(q.K.rrLine);
+      expect(queue(stage, 3.9, false).limit()).toBe(q.K.rrLine);
+      expect(queue(stage, 0).limit()).toBe(q.K.rrLine);
+      expect(queue(stage, 1).limit()).toBe(q.K.rrLine);
+      q.sim.S.pre = { start: q.sim.S.t - 60, phase: 'hold', clearAt: q.sim.S.t + 60 };
+      expect(q.limit()).toBe(q.K.rrLine);
+      q.sim.S.pre = null;
+      q.sim.S.flags.blocked = true;
+      q.sim.K.blockAt = q.K.boxS + 1;
+      expect(q.limit()).toBe(q.K.rrLine);
+      q.sim.S.flags.blocked = false;
+      q.sim.S.heads.XS.s = 'R';
+      expect(q.limit()).toBe(q.K.rrLine);
+      q.sim.S.heads.XS.s = 'G';
+      q.car.mustStop = true;
+      expect(q.limit()).toBe(q.K.rrLine);
+    });
+  }
+});

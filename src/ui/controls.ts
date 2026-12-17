@@ -5,6 +5,7 @@
 //
 // These handlers are the user actions the legacy page performed on the engine (set the stage, add a vehicle or a
 // train, set a flag or a plan parameter); the simulation itself only advances in the frame loop (app.ts).
+import defaults from '../../data/timing/controller-defaults.json' with { type: 'json' };
 import pagePlans from '../../data/timing/page-plans.json' with { type: 'json' };
 import type { FixedStepDriver } from '../simulation/clock.ts';
 import type { Simulation } from '../simulation/engine.ts';
@@ -30,13 +31,23 @@ export interface PagePlan {
 
 export const PLAN_LIST: readonly PagePlan[] = pagePlans.plans;
 
+// KI-77: the option label and applied cap must agree. Explicit study plans remain unchanged.
+export function menuPlan(plan: PagePlan, behavior?: Simulation['behavior']): PagePlan {
+  const floor = defaults.parameters.templeMax.value;
+  if (!behavior?.has('KI-77') || plan.max[3] >= floor) return plan;
+  const max = plan.max.slice();
+  max[3] = floor;
+  return { ...plan, max, name: plan.name.replace(plan.max.join('/'), max.join('/')) };
+}
+
 /**
- * Applies a menu plan to the engine's constants, exactly as the legacy page did: K.swMax=Math.max(28,max[1]), and a
+ * Applies a menu plan to the engine's constants, preserving the legacy Sweetwater rules: K.swMax=Math.max(28,max[1]), and a
  * plan that is not split sets K.nlMax and leaves K.nbMax as a previous split plan left it (legacy inventory items 3, 4).
  */
-export function applyPlan(K: Simulation['K'], id: string): void {
+export function applyPlan(K: Simulation['K'], id: string, behavior?: Simulation['behavior']): void {
   let pl = PLAN_LIST[0];
   for (let i = 0; i < PLAN_LIST.length; i++) if (PLAN_LIST[i].id === id) pl = PLAN_LIST[i];
+  pl = menuPlan(pl, behavior);
   K.mainMax = pl.max[0];
   K.entryMax = pl.max[1];
   K.swMax = Math.max(28, pl.max[1]);
@@ -193,11 +204,11 @@ export function createControls(o: ControlsOptions): Controls {
   {
     let h = '';
     for (let i = 0; i < PLAN_LIST.length; i++)
-      h += '<option value="' + PLAN_LIST[i].id + '">' + PLAN_LIST[i].name + '</option>';
+      h += '<option value="' + PLAN_LIST[i].id + '">' + menuPlan(PLAN_LIST[i], sim.behavior).name + '</option>';
     plan.innerHTML = h;
   }
   plan.addEventListener('change', () => {
-    applyPlan(K, plan.value);
+    applyPlan(K, plan.value, sim.behavior);
     // KI-49 (versions that correct it): the stage restarts under the plan chosen, so that a plan which prohibits a
     // movement applies to every vehicle; the legacy page changed the plan under the vehicles already there.
     if (sim.behavior.has('KI-49')) chooseStage(S.stage);
