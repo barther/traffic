@@ -124,6 +124,7 @@ export function reset(sim: Sim): void {
   h.M.s = 'G';
   h.TN.s = 'G';
   S.heads = h;
+  delete S.held;
   // KI-39: the account of demand by movement starts again with the run.
   if (sim.B.has('KI-39')) S.mv = newLedger();
 }

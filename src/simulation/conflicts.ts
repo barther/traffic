@@ -252,7 +252,7 @@ export function northboundInTheWay(sim: Sim, o: Vehicle, at: number, sec: number
   }
   if (gateOn(sim) && x <= K.nbRR + 0.2) return false;
   const d = at - x;
-  return d >= 0 && d < reach(o, sec) + margin;
+  return (sim.B.has('KI-75') ? d > -o.len : d >= 0) && d < reach(o, sec) + margin;
 }
 
 /**

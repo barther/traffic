@@ -8,6 +8,8 @@
 //   KI-57  a driver too late for that bar stops where drivers stopped before KI-42, not in the mouth of Temple Street.
 import { describe, expect, it } from 'vitest';
 import { loadSite } from '../../scripts/geometry/site-geometry.ts';
+import { limitFor, nrOK, templeBlocked } from '../../src/simulation/behavior.ts';
+import { northboundInTheWay } from '../../src/simulation/conflicts.ts';
 import { covers, gapNeeded, reach, timeToDrive, toClear } from '../../src/simulation/conflicts.ts';
 import type { Simulation } from '../../src/simulation/engine.ts';
 import type { Vehicle, VehicleTypeName } from '../../src/simulation/types.ts';
@@ -385,6 +387,10 @@ describe('KI-42: where a southbound driver stops to leave Temple Street clear (s
       expect(r.hard).toBe(0);
     });
 
+  it('KI-76: braking just beyond the north bar uses the downstream fallback', () => {
+    const r = late(['KI-42', 'KI-57', 'KI-76'], 2.65, 6);
+    expect(r.v.x).toBeCloseTo(r.G.twWaitPoint, 1);
+  });
   it('with KI-57: a driver with room to stop still stops at the bar', () => {
     const r = late(['KI-42', 'KI-57'], 10, 10);
     expect(r.v.x).toBeCloseTo(r.K.tLine, 2);
@@ -465,5 +471,48 @@ describe('KI-73: simultaneous westbound left and northbound right by articulated
     expect(after.positionAtStart).toBe(after.line);
     expect(after.left.path).toBe('SB');
     expect(after.right.path).toBe('EB0');
+  });
+});
+
+describe('follow-up of the 3.0.1 conflict review', () => {
+  it('KI-73: yield to a semi with a permissive gap before it starts', () => {
+    const sim = engine(1, ['KI-73']);
+    const right = place(sim, 'NB', sim.K.nbLine, 'semi', 'NR');
+    right.rtT = 1;
+    const left = place(sim, 'WL', sim.TURN.WL!.stop, 'semi');
+    expect(nrOK(sim.context, right)).toBe(false);
+    left.x = sim.G.wlLoop[0] - 1;
+    expect(nrOK(sim.context, right)).toBe(true);
+  });
+  it('KI-74: brake for a block beyond a moving leader after entry', () => {
+    const sim = engine(1, ['KI-37', 'KI-74']);
+    const v = place(sim, 'EB0', sim.K.xEB + 2);
+    v._look = {
+      t: sim.S.t,
+      x: v.x,
+      path: v.path,
+      reach: 100,
+      found: { path: 'ER', x: v.x + 5, len: 0, v: 6, block: v.x + 9 },
+    };
+    expect(limitFor(sim.context, v)).toBeCloseTo(v.x + 9 - v.T.gap);
+    expect(v._lv).toBe(6);
+  });
+  it('KI-75: a semi still occupies the conflict after its front passes', () => {
+    const sim = engine(1, ['KI-75']);
+    const at = sim.G.nbTempleConflict;
+    const semi = place(sim, 'NB', at + 3, 'semi');
+    expect(northboundInTheWay(sim.context, semi, at, 2, 4)).toBe(true);
+    semi.x = at + semi.len + 1;
+    expect(northboundInTheWay(sim.context, semi, at, 2, 4)).toBe(false);
+    const turn = place(sim, 'TL', sim.K.tStop, 'car', 'R');
+    semi.x = sim.G.trMergeExisting + 3;
+    expect(templeBlocked(sim.context, turn, false)).toBe(true);
+  });
+  it('reset discards a previous phase hold', () => {
+    const sim = engineWith('3.0.1', {});
+    sim.step();
+    expect(sim.S.held).toBeDefined();
+    sim.reset();
+    expect(sim.S.held).toBeUndefined();
   });
 });
