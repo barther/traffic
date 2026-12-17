@@ -100,19 +100,21 @@ interface Segment {
   ux: number;
   uy: number;
 }
-const segments = new WeakMap<GroundLine, { pieces: Segment[]; starts: number[] }>();
+const segments = new WeakMap<GroundLine, { pieces: Segment[]; starts: number[]; stretch: number }>();
 function indexLine(line: GroundLine) {
   const pieces: Segment[] = [];
   const starts: number[] = [];
+  let stretch = 1;
   const D = line.d;
   for (let i = 0; i < D.length - 1; i++) {
     const dx = line.x[i + 1] - line.x[i];
     const dy = line.y[i + 1] - line.y[i];
     const len = Math.hypot(dx, dy) || 1;
+    stretch = Math.max(stretch, len / (D[i + 1] - D[i]));
     pieces.push({ len, ux: dx / len, uy: dy / len });
     for (let m = Math.max(0, Math.ceil(D[i])); m < D[i + 1]; m++) starts[m] = i;
   }
-  const index = { pieces, starts };
+  const index = { pieces, starts, stretch };
   segments.set(line, index);
   return index;
 }
@@ -744,9 +746,23 @@ function lookAhead(sim: Sim, a: Vehicle, reach: number): LeaderStub | null {
   for (let i = 0; i < veh.length; i++) {
     const b = veh[i];
     if (b === a || (b.path === a.path && !otherFile(sim, a, b))) continue;
-    // KI-67: a body can go many steps without a lookup. Let shapeOf validate its cache before culling.
-    const was = currentBodies ? undefined : b._g;
-    if (was && (was.cx - front.x) ** 2 + (was.cy - front.y) ** 2 > (horizon + was.r + HOLD_MAX + 5) ** 2) continue;
+    const was = b._g;
+    if (was && !currentBodies) {
+      if ((was.cx - front.x) ** 2 + (was.cy - front.y) ** 2 > (horizon + was.r + HOLD_MAX + 5) ** 2) continue;
+    } else if (was && was.path === b.path && !b.legs?.length && !K.abreast) {
+      // KI-67: station is not necessarily arc length. Bound travel by the largest
+      // segment scale, allowing the whole body to turn about its axle at either
+      // end. Recompute near joins and in the flare where offsets change.
+      const distance2 = (was.cx - front.x) ** 2 + (was.cy - front.y) ** 2;
+      if (distance2 > (horizon + HOLD_MAX) ** 2) {
+        const line = lineOf(sim, b.path)!;
+        const stretch = (segments.get(line) ?? indexLine(line)).stretch;
+        const travel = stretch * (Math.abs(b.x - was.x) + (articulated(b.type) ? b.len : 0));
+        const braking = b.v * K.dt + (b.v * b.v) / (2 * K.brake) + 0.3;
+        const skip = horizon + Math.max(HOLD_MAX, braking) + a.T.w + travel + 3 * b.len + b.T.w;
+        if (distance2 > skip * skip) continue;
+      }
+    }
     const g = shapeOf(sim, b);
     // A committed vehicle holds its whole way through the junction against one that was not committed before it.
     const whole = g.held > 0 && precedes(b, a);
