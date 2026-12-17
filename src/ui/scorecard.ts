@@ -132,7 +132,9 @@ export class Scorecard {
     this.cur = null;
     const w = this.watch;
     const current = this.perStage ? d.g === this.stageGen[d.stage] : d.g === this.gen;
-    if (current && !(w && w.stage === d.stage && w.id === d.id)) {
+    // A watched result may have finished while this worker request was queued.
+    // Only an explicit reschedule makes the cell pending again.
+    if (current && this.matrix[d.stage][d.id].status === 'pend' && !(w && w.stage === d.stage && w.id === d.id)) {
       this.matrix[d.stage][d.id] = d.res;
       this.render();
     }
