@@ -45,8 +45,8 @@ const grid = (g: Grid): ReturnType<typeof decodeTerrain> => {
   });
 };
 const grids = terrain.grids as unknown as { site: Grid; core: Grid };
-const core = grid(grids.core);
-const site = grid(grids.site);
+export const core = grid(grids.core);
+export const site = grid(grids.site);
 
 /** The lidar ground the scene stands on (src/site/actors/ground.ts, Ground.terrain): metres NAVD88. */
 export const ground = (x: number, y: number): number =>

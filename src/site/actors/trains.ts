@@ -94,7 +94,7 @@ export class TrainLayer {
   /** Scene position of the top of the rail at a distance along a track. */
   private rail(track: Track, s: number, out: THREE.Vector3): THREE.Vector3 {
     track.at(s, _at);
-    return this.ground.place(_at.x, _at.y, this.ground.railTop(_at.x, _at.y, _at.tx, _at.ty), out);
+    return out.set(_at.x, this.ground.railProfile(track).at(s) - this.ground.baseZ, -_at.y);
   }
 
   draw(view: SiteView, ctx: DrawContext): void {

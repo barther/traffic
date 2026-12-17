@@ -6,7 +6,7 @@
 //
 // Nothing here is simulation: this module draws the place. It has no engine imports.
 import * as THREE from 'three';
-import { Ground, insideRing, RAIL_TOP } from './actors/ground.ts';
+import { Ground, Line, insideRing, RAIL_TOP, TRACK_GAUGE } from './actors/ground.ts';
 import type { SiteData, Polygon, Polyline } from './data.ts';
 import { locate, stationOf, type PavementSymbol } from './roadway.ts';
 import { templeLane, type TempleLane } from './temple-lane.ts';
@@ -449,14 +449,13 @@ function roadwayLayer(
   return { group, tiles };
 }
 
-/** A point of a track's centreline resampled for drawing: site position, terrain height, tangent and rail top. */
+/** A point of a track's centreline resampled for drawing: site position, absolute railhead height and tangent. */
 export interface TrackPoint {
   x: number;
   y: number;
   z: number;
   tx: number;
   ty: number;
-  top: number;
 }
 
 /**
@@ -478,7 +477,7 @@ export function railGeometry(
     // Left of travel is (-ty, tx).
     const cx = p.x + (-p.ty * side * gauge) / 2;
     const cy = p.y + (p.tx * side * gauge) / 2;
-    const base = p.z - baseZ + p.top - H;
+    const base = p.z - baseZ - H;
     // The section's corners: right of travel at the foot, left at the foot, left at the top, right at the top.
     for (const [o, h] of [
       [-W / 2, 0],
@@ -509,58 +508,35 @@ export function railGeometry(
  */
 function trackLayer(data: SiteData, ground: Ground, baseZ: number): THREE.Group {
   const group = new THREE.Group();
-  const GAUGE = 1.435;
+
   const railMat = new THREE.MeshStandardMaterial({ color: srgb('#6b6660'), roughness: 0.45, metalness: 0.7 });
   const tieMat = new THREE.MeshStandardMaterial({ color: srgb('#4a4037'), roughness: 1 });
   for (const track of data.tracks) {
-    const line = track.centreline;
-    // Resample every metre with heights and tangents.
+    const line = new Line(track.centreline);
+    const profile = ground.railProfile(line);
     const pts: TrackPoint[] = [];
-    for (let i = 1; i < line.length; i++) {
-      const a = line[i - 1];
-      const b = line[i];
-      const len = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      const n = Math.max(1, Math.round(len));
-      for (let k = i === 1 ? 0 : 1; k <= n; k++) {
-        const x = a[0] + ((b[0] - a[0]) * k) / n;
-        const y = a[1] + ((b[1] - a[1]) * k) / n;
-        const tx = (b[0] - a[0]) / len;
-        const ty = (b[1] - a[1]) / len;
-        pts.push({ x, y, z: ground.terrain(x, y), tx, ty, top: ground.railTop(x, y, tx, ty) });
-      }
+    for (let i = 0; i <= Math.ceil(line.length / profile.step); i++) {
+      const station = Math.min(i * profile.step, line.length);
+      pts.push({ ...line.at(station), z: profile.at(station) });
     }
     for (const side of [-1, 1] as const) {
-      const m = new THREE.Mesh(railGeometry(pts, side, GAUGE, baseZ), railMat);
+      const m = new THREE.Mesh(railGeometry(pts, side, TRACK_GAUGE, baseZ), railMat);
       m.castShadow = true;
       group.add(m);
     }
     // Ties every 0.5 m, as one instanced mesh.
-    const total = pts.length;
-    const ties = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 0.12, 0.22), tieMat, (total - 1) * 2);
+    const ties = new THREE.InstancedMesh(new THREE.BoxGeometry(2.6, 0.12, 0.22), tieMat, Math.ceil(line.length / 0.5));
     const M = new THREE.Matrix4();
     const Q = new THREE.Quaternion();
     const UP = new THREE.Vector3(0, 1, 0);
     let n = 0;
-    for (let i = 1; i < total; i++)
-      for (let k = 0; k < 2; k++) {
-        const a = pts[i - 1];
-        const b = pts[i];
-        const f = k / 2;
-        const x = a.x + (b.x - a.x) * f;
-        const y = a.y + (b.y - a.y) * f;
-        // Where the road crosses, the ties are under the crossing surface.
-        if (ground.inPavement(x, y)) continue;
-        // The tie's long axis (local X) lies across the track.
-        // Rotating about Y by q takes local X to (cos q, 0, -sin q); across the track is (-ty, tx) in the site
-        // frame, which is (-ty, 0, -tx) in the scene.
-        Q.setFromAxisAngle(UP, Math.atan2(a.tx, -a.ty));
-        M.compose(
-          new THREE.Vector3(x, ground.terrain(x, y) - baseZ + a.top + (b.top - a.top) * f - RAIL_TOP, -y),
-          Q,
-          new THREE.Vector3(1, 1, 1),
-        );
-        ties.setMatrixAt(n++, M);
-      }
+    for (let station = 0; station < line.length; station += 0.5) {
+      const { x, y, tx, ty } = line.at(station);
+      if (ground.inPavement(x, y)) continue;
+      Q.setFromAxisAngle(UP, Math.atan2(tx, -ty));
+      M.compose(new THREE.Vector3(x, profile.at(station) - baseZ - RAIL_TOP, -y), Q, new THREE.Vector3(1, 1, 1));
+      ties.setMatrixAt(n++, M);
+    }
     ties.count = n;
     ties.receiveShadow = true;
     // Instances lie all along the track: the mesh's own bounds (one tie at the origin) say nothing about them.
@@ -907,36 +883,11 @@ export function buildSiteScene(
   };
   const surface = new Ground(data, baseZ);
   const lane = proposedTurn ? templeLane(data.roadway) : null;
-  // Cut only the visual terrain sheet beneath the recessed track bed. The lidar
-  // and the surface queried for rails, wheels, roads and equipment stay intact.
-  const recess = new Map<number, number>();
   const stepInner = Math.max(1, t.cell);
   const stride = Math.round((inner.x1 - inner.x0) / stepInner) + 1;
   function key(x: number, y: number) {
     return Math.round((y - inner.y0) / stepInner) * stride + Math.round((x - inner.x0) / stepInner);
   }
-  if (renderer.unionPaint)
-    for (const { centreline } of data.tracks) {
-      for (let i = 1; i < centreline.length; i++) {
-        const [x, y] = centreline[i - 1],
-          [u, v] = centreline[i];
-        const len = Math.hypot(u - x, v - y);
-        if (!len) continue;
-        const tx = (u - x) / len,
-          ty = (v - y) / len;
-        for (let d = 0; d < len; d += 0.5) {
-          const cx = x + tx * d,
-            cy = y + ty * d;
-          if (Math.abs(cx) > HALF - 6 || Math.abs(cy) > HALF - 6) continue;
-          const cut = RAIL_TOP - surface.railTop(cx, cy, tx, ty);
-          if (cut <= 0) continue;
-          for (let off = -2; off <= 2; off += 0.5) {
-            const k = key(cx - ty * off, cy + tx * off);
-            recess.set(k, Math.max(recess.get(k) ?? 0, cut * Math.min(1, 2.5 - Math.abs(off))));
-          }
-        }
-      }
-    }
   // The metre grid beneath the new lane can crest above the finer road mesh.
   // Clear just the underlay, including one cell around each edge. Do not move
   // the road, change its sampled elevations or change the original terrain data.
@@ -951,8 +902,6 @@ export function buildSiteScene(
     }
   const edge = (x: number, y: number): number | undefined => {
     if (shoulder.has(key(x, y))) return Math.min(heightAt(t, x, y), surface.terrain(x, y)) - 0.12;
-    const cut = recess.get(key(x, y));
-    if (cut) return heightAt(t, x, y) - cut;
 
     const onX = Math.abs(x - inner.x0) < 1e-6 || Math.abs(x - inner.x1) < 1e-6;
     const onY = Math.abs(y - inner.y0) < 1e-6 || Math.abs(y - inner.y1) < 1e-6;
