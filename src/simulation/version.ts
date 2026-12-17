@@ -109,12 +109,13 @@ export const CORRECTIONS = {
   'KI-76': 'Check stopping distance at the actual Temple bar when choosing the fallback line.',
   'KI-77': 'Use at least the default Temple maximum for interactive plans under sustained demand.',
   'KI-78': 'Count assured moving-leader clearance at the southbound crossing on green.',
+  'KI-79': 'Use Temple southbound green with US 78 red for KI-78 at Stage 4.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
 
 /** The behaviour versions the engine can run, each with the corrections it applies. */
-export const SIMULATION_VERSIONS = {
+const versionsThrough301 = {
   '1.0.0': [] as CorrectionId[],
   '2.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33'] as CorrectionId[],
   '3.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33', 'KI-34', 'KI-35'] as CorrectionId[],
@@ -173,6 +174,11 @@ export const SIMULATION_VERSIONS = {
   ] as CorrectionId[],
 } as const;
 
+export const SIMULATION_VERSIONS = {
+  ...versionsThrough301,
+  '3.0.2': [...versionsThrough301['3.0.1'], 'KI-79'] as CorrectionId[],
+} as const;
+
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;
 
 /**
@@ -184,6 +190,7 @@ export const VERSION_GEOMETRY: Readonly<Record<SimulationVersion, GeometrySetNam
   '2.0.0': 'model',
   '3.0.0': 'site',
   '3.0.1': 'site',
+  '3.0.2': 'site',
 };
 
 /**
@@ -204,7 +211,7 @@ export const PAGE_SIMULATION_VERSION: SimulationVersion = '3.0.1';
  * Versions still in development: their set of corrections can still change, so nothing run on them is published
  * (study/runner/publish.ts refuses it). A version leaves this list in the change that releases it.
  */
-export const IN_DEVELOPMENT: readonly SimulationVersion[] = ['3.0.0', '3.0.1'];
+export const IN_DEVELOPMENT: readonly SimulationVersion[] = ['3.0.0', '3.0.1', '3.0.2'];
 
 /** The version that reproduces the legacy engine and the results published before the correctness release. */
 export const LEGACY_SIMULATION_VERSION: SimulationVersion = '1.0.0';

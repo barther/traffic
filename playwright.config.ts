@@ -30,7 +30,14 @@ export default defineConfig({
     viewport: { width: 1400, height: 1000 },
   },
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+    {
+      name: 'chromium',
+      use: {
+        ...devices['Desktop Chrome'],
+        // Project options override the shared viewport. Keep local and WebKit profiles intact.
+        ...(process.env.CI ? { viewport: { width: 800, height: 600 } } : {}),
+      },
+    },
     ...(process.env.PW_WEBKIT
       ? [
           { name: 'webkit', use: { ...devices['Desktop Safari'] }, testMatch: /default-page\.spec\.ts/ },

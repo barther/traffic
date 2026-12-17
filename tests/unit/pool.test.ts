@@ -51,20 +51,22 @@ describe('the study worker pool', () => {
   }, 10_000);
 
   it('after done throws (a checkpoint that could not be written), nothing more is passed to it', async () => {
-    const q = queue([{ value: 0 }, { value: 1, delay: 30 }, { value: 2, delay: 60 }, { value: 3, delay: 90 }]);
+    // Completion order is arbitrary. Fail the first checkpoint with one unit still queued.
+    const threads = 4;
+    const q = queue(Array.from({ length: threads + 1 }, (_, value) => ({ value })));
     const seen: string[] = [];
     const run = runPool(
-      4,
+      threads,
       q.next,
       (d) => {
         seen.push(d.id);
-        if (d.id === 'u0') throw new Error('ENOSPC: no space left on device');
+        throw new Error('ENOSPC: no space left on device');
       },
       THREAD,
     );
+    // runPool waits for worker termination before rejecting.
     await expect(run).rejects.toThrow('ENOSPC');
-    // Wait past the slower workers' answers: they were stopped, and nothing reached done.
-    await new Promise((r) => setTimeout(r, 150));
-    expect(seen).toEqual(['u0']);
+    expect(seen).toHaveLength(1);
+    expect(q.given()).toBe(threads);
   }, 10_000);
 });

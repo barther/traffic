@@ -216,7 +216,7 @@ describe('recovery after a train (study measurement)', () => {
   // Existing signal, first seed: the first (eastbound) train is identical in both runs until the second is called.
   // The study runs an hour; 1500 s of it is enough for the model versions, whose one train holds the crossing for
   // under a minute. A version that draws observed trains (KI-35) gets 3000 s: its train holds the crossing for 200 s
-  // on 3.0.0. On 3.0.1 use 80% demand for 2000 s so the isolated train recovers and the second interrupts
+  // on 3.0.0. From 3.0.1 use 80% demand for 3000 s so the isolated train recovers and the second interrupts
   // recovery. Full 2023PM demand can remain censored, which cannot exercise the comparison below. This is a
   // measurement fixture only. The study still runs at full demand.
   // The two runs are made once for each version and read by both criteria (they are deterministic and are only
@@ -225,8 +225,9 @@ describe('recovery after a train (study measurement)', () => {
   const pair = (version: SimulationVersion): { one: RunResult; two: RunResult } => {
     let p = pairs.get(version);
     if (!p) {
-      const fixture =
-        version === '3.0.1' ? { dur: 2000, load: 0.8 } : { dur: behaviorOf(version).has('KI-35') ? 3000 : 1500 };
+      const fixture = behaviorOf(version).has('KI-37')
+        ? { dur: 3000, load: 0.8 }
+        : { dur: behaviorOf(version).has('KI-35') ? 3000 : 1500 };
       p = {
         one: runOne({ ...railRun('eastbound train', 1, 0, version), ...fixture }),
         two: runOne({ ...railRun('two trains, 5 min apart', 1, 0, version), ...fixture }),

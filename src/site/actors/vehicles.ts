@@ -550,6 +550,8 @@ export class VehicleLayer {
         this.library.box(_world, r.appearance.model.tint === 'paint' ? r.body : _colours.tint.setRGB(0.4, 0.4, 0.4));
         r.drawnAs = 'box';
       }
+      let rearForward = r.forward;
+      let rearLeft = r.left;
       if (r.drawnAs !== 'box') {
         const w = (template ? Math.min(template.size.width * s, v.width + 0.5) : v.width) + 0.7;
         if (template?.trailer && r.trailer !== 0) {
@@ -558,6 +560,8 @@ export class VehicleLayer {
           this.patch(kingpin - 2, v.length / 2, w, r.forward, r.left, r.up, r.position);
           _c.copy(r.forward).multiplyScalar(Math.cos(r.trailer)).addScaledVector(r.left, Math.sin(r.trailer));
           _d.crossVectors(r.up, _c);
+          rearForward = _c;
+          rearLeft = _d;
           _e.copy(r.position).addScaledVector(r.forward, kingpin);
           this.patch(-(kingpin + v.length / 2), 1, w, _c, _d, r.up, _e);
         } else this.patch(-v.length / 2, v.length / 2, w, r.forward, r.left, r.up, r.position);
@@ -568,7 +572,7 @@ export class VehicleLayer {
         for (const end of [-1, 1]) {
           if (!template.indicator(side, end, INDICATOR_HEIGHT[v.type] / s, _b)) continue;
           _extra
-            .makeBasis(r.left, r.up, r.forward)
+            .makeBasis(end < 0 ? rearLeft : r.left, r.up, end < 0 ? rearForward : r.forward)
             .scale(small ? _a.set(0.09, 0.05, 0.09) : _a.set(0.16, 0.08, 0.11))
             .setPosition(_b);
           this.extras.addLamp(_extra);

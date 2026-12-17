@@ -29,7 +29,8 @@ test('the bare address opens simulation 3.0.1 on the reconstructed site and draw
   await expect(page.locator('#site-notice')).toContainText('Simulation 3.0.1, in development');
   // Every version is offered; the one shown is marked, and the bare address is its link.
   const links = page.locator('#versions a');
-  await expect(links).toHaveCount(4);
+  await expect(links).toHaveCount(5);
+  await expect(page.locator('#versions a[data-version="3.0.2"]')).toHaveAttribute('href', '/?simulation=3.0.2');
   await expect(page.locator('#versions a[aria-current="page"]')).toHaveAttribute('data-version', '3.0.1');
   await expect(page.locator('#versions a[data-version="3.0.1"]')).toHaveAttribute('href', '/');
   await expect(page.locator('#versions a[data-version="3.0.0"]')).toHaveAttribute('href', '/?simulation=3.0.0');
