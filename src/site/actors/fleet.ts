@@ -137,14 +137,8 @@ export const FLEET: Readonly<Record<VehicleTypeName, readonly FleetModel[]>> = {
       model: 'school-bus',
       label: 'School bus',
       share: 0.5,
-      tint: 'none',
-      // Its wheels are part of its one mesh: the two axles keep their shape so that the wheels stay round.
-      fit: {
-        keep: [
-          [-2.9, -1.7],
-          [3.9, 5.1],
-        ],
-      },
+      tint: 'paint',
+      palette: [{ name: 'school bus yellow', hex: '#f0ac12', weight: 1 }],
     },
   ],
   // An articulated dump truck was half of this mix until 3.0.1. It is an off-road hauler that steers by bending in the
@@ -226,7 +220,7 @@ export function appearanceOf(type: VehicleTypeName, id: number): Appearance {
   return { model, colour: '#ffffff', colourName: 'as modelled' };
 }
 
-/** The file of a model at a level of detail. A model with one file (the school bus) has it at both. */
+/** The file of a model at a level of detail. A model with one file has it at both. */
 export function fileOf(manifest: Manifest, model: string, lod: Lod): ManifestModel {
   const all = manifest.models.filter((m) => m.model === model);
   const hit = all.find((m) => m.lod === lod) ?? all.find((m) => m.lod === 'lod2') ?? all[0];
@@ -393,7 +387,17 @@ export function articulationOf(
 // ---------------------------------------------------------------------------------------------------------------
 
 export interface RailModel {
-  model: 'diesel-locomotive' | 'covered-freight-wagon' | 'rail-tank-wagon';
+  model:
+    | 'diesel-locomotive'
+    | 'covered-freight-wagon'
+    | 'rail-tank-wagon'
+    | 'rail-boxcar'
+    | 'rail-covered-hopper'
+    | 'rail-gondola'
+    | 'rail-centerbeam'
+    | 'rail-autorack'
+    | 'rail-well-car'
+    | 'rail-well-car-b';
   /** Whether the model depicts the equipment type, or only stands in for it because no model of the type exists. */
   standIn: boolean;
   /** Separate bodies the unit is drawn as: the platforms of an articulated well car, otherwise 1. */
@@ -402,24 +406,20 @@ export interface RailModel {
   needed?: string;
 }
 
-/**
- * Rail equipment types (data/traffic/rail-equipment.json) to the three rail models there are. Only the locomotive,
- * the boxcars and the tank car have a model of their kind (generic ones: the wagons are European in outline). Every
- * other type is drawn with the covered wagon as a stand-in.
- */
+/** North American freight fleet. The short hopper and mill gondola use related body styles. */
 export const RAIL_MODELS: Readonly<Record<string, RailModel>> = {
   locomotive: { model: 'diesel-locomotive', standIn: false, bodies: 1 },
-  'boxcar-50': { model: 'covered-freight-wagon', standIn: false, bodies: 1 },
-  'boxcar-60': { model: 'covered-freight-wagon', standIn: false, bodies: 1 },
+  'boxcar-50': { model: 'rail-boxcar', standIn: false, bodies: 1 },
+  'boxcar-60': { model: 'rail-boxcar', standIn: false, bodies: 1 },
   'tank-car': { model: 'rail-tank-wagon', standIn: false, bodies: 1 },
-  'hopper-short': { model: 'covered-freight-wagon', standIn: true, bodies: 1, needed: 'two-bay hopper' },
-  'covered-hopper': { model: 'covered-freight-wagon', standIn: true, bodies: 1, needed: 'three-bay covered hopper' },
-  'coal-gondola': { model: 'covered-freight-wagon', standIn: true, bodies: 1, needed: 'coal gondola / open hopper' },
-  gondola: { model: 'covered-freight-wagon', standIn: true, bodies: 1, needed: 'mill gondola' },
-  centerbeam: { model: 'covered-freight-wagon', standIn: true, bodies: 1, needed: 'centerbeam flat car' },
-  autorack: { model: 'covered-freight-wagon', standIn: true, bodies: 1, needed: 'enclosed autorack' },
-  'well-3': { model: 'covered-freight-wagon', standIn: true, bodies: 3, needed: 'articulated well car + containers' },
-  'well-5': { model: 'covered-freight-wagon', standIn: true, bodies: 5, needed: 'articulated well car + containers' },
+  'hopper-short': { model: 'rail-covered-hopper', standIn: true, bodies: 1, needed: 'two-bay hopper' },
+  'covered-hopper': { model: 'rail-covered-hopper', standIn: false, bodies: 1 },
+  'coal-gondola': { model: 'rail-gondola', standIn: false, bodies: 1 },
+  gondola: { model: 'rail-gondola', standIn: true, bodies: 1, needed: 'mill gondola' },
+  centerbeam: { model: 'rail-centerbeam', standIn: false, bodies: 1 },
+  autorack: { model: 'rail-autorack', standIn: false, bodies: 1 },
+  'well-3': { model: 'rail-well-car', standIn: false, bodies: 3 },
+  'well-5': { model: 'rail-well-car-b', standIn: false, bodies: 5 },
 };
 
 /** The model of an equipment type; an unknown type is a stand-in too. */
@@ -476,7 +476,11 @@ export function bodiesWithin(
     for (let b = 0; b < model.bodies; b++) {
       const mid = offsets[i] + each * (b + 0.5);
       if (mid + each / 2 < from || mid - each / 2 > to) continue;
-      out.push({ unit: i, body: b, type: u.type, model, mid, length: each });
+      const livery: RailModel =
+        model.bodies > 1 && b % 2
+          ? { ...model, model: model.model === 'rail-well-car' ? 'rail-well-car-b' : 'rail-well-car' }
+          : model;
+      out.push({ unit: i, body: b, type: u.type, model: livery, mid, length: each });
     }
   }
   return out;

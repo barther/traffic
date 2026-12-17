@@ -120,6 +120,11 @@ How the issues are tested:
 | KI-71 | An eastbound call could request an unusable arrow                                                                                                                                  | Engineering failure | `tests/unit/site-ground.test.ts`                                             |
 | KI-72 | Projected bodies jumped at path joins                                                                                                                                              | Engineering failure | `tests/unit/site-ground.test.ts`                                             |
 | KI-73 | A northbound right on red can trap a westbound tractor-trailer turning on its protected arrow                                                                                      | Engineering failure | `tests/unit/yield-rules.test.ts`                                             |
+| KI-74 | A moving leader can mask a second obstruction                                                                                                                                      | Engineering failure | `tests/unit/yield-rules.test.ts`                                             |
+| KI-75 | A northbound trailer can still occupy the Temple conflict                                                                                                                          | Engineering failure | `tests/unit/yield-rules.test.ts`                                             |
+| KI-76 | A driver can select an unreachable Temple stop bar                                                                                                                                 | Engineering failure | `tests/unit/yield-rules.test.ts`                                             |
+| KI-77 | Short interactive plans limit the Temple left-turn queue                                                                                                                           | Scenario assumption | `tests/unit/page-controls.test.ts`                                           |
+| KI-78 | Cautious southbound drivers stop behind a moving queue on green                                                                                                                    | Engineering failure | `tests/unit/yield-rules.test.ts`                                             |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1642,6 +1647,26 @@ left at the left-turn detector or beyond it on a protected green, and for one al
 This is a modeled yielding rule. It changes no field timing or geometry. Both drivers still use
 the ordinary clearance checks. The two-vehicle regression isolates the conflict at stages 1 and 4.
 
+## KI-74: A moving leader can mask a second obstruction
+
+KI-74 preserves the braking limit for a separate obstruction beyond a nearer moving leader. Following speed still applies to the leader.
+
+## KI-75: A northbound trailer can still occupy the Temple conflict
+
+KI-75 waits for the rear of northbound traffic to clear the relevant Temple conflict. A left crosses at the bar, while a right uses the merge 10.36 m farther downstream on the existing approach. A front bumper passing the conflict does not free it.
+
+## KI-76: A driver can select an unreachable Temple stop bar
+
+KI-76 uses the actual Temple bar in the braking test. The previous 0.2 m tolerance could select a bar the driver could no longer stop at and lose the downstream fallback.
+
+## KI-77: Short interactive plans limit the Temple left-turn queue
+
+KI-77 raises the interactive plan menu's eight-second Temple caps to the existing assumed 14-second controller default. The five-second minimum and detector gap-out still apply. This is a development scenario. The original plan inputs and explicit study plans retain their recorded maxima.
+
+## KI-78: Cautious southbound drivers stop behind a moving queue on green
+
+KI-78 allows a cautious southbound driver on green to count the distance a moving southbound leader would travel while braking immediately at the model's hard braking rate. The projected rear must leave the whole vehicle and gap south of the track, and the downstream exit must have room. Mandatory stops and gate holds take priority.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1699,8 +1724,5 @@ only add an entry to this list, or correct its text, do not appear here.
 KI-70 now carries the measured offset in the through lane's tangent and normal frame when a study option moves a bay opening around a curve. This can change hypothetical bay results. The surveyed inputs and default openings stay unchanged.
 
 - KI-73 also covers an articulated westbound left at the detector when the through green permits a left, its turn is unlocked and the opposing gap is clear.
-- KI-74 preserves the braking limit for a separate obstruction beyond a nearer moving leader. Following speed still applies to the leader.
-- KI-75 waits for the rear of northbound traffic to clear the relevant Temple conflict. A left crosses at the bar, while a right uses the merge 10.36 m farther downstream on the existing approach. A front bumper passing the conflict does not free it.
-- KI-76 uses the actual Temple bar in the braking test. The previous 0.2 m tolerance could select a bar the driver could no longer stop at and lose the downstream fallback.
 
 These switches affect development simulation 3.0.1 only. Reset also discards the last run's temporary signal holds. Previous development measurements do not certify the changed behavior.

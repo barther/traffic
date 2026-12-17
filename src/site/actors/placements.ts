@@ -81,6 +81,10 @@ export interface PolePlacement extends Common {
   height: number;
   /** Carries a span: its height is then at least what the span's attachment needs. */
   strain?: boolean;
+  /** Suspended junction at the end of the tension wire, if the box corner is set in from this pole. */
+  junction?: XY;
+  /** Illustrative roadside relocation when a proposed lane covers the recorded foot. */
+  proposedXY?: XY;
   /** The height the equipment file records, when that is not the height drawn. */
   recordedHeight?: number;
 }
@@ -414,6 +418,7 @@ export function wireAt(span: SpanPlacement, u: number): { xy: XY; z: number } {
 // ---------------------------------------------------------------------------------------------------------------
 
 interface PoleSpec {
+  junction?: XY;
   id: string;
   at: XY;
   basis: PlacementBasis;
@@ -563,6 +568,11 @@ function hang(
     work.push({ spec, a, b, heads, sag, ga, gb, h: Math.ceil(need / 0.05 - 1e-9) * 0.05 });
   }
   // Spans that cross are one structure there: raise the lower until the two messengers meet.
+  // A perimeter shares one attachment height above grade at each corner.
+  if (work.length === 4 && work.every((w, i) => w.b.id === work[(i + 1) % 4].a.id)) {
+    const common = Math.max(...work.map((w) => w.h));
+    for (const w of work) w.h = common;
+  }
   const zAt = (w: (typeof work)[number], u: number): number => w.h + w.ga + (w.gb - w.ga) * u - 4 * w.sag * u * (1 - u);
   for (let pass = 0; pass < work.length; pass++)
     for (let i = 0; i < work.length; i++)
@@ -645,6 +655,7 @@ function strainPole(
     condition,
     xy: p.at,
     strain: true,
+    junction: p.junction,
     height: Math.max(needed, recorded ?? 0),
     recordedHeight: short ? recorded : undefined,
     rule: short
@@ -886,6 +897,7 @@ export interface EquipmentFile {
     id: string;
     condition: PlacementCondition;
     poles?: { id: string; xy: XY; basis: PlacementBasis; note?: string }[];
+    tiebacks?: { id: string; xy: XY; basis: PlacementBasis; note?: string }[];
     spans?: { id: string; from: string; to: string; carries: string[]; basis: PlacementBasis; note?: string }[];
   }[];
 }
@@ -977,6 +989,13 @@ export function fromData(
             ? 'data/site/equipment.json: proposed pole, a conceptual design assumption'
             : 'data/site/equipment.json: a pole the public sources do not show, added for the span (estimated)',
       });
+    const supports = new Map<string, PoleSpec>([...located, ...added]);
+    for (const junction of inst.tiebacks ?? []) {
+      const pole = supports.get(junction.id);
+      if (!pole) continue;
+      pole.junction = move(junction.xy);
+      supports.set(junction.id, { ...pole, at: pole.junction });
+    }
     const hung = hang(
       r,
       {
@@ -990,14 +1009,18 @@ export function fromData(
               : 'data/site/equipment.json: span wire (reported by the requester); the poles it runs between are estimated',
         })),
       },
-      new Map<string, PoleSpec>([...located, ...added]),
+      supports,
       design,
       ground,
     );
     out.push(...hung.placements);
     skipped.push(...hung.skipped);
-    for (const [id, h] of hung.attach)
-      attach.set(id, { h: Math.max(h, attach.get(id)?.h ?? 0), condition: inst.condition });
+    for (const [id, h] of hung.attach) {
+      // A tension wire is level from the suspended corner to the roadside pole.
+      const pole = located.get(id) ?? added.get(id);
+      const rise = pole?.junction ? ground(pole.junction[0], pole.junction[1]) - ground(pole.at[0], pole.at[1]) : 0;
+      attach.set(id, { h: Math.max(h + rise, attach.get(id)?.h ?? 0), condition: inst.condition });
+    }
   }
   for (const p of located.values()) {
     const a = attach.get(p.id);
@@ -1056,7 +1079,7 @@ export function placementsFor(
   return {
     placements: [...placements, ...rest],
     source: wire
-      ? 'gate masts, poles and cabinets as located in the lidar and the orthoimage (data/site/equipment.json). The existing signal at US 78 is drawn on span wire, as the requester reports it; which poles the wires run between, one pole the imagery does not show, the height of the wires and where each head hangs are estimated. The Temple Street stop sign is not visible in the imagery: its position is estimated. At stage 4 the stop sign and the stop bars inside the unified intersection are not drawn, and the Temple Street signal (poles, span wire, heads) is a conceptual design assumption, not a design'
+      ? 'gate masts, poles and cabinets as located in the lidar and the orthoimage (data/site/equipment.json). The existing signal at US 78 is drawn on span wire, as the requester reports it; which poles the wires run between, one pole and a suspended corner the imagery does not show, the height of the wires and where each head hangs are estimated. The Temple Street stop sign is not visible in the imagery: its position is estimated. At stage 4 the stop sign and the stop bars inside the unified intersection are not drawn, and the Temple Street signal (poles, span wire, heads) is a conceptual design assumption, not a design'
       : 'gate masts, poles and cabinets as located in data/site/equipment.json; signal heads, their span wires, the gate arms and the stop sign estimated by rule',
     skipped,
   };

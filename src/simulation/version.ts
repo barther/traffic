@@ -107,6 +107,8 @@ export const CORRECTIONS = {
   'KI-74': 'A moving leader does not hide a further ground obstruction from braking.',
   'KI-75': 'A northbound vehicle occupies the Temple conflict until its rear passes.',
   'KI-76': 'Check stopping distance at the actual Temple bar when choosing the fallback line.',
+  'KI-77': 'Use at least the default Temple maximum for interactive plans under sustained demand.',
+  'KI-78': 'Count assured moving-leader clearance at the southbound crossing on green.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -166,6 +168,8 @@ export const SIMULATION_VERSIONS = {
     'KI-74',
     'KI-75',
     'KI-76',
+    'KI-77',
+    'KI-78',
   ] as CorrectionId[],
 } as const;
 

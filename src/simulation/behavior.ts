@@ -372,6 +372,21 @@ export function limitFor(sim: Sim, v: Vehicle): number {
         stop = true; // a truck that cannot fit past the tracks does not cross on red
       else if (canStop) {
         if (gateOn(sim)) stop = true;
+        // KI-78. Count only travel to rest under immediate hard braking by a real
+        // leader. A ground conflict, red, closed gate or mandatory stop never qualifies.
+        else if (
+          sim.B.has('KI-78') &&
+          H.XS.s === 'G' &&
+          v.cautious &&
+          !room &&
+          L &&
+          'id' in L &&
+          L.path === 'SB' &&
+          lv > 0.5 &&
+          lr + (lv * lv) / (2 * K.brake) - T.gap - T.len >= K.trkS &&
+          exitRoom(sim, v, xl)
+        )
+          stop = false;
         else if (st4) stop = !exitRoom(sim, v, xl) || (!room && !(lv > (v.cautious ? 4 : 0.5)));
         else if (H.XS.s === 'G') stop = room ? false : v.cautious ? true : !(lv > 0.5);
         else if (v.cautious) stop = true;

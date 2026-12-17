@@ -1,3 +1,4 @@
+import { isGable } from '../site/scene.ts';
 import * as T from 'three4';
 import type { Ground } from '../site/actors/ground.ts';
 import type { Placement } from '../site/actors/placements.ts';
@@ -22,6 +23,7 @@ export function streets(g: Ground, placements: Placement[]) {
     const ring = b.footprint;
     if (Math.hypot(...ring[0]) > 210) continue;
     const base = b.groundZ - g.baseZ;
+    const pitched = isGable(b);
     const shade = [0x893d2b, 0x305555, 0x4f5556, 0x7c3225, 0x284653][idx % 5];
     for (let i = 0; i < ring.length; i++) {
       const [x, y] = ring[i],
@@ -44,11 +46,11 @@ export function streets(g: Ground, placements: Placement[]) {
         box(x + u * tx + off * ty, y + u * ty - off * tx, base + v, w, h, d, a, c, m);
       }
       block(len / 2, 0.22, 0.04, len, 0.45, 0.1, 0x796452);
-      block(len / 2, b.height - 0.09, 0.02, len + 0.04, 0.2, 0.17, 0x534941);
+      if (!pitched) block(len / 2, b.height - 0.09, 0.02, len + 0.04, 0.2, 0.17, 0x534941);
       if (len < 2.7) continue;
       const bays = Math.max(1, Math.floor(len / 3.2)),
         pitch = (len - 0.6) / bays;
-      const top = Math.min(2.58, b.height - 0.47);
+      const top = Math.min(2.58, (pitched ? (b.eaveHeight ?? b.height) : b.height) - 0.47);
       block(len / 2, top + 0.16, 0.28, len, 0.32, 0.64, shade);
       block(len / 2, top + 0.33, 0.3, len, 0.055, 0.65, 0xe5dcb9);
       for (let k = 0; k < bays; k++) {
@@ -63,7 +65,7 @@ export function streets(g: Ground, placements: Placement[]) {
         block(u, sill, 0.11, w + 0.14, 0.085, 0.25, 0xd6c9af);
         if (sill < 0.2) block(u + 0.12, 1.09, 0.225, 0.04, 0.4, 0.06, 0xe1ddca);
       }
-      if (len > 10 && b.height >= 3.45) {
+      if (!pitched && len > 10 && b.height >= 3.45) {
         block(len * 0.51, b.height - 0.38, -0.22, len * 0.66, 0.5, 0.5, shade);
         const rx = x + tx * len * 0.39 - ty * 4,
           ry = y + ty * len * 0.39 + tx * 4;
@@ -84,6 +86,9 @@ export function streets(g: Ground, placements: Placement[]) {
     buildings.add(group);
   }
   const poles = new Map(placements.filter((p) => p.type === 'pole').map((p) => [p.id, p]));
+  const existing = new T.Group(),
+    proposed = new T.Group();
+  lines.add(existing, proposed);
   const cables = new T.MeshStandardMaterial({ color: 0x2a2823 });
   for (const [i, j] of [
     ['pole-northwest', 'utility-pole-13'],
@@ -95,23 +100,24 @@ export function streets(g: Ground, placements: Placement[]) {
     ['utility-pole-13', 'utility-pole-16'],
   ]) {
     if (!poles.has(i) || !poles.has(j)) continue;
-    const pole = (n: string) => {
-      const {
-        xy: [x, y],
-        height,
-      } = poles.get(n)!;
-      return new T.Vector3(x, g.y(x, y, height) - 0.18, -y);
-    };
-    const start = pole(i),
-      end = pole(j);
-    for (const drop of [0, 0.44, 0.56]) {
-      const mid = start.clone().lerp(end, 0.5);
-      mid.y -= start.distanceTo(end) * (0.042 + drop * 0.012);
-      const curve = new T.QuadraticBezierCurve3(start, mid, end);
-      const line = new T.Mesh(new T.TubeGeometry(curve, 24, drop === 0 ? 0.022 : 0.014, 5), cables);
-      line.position.y = -drop;
-      lines.add(line);
+    const changes = poles.get(i)!.proposedXY || poles.get(j)!.proposedXY;
+    for (const moved of changes ? [false, true] : [false]) {
+      const pole = (n: string) => {
+        const p = poles.get(n)!;
+        const [x, y] = moved && p.proposedXY ? p.proposedXY : p.xy;
+        return new T.Vector3(x, g.y(x, y, p.height) - 0.18, -y);
+      };
+      const start = pole(i),
+        end = pole(j);
+      for (const drop of [0, 0.44, 0.56]) {
+        const mid = start.clone().lerp(end, 0.5);
+        mid.y -= start.distanceTo(end) * (0.042 + drop * 0.012);
+        const curve = new T.QuadraticBezierCurve3(start, mid, end);
+        const line = new T.Mesh(new T.TubeGeometry(curve, 24, drop === 0 ? 0.022 : 0.014, 5), cables);
+        line.position.y = -drop;
+        (changes ? (moved ? proposed : existing) : lines).add(line);
+      }
     }
   }
-  return { buildings, lines };
+  return { buildings, lines, existing, proposed };
 }

@@ -1,3 +1,4 @@
+import { resolutionControl } from './resolution.ts';
 import { cabin } from './cabin.ts';
 import { tread } from './detail.ts';
 import * as T from 'three4';
@@ -43,9 +44,8 @@ export function createRenderer(): SiteRenderer {
   let width = 0,
     height = 0,
     ratio = 1,
-    scale = 1,
-    frames = 0,
-    start = 0;
+    scale = 1;
+  const quality = resolutionControl();
   const resize = () => {
     gpu.setPixelRatio(Math.min(ratio, small ? 1.35 : 1.75, Math.sqrt(3200000 / (width * height))) * scale);
     gpu.setSize(width, height, false);
@@ -67,7 +67,7 @@ export function createRenderer(): SiteRenderer {
       driver = cabin(scene, actors);
       sync = bridge(site, scene, tread(actors.ground));
       update = landscape(scene, actors, site);
-      cinema(gpu.domElement, actors, cam, debug);
+      cinema(gpu.domElement, cam, debug);
     },
     showEquipment(visible) {
       equipment = visible;
@@ -83,17 +83,10 @@ export function createRenderer(): SiteRenderer {
       camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
       driver(camera);
       gpu.render(scene, camera);
-      const now = performance.now();
-      if (++frames === 12) start = now;
-      if (frames >= 42) {
-        const ms = (now - start) / 30;
-        const next = ms > 42 ? Math.max(0.68, scale - 0.1) : ms < 22 ? Math.min(1, scale + 0.1) : scale;
-        if (next !== scale) {
-          scale = next;
-          resize();
-        }
-        frames = 12;
-        start = now;
+      const next = quality(performance.now(), document.hidden);
+      if (next !== scale) {
+        scale = next;
+        resize();
       }
     },
   };

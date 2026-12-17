@@ -9,7 +9,7 @@
 import * as THREE from 'three';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { articulatedBodies } from '../../src/site/actors/articulation.ts';
-import { fitModel, MIRROR_STUB } from '../../src/site/actors/fit.ts';
+import { MIRROR_STUB } from '../../src/site/actors/fit.ts';
 import {
   articulationOf,
   fileOf,
@@ -130,21 +130,14 @@ describe('every simulated vehicle type is drawn with the simulated length and wi
         expect(Math.max(Math.abs(x0), Math.abs(x1)), name).toBeLessThanOrEqual(SIMULATED[type].w / 2 + OUT);
       }
     }
-    // Every model but the school bus (one mesh, wheels included) has wheels of its own.
-    expect(wheels).toBeGreaterThan(30);
+    expect(wheels).toBeGreaterThan(34);
   });
-
-  it('the school bus, whose wheels are part of its mesh, keeps them round: its axles are not stretched', () => {
-    const fit = fitModel(fileOf(MANIFEST, 'school-bus', 'lod2').size, { length: 12, width: 2.5 }, FLEET.bus[1].fit);
-    for (const [a, b] of FLEET.bus[1].fit!.keep!) {
-      expect(fit.z(b) - fit.z(a)).toBeCloseTo((b - a) * fit.sy, 9);
-      expect(fit.dz((a + b) / 2)).toBe(fit.sy);
+  it('the school bus has two steering and two rolling wheels at both detail levels', () => {
+    for (const lod of ['lod1', 'lod2']) {
+      const nodes = built.get('school-bus/' + lod)!.template.nodes;
+      expect(nodes.filter((n) => n.kind === 'steerSpin')).toHaveLength(2);
+      expect(nodes.filter((n) => n.kind === 'spin')).toHaveLength(2);
     }
-    expect(fit.sy).toBeCloseTo(1, 6);
-    // The tyres are within the kept stretches (the mesh's wheels are 1 m across).
-    const points = drawnPoints(supplied.get('school-bus/lod2')!).filter((p) => p.y < 0.2);
-    const kept = FLEET.bus[1].fit!.keep!;
-    for (const p of points) expect(kept.some(([a, b]) => p.z >= a - 0.05 && p.z <= b + 0.05)).toBe(true);
   });
 });
 
@@ -432,4 +425,26 @@ describe('the articulated combination is a tractor and a trailer', () => {
     }
     void REST;
   });
+});
+
+it('indicator anchors touch fitted body vertices even after the semitrailer pivots', () => {
+  for (const { model } of MODELS) {
+    const b = built.get(model + '/lod2')!;
+    for (const yaw of model === 'semi-truck' ? [0, 0.4] : [0]) {
+      const points = drawnPoints(b, { ...REST, yaw });
+      for (const end of [-1, 1])
+        for (const side of [-1, 1]) {
+          const anchor = new THREE.Vector3();
+          expect(b.template.indicator(side, end, 0.9, anchor), model).toBe(true);
+          expect(
+            points.some(
+              (p) =>
+                Math.hypot(p.x - anchor.x, p.y - anchor.y, p.z - anchor.z) < 0.0001 &&
+                (model !== 'semi-truck' || p.trailer === (end === -1)),
+            ),
+            model,
+          ).toBe(true);
+        }
+    }
+  }
 });

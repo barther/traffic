@@ -8,6 +8,7 @@
 //
 // What this does not model, and says so: the off-tracking of the rear axle of a rigid vehicle, and steering: every
 // vehicle follows the one line of its path, so a combination too long for a turn sweeps wherever that line takes it.
+import { beyondWheelbase } from '../geometry/wheelbase.ts';
 import data from '../../data/traffic/vehicle-bodies.json' with { type: 'json' };
 
 /** An oriented rectangle on the ground: its centre (site metres) and heading (radians counter-clockwise from east). */
@@ -63,15 +64,6 @@ export function combination(len: number, width: number) {
     rearAxles: A.driveAxles,
     trailerAxles: A.trailerAxles,
   };
-}
-
-/** Squared distances avoid a square root on each axle search iteration.
- * Keep the original comparison near a tie, where rounding can select a different half. */
-export function beyondWheelbase(dx: number, dy: number, wheelbase: number): boolean {
-  const distance2 = dx * dx + dy * dy;
-  const limit2 = wheelbase * wheelbase;
-  if (Math.abs(distance2 - limit2) <= 16 * Number.EPSILON * limit2) return Math.hypot(dx, dy) > wheelbase;
-  return distance2 > limit2;
 }
 
 /** Steps of the kingpin's travel the trailer is followed over, metres, and from how many trailer reaches back. */

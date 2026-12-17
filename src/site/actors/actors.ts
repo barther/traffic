@@ -4,6 +4,7 @@
 // It reads the view and never writes to it, holds no simulation state, and decides nothing a simulation decides:
 // which model draws a vehicle, how wheels turn and where a gate arm is on its way down are picture, kept here.
 import * as THREE from 'three';
+import type { TempleLane } from '../temple-lane.ts';
 import type { SiteData } from '../data.ts';
 import { Equipment } from './equipment.ts';
 import { Ground } from './ground.ts';
@@ -57,7 +58,7 @@ export class Actors {
   /** The vehicle the driver camera sits in, which is then not drawn. */
   hide: number | null = null;
 
-  constructor(scene: THREE.Scene, data: SiteData, baseZ: number) {
+  constructor(scene: THREE.Scene, data: SiteData, baseZ: number, lane?: TempleLane | null) {
     this.group.name = 'actors';
     scene.add(this.group);
     this.ground = new Ground(data, baseZ);
@@ -71,7 +72,7 @@ export class Actors {
         i === 0 ? this.track : new Track(t.centreline, data.roadway.alignments.sweetwater.points),
       ),
     );
-    this.equipment = new Equipment(this.group, data, this.ground, this.track);
+    this.equipment = new Equipment(this.group, data, this.ground, this.track, lane);
   }
 
   /**

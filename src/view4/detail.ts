@@ -1,7 +1,7 @@
 import type { Track } from '../site/actors/trains.ts';
 import * as T from 'three4';
 import type { SiteScene } from '../site/scene.ts';
-import type { Ground } from '../site/actors/ground.ts';
+import { RAIL_TOP, type Ground } from '../site/actors/ground.ts';
 import type { InstancedMesh } from 'three';
 
 // Plates and fasteners are relative to the actual tie instances, including
@@ -68,6 +68,21 @@ export function tread(g: Ground) {
   return map;
 }
 
+// The bed follows the rail vertically and feathers into the shoulder at its edges.
+export function ballastHeight(
+  g: Ground,
+  p: { x: number; y: number },
+  w: number,
+  x: number,
+  y: number,
+  railLift: number,
+) {
+  const lift = 0.042 + railLift - RAIL_TOP;
+  const top = Math.max(g.y(p.x, p.y, lift), g.y(x, y, lift));
+  const shoulder = Math.max(0, Math.min(1, (Math.abs(w) - 1.35) / 0.77));
+  return top + shoulder * (g.y(x, y, 0.027) - top);
+}
+
 export function verge(g: Ground, track: Track, r: () => number, group: T.Group) {
   const pos: number[] = [],
     colors: number[] = [];
@@ -89,11 +104,13 @@ export function verge(g: Ground, track: Track, r: () => number, group: T.Group) 
     if (g.inPavement(x, y)) continue;
     const z = g.y(x, y);
     if (Math.abs(d) < 24 && stone.count < stone.instanceMatrix.count) {
-      const shift = w - (0.2 + r() * 2.12) * side;
+      const offset = (0.1 + r() * 1.96) * side;
+      const shift = w - offset;
       const a = x + p.ty * shift,
         b = y - p.tx * shift;
-      dummy.position.set(a, g.y(a, b, 0.047), -b);
-      const s = 0.026 + r() * 0.044;
+      if (g.inPavement(a, b) || g.inPavement(p.x, p.y) || Math.abs(Math.abs(offset) - 0.7175) < 0.16) continue;
+      dummy.position.set(a, ballastHeight(g, p, offset, a, b, g.railTop(p.x, p.y, p.tx, p.ty)), -b);
+      const s = 0.013 + r() * 0.021;
       dummy.scale.set(s * 1.4, s * 0.69, s);
       dummy.rotation.set(r(), r() * 6, r());
       dummy.updateMatrix();

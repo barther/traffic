@@ -285,18 +285,6 @@
       "copyright": "CC0 1.0, https://tevy.dev"
     },
     {
-      "file": "road/school-bus.glb",
-      "bytes": 593508,
-      "sha256": "b7506e19b0e9f3308153447ea4fcdb45e84338683cd66361ed9c1cf8f8eeb3bc",
-      "creator": "Innerscene",
-      "licence": "CC0 1.0",
-      "page": "https://www.innerscene.com/tools/library/3d-parts/school-bus-conventional-generic-plain-yellow-37312b25",
-      "requiredExtensions": [],
-      "copyright": "Authored by Innerscene Corp (innerscene.com). Public domain: dedicated under CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/. Free to use, modify and redistribute for any purpose, with no credit required.",
-      "front": "+x",
-      "frontBasis": "seen in a rendering of the file; it has no front or rear node names"
-    },
-    {
       "file": "road/semi-truck-lod1.glb",
       "bytes": 987364,
       "sha256": "67975fe95f5b1c3960b94bf9a5b534d407f3b6f0b4315af026132cec4838865c",

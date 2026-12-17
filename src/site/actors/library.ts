@@ -93,17 +93,12 @@ export class ModelLibrary {
   private options(model: string, lod: Lod): TemplateOptions {
     const f = fileOf(this.manifest!, model, lod);
     const vehicle = f.category !== 'infrastructure';
-    const flatten =
-      model === 'school-bus'
-        ? new Map(f.textures.filter((t) => t.mean).map((t) => [t.image, t.mean!] as [number, number[]]))
-        : undefined;
     return {
       forward: f.front.direction === '+x' ? '+x' : '+z',
       centre: vehicle,
-      flatten,
       castShadow: true,
       // The gate's arm is drawn by the scene (equipment.ts): red and white, and as long as the approach needs.
-      omit: model === 'level-crossing-gate' ? /^barrier_arm$/ : undefined,
+      omit: model === 'level-crossing-gate' ? /^(barrier_arm|arrows)$/ : undefined,
       // A road vehicle's model is made as long and as wide as the simulated vehicle it draws (fleet.ts, fit.ts).
       fit: f.category === 'road' ? (box) => fitOf(model, box) : undefined,
     };

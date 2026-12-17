@@ -13,6 +13,7 @@ function asset(): { asset: ModelAsset; maps: THREE.Texture[]; images: object[] }
   const maps = images.map((image) => new THREE.Texture(image as unknown as HTMLImageElement));
   maps.forEach((map, i) => {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), new THREE.MeshStandardMaterial({ map }));
+    mesh.name = 'part' + i;
     mesh.position.z = i * 2;
     scene.add(mesh);
   });
@@ -27,7 +28,7 @@ const shared = {
 };
 
 describe('a template releases the textures it does not draw', () => {
-  it('lets go of an image drawn flat in its mean colour and keeps the one it draws', () => {
+  it('lets go of an omitted image and keeps the one it draws', () => {
     const { asset: a, maps, images } = asset();
     const disposed: THREE.Texture[] = [];
     for (const m of maps) m.addEventListener('dispose', () => disposed.push(m));
@@ -35,9 +36,9 @@ describe('a template releases the textures it does not draw', () => {
       forward: '+z',
       centre: true,
       castShadow: false,
-      flatten: new Map([[0, [200, 180, 20]]]),
+      omit: /^part0$/,
     });
-    expect(template.triangles).toBe(24);
+    expect(template.triangles).toBe(12);
     expect(disposed).toEqual([maps[0]]);
     expect(maps[0].image).toBeNull();
     expect(maps[1].image).toBe(images[1]);

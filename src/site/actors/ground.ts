@@ -44,12 +44,25 @@ export class Ground {
 
   /**
    * Height of the top of the rail above the terrain at a point of a track whose direction there is (tx, ty): the
-   * rail's own height on open track, flush with the road where the track is in pavement, eased over 2 m between.
+   * rail's own height on open track, flush with the road where the track is in pavement, eased over 24 m between.
+   * Intersect the tangent with the paving edges so a moving bogie sees a continuous profile.
    */
   railTop(x: number, y: number, tx: number, ty: number): number {
-    let paved = 0;
-    for (let k = -2; k <= 2; k++) if (this.inPavement(x + tx * k * 0.5, y + ty * k * 0.5)) paved++;
-    return RAIL_TOP + ((RAIL_TOP_PAVED - RAIL_TOP) * paved) / 5;
+    if (this.inPavement(x, y)) return RAIL_TOP_PAVED;
+    let distance = 24;
+    for (const ring of this.paved)
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const a = ring[j],
+          b = ring[i];
+        const dx = b[0] - a[0],
+          dy = b[1] - a[1];
+        const cross = tx * dy - ty * dx;
+        if (Math.abs(cross) < 1e-9) continue;
+        const u = ((a[0] - x) * ty - (a[1] - y) * tx) / cross;
+        if (u >= 0 && u <= 1) distance = Math.min(distance, Math.abs(((a[0] - x) * dy - (a[1] - y) * dx) / cross));
+      }
+    const t = distance / 24;
+    return RAIL_TOP_PAVED + (RAIL_TOP - RAIL_TOP_PAVED) * t * t * (3 - 2 * t);
   }
 
   /** Terrain height at a site point, metres NAVD88: the fine grid where it reaches, the site grid elsewhere. */

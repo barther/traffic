@@ -1,6 +1,6 @@
 {
   "id": "model-assets",
-  "description": "Converted visualization models written by scripts/assets/convert-models.ts from the files listed in scripts/assets/model-sources.json. Plain glTF 2.0 binaries: no required extension, float vertex attributes, PNG textures. Generic visual proxies: the simulation dimensions stay authoritative and the simulation does not read this file.",
+  "description": "Converted visualization models written by scripts/assets/convert-models.ts from the files listed in scripts/assets/model-sources.json. Plain glTF 2.0 binaries: no required extension, float vertex attributes, PNG textures. Generic visual proxies: the simulation dimensions stay authoritative and the simulation does not read this file. School bus and North American freight cars supplied as plain GLBs in sweetwater-new-models.zip. The lighter bus uses the detailed bus wheel meshes to retain round wheel profiles.",
   "licenceStatement": "CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/ (the package README: \"All models declare CC0 in their own metadata\").",
   "tools": {
     "@gltf-transform/core": "4.5.1",
@@ -11,9 +11,9 @@
     "zlib": "1.3.1-e00f703"
   },
   "totals": {
-    "files": 33,
-    "sourceBytes": 12709036,
-    "outputBytes": 21713296
+    "files": 48,
+    "sourceBytes": 25151284,
+    "outputBytes": 34214956
   },
   "models": [
     {
@@ -1968,6 +1968,906 @@
       }
     },
     {
+      "file": "rail/rail-autorack-lod1.glb",
+      "category": "rail",
+      "model": "rail-autorack",
+      "lod": "lod1",
+      "source": {
+        "creator": "Sweetwater procedural glTF builder",
+        "licence": "CC0 1.0",
+        "generator": "sweetwater-procedural-glb/1.0",
+        "bytes": 710548,
+        "sha256": "6342eb7ba329f492527adf0bfcce4ef95ccf26ef63291f8c63a83bd10a477b1c",
+        "archive": "sweetwater-new-models.zip"
+      },
+      "output": {
+        "bytes": 710548,
+        "sha256": "6342eb7ba329f492527adf0bfcce4ef95ccf26ef63291f8c63a83bd10a477b1c",
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "triangles": 3504,
+      "vertices": 4852,
+      "meshes": 13,
+      "nodes": 5,
+      "materials": 7,
+      "textures": [
+        {
+          "image": 0,
+          "name": "autorack_side_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 421551,
+          "channels": "rgb",
+          "mean": [
+            194.942,
+            159.6,
+            48.548,
+            255.0
+          ]
+        },
+        {
+          "image": 1,
+          "name": "autorack_roof_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 100734,
+          "channels": "rgb",
+          "mean": [
+            150.832,
+            150.995,
+            152.052,
+            255.0
+          ]
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.635,
+          0.0,
+          -14.25
+        ],
+        "max": [
+          1.635,
+          5.82,
+          14.25
+        ]
+      },
+      "size": {
+        "length": 28.5,
+        "width": 3.27,
+        "height": 5.82
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": null,
+        "basis": "symmetrical rail car, no named front or rear bogie"
+      },
+      "lowestY": 0.0,
+      "originFromBoxCentre": {
+        "x": -0.0,
+        "z": -0.0
+      }
+    },
+    {
+      "file": "rail/rail-autorack-lod2.glb",
+      "category": "rail",
+      "model": "rail-autorack",
+      "lod": "lod2",
+      "source": {
+        "creator": "Sweetwater procedural glTF builder",
+        "licence": "CC0 1.0",
+        "generator": "sweetwater-procedural-glb/1.0",
+        "bytes": 651684,
+        "sha256": "803dea75dad5a25fe62515b0441acd9833f833ea77d56947a9a5e989b4ccdde1",
+        "archive": "sweetwater-new-models.zip"
+      },
+      "output": {
+        "bytes": 651684,
+        "sha256": "803dea75dad5a25fe62515b0441acd9833f833ea77d56947a9a5e989b4ccdde1",
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "triangles": 2224,
+      "vertices": 3276,
+      "meshes": 12,
+      "nodes": 5,
+      "materials": 7,
+      "textures": [
+        {
+          "image": 0,
+          "name": "autorack_side_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 421551,
+          "channels": "rgb",
+          "mean": [
+            194.942,
+            159.6,
+            48.548,
+            255.0
+          ]
+        },
+        {
+          "image": 1,
+          "name": "autorack_roof_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 100734,
+          "channels": "rgb",
+          "mean": [
+            150.832,
+            150.995,
+            152.052,
+            255.0
+          ]
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.635,
+          0.0,
+          -14.25
+        ],
+        "max": [
+          1.635,
+          5.82,
+          14.25
+        ]
+      },
+      "size": {
+        "length": 28.5,
+        "width": 3.27,
+        "height": 5.82
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": null,
+        "basis": "symmetrical rail car, no named front or rear bogie"
+      },
+      "lowestY": 0.0,
+      "originFromBoxCentre": {
+        "x": -0.0,
+        "z": -0.0
+      }
+    },
+    {
+      "file": "rail/rail-boxcar-lod1.glb",
+      "category": "rail",
+      "model": "rail-boxcar",
+      "lod": "lod1",
+      "source": {
+        "creator": "Sweetwater procedural glTF builder",
+        "licence": "CC0 1.0",
+        "generator": "sweetwater-procedural-glb/1.0",
+        "bytes": 677244,
+        "sha256": "ac201b0b9562bb8b089c24e430f60c51b4e6a59ce8cd0ddc588ab133d26f9150",
+        "archive": "sweetwater-new-models.zip"
+      },
+      "output": {
+        "bytes": 677244,
+        "sha256": "ac201b0b9562bb8b089c24e430f60c51b4e6a59ce8cd0ddc588ab133d26f9150",
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "triangles": 3496,
+      "vertices": 4852,
+      "meshes": 13,
+      "nodes": 5,
+      "materials": 7,
+      "textures": [
+        {
+          "image": 0,
+          "name": "boxcar_body_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 385570,
+          "channels": "rgb",
+          "mean": [
+            144.519,
+            54.628,
+            40.131,
+            255.0
+          ]
+        },
+        {
+          "image": 1,
+          "name": "boxcar_roof_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 103418,
+          "channels": "rgb",
+          "mean": [
+            128.567,
+            122.284,
+            115.639,
+            255.0
+          ]
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.6575,
+          0.0,
+          -8.45
+        ],
+        "max": [
+          1.6575,
+          4.7,
+          8.45
+        ]
+      },
+      "size": {
+        "length": 16.9,
+        "width": 3.315,
+        "height": 4.7
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": null,
+        "basis": "symmetrical rail car, no named front or rear bogie"
+      },
+      "lowestY": 0.0,
+      "originFromBoxCentre": {
+        "x": -0.0,
+        "z": -0.0
+      }
+    },
+    {
+      "file": "rail/rail-boxcar-lod2.glb",
+      "category": "rail",
+      "model": "rail-boxcar",
+      "lod": "lod2",
+      "source": {
+        "creator": "Sweetwater procedural glTF builder",
+        "licence": "CC0 1.0",
+        "generator": "sweetwater-procedural-glb/1.0",
+        "bytes": 611664,
+        "sha256": "12d2b5d0b0a493fe50c9dca3177e2bf98b7a787d3b4753f86ad7b286394f21a4",
+        "archive": "sweetwater-new-models.zip"
+      },
+      "output": {
+        "bytes": 611664,
+        "sha256": "12d2b5d0b0a493fe50c9dca3177e2bf98b7a787d3b4753f86ad7b286394f21a4",
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "triangles": 2120,
+      "vertices": 3084,
+      "meshes": 12,
+      "nodes": 5,
+      "materials": 7,
+      "textures": [
+        {
+          "image": 0,
+          "name": "boxcar_body_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 385570,
+          "channels": "rgb",
+          "mean": [
+            144.519,
+            54.628,
+            40.131,
+            255.0
+          ]
+        },
+        {
+          "image": 1,
+          "name": "boxcar_roof_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 103418,
+          "channels": "rgb",
+          "mean": [
+            128.567,
+            122.284,
+            115.639,
+            255.0
+          ]
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.645,
+          0.0,
+          -8.45
+        ],
+        "max": [
+          1.645,
+          4.7,
+          8.45
+        ]
+      },
+      "size": {
+        "length": 16.9,
+        "width": 3.29,
+        "height": 4.7
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": null,
+        "basis": "symmetrical rail car, no named front or rear bogie"
+      },
+      "lowestY": 0.0,
+      "originFromBoxCentre": {
+        "x": -0.0,
+        "z": -0.0
+      }
+    },
+    {
+      "file": "rail/rail-centerbeam-lod1.glb",
+      "category": "rail",
+      "model": "rail-centerbeam",
+      "lod": "lod1",
+      "source": {
+        "creator": "Sweetwater procedural glTF builder",
+        "licence": "CC0 1.0",
+        "generator": "sweetwater-procedural-glb/1.0",
+        "bytes": 807412,
+        "sha256": "c14033580e85d23e23010f0b47fd2e6fc59f88aab681ee0ecac635996a0f20ad",
+        "archive": "sweetwater-new-models.zip"
+      },
+      "output": {
+        "bytes": 807412,
+        "sha256": "c14033580e85d23e23010f0b47fd2e6fc59f88aab681ee0ecac635996a0f20ad",
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "triangles": 3788,
+      "vertices": 5444,
+      "meshes": 13,
+      "nodes": 5,
+      "materials": 7,
+      "textures": [
+        {
+          "image": 0,
+          "name": "cb_frame_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 388365,
+          "channels": "rgb",
+          "mean": [
+            152.124,
+            62.098,
+            40.207,
+            255.0
+          ]
+        },
+        {
+          "image": 1,
+          "name": "lumber_wrap_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 210019,
+          "channels": "rgb",
+          "mean": [
+            197.037,
+            187.233,
+            167.186,
+            255.0
+          ]
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.56,
+          0.0,
+          -12.2
+        ],
+        "max": [
+          1.56,
+          4.65,
+          12.2
+        ]
+      },
+      "size": {
+        "length": 24.4,
+        "width": 3.12,
+        "height": 4.65
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": null,
+        "basis": "symmetrical rail car, no named front or rear bogie"
+      },
+      "lowestY": 0.0,
+      "originFromBoxCentre": {
+        "x": -0.0,
+        "z": -0.0
+      }
+    },
+    {
+      "file": "rail/rail-centerbeam-lod2.glb",
+      "category": "rail",
+      "model": "rail-centerbeam",
+      "lod": "lod2",
+      "source": {
+        "creator": "Sweetwater procedural glTF builder",
+        "licence": "CC0 1.0",
+        "generator": "sweetwater-procedural-glb/1.0",
+        "bytes": 723344,
+        "sha256": "a6981823f342cb9bbd9f597c985c313df64cd93068f87290891e75322cf73b54",
+        "archive": "sweetwater-new-models.zip"
+      },
+      "output": {
+        "bytes": 723344,
+        "sha256": "a6981823f342cb9bbd9f597c985c313df64cd93068f87290891e75322cf73b54",
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "triangles": 2148,
+      "vertices": 3148,
+      "meshes": 12,
+      "nodes": 5,
+      "materials": 7,
+      "textures": [
+        {
+          "image": 0,
+          "name": "cb_frame_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 388365,
+          "channels": "rgb",
+          "mean": [
+            152.124,
+            62.098,
+            40.207,
+            255.0
+          ]
+        },
+        {
+          "image": 1,
+          "name": "lumber_wrap_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 210019,
+          "channels": "rgb",
+          "mean": [
+            197.037,
+            187.233,
+            167.186,
+            255.0
+          ]
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.56,
+          0.0,
+          -12.2
+        ],
+        "max": [
+          1.56,
+          4.65,
+          12.2
+        ]
+      },
+      "size": {
+        "length": 24.4,
+        "width": 3.12,
+        "height": 4.65
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": null,
+        "basis": "symmetrical rail car, no named front or rear bogie"
+      },
+      "lowestY": 0.0,
+      "originFromBoxCentre": {
+        "x": -0.0,
+        "z": -0.0
+      }
+    },
+    {
+      "file": "rail/rail-covered-hopper-lod1.glb",
+      "category": "rail",
+      "model": "rail-covered-hopper",
+      "lod": "lod1",
+      "source": {
+        "creator": "Sweetwater procedural glTF builder",
+        "licence": "CC0 1.0",
+        "generator": "sweetwater-procedural-glb/1.0",
+        "bytes": 675800,
+        "sha256": "b0a2d19f504fb85e7b42f209f4e9a544ea6266021354371eda7f73f9c1722eab",
+        "archive": "sweetwater-new-models.zip"
+      },
+      "output": {
+        "bytes": 675800,
+        "sha256": "b0a2d19f504fb85e7b42f209f4e9a544ea6266021354371eda7f73f9c1722eab",
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "triangles": 3724,
+      "vertices": 5042,
+      "meshes": 13,
+      "nodes": 5,
+      "materials": 7,
+      "textures": [
+        {
+          "image": 0,
+          "name": "hopper_body_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 380917,
+          "channels": "rgb",
+          "mean": [
+            188.01,
+            180.418,
+            164.214,
+            255.0
+          ]
+        },
+        {
+          "image": 1,
+          "name": "hopper_walk_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 99159,
+          "channels": "rgb",
+          "mean": [
+            111.207,
+            107.734,
+            103.382,
+            255.0
+          ]
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.625,
+          0.0,
+          -9.0
+        ],
+        "max": [
+          1.625,
+          4.69,
+          9.0
+        ]
+      },
+      "size": {
+        "length": 18.0,
+        "width": 3.25,
+        "height": 4.69
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": null,
+        "basis": "symmetrical rail car, no named front or rear bogie"
+      },
+      "lowestY": 0.0,
+      "originFromBoxCentre": {
+        "x": -0.0,
+        "z": -0.0
+      }
+    },
+    {
+      "file": "rail/rail-covered-hopper-lod2.glb",
+      "category": "rail",
+      "model": "rail-covered-hopper",
+      "lod": "lod2",
+      "source": {
+        "creator": "Sweetwater procedural glTF builder",
+        "licence": "CC0 1.0",
+        "generator": "sweetwater-procedural-glb/1.0",
+        "bytes": 616092,
+        "sha256": "4639b69de749f969663d8d06756ed6ba72dd4a42b897da9a293f25b38acf34f5",
+        "archive": "sweetwater-new-models.zip"
+      },
+      "output": {
+        "bytes": 616092,
+        "sha256": "4639b69de749f969663d8d06756ed6ba72dd4a42b897da9a293f25b38acf34f5",
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "triangles": 2388,
+      "vertices": 3450,
+      "meshes": 12,
+      "nodes": 5,
+      "materials": 7,
+      "textures": [
+        {
+          "image": 0,
+          "name": "hopper_body_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 380917,
+          "channels": "rgb",
+          "mean": [
+            188.01,
+            180.418,
+            164.214,
+            255.0
+          ]
+        },
+        {
+          "image": 1,
+          "name": "hopper_walk_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 99159,
+          "channels": "rgb",
+          "mean": [
+            111.207,
+            107.734,
+            103.382,
+            255.0
+          ]
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.625,
+          0.0,
+          -9.0
+        ],
+        "max": [
+          1.625,
+          4.69,
+          9.0
+        ]
+      },
+      "size": {
+        "length": 18.0,
+        "width": 3.25,
+        "height": 4.69
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": null,
+        "basis": "symmetrical rail car, no named front or rear bogie"
+      },
+      "lowestY": 0.0,
+      "originFromBoxCentre": {
+        "x": -0.0,
+        "z": -0.0
+      }
+    },
+    {
+      "file": "rail/rail-gondola-lod1.glb",
+      "category": "rail",
+      "model": "rail-gondola",
+      "lod": "lod1",
+      "source": {
+        "creator": "Sweetwater procedural glTF builder",
+        "licence": "CC0 1.0",
+        "generator": "sweetwater-procedural-glb/1.0",
+        "bytes": 629240,
+        "sha256": "e43a804b9a8e2754019b1590b4efeb639f4a44bf44a094baafbe311fb1cda70f",
+        "archive": "sweetwater-new-models.zip"
+      },
+      "output": {
+        "bytes": 629240,
+        "sha256": "e43a804b9a8e2754019b1590b4efeb639f4a44bf44a094baafbe311fb1cda70f",
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "triangles": 3374,
+      "vertices": 4452,
+      "meshes": 13,
+      "nodes": 5,
+      "materials": 7,
+      "textures": [
+        {
+          "image": 0,
+          "name": "gondola_body_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 371592,
+          "channels": "rgb",
+          "mean": [
+            70.052,
+            71.258,
+            73.522,
+            255.0
+          ]
+        },
+        {
+          "image": 1,
+          "name": "coal_load_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 82897,
+          "channels": "rgb",
+          "mean": [
+            27.277,
+            26.933,
+            28.708,
+            255.0
+          ]
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.61,
+          0.0,
+          -8.4
+        ],
+        "max": [
+          1.61,
+          3.9381,
+          8.4
+        ]
+      },
+      "size": {
+        "length": 16.8,
+        "width": 3.22,
+        "height": 3.9381
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": null,
+        "basis": "symmetrical rail car, no named front or rear bogie"
+      },
+      "lowestY": 0.0,
+      "originFromBoxCentre": {
+        "x": -0.0,
+        "z": -0.0
+      }
+    },
+    {
+      "file": "rail/rail-gondola-lod2.glb",
+      "category": "rail",
+      "model": "rail-gondola",
+      "lod": "lod2",
+      "source": {
+        "creator": "Sweetwater procedural glTF builder",
+        "licence": "CC0 1.0",
+        "generator": "sweetwater-procedural-glb/1.0",
+        "bytes": 574060,
+        "sha256": "9a10dc1182a6eb9e1329327ddf8278333e44c4c8bebe0b66fb0ff91ec32de311",
+        "archive": "sweetwater-new-models.zip"
+      },
+      "output": {
+        "bytes": 574060,
+        "sha256": "9a10dc1182a6eb9e1329327ddf8278333e44c4c8bebe0b66fb0ff91ec32de311",
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "triangles": 2110,
+      "vertices": 2988,
+      "meshes": 12,
+      "nodes": 5,
+      "materials": 7,
+      "textures": [
+        {
+          "image": 0,
+          "name": "gondola_body_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 371592,
+          "channels": "rgb",
+          "mean": [
+            70.052,
+            71.258,
+            73.522,
+            255.0
+          ]
+        },
+        {
+          "image": 1,
+          "name": "coal_load_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 256,
+          "height": 256,
+          "bytes": 82897,
+          "channels": "rgb",
+          "mean": [
+            27.277,
+            26.933,
+            28.708,
+            255.0
+          ]
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.61,
+          0.0,
+          -8.4
+        ],
+        "max": [
+          1.61,
+          3.9368,
+          8.4
+        ]
+      },
+      "size": {
+        "length": 16.8,
+        "width": 3.22,
+        "height": 3.9368
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": null,
+        "basis": "symmetrical rail car, no named front or rear bogie"
+      },
+      "lowestY": 0.0,
+      "originFromBoxCentre": {
+        "x": -0.0,
+        "z": -0.0
+      }
+    },
+    {
       "file": "rail/rail-tank-wagon-lod1.glb",
       "category": "rail",
       "model": "rail-tank-wagon",
@@ -2222,6 +3122,438 @@
       "originFromBoxCentre": {
         "x": 0.0044,
         "z": 0.0005
+      }
+    },
+    {
+      "file": "rail/rail-well-car-b-lod1.glb",
+      "category": "rail",
+      "model": "rail-well-car-b",
+      "lod": "lod1",
+      "source": {
+        "creator": "Sweetwater procedural glTF builder",
+        "licence": "CC0 1.0",
+        "generator": "sweetwater-procedural-glb/1.0",
+        "bytes": 1427452,
+        "sha256": "f9569df9c9aaaf9cf3cdadcc1543f9b2c7eedda7d262e220d06281079a8e7464",
+        "archive": "sweetwater-new-models.zip"
+      },
+      "output": {
+        "bytes": 1427452,
+        "sha256": "f9569df9c9aaaf9cf3cdadcc1543f9b2c7eedda7d262e220d06281079a8e7464",
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "triangles": 3464,
+      "vertices": 4796,
+      "meshes": 14,
+      "nodes": 5,
+      "materials": 8,
+      "textures": [
+        {
+          "image": 0,
+          "name": "well_body_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 396692,
+          "channels": "rgb",
+          "mean": [
+            206.078,
+            159.013,
+            40.168,
+            255.0
+          ]
+        },
+        {
+          "image": 1,
+          "name": "container_lower_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 442605,
+          "channels": "rgb",
+          "mean": [
+            36.493,
+            88.973,
+            57.14,
+            255.0
+          ]
+        },
+        {
+          "image": 2,
+          "name": "container_upper_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 400771,
+          "channels": "rgb",
+          "mean": [
+            199.537,
+            196.515,
+            188.582,
+            255.0
+          ]
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.59,
+          0.0,
+          -10.3
+        ],
+        "max": [
+          1.59,
+          5.86,
+          10.3
+        ]
+      },
+      "size": {
+        "length": 20.6,
+        "width": 3.18,
+        "height": 5.86
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": null,
+        "basis": "symmetrical rail car, no named front or rear bogie"
+      },
+      "lowestY": 0.0,
+      "originFromBoxCentre": {
+        "x": -0.0,
+        "z": -0.0
+      }
+    },
+    {
+      "file": "rail/rail-well-car-b-lod2.glb",
+      "category": "rail",
+      "model": "rail-well-car-b",
+      "lod": "lod2",
+      "source": {
+        "creator": "Sweetwater procedural glTF builder",
+        "licence": "CC0 1.0",
+        "generator": "sweetwater-procedural-glb/1.0",
+        "bytes": 1358504,
+        "sha256": "302ea506bfcc0d04649a97de45f67f2d266d743b5d97fbfdf8f275cc4d3558ea",
+        "archive": "sweetwater-new-models.zip"
+      },
+      "output": {
+        "bytes": 1358504,
+        "sha256": "302ea506bfcc0d04649a97de45f67f2d266d743b5d97fbfdf8f275cc4d3558ea",
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "triangles": 2040,
+      "vertices": 2932,
+      "meshes": 13,
+      "nodes": 5,
+      "materials": 8,
+      "textures": [
+        {
+          "image": 0,
+          "name": "well_body_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 396692,
+          "channels": "rgb",
+          "mean": [
+            206.078,
+            159.013,
+            40.168,
+            255.0
+          ]
+        },
+        {
+          "image": 1,
+          "name": "container_lower_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 442605,
+          "channels": "rgb",
+          "mean": [
+            36.493,
+            88.973,
+            57.14,
+            255.0
+          ]
+        },
+        {
+          "image": 2,
+          "name": "container_upper_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 400771,
+          "channels": "rgb",
+          "mean": [
+            199.537,
+            196.515,
+            188.582,
+            255.0
+          ]
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.59,
+          0.0,
+          -10.3
+        ],
+        "max": [
+          1.59,
+          5.86,
+          10.3
+        ]
+      },
+      "size": {
+        "length": 20.6,
+        "width": 3.18,
+        "height": 5.86
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": null,
+        "basis": "symmetrical rail car, no named front or rear bogie"
+      },
+      "lowestY": 0.0,
+      "originFromBoxCentre": {
+        "x": -0.0,
+        "z": -0.0
+      }
+    },
+    {
+      "file": "rail/rail-well-car-lod1.glb",
+      "category": "rail",
+      "model": "rail-well-car",
+      "lod": "lod1",
+      "source": {
+        "creator": "Sweetwater procedural glTF builder",
+        "licence": "CC0 1.0",
+        "generator": "sweetwater-procedural-glb/1.0",
+        "bytes": 1514760,
+        "sha256": "e5d2a28b3156d5bd8bba72a9de331e0a842e3fd5418b909bebfe0985e9d9dc1a",
+        "archive": "sweetwater-new-models.zip"
+      },
+      "output": {
+        "bytes": 1514760,
+        "sha256": "e5d2a28b3156d5bd8bba72a9de331e0a842e3fd5418b909bebfe0985e9d9dc1a",
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "triangles": 3464,
+      "vertices": 4796,
+      "meshes": 14,
+      "nodes": 5,
+      "materials": 8,
+      "textures": [
+        {
+          "image": 0,
+          "name": "well_body_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 396692,
+          "channels": "rgb",
+          "mean": [
+            206.078,
+            159.013,
+            40.168,
+            255.0
+          ]
+        },
+        {
+          "image": 1,
+          "name": "container_lower_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 456820,
+          "channels": "rgb",
+          "mean": [
+            34.811,
+            66.963,
+            118.168,
+            255.0
+          ]
+        },
+        {
+          "image": 2,
+          "name": "container_upper_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 473871,
+          "channels": "rgb",
+          "mean": [
+            145.717,
+            48.552,
+            35.111,
+            255.0
+          ]
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.59,
+          0.0,
+          -10.3
+        ],
+        "max": [
+          1.59,
+          5.86,
+          10.3
+        ]
+      },
+      "size": {
+        "length": 20.6,
+        "width": 3.18,
+        "height": 5.86
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": null,
+        "basis": "symmetrical rail car, no named front or rear bogie"
+      },
+      "lowestY": 0.0,
+      "originFromBoxCentre": {
+        "x": -0.0,
+        "z": -0.0
+      }
+    },
+    {
+      "file": "rail/rail-well-car-lod2.glb",
+      "category": "rail",
+      "model": "rail-well-car",
+      "lod": "lod2",
+      "source": {
+        "creator": "Sweetwater procedural glTF builder",
+        "licence": "CC0 1.0",
+        "generator": "sweetwater-procedural-glb/1.0",
+        "bytes": 1445812,
+        "sha256": "977e1df414aa7550ef72755f80638bd40167a16478835a80fd04488efbb9a0a6",
+        "archive": "sweetwater-new-models.zip"
+      },
+      "output": {
+        "bytes": 1445812,
+        "sha256": "977e1df414aa7550ef72755f80638bd40167a16478835a80fd04488efbb9a0a6",
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "triangles": 2040,
+      "vertices": 2932,
+      "meshes": 13,
+      "nodes": 5,
+      "materials": 8,
+      "textures": [
+        {
+          "image": 0,
+          "name": "well_body_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 396692,
+          "channels": "rgb",
+          "mean": [
+            206.078,
+            159.013,
+            40.168,
+            255.0
+          ]
+        },
+        {
+          "image": 1,
+          "name": "container_lower_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 456820,
+          "channels": "rgb",
+          "mean": [
+            34.811,
+            66.963,
+            118.168,
+            255.0
+          ]
+        },
+        {
+          "image": 2,
+          "name": "container_upper_tex",
+          "slots": [
+            "baseColor"
+          ],
+          "mimeType": "image/png",
+          "width": 512,
+          "height": 512,
+          "bytes": 473871,
+          "channels": "rgb",
+          "mean": [
+            145.717,
+            48.552,
+            35.111,
+            255.0
+          ]
+        }
+      ],
+      "bbox": {
+        "min": [
+          -1.59,
+          0.0,
+          -10.3
+        ],
+        "max": [
+          1.59,
+          5.86,
+          10.3
+        ]
+      },
+      "size": {
+        "length": 20.6,
+        "width": 3.18,
+        "height": 5.86
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": null,
+        "basis": "symmetrical rail car, no named front or rear bogie"
+      },
+      "lowestY": 0.0,
+      "originFromBoxCentre": {
+        "x": -0.0,
+        "z": -0.0
       }
     },
     {
@@ -3962,241 +5294,109 @@
       }
     },
     {
-      "file": "road/school-bus.glb",
+      "file": "road/school-bus-lod1.glb",
       "category": "road",
       "model": "school-bus",
-      "lod": null,
+      "lod": "lod1",
       "source": {
-        "bytes": 593508,
-        "sha256": "b7506e19b0e9f3308153447ea4fcdb45e84338683cd66361ed9c1cf8f8eeb3bc",
-        "creator": "Innerscene",
+        "creator": "Sweetwater procedural glTF builder",
         "licence": "CC0 1.0",
-        "page": "https://www.innerscene.com/tools/library/3d-parts/school-bus-conventional-generic-plain-yellow-37312b25",
-        "copyright": "Authored by Innerscene Corp (innerscene.com). Public domain: dedicated under CC0 1.0 Universal, https://creativecommons.org/publicdomain/zero/1.0/. Free to use, modify and redistribute for any purpose, with no credit required.",
-        "generator": "Khronos glTF Blender I/O v5.2.41",
-        "extensionsUsed": [
-          "KHR_materials_specular"
-        ],
-        "extensionsRequired": []
+        "generator": "sweetwater-procedural-glb/1.0",
+        "bytes": 355352,
+        "sha256": "444ae5e67c069fb41c31dc9380df10109f38a3fcfc2e492cfcde4a2846217516",
+        "archive": "sweetwater-new-models.zip"
       },
       "output": {
-        "bytes": 592848,
-        "sha256": "3d6c75842510d3da14ec0fdcd2082dac4839de41d31d9955fcd29c3c2b98924a",
-        "extensionsUsed": [
-          "KHR_materials_specular"
-        ],
+        "bytes": 355352,
+        "sha256": "444ae5e67c069fb41c31dc9380df10109f38a3fcfc2e492cfcde4a2846217516",
+        "extensionsUsed": [],
         "extensionsRequired": []
       },
-      "triangles": 7540,
-      "vertices": 7528,
-      "meshes": 11,
-      "nodes": 12,
-      "materials": 8,
-      "dequantizedAccessors": 0,
-      "textures": [
-        {
-          "image": 0,
-          "name": "5a145fbedb0efea2",
-          "slots": [
-            "baseColor"
-          ],
-          "mimeType": "image/png",
-          "width": 2048,
-          "height": 2048,
-          "bytes": 36834,
-          "channels": "rgb",
-          "mean": [
-            25.571,
-            25.571,
-            27.571,
-            255
-          ],
-          "source": {
-            "mimeType": "image/png",
-            "bytes": 36834
-          }
-        },
-        {
-          "image": 1,
-          "name": "003ca08975a156e4",
-          "slots": [
-            "baseColor"
-          ],
-          "mimeType": "image/png",
-          "width": 2048,
-          "height": 2048,
-          "bytes": 36837,
-          "channels": "rgb",
-          "mean": [
-            239.571,
-            179.571,
-            19.571,
-            255
-          ],
-          "source": {
-            "mimeType": "image/png",
-            "bytes": 36837
-          }
-        },
-        {
-          "image": 2,
-          "name": "d67d2b7de1ddc000",
-          "slots": [
-            "baseColor"
-          ],
-          "mimeType": "image/png",
-          "width": 2048,
-          "height": 2048,
-          "bytes": 36837,
-          "channels": "rgb",
-          "mean": [
-            59.571,
-            79.571,
-            89.571,
-            255
-          ],
-          "source": {
-            "mimeType": "image/png",
-            "bytes": 36837
-          }
-        },
-        {
-          "image": 3,
-          "name": "482275e151dae4e4",
-          "slots": [
-            "baseColor"
-          ],
-          "mimeType": "image/png",
-          "width": 2048,
-          "height": 2048,
-          "bytes": 36834,
-          "channels": "rgb",
-          "mean": [
-            239.571,
-            239.571,
-            235.571,
-            255
-          ],
-          "source": {
-            "mimeType": "image/png",
-            "bytes": 36834
-          }
-        },
-        {
-          "image": 4,
-          "name": "37258611325ff426",
-          "slots": [
-            "baseColor"
-          ],
-          "mimeType": "image/png",
-          "width": 2048,
-          "height": 2048,
-          "bytes": 36835,
-          "channels": "rgb",
-          "mean": [
-            179.571,
-            29.571,
-            29.571,
-            255
-          ],
-          "source": {
-            "mimeType": "image/png",
-            "bytes": 36835
-          }
-        },
-        {
-          "image": 5,
-          "name": "e9001f6ddfa6bf13",
-          "slots": [
-            "baseColor"
-          ],
-          "mimeType": "image/png",
-          "width": 2048,
-          "height": 2048,
-          "bytes": 36837,
-          "channels": "rgb",
-          "mean": [
-            39.571,
-            49.571,
-            89.571,
-            255
-          ],
-          "source": {
-            "mimeType": "image/png",
-            "bytes": 36837
-          }
-        },
-        {
-          "image": 6,
-          "name": "65b209b821773e17",
-          "slots": [
-            "baseColor"
-          ],
-          "mimeType": "image/png",
-          "width": 2048,
-          "height": 2048,
-          "bytes": 36834,
-          "channels": "rgb",
-          "mean": [
-            23.571,
-            23.571,
-            25.571,
-            255
-          ],
-          "source": {
-            "mimeType": "image/png",
-            "bytes": 36834
-          }
-        },
-        {
-          "image": 7,
-          "name": "1808585b5f631cdd",
-          "slots": [
-            "baseColor"
-          ],
-          "mimeType": "image/png",
-          "width": 2048,
-          "height": 2048,
-          "bytes": 36835,
-          "channels": "rgb",
-          "mean": [
-            189.571,
-            191.571,
-            195.571,
-            255
-          ],
-          "source": {
-            "mimeType": "image/png",
-            "bytes": 36835
-          }
-        }
-      ],
+      "triangles": 6376,
+      "vertices": 9192,
+      "meshes": 27,
+      "nodes": 5,
+      "materials": 17,
+      "textures": [],
       "bbox": {
         "min": [
-          -5.6,
-          0,
-          -1.25
+          -1.25,
+          0.0,
+          -6.0
         ],
         "max": [
-          5.6,
-          3.1,
-          1.25
+          1.25,
+          3.115,
+          6.0
         ]
       },
       "size": {
-        "length": 11.2,
+        "length": 12.0,
         "width": 2.5,
-        "height": 3.1
+        "height": 3.115
       },
-      "longAxis": "x",
+      "longAxis": "z",
       "front": {
-        "direction": "+x",
-        "basis": "model-sources.json: seen in a rendering of the file; it has no front or rear node names"
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
       },
-      "lowestY": 0,
+      "lowestY": 0.0,
       "originFromBoxCentre": {
-        "x": 0,
-        "z": 0
+        "x": -0.0,
+        "z": -0.0
+      }
+    },
+    {
+      "file": "road/school-bus-lod2.glb",
+      "category": "road",
+      "model": "school-bus",
+      "lod": "lod2",
+      "source": {
+        "creator": "Sweetwater procedural glTF builder",
+        "licence": "CC0 1.0",
+        "generator": "sweetwater-procedural-glb/1.0",
+        "bytes": 256788,
+        "sha256": "b3997ffc326ecc5e67dd78a3eb103b2a00ac4516e3ccdcef2acdfe4905ec6c70",
+        "archive": "sweetwater-new-models.zip"
+      },
+      "output": {
+        "bytes": 315540,
+        "sha256": "b014aa863e78d9c09485215b2f13498e0d15f9ba66c006ca648ddf8410e98497",
+        "extensionsUsed": [],
+        "extensionsRequired": []
+      },
+      "triangles": 5776,
+      "vertices": 8084,
+      "meshes": 26,
+      "nodes": 5,
+      "materials": 17,
+      "textures": [],
+      "bbox": {
+        "min": [
+          -1.25,
+          0.0,
+          -6.0
+        ],
+        "max": [
+          1.25,
+          3.115,
+          6.0
+        ]
+      },
+      "size": {
+        "length": 12.0,
+        "width": 2.5,
+        "height": 3.115
+      },
+      "longAxis": "z",
+      "front": {
+        "direction": "+z",
+        "basis": "front and rear wheel or bogie node names"
+      },
+      "lowestY": 0.0,
+      "originFromBoxCentre": {
+        "x": -0.0,
+        "z": -0.0
       }
     },
     {

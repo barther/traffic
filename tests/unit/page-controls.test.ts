@@ -9,6 +9,7 @@
 // (tests/support/versions.ts): `it.fails` on a version that does not correct it.
 import { describe, expect, it } from 'vitest';
 import { createSim } from '../../src/simulation/engine.ts';
+import { behaviorOf } from '../../src/simulation/version.ts';
 import { applyPlan, PLAN_LIST } from '../../src/ui/controls.ts';
 import { runOne as runStudy, type EngineFactory } from '../../study/runner/run.ts';
 import { legacyCore, type Loose } from '../support/legacy.ts';
@@ -117,4 +118,13 @@ describe('KI-33: the page stays live while a test is watched', () => {
       expect(sim.S.test!.status).toBe('pass');
     },
   );
+});
+
+it('KI-77 extends eight-second page plans only in development and leaves the source plan intact', () => {
+  const sim = createSim();
+  for (const version of ['1.0.0', '2.0.0', '3.0.0', '3.0.1'] as const) {
+    applyPlan(sim.K, 'P2023AM', behaviorOf(version));
+    expect(sim.K.templeMax).toBe(version === '3.0.1' ? 14 : 8);
+  }
+  expect(PLAN_LIST.find((p) => p.id === 'P2023AM')!.max[3]).toBe(8);
 });
