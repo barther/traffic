@@ -110,6 +110,7 @@ export const CORRECTIONS = {
   'KI-77': 'Use at least the default Temple maximum for interactive plans under sustained demand.',
   'KI-78': 'Count assured moving-leader clearance at the southbound crossing on green.',
   'KI-79': 'Use Temple southbound green with US 78 red for KI-78 at Stage 4.',
+  'KI-80': 'Allow committed southbound long vehicles to clear the tracks on yellow at the existing signal.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -174,9 +175,11 @@ const versionsThrough301 = {
   ] as CorrectionId[],
 } as const;
 
+const corrections302: CorrectionId[] = [...versionsThrough301['3.0.1'], 'KI-79'];
 export const SIMULATION_VERSIONS = {
   ...versionsThrough301,
-  '3.0.2': [...versionsThrough301['3.0.1'], 'KI-79'] as CorrectionId[],
+  '3.0.2': corrections302,
+  '3.0.3': [...corrections302, 'KI-80'] as CorrectionId[],
 } as const;
 
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;
@@ -191,6 +194,7 @@ export const VERSION_GEOMETRY: Readonly<Record<SimulationVersion, GeometrySetNam
   '3.0.0': 'site',
   '3.0.1': 'site',
   '3.0.2': 'site',
+  '3.0.3': 'site',
 };
 
 /**
@@ -205,13 +209,13 @@ export const SIMULATION_VERSION: SimulationVersion = '2.0.0';
  * stays one click away (?simulation=<version>), and the study runner, the API and the published results are not
  * affected by this choice.
  */
-export const PAGE_SIMULATION_VERSION: SimulationVersion = '3.0.1';
+export const PAGE_SIMULATION_VERSION: SimulationVersion = '3.0.3';
 
 /**
  * Versions still in development: their set of corrections can still change, so nothing run on them is published
  * (study/runner/publish.ts refuses it). A version leaves this list in the change that releases it.
  */
-export const IN_DEVELOPMENT: readonly SimulationVersion[] = ['3.0.0', '3.0.1', '3.0.2'];
+export const IN_DEVELOPMENT: readonly SimulationVersion[] = ['3.0.0', '3.0.1', '3.0.2', '3.0.3'];
 
 /** The version that reproduces the legacy engine and the results published before the correctness release. */
 export const LEGACY_SIMULATION_VERSION: SimulationVersion = '1.0.0';

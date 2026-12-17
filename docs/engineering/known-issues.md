@@ -12,7 +12,7 @@ runner's `--simulation`, the page's `?simulation=`):
 - **1.0.0** is the migrated legacy engine, defects included. It stays selectable for good: it reproduces the legacy
   engine and every result published under it, and the regression suite runs on it whatever the default is.
 - **2.0.0** is the correctness release and the default of the study runner, the API and the scorecard (the page opens
-  3.0.1 when its address names no version): 1.0.0 plus a correction for each issue it lists in the
+  3.0.3 when its address names no version): 1.0.0 plus a correction for each issue it lists in the
   [change log](#change-log) (KI-19, KI-27 to KI-33). Each correction is a separate switch (`CORRECTIONS` in
   `src/simulation/version.ts`), so its effect can be measured on its own, and the issue's entry says what changed.
 - **3.0.0** is in development and is not released: 2.0.0's rules on the geometry of the reconstructed site
@@ -23,7 +23,7 @@ runner's `--simulation`, the page's `?simulation=`):
   (the corrections through KI-78), each a switch of its own. 3.0.0 stays selectable beside it, so that what each correction
   changes can be measured. The same limits apply: no study, nothing published.
 - **3.0.2** is an opt-in development version (`?simulation=3.0.2`). It adds KI-79 to 3.0.1 for Stage 4.
-  The page still defaults to 3.0.1. Development runs cannot be published.
+- **3.0.3** is the interactive default. It adds KI-80 to 3.0.2 for Stages 1–3. Development runs cannot be published.
 
 The results published under 1.0.0 (`study/results/published/`, served by the site) stay as published. The studies
 re-run on 2.0.0 are a separate corrected result set (`study/results/corrected/2.0.0/`), and the discrepancy report
@@ -1674,6 +1674,16 @@ KI-78 allows a cautious southbound driver on green to count the distance a movin
 
 Simulation 3.0.1 checks the interior signal even at Stage 4. Starting with development 3.0.2, Stage 4 requires a green Temple southbound head and red US 78 through head. The interior southbound signal is inactive there.
 
+## KI-80: Long southbound vehicles brake to a stop across the tracks on yellow
+
+At the existing signal the storage beyond the tracks is only 5.9 m. In the Stage 1 regression a 12 m bus
+stopped at 352.40 m with its rear at 340.40 m. From 3.0.3 a moving long vehicle past the railroad stop
+may continue on yellow with US 78 red, an open crossing and a clear exit. If it can still stop before the
+tracks and cannot reach the bar before red under free acceleration, it holds short using the same 0.3 m
+margin as the storage check. Red, mandatory stops, yielding and vehicle conflicts still apply.
+This is a driver assumption, not a field observation or a guarantee of clearance. A blocked exit or a late
+signal change after the point of no return can still strand a vehicle. No detector or timing change is assumed.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1735,3 +1745,5 @@ KI-70 now carries the measured offset in the through lane's tangent and normal f
 These switches affect development simulation 3.0.1 only. Reset also discards the last run's temporary signal holds. Previous development measurements do not certify the changed behavior.
 
 - Development 3.0.2 adds KI-79 to 3.0.1. Only Stage 4 results with KI-78 enabled can change.
+
+- Development 3.0.3 adds KI-80. Southbound long-vehicle decisions on Stages 1–3 can change.

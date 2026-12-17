@@ -52,6 +52,25 @@ export function hold(sim: Sim, v: Vehicle, line: number): boolean {
   return line - v.x >= (v.v * v.v) / (2 * sim.K.brake) - 0.05;
 }
 
+/** Free acceleration for one time step, shared with the yellow clearance estimate. */
+export function acceleratedSpeed(T: VehicleType, speed: number, moving: number, dt: number): number {
+  const r = speed / T.vmax;
+  return Math.min(speed + T.a * (1 - 0.5 * r * r) * (moving < 0.6 ? 0.5 + moving / 1.2 : 1) * dt, T.vmax);
+}
+
+/** Can a moving vehicle reach the far side of the stop-line tolerance before red, even on an empty road? */
+function reachesBar(sim: Sim, v: Vehicle): boolean {
+  const { S, K } = sim;
+  let x = v.x;
+  let speed = v.v;
+  for (let elapsed = 0; elapsed < K.yellow - (S.t - S.heads.XS.since); elapsed += K.dt) {
+    speed = acceleratedSpeed(v.T, speed, v.mt + elapsed + K.dt, K.dt);
+    x += speed * K.dt;
+    if (x > K.xLine + 0.2) return true;
+  }
+  return false;
+}
+
 /** Speed that still lets this driver stop behind the vehicle ahead if it brakes hard, keeping a time gap while both are moving. */
 export function safeV(sim: Sim, d: number, lv: number, T: VehicleType): number {
   if (d <= 0) return 0;
@@ -404,7 +423,29 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       room = st4 ? exitRoom(sim, v, xl) : xl !== 'S' || lr - T.gap - T.len >= K.boxS || lv > 3;
       const yl = v.turn === 'SL' && nbOncoming(sim) && hold(sim, v, K.xLine); // a southbound left waits here for a gap in northbound traffic
       if (yl && marking) v.yielding = true;
-      if ((st4 ? H.M.s !== 'R' : sigStop(H.XS, K.xLine, v)) || yl || (!room && (!st4 || !longV))) cap(K.xLine);
+      // KI-80: stopping at the inner bar would leave the rear on the tracks. Only a
+      // moving vehicle already committed beyond the railroad stop may continue on yellow.
+      let clearTracks = false;
+      if (!st4 && longV && H.XS.s !== 'G' && sim.B.has('KI-80') && v.x > K.rrLine + 0.2) {
+        clearTracks =
+          H.XS.s === 'Y' &&
+          H.M.s === 'R' &&
+          v.v > 0.05 &&
+          !v.mustStop &&
+          !gateOn(sim) &&
+          room &&
+          !yl &&
+          exitRoom(sim, v, xl);
+        // A late start can still leave room to stop short of the rails. Keep that
+        // stop through red instead of accelerating to a bar the vehicle cannot reach.
+        const beforeTracks = K.trkN - 0.3;
+        if (v.x <= beforeTracks && hold(sim, v, beforeTracks) && (!clearTracks || !reachesBar(sim, v))) {
+          cap(beforeTracks);
+          clearTracks = false;
+        }
+      }
+      const signalStop = st4 ? H.M.s !== 'R' : !clearTracks && sigStop(H.XS, K.xLine, v);
+      if (signalStop || yl || (!room && (!st4 || !longV))) cap(K.xLine);
     }
   } else if (v.path === 'NB') {
     // KI-36: heading for the left-turn lane, line up behind the last vehicle in it, as on US 78.
