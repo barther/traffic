@@ -392,6 +392,7 @@ function main(dir: string, output: string): void {
     const xy = layers.rails.features.find((r) => r.name === name)!.xy;
     for (let i = 1; i < xy.length; i++) {
       const [a, b] = xy[i - 1][0] <= xy[i][0] ? [xy[i - 1], xy[i]] : [xy[i], xy[i - 1]];
+      if (a[0] === b[0]) continue; // No unique y here. Use an adjoining segment.
       if (x >= a[0] && x <= b[0]) return a[1] + ((x - a[0]) / (b[0] - a[0])) * (b[1] - a[1]);
     }
     return fail(`${name} does not span x = ${x}`);
