@@ -20,7 +20,21 @@ export function dressFreight(asset: ModelAsset, model: string, detail: boolean) 
   axles.sort((a, b) => a.z - b.z);
   // Well platforms share a truck at each internal articulation. Separate the
   // castings from the fixed sill so they can travel with the axle pair.
-  for (const frame of oldFrames) frame.parent?.remove(frame);
+  if (oldFrames.length) {
+    // Detached GLB parts will be invisible to Template and asset disposal. Keep
+    // resources still used by another mesh. The asset owns the textures.
+    const geometries = new Set(oldFrames.map((frame) => frame.geometry));
+    const materials = new Set(oldFrames.flatMap((frame) => frame.material));
+    for (const frame of oldFrames) frame.parent?.remove(frame);
+    scene.traverse((object) => {
+      if (!(object instanceof T.Mesh)) return;
+      geometries.delete(object.geometry);
+      for (const material of Array.isArray(object.material) ? object.material : [object.material])
+        materials.delete(material);
+    });
+    for (const geometry of geometries) geometry.dispose();
+    for (const material of materials) material.dispose();
+  }
   const trucks = stack
     ? [-1, 1].map((sign, i) => {
         const node = new T.Group();
