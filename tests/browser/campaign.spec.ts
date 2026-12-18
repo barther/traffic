@@ -18,7 +18,7 @@ test('reduced motion keeps the poster until the chapter four handoff', async ({ 
   await page.locator('.console [data-layout="4"]').click();
   await expect(page.locator('.console [data-layout="4"]')).toHaveAttribute('aria-pressed', 'true');
   await page.locator('[data-action=back]').click();
-  await expect(page.locator('.rail')).toBeVisible();
+  await expect(page.locator('.rail [aria-current=step]')).toHaveText('04');
   await expect(page.locator('#plan button')).toHaveCount(7);
   await page.locator('#plan [data-point="2"]').click();
   await expect(page.locator('[data-point="2"][aria-pressed=true]')).toHaveCount(2);
@@ -53,6 +53,8 @@ test('desktop comparison inspects a stopped vehicle and dispatches T3', async ({
   await page.goto('/demo');
   await page.locator('.campaign[data-loaded]').waitFor();
   await pauseDemo(page);
+  // At 5:00 the longest uninterrupted stop is 187 s, versus 235 s of cumulative delay.
+  await expect(page.locator('[data-stat="1-1"]')).toHaveText('3:07');
   await expect(page.locator('.maps canvas:visible')).toHaveCount(2);
   const canvas = page.locator('[data-map=Today] canvas');
   // Find a solid yellow vehicle interior, skipping narrow crossing stripes.

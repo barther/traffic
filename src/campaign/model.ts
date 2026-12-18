@@ -48,7 +48,7 @@ export function clock(seconds: number) {
 }
 export function counts(sim: Simulation) {
   const stopped = sim.S.veh.filter((v) => v.v < 0.05);
-  const longest = sim.S.veh.reduce((w, v) => Math.max(w, v.w), 0);
+  const longest = stopped.reduce((duration, v) => Math.max(duration, v.st), 0);
   return [
     stopped.length,
     clock(longest),

@@ -192,6 +192,8 @@ export function start(root: HTMLElement, page: 'home' | 'demo') {
     else if (!loading) signal(notice());
   }
   function take() {
+    // A keyboard or programmatic click can precede the last scroll event.
+    narrativeView!.update(camera);
     manual = true;
     narrativeView!.manual(true);
     if (mode === 'poster') setMode('2d');
@@ -233,6 +235,8 @@ export function start(root: HTMLElement, page: 'home' | 'demo') {
           profile = '2023AM';
           void restart();
         }
+        get('#chapter-4').scrollIntoView({ block: 'center' });
+        narrativeView!.update(camera);
         camera?.returnToStory();
         get('[data-action=take]').focus({ preventScroll: true });
         break;

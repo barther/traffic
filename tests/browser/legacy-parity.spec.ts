@@ -165,11 +165,9 @@ async function openPair(
     await page.goto(url, { waitUntil: 'load' });
     // The legacy renderer is lazy-loaded now. The harness owns rAF and
     // supplies no frames until both pages are ready, so poll on a timer.
-    await page.waitForFunction(
-      '!!(window.legacySim || (globalThis.sweetwater && globalThis.sweetwater.sim))',
-      undefined,
-      { polling: 50 },
-    );
+    await expect
+      .poll(() => page.evaluate(() => 'legacySim' in window || !!globalThis.sweetwater?.sim), { intervals: [50] })
+      .toBe(true);
     await page.evaluate(() => document.fonts.ready.then(() => true));
     pages.push(page);
   }
