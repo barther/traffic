@@ -9,17 +9,37 @@ export type Profile = '2023AM' | '2023PM';
 const site = loadSite2D(),
   paths = sitePaths(site.roadway);
 
+export function proposedPlan(profile: Profile, behavior: Simulation['behavior']) {
+  const id = profile === '2023AM' ? 'S2023AM' : 'P2023PM';
+  const plan = menuPlan(
+    PLAN_LIST.find((p) => p.id === id)!,
+    behavior,
+  );
+  const phasing = profile === '2023AM' ? 'split' : 'concurrent';
+  return { id, phasing, summary: `${phasing} · ${plan.max.join('/')}` };
+}
+
 export function scenario(stage: Layout, profile: Profile) {
   const sim = createSim({ version: '3.0.1' });
   sim.S.seed = 20261212;
   sim.setStage(stage);
-  const plan = PLAN_LIST.find((p) => p.id === 'P' + profile)!;
-  if (stage === 4) applyPlan(sim.K, plan.id, sim.behavior);
+  const chosen = proposedPlan(profile, sim.behavior);
+  if (stage === 4) {
+    applyPlan(sim.K, chosen.id, sim.behavior);
+    if (profile === '2023PM') {
+      // Keep all southbound lefts allowed concurrently in PM (GDOT counted 0 SB US 78 lefts and 5 Temple lefts).
+      sim.K.noSBL = false;
+      sim.K.noSL = false;
+      sim.K.noTW = false;
+      sim.K.twHold = true;
+      sim.K.nlProt = true;
+    }
+  }
   sim.add('SB', 'car', { cautious: true, tracked: true });
   sim.S.flags.traffic = 3;
   sim.S.profile = profile;
   const live = createLiveView(sim, paths, site.tracks[0].crossing, site.roadway);
-  return { sim, stage, live, plan: menuPlan(plan, sim.behavior).max.join('/') };
+  return { sim, stage, live, plan: chosen.summary };
 }
 export type Run = ReturnType<typeof scenario>;
 

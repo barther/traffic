@@ -71,6 +71,9 @@ export function start(root: HTMLElement, page: 'home' | 'demo') {
       get('#chapters h2').textContent =
         mode === 'poster' ? 'What you are looking at is simulated.' : 'What you are looking at is running.';
       if (mode !== '2d') boxes[0].classList.remove('ready');
+      const desc =
+        layout === 1 ? 'Today (existing)' : 'Proposed (all turns allowed · split phasing in AM, concurrent in PM)';
+      get('#console-caption').textContent = `Simulated · 3.0.1 dev · ${desc}${showDriver ? ' · Driver’s view' : ''}`;
     }
     for (const b of all('button[data-layout],button[data-mode],button[data-profile],button[data-speed]')) {
       const d = b.dataset;
@@ -81,6 +84,7 @@ export function start(root: HTMLElement, page: 'home' | 'demo') {
         ),
       );
     }
+    for (const b of all('[data-action=driver]')) b.setAttribute('aria-pressed', String(showDriver));
     for (const b of all('[data-action=pause]')) {
       b.setAttribute('aria-label', driver.paused ? 'Resume simulation' : 'Pause simulation');
       b.firstElementChild!.textContent = driver.paused ? '▶' : '❚❚';
@@ -235,6 +239,7 @@ export function start(root: HTMLElement, page: 'home' | 'demo') {
           profile = '2023AM';
           void restart();
         }
+        controls();
         get('#chapter-4').scrollIntoView({ block: 'center' });
         narrativeView!.update(camera);
         camera?.returnToStory();
@@ -244,6 +249,7 @@ export function start(root: HTMLElement, page: 'home' | 'demo') {
         if (mode !== '3d') setMode('3d');
         showDriver = true;
         camera?.interactive('driver');
+        controls();
         break;
       case 'pause':
         driver.paused = !driver.paused;
