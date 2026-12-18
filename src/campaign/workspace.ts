@@ -51,7 +51,7 @@ root.innerHTML = `<header><a href="/study">← Technical study</a><div><h1>§6 E
 <div class="tools"><button id="pause">Pause</button><button id="restart">Restart stage</button>${[1, 4, 12].map((s) => `<button data-speed="${s}">${s}×</button>`).join('')}<time id="clock">0:00</time></div>
 <div class="viewport">${map('Workspace')}<div id="world" hidden></div><div id="message" role="status"></div></div>
 <div id="faces"></div><p id="controller"></p></section>
-<aside><h2>Stopped right now ${studyMark('Simulated')}</h2><div id="counts"></div><small>Stopped below 0.05 m/s. Standstill is continuous. Total wait includes earlier stops.</small>
+<aside><h2>Stopped right now ${studyMark('Simulated')}</h2><div id="counts"></div><small><span id="active-count"></span>Stopped below 0.05 m/s. Standstill is continuous. Total wait includes earlier stops.</small>
 <h2>Site acceptance tests · 3.0.1</h2><div id="checks"></div>
 <h2>Scenario link</h2><input aria-label="Scenario URL" id="url" readonly><button id="copy">Copy scenario link</button><small>Restores setup and warm-up. Live vehicle injections and elapsed playback are excluded.</small></aside></div>
 <section class="events"><div class="tools"><h2>Event log · this run</h2>${group('category', filters)}</div><ol id="events"></ol></section>`;
@@ -214,6 +214,8 @@ async function restart() {
   applyPlan(sim.K, value('plan'), sim.behavior);
   const profile = value('profile');
   const synthetic = ['none', 'light', 'heavy'].indexOf(profile);
+  // The legacy traffic level 0 retains US 78 through traffic. None is manual only.
+  sim.S.flags.external = profile === 'none';
   sim.S.flags.traffic = synthetic < 0 ? 3 : synthetic;
   if (synthetic < 0) {
     // Reproduce the campaign and survey sheet's documented design-hour start.
@@ -228,6 +230,7 @@ async function restart() {
   samples.length = 0;
   faces = '';
   calls = '';
+  get('active-count').textContent = '';
   get('counts').textContent = get('events').textContent = get('faces').textContent = get('controller').textContent = '';
   void renderView();
   draw();
@@ -258,6 +261,7 @@ function stats() {
     ['Longest total wait', S.veh.reduce((a, v) => Math.max(a, v.w), 0).toFixed(1) + ' s'],
     ['Pending arrivals', S.pend.length],
   ];
+  get('active-count').textContent = `Vehicles in model · ${S.veh.length}. `;
   get('counts').innerHTML = rows.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
   get('faces').innerHTML = Object.entries(displayedIndications(S))
     .filter(([key, state]) => key !== 'ML' && state)

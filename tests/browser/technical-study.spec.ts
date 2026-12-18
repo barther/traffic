@@ -104,3 +104,14 @@ test('five-minute morning snapshot agrees with the campaign and accounts for eve
     '0',
   ]);
 });
+
+test('None suppresses automatic arrivals and still allows manual vehicles', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto('/simulation?profile=none&t=60&pause=1');
+  await expect(page.locator('#clock')).toHaveText('1:00');
+  await expect(page.locator('#active-count')).toHaveText('Vehicles in model · 0.');
+  await page.locator('[data-vehicle="0"]').click();
+  await expect(page.locator('#active-count')).toHaveText('Vehicles in model · 1.');
+  await page.locator('#restart').click();
+  await expect(page.locator('#active-count')).toHaveText('Vehicles in model · 0.');
+});
