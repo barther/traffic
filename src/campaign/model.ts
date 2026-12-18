@@ -1,0 +1,100 @@
+import { createSim, type Simulation } from '../simulation/engine.ts';
+import { applyPlan, menuPlan, PLAN_LIST } from '../ui/controls.ts';
+import { loadSite2D } from '../site/data2d.ts';
+import { sitePaths, createLiveView } from '../site/live.ts';
+import { SurveySheet } from '../site/view2d/sheet.ts';
+
+export type Layout = 1 | 4;
+export type Profile = '2023AM' | '2023PM';
+const site = loadSite2D(),
+  paths = sitePaths(site.roadway);
+
+export function scenario(stage: Layout, profile: Profile) {
+  const sim = createSim({ version: '3.0.1' });
+  sim.S.seed = 20261212;
+  sim.setStage(stage);
+  const plan = PLAN_LIST.find((p) => p.id === 'P' + profile)!;
+  if (stage === 4) applyPlan(sim.K, plan.id, sim.behavior);
+  sim.add('SB', 'car', { cautious: true, tracked: true });
+  sim.S.flags.traffic = 3;
+  sim.S.profile = profile;
+  const live = createLiveView(sim, paths, site.tracks[0].crossing, site.roadway);
+  return { sim, stage, live, plan: menuPlan(plan, sim.behavior).max.join('/') };
+}
+export type Run = ReturnType<typeof scenario>;
+
+/** Yield between batches so the masthead, chapter links and controls stay responsive. */
+export async function warm(runs: Run[], cancelled: () => boolean, paint?: () => void) {
+  const steps = Math.round(300 / runs[0].sim.K.dt);
+  let last = -Infinity;
+  let next = performance.now() + 22;
+  for (let i = 0; i < steps; i++) {
+    for (const { sim } of runs) sim.step();
+    if (i % 10 === 0 && performance.now() > next) {
+      if (paint && performance.now() - last > 500) {
+        paint();
+        last = performance.now();
+      }
+      await new Promise((resolve) => setTimeout(resolve, 0));
+      if (cancelled()) return false;
+      next = performance.now() + 22;
+    }
+  }
+  return true;
+}
+export function clock(seconds: number) {
+  const s = Math.floor(seconds + 0.00001);
+  return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+}
+export function counts(sim: Simulation) {
+  const stopped = sim.S.veh.filter((v) => v.v < 0.05);
+  const longest = sim.S.veh.reduce((w, v) => Math.max(w, v.w), 0);
+  return [
+    stopped.length,
+    clock(longest),
+    stopped.filter((v) => v.path === 'SB').length,
+    stopped.filter((v) => v.path === 'TL' || v.path === 'TR').length,
+  ];
+}
+
+export function sheetFor(canvas: HTMLCanvasElement, run: Run) {
+  return new SurveySheet(canvas, site, paths, run.sim);
+}
+
+export function mapPanel(box: HTMLElement) {
+  const canvas = box.querySelector('canvas')!;
+  const panel = box.querySelector<HTMLElement>('.inspector')!;
+  const reading = panel.querySelector('div')!;
+  let sheet: SurveySheet | undefined;
+  let current: Run | undefined;
+  const clear = () => {
+    sheet?.clear();
+    panel.hidden = true;
+  };
+  panel.querySelector('button')!.onclick = () => {
+    clear();
+    canvas.focus({ preventScroll: true });
+  };
+  canvas.onclick = (e) => sheet?.pick(e.offsetX, e.offsetY);
+  canvas.onkeydown = (e) => {
+    if (e.key === 'Escape') clear();
+    else if (e.key === 'Enter' || e.key.startsWith('Arrow')) {
+      e.preventDefault();
+      sheet?.cycle(['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 1);
+    }
+  };
+  return (run: Run, alpha: number) => {
+    if (!sheet || current !== run) {
+      clear();
+      current = run;
+      sheet = sheetFor(canvas, run);
+    }
+    const v = sheet.draw(run.live.view(alpha));
+    panel.hidden = !v;
+    if (v) {
+      const text = `Vehicle #${v.id} · ${v.type}\nMovement ${v.path} → ${v.turn} · Speed ${(v.speed / 0.44704).toFixed(1)} mph\nStopped for ${v.st!.toFixed(2)} s\nTotal wait ${v.w!.toFixed(2)} s`;
+      if (text !== reading.textContent) reading.textContent = text;
+    }
+    return sheet;
+  };
+}

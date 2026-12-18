@@ -1,6 +1,8 @@
 // Vite builds the interactive page into dist/client, which the Cloudflare Worker serves as static assets.
 // During development `npm run dev` serves the page with hot reload and proxies /api to `wrangler dev` (port 8787)
 // when it is running; the page itself never needs the API.
+import { pageHTML, title } from './src/campaign/pages.ts';
+import type { Page } from './src/campaign/shell.ts';
 import { readFileSync } from 'node:fs';
 import { defineConfig, type Plugin } from 'vite';
 import { SECURITY_HEADERS } from './worker/middleware/headers.ts';
@@ -41,6 +43,11 @@ function studyContent(): Plugin {
     transformIndexHtml: {
       order: 'pre',
       handler(html) {
+        const page = (html.match(/data-route="(demo|study|petition)"/)?.[1] ?? 'home') as Page;
+        html = html
+          .replace('<title>Campaign</title>', () => '<title>' + title(page) + '</title>')
+          .replace('<template id="campaign"></template>', () => pageHTML(page));
+        if (page !== 'home') return html;
         for (const { mount, file } of STUDY_CONTENT) {
           if (html.split(mount).length !== 2) throw new Error(`index.html must contain ${mount} exactly once`);
           const content = readFileSync(new URL(file, import.meta.url), 'utf8').trimEnd();
@@ -70,6 +77,7 @@ export default defineConfig({
     // Three.js r128 is large; it is one cacheable, fingerprinted chunk.
     chunkSizeWarningLimit: 900,
     rollupOptions: {
+      input: ['index.html', 'demo.html', 'petition.html', 'study.html'],
       output: {
         manualChunks(id) {
           // Only the library itself. Its example modules (the glTF loader the model check imports on demand) stay

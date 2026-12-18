@@ -63,7 +63,7 @@ export class SurveySheet {
     );
     this.zoom = next;
   }
-  private project({ x, y }: Point) {
+  project({ x, y }: Point) {
     return {
       x: this.w / 2 + this.offset.x + this.scale * (cos * x + sin * y),
       y: this.h / 2 + this.offset.y + this.scale * (sin * x - cos * y),
