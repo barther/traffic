@@ -306,6 +306,13 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     // Standing behind a vehicle that is kept at its stop line (below) is being kept there too.
     if (L && 'id' in L && L._held !== undefined && S.t - L._held < 0.3 && L.v < 0.05 && v.v < 0.05) v._held = S.t;
     entry = junctionOf(sim, v);
+    // KI-82: a semi waiting at the Temple turn point can block the very bus
+    // it needs to let out. Check the entire sweep one following gap before
+    // the signal line. Keep the real entry for commitment and late arrivals.
+    if (entry && v.path === 'SB' && v.turn === 'TW' && articulated(v.type) && sim.B.has('KI-82')) {
+      const wait = K.tLine - T.gap;
+      if (v.x <= wait && hold(sim, v, wait)) entry.line = wait;
+    }
     ground = groundLeader(sim, v, groundReach(sim, v, entry));
     if (ground && ground.x < lr) {
       L = ground;

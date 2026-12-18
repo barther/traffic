@@ -1,7 +1,7 @@
 {
   "id": "semi-left-turns",
-  "version": "1.2.0",
-  "description": "KI-81 and KI-82. Assumed tractor paths at US 78 (KI-81) and the southbound left into Temple Street (KI-82), fitted against vehicles standing at adjacent stop bars using the site geometry and the articulated body model. Not surveyed truck paths or a design vehicle certification.",
+  "version": "1.1.0",
+  "description": "KI-81. Assumed tractor paths at US 78, fitted against a standing car at each adjacent stop bar using the site geometry and the articulated body model. Not surveyed truck paths or a design vehicle certification.",
   "sources": ["site-model-assumption"],
   "WL": {
     "value": 1.5,
@@ -31,13 +31,6 @@
     "sources": ["site-model-assumption"],
     "description": "Southbound left maximum displacement to the right of the receiving lane tangent"
   },
-  "TW": {
-    "value": 3.2,
-    "unit": "m",
-    "basis": "assumed",
-    "sources": ["site-model-assumption"],
-    "description": "KI-82. Southbound left into Temple Street maximum displacement to the right of the receiving lane tangent to clear vehicles standing at the Temple Street stop bar (extends beyond the estimated Temple Street asphalt outline; model assumption, not field clearance)."
-  },
   "rise": {
     "value": 0.6,
     "unit": "fraction",
@@ -64,7 +57,7 @@
     "unit": "m",
     "basis": "assumed",
     "sources": ["site-model-assumption"],
-    "description": "Eastbound left (KI-81) and southbound left into Temple Street (KI-82). Delay the turn apex along the receiving lane axis to reduce lateral encroachment."
+    "description": "Eastbound left only. Keep the tractor south of the receiving lane join longer to reduce encroachment at the crossing."
   },
   "NR": {
     "value": 0.2,

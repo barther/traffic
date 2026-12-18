@@ -329,7 +329,12 @@ export function toClear(sim: Sim, v: Vehicle, turn: string, other: string): numb
 export function covers(sim: Sim, o: Vehicle, path: string, at: number, half: number): boolean {
   const K = sim.K;
   const rear = o.x - o.len;
-  if (o.path === path) return o.x > at - half && rear < at + half;
+  if (o.path === path) {
+    // KI-83: the tail of a northbound right is still on NR. It never travelled
+    // along EB0 upstream of the join. Ground occupancy still checks the sweep.
+    const join = o.from === 'NR' && path === 'EB0' && sim.B.has('KI-83') ? sim.TURN.NR!.at : rear;
+    return o.x > at - half && Math.max(rear, join) < at + half;
+  }
   // The part of it still on the path it left: from the place of its rear to that path's end.
   let back = -1;
   const tc = o.from ? sim.TURN[o.from] : undefined;

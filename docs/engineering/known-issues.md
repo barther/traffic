@@ -20,7 +20,7 @@ runner's `--simulation`, the page's `?simulation=`):
   the geometry set it runs on (`VERSION_GEOMETRY`); 1.0.0 and 2.0.0 keep the model set. It has no baselines, no study
   has been run on it, and nothing run on it can be published.
 - **3.0.1** is in development and is not released: 3.0.0 plus the corrections of the physical-correctness review
-  (the corrections through KI-82), each a switch of its own. 3.0.0 stays selectable beside it, so that what each correction
+  (the corrections through KI-83), each a switch of its own. 3.0.0 stays selectable beside it, so that what each correction
   changes can be measured. The same limits apply: no study, nothing published.
 
 The results published under 1.0.0 (`study/results/published/`, served by the site) stay as published. The studies
@@ -128,7 +128,8 @@ How the issues are tested:
 | KI-79 | Use the active southbound signal at Stage 4                                                                                                                                        | Engineering failure | `tests/unit/yield-rules.test.ts`                                             |
 | KI-80 | Hold short of the rails or clear on yellow when committed                                                                                                                          | Engineering failure | `tests/unit/southbound-clearance.test.ts`                                    |
 | KI-81 | Adjust tractor paths on all four US 78 lefts and the northbound right                                                                                                              | Engineering failure | `tests/unit/semi-left-turns.test.ts`                                         |
-| KI-82 | Preserve committed claims inside side clearance, hold Temple stop departures for TE turns, and widen articulated SB-to-TW left turns                                               | Engineering failure | `tests/unit/temple-deadlock.test.ts`, `tests/unit/semi-left-turns.test.ts`   |
+| KI-82 | Preserve committed claims inside side clearance, hold Temple stop departures for TE turns, and hold turning semis back for Temple departures                                       | Engineering failure | `tests/unit/temple-deadlock.test.ts`, `tests/unit/semi-left-turns.test.ts`   |
+| KI-83 | Exclude untravelled eastbound pavement behind a northbound right                                                                                                                   | Engineering failure | `tests/unit/yield-rules.test.ts`                                             |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1723,13 +1724,19 @@ vehicles permanently from 372 s onward:
 3. Separately, a southbound-to-Temple (`SB → TW`) semitrailer's trailer swept directly across a car,
    bus or truck waiting at `TL@K.tStop`, causing permanent deadlock in Stage 1 when a moving semi
    committed into `TW` and multi-cycle starvation (391+ s) of southbound Sweetwater under Stage 4 split
-   phasing whenever a Temple vehicle waited on red. Under KI-82, `data/traffic/semi-left-turns.json`
-   (1.2.0) adds an assumed `TW` tractor wide-swing offset (`3.2 m` lateral with the existing `3 m`
-   apex delay) so the trailer clears vehicles stopped at the Temple stop bar in Stages 1 and 4 without
-   touching mapped site equipment. This wider `TW` path extends about 2.77 m beyond the estimated
-   Temple Street asphalt and shoulder outline at its apex; it is a model assumption to prevent
-   unphysical deadlock and does not establish field clearance or certify a WB-67 turning left onto
-   Temple Street.
+   phasing when a Temple vehicle waited on red. KI-82 checks the full turn one following gap
+   upstream of the signal line. If blocked, the truck leaves space for the Temple departure and
+   retries after the obstruction clears. The commitment boundary and signal rules stay in place.
+   This does not move the stop bar or assume additional pavement. A truck already beyond the
+   braking point cannot be guaranteed a way out. The swept path still conflicts with an occupied
+   stop bar and needs field review.
+
+## KI-83: Phantom eastbound occupancy after a northbound right
+
+At 1065.65 s in the campaign evening run (seed 20261212, T3 at 360 s), westbound left #465
+stood inside the clear zone. Semi #500 joined eastbound US 78 at 341.33 m, but the crossing
+check projected its rear back over the crossing at 333.60 m. Limit the eastbound interval to
+the part actually travelled. The remaining trailer is still checked on NR and by body geometry.
 
 ## Change log
 
@@ -1790,7 +1797,8 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | Use the active southbound signal at Stage 4.                                                                                                                                                                                                                                                | KI-79               |
 | 3.0.1 (in development) | Hold short of the rails or clear on yellow when committed.                                                                                                                                                                                                                                  | KI-80               |
 | 3.0.1 (in development) | Adjust tractor paths on all four US 78 lefts and the northbound right.                                                                                                                                                                                                                      | KI-81               |
-| 3.0.1 (in development) | Preserve committed claims inside side clearance, hold Temple stop departures for TE turns, and widen articulated SB-to-TW left turns.                                                                                                                                                       | KI-82               |
+| 3.0.1 (in development) | Preserve committed claims inside side clearance, hold Temple stop departures for TE turns, and hold turning semis back for Temple departures.                                                                                                                                               | KI-82               |
+| 3.0.1 (in development) | Limit eastbound occupancy to the actual northbound right join.                                                                                                                                                                                                                              | KI-83               |
 
 ### Follow-up review of 3.0.1
 
