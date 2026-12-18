@@ -20,9 +20,9 @@ export const VERSION_LABELS: Readonly<Record<SimulationVersion, string>> = {
 /** The versions, newest first. */
 export const PAGE_VERSION_ORDER = (Object.keys(SIMULATION_VERSIONS) as SimulationVersion[]).slice().reverse();
 
-/** The address of a version's page: the bare page for the default, ?simulation=<version> for the others. */
+/** The address of a version's page: all simulator pages use explicit versions. */
 export function versionHref(version: SimulationVersion): string {
-  return version === PAGE_SIMULATION_VERSION ? '/' : `/?simulation=${version}`;
+  return `/?simulation=${version}`;
 }
 
 /** Puts the row of version links after the page header (once). */

@@ -523,6 +523,11 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
     window.addEventListener('resize', resize);
     let last: number | null = null;
     const frame = (now: number): void => {
+      if (options.embed && box!.hidden) {
+        last = null;
+        requestAnimationFrame(frame);
+        return;
+      }
       const dt = last === null ? 0 : Math.min(0.25, (now - last) / 1000);
       if (last !== null) state.frameMs += (now - last - state.frameMs) * (state.frameMs ? 0.1 : 1);
       last = now;

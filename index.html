@@ -3,13 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Sweetwater Road signal demo</title>
+<title>Campaign</title>
+<link rel="stylesheet" href="/src/campaign/style.css">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 <meta name="description" content="Interactive traffic signal simulation of Sweetwater Road, Temple Street, the railroad crossing and US 78 in Lithia Springs. Switch between the existing signal, minimum recall, the upstream detection pilot and a unified signal, load GDOT design-hour traffic for 2023 to 2053, pick a timing plan and send trains or a blocked exit. Real-time 3D model with a feasibility study below it: timing search, delay and level of service, capacity charts and railroad scenarios.">
 <meta name="color-scheme" content="light">
-<script type="module" src="/src/main.ts"></script>
+<script type="module" src="/src/entry.ts"></script>
 </head>
 <body>
+<template id="campaign"></template>
 <!--
   The page shell. The interactive markup below is the legacy page's (legacy/sweetwater-signal-demo.html, lines 168 to
   292) unchanged: same element ids, classes and text. The two <template> elements are mount points: the build

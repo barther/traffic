@@ -31,12 +31,21 @@ export function mountStory(
         },
       }),
   });
-  const ready = viewer.loaded.then(({ data, crossing }) => {
+  function connect(sim: Simulation, { data, crossing }: Awaited<typeof viewer.loaded>) {
     const live = createLiveView(sim, sitePaths(data.roadway), crossing, data.roadway);
     viewer.connect(() => live.view(alpha()));
+  }
+  const ready = viewer.loaded.then((site) => {
+    connect(sim, site);
     return camera!;
   });
-  return { viewer, ready };
+  return {
+    viewer,
+    ready,
+    async bind(next: Simulation) {
+      connect(next, await viewer.loaded);
+    },
+  };
 }
 
 /** Full-viewport entry for inspection and deterministic poster capture. */

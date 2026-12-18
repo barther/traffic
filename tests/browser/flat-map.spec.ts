@@ -8,7 +8,7 @@ test.use({ launchOptions: { args: ['--disable-webgl', '--disable-3d-apis'] } });
 test('falls back to the flat overhead map', async ({ page }) => {
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
-  await page.goto('/');
+  await page.goto('/?simulation=3.0.1');
   await page.waitForFunction(() => (globalThis.sweetwater?.sim.S.t ?? 0) > 40);
   expect(await page.evaluate(() => globalThis.sweetwater?.app.renderer)).toBe('canvas');
   expect(await page.evaluate(() => globalThis.sweetwater?.sim.version)).toBe('3.0.1');
