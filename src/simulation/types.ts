@@ -522,7 +522,7 @@ export interface SimState {
   zoneAlarm: boolean;
   zoneHold: ZoneHold | null;
   lastM: number;
-  cyc: { sw?: number; tem?: number };
+  cyc: { sw?: number; tem?: number; interrupt?: number };
   swSince: number | null;
   temSince: number | null;
   next: Record<string, number>;

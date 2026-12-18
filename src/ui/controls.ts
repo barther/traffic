@@ -47,7 +47,7 @@ export function menuPlan(plan: PagePlan, behavior?: Simulation['behavior']): Pag
  */
 export function applyPlan(K: Simulation['K'], id: string, behavior?: Simulation['behavior']): void {
   if (behavior?.has('KI-85') && (id === 'A2023AM' || id === 'A2023PM')) {
-    Object.assign(K, pathATiming(id.slice(1)));
+    Object.assign(K, pathATiming(id.slice(1), behavior.has('KI-86')));
     return;
   }
   let pl = PLAN_LIST[0];

@@ -1,4 +1,6 @@
-// node scripts/site/recovery-check.ts proposed [first index] [stride]
+// node scripts/site/recovery-check.ts revised [first index] [stride] [horizon in seconds]
+// proposed = 3.1.0, revised = 3.1.1. Keep the 900 s snapshot fixed. Optional
+// extended train runs retain full arrivals until both recovery measures are observed.
 // Each seed has AM, PM, AM+T3, PM+T3. Full demand for 900 s, then drain separately.
 import { callObservedTrain } from '../../src/signals/preemption.ts';
 import { setUp } from './footprint-audit.ts';
@@ -6,27 +8,31 @@ import { findOverlaps } from '../../src/site/footprints.ts';
 import { applyWorkspacePlan } from '../../src/campaign/model.ts';
 import { unaccounted } from '../../src/simulation/movements.ts';
 
-const [layout, first = '0', stride = '1'] = process.argv.slice(2);
+const [layout, first = '0', stride = '1', horizon = '900'] = process.argv.slice(2);
 if (
-  !['existing', 'current', 'proposed'].includes(layout) ||
+  !['existing', 'current', 'proposed', 'revised'].includes(layout) ||
   !Number.isSafeInteger(+first) ||
   +first < 0 ||
   +first >= 24 ||
   !Number.isSafeInteger(+stride) ||
-  +stride < 1
+  +stride < 1 ||
+  !Number.isSafeInteger(+horizon) ||
+  +horizon < 900
 )
-  throw Error('Expected existing, current or proposed, optional index 0–23 and positive stride');
+  throw Error(
+    'Expected existing, current, proposed or revised, optional index 0–23, positive stride and horizon >=900',
+  );
 const stage = layout === 'existing' ? 1 : 4;
 for (let index = +first; index < 24; index += +stride) {
   const seed = 20261212 + Math.floor(index / 4),
     profile = index % 2 ? '2023PM' : '2023AM',
     train = index % 4 >= 2;
   const { sim, live } = setUp({
-    simulation: layout === 'current' ? '3.0.1' : '3.1.0',
+    simulation: layout === 'current' ? '3.0.1' : layout === 'revised' ? '3.1.1' : '3.1.0',
     seed,
     profile,
     stage,
-    duration: 900,
+    duration: +horizon,
   });
   const { S, K } = sim;
   if (layout === 'current') applyWorkspacePlan(sim, profile === '2023AM' ? 'S2023AM' : 'campaign2023PM');
@@ -63,15 +69,29 @@ for (let index = +first; index < 24; index += +stride) {
       }
     }
   };
-  for (let i = 0; i < 900 / K.dt && !S.halt; i++) {
-    if (train && i === 300 / K.dt) {
+  // Same lifecycle as study/runner/run.ts. The study samples transitions
+  // immediately, then checks every 100 steps starting at i=0 (after step).
+  // Keep the earlier, stricter Path A diagnostic alongside it for comparison.
+  let studyBase = 0,
+    release = 0,
+    studyRecovery: number | null = null;
+  const advance = (i: number) => {
+    const call = train && i === 300 / K.dt;
+    if (call) {
       base = queue();
       if (!callObservedTrain(sim.context, 'T3')) throw Error('T3 rejected');
     }
+    const pre = !!S.pre;
     step();
+    if (call) studyBase = queue();
+    if (pre && !S.pre) release = S.t;
+    if (release && studyRecovery === null && (i % 100 === 0 || (!S.pre && pre)) && queue() <= studyBase + 2)
+      studyRecovery = S.t - release;
     if (train && i >= 300 / K.dt && !sim.gateOn() && !S.trains.length && !clear) clear = S.t;
     if (clear && recovery === null && (i + 1) % (5 / K.dt) === 0 && queue() <= base) recovery = S.t - clear;
-  }
+  };
+  let i = 0;
+  for (; i < 900 / K.dt && !S.halt; i++) advance(i);
   const delay = (app?: string) => {
     let n = 0,
       t = 0;
@@ -100,6 +120,18 @@ for (let index = +first; index < 24; index += +stride) {
     base,
     clear,
     recovery,
+    studyBase,
+    release,
+    studyRecovery,
+    accounting: unaccounted(sim.context),
+  };
+  for (; train && i < +horizon / K.dt && !S.halt && (recovery === null || studyRecovery === null); i++) advance(i);
+  const sustained = {
+    until: S.t,
+    recovery,
+    studyRecovery,
+    queue: queue(),
+    conflict: S.conflict,
     accounting: unaccounted(sim.context),
   };
   S.flags.external = true;
@@ -116,5 +148,5 @@ for (let index = +first; index < 24; index += +stride) {
     track: S.counters.blockages,
     zone: S.counters.stood,
   };
-  console.log(JSON.stringify({ ...measured, drain }));
+  console.log(JSON.stringify({ ...measured, sustained, drain }));
 }

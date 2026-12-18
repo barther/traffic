@@ -1,6 +1,7 @@
 // Controller decisions. Each step the controller reads the calls and returns the heads it wants green (Wants). It does
 // not set indications: indications.ts turns the wants into head states, honouring yellow, all-red and occupancy
 // interlocks. (Legacy mainDone, setPh, ctl13, go, leaveMain, ctl4.)
+import timing from '../../data/timing/path-a.json' with { type: 'json' };
 import { dual } from '../simulation/path-a.ts';
 import { clearFor } from './clearance.ts';
 import { turnLocked } from './permissions.ts';
@@ -18,6 +19,24 @@ import {
 } from '../simulation/occupancy.ts';
 import type { Calls, Sim, Vehicle, Wants } from '../simulation/types.ts';
 
+// KI-86 is opt-in. Base AM timing stays unchanged outside recovery.
+function revisedPlan(sim: Sim) {
+  if (!dual(sim) || !sim.B.has('KI-86')) return;
+  const { S } = sim;
+  if (S.preEndT !== null && S.t - S.preEndT < timing.revised.recoverySeconds) return timing.revised.recovery;
+  if (S.profile === '2023PM') return timing.revised.evening;
+}
+
+// Only re-serve the US 78 lefts when the queue extends into the taper and
+// through demand is present behind it. Use the existing geometric bay limits.
+function spill(sim: Sim, path: 'EL' | 'WL') {
+  const bay = sim.SWITCH[path]!;
+  return (
+    sim.S.veh.some((v) => v.path === path && v.st >= timing.revised.spillSeconds && v.x - v.len < bay.full!) &&
+    occ(sim, bay.from, bay.at - timing.revised.approachMetres, bay.full!)
+  );
+}
+
 /** US 78 keeps its green from the minimum up to the maximum for as long as vehicles keep arriving over its stop-line detectors. */
 export function mainDone(sim: Sim): boolean {
   const S = sim.S;
@@ -27,6 +46,11 @@ export function mainDone(sim: Sim): boolean {
   const age = t - H.M.since;
   if (H.M.s !== 'G') return false;
   if (occ(sim, 'EB0', K.xEB - 20, K.xEB + 0.5) || occ(sim, 'WB0', K.xWB - 20, K.xWB + 0.5)) S.lastM = t;
+  const plan = revisedPlan(sim);
+  if (plan) {
+    const max = (plan.mainMax ?? K.mainMax) - (S.cyc.interrupt ?? 0);
+    return age >= K.mainMin && (t - S.lastM >= plan.mainPassage || age >= max);
+  }
   return age >= K.mainMin && (t - S.lastM >= K.gap || age >= K.mainMax);
 }
 
@@ -152,6 +176,8 @@ export function ctl4(sim: Sim, c: Calls): Wants {
   const t = S.t;
   const H = S.heads;
   const W: Wants = {};
+  const plan = revisedPlan(sim);
+  const gap = plan?.sidePassage ?? K.gap;
   const blk = S.flags.blocked;
   const el = t - S.stSince;
   let age: number;
@@ -202,6 +228,24 @@ export function ctl4(sim: Sim, c: Calls): Wants {
         go(sim, 'CLR', 'MAIN');
         break;
       }
+      // A stationary left spilling into its taper can shut down the
+      // through lane even with a green ball. Re-service it at most once
+      // before the next side service and charge it to the US 78 budget.
+      if (plan && left && !S.cyc.interrupt && H.M.s === 'G' && !S.flags.fault && !gateOn(sim)) {
+        const age = t - H.M.since;
+        const spent = age + K.leftMax + K.yellow + K.allRed;
+        if (
+          age >= K.mainMin &&
+          spent + K.mainMin <= (plan.mainMax ?? K.mainMax) &&
+          ((c.el && spill(sim, 'EL')) || (c.wl && spill(sim, 'WL')))
+        ) {
+          S.cyc.interrupt = spent;
+          leaveMain(sim, true);
+          S.lastL = t;
+          go(sim, 'ML');
+          break;
+        }
+      }
       if (mainDone(sim)) {
         S.cyc = {};
         if (temFirst) {
@@ -230,7 +274,7 @@ export function ctl4(sim: Sim, c: Calls): Wants {
         const done = (k: 'NLA' | 'TSL', last: number) => {
           const h = H[k]!,
             age = t - h.since;
-          return h.s === 'G' && age >= 4 && (age >= K.nlMax || t - last >= K.gap);
+          return h.s === 'G' && age >= 4 && (age >= K.nlMax || t - last >= gap);
         };
         if (blk || done('TSL', r.lastSouth)) r.south = false;
         if (done('NLA', r.lastNorth)) r.north = false;
@@ -243,7 +287,7 @@ export function ctl4(sim: Sim, c: Calls): Wants {
         r.through ??= t;
         if (c.a || c.nb) S.lastA = t;
         age = t - r.through;
-        if (age >= (c.fb ? K.fbMin : K.entryMin) && (age >= K.entryMax || t - S.lastA >= K.gap)) {
+        if (age >= (c.fb ? K.fbMin : K.entryMin) && (age >= K.entryMax || t - S.lastA >= gap)) {
           S.cyc.sw = 1;
           S.swSince = null;
           go(sim, 'CLR', tem && !S.cyc.tem ? 'TEMPLE' : 'MAIN');
@@ -260,7 +304,7 @@ export function ctl4(sim: Sim, c: Calls): Wants {
       if (g) {
         if ((c.a && !blk) || c.nb) S.lastA = t;
         age = t - g.since;
-        if (age >= (c.fb ? K.fbMin : K.entryMin) && (t - S.lastA >= K.gap || age >= K.entryMax)) {
+        if (age >= (c.fb ? K.fbMin : K.entryMin) && (t - S.lastA >= gap || age >= K.entryMax)) {
           S.lastL = t;
           S.cyc.sw = 1;
           S.swSince = null;
@@ -275,7 +319,7 @@ export function ctl4(sim: Sim, c: Calls): Wants {
         if (H.XN.s === 'G') {
           if (c.nb || c.nl) S.lastL = t;
           age = t - H.XN.since;
-          if (age >= 4 && (t - S.lastL >= K.gap || age >= K.nbMax)) {
+          if (age >= 4 && (t - S.lastL >= gap || age >= K.nbMax)) {
             S.cyc.sw = 1;
             S.swSince = null;
             go(sim, 'CLR', tem && !S.cyc.tem ? 'TEMPLE' : 'MAIN');
@@ -342,7 +386,7 @@ export function ctl4(sim: Sim, c: Calls): Wants {
       if (H.ML.s === 'G') {
         if (left) S.lastL = t;
         age = t - H.ML.since;
-        if (age >= 4 && (t - S.lastL >= K.gap || age >= K.leftMax)) go(sim, 'MAIN');
+        if (age >= 4 && (t - S.lastL >= gap || age >= K.leftMax)) go(sim, 'MAIN');
       } else S.lastL = t;
       break;
     case 'TEMPLE':
@@ -352,7 +396,7 @@ export function ctl4(sim: Sim, c: Calls): Wants {
       if (g) {
         if (tem) S.lastD = t;
         age = t - g.since;
-        if (age >= 5 && (t - S.lastD >= K.gap || age >= K.templeMax)) {
+        if (age >= 5 && (t - S.lastD >= gap || age >= K.templeMax)) {
           S.cyc.tem = 1;
           S.temSince = null;
           go(sim, 'CLR', sw && !S.cyc.sw ? 'SW' : 'MAIN');

@@ -48,8 +48,10 @@ export function selectLayout(
   if (tr) sim.SWITCH.TR = active ? { from: 'TL', at: overlay.templeOpen, full: overlay.templeFull } : { ...tr };
 }
 export const bay = overlay;
-export function pathATiming(profile: string) {
-  const [mainMax, entryMax, nlMax, templeMax, leftMax] = timing[profile === '2023AM' ? '2023AM' : '2023PM'];
+export function pathATiming(profile: string, revised = false) {
+  const [mainMax, entryMax, nlMax, templeMax, leftMax] = (revised ? timing.revised : timing)[
+    profile === '2023AM' ? '2023AM' : '2023PM'
+  ];
   return {
     mainMax,
     entryMax,
@@ -65,7 +67,7 @@ export function pathATiming(profile: string) {
   };
 }
 export function applyPathATiming(sim: Sim, original: Sim['K']) {
-  const keys = pathATiming(sim.S.profile);
+  const keys = pathATiming(sim.S.profile, sim.B.has('KI-86'));
   if (dual(sim)) Object.assign(sim.K, keys);
   else for (const key of Object.keys(keys) as (keyof typeof keys)[]) Object.assign(sim.K, { [key]: original[key] });
 }

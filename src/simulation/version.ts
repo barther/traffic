@@ -117,6 +117,7 @@ export const CORRECTIONS = {
   'KI-83': 'Keep a northbound right trailer on its approach until it reaches the eastbound join.',
   'KI-84': 'Model the proposed Sweetwater centre turn lane and south-widened Temple approach in stage 4.',
   'KI-85': 'Serve the two protected left arrows independently of the Sweetwater through heads in stage 4.',
+  'KI-86': 'Use queue-responsive US 78 timing and a bounded recovery plan after rail preemption in Path A.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -189,6 +190,7 @@ const previousVersions = {
 export const SIMULATION_VERSIONS = {
   ...previousVersions,
   '3.1.0': [...previousVersions['3.0.1'], 'KI-84', 'KI-85'] as CorrectionId[],
+  '3.1.1': [...previousVersions['3.0.1'], 'KI-84', 'KI-85', 'KI-86'] as CorrectionId[],
 };
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;
 
@@ -202,6 +204,7 @@ export const VERSION_GEOMETRY: Readonly<Record<SimulationVersion, GeometrySetNam
   '3.0.0': 'site',
   '3.0.1': 'site',
   '3.1.0': 'site',
+  '3.1.1': 'site',
 };
 
 /**
@@ -222,7 +225,7 @@ export const PAGE_SIMULATION_VERSION: SimulationVersion = '3.0.1';
  * Versions still in development: their set of corrections can still change, so nothing run on them is published
  * (study/runner/publish.ts refuses it). A version leaves this list in the change that releases it.
  */
-export const IN_DEVELOPMENT: readonly SimulationVersion[] = ['3.0.0', '3.0.1', '3.1.0'];
+export const IN_DEVELOPMENT: readonly SimulationVersion[] = ['3.0.0', '3.0.1', '3.1.0', '3.1.1'];
 
 /** The version that reproduces the legacy engine and the results published before the correctness release. */
 export const LEGACY_SIMULATION_VERSION: SimulationVersion = '1.0.0';

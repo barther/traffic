@@ -1,7 +1,9 @@
+import timing from '../../data/timing/path-a.json' with { type: 'json' };
 import { describe, expect, it } from 'vitest';
 import { createSim } from '../../src/simulation/engine.ts';
+import { limitFor } from '../../src/simulation/behavior.ts';
 import { readCalls } from '../../src/simulation/detection.ts';
-import { ctl4, go } from '../../src/signals/controller.ts';
+import { ctl4, go, mainDone } from '../../src/signals/controller.ts';
 import { updateHeads } from '../../src/signals/indications.ts';
 import { movementPermission } from '../../src/signals/permissions.ts';
 import { sbArrowFace } from '../../src/signals/display.ts';
@@ -102,8 +104,101 @@ describe('Path A', () => {
     expect(forecast.x).toBeCloseTo(actual.x, 5);
     expect(forecast.y).toBeCloseTo(actual.y, 5);
   });
-  it('sweeps all vehicles clear of proposed equipment and stopped cars', () => {
+  it('reproduces the late trailer conflict and checks the revised sweep to the end of the queue', () => {
     expect(sweptObjects(4, '3.1.0')).toEqual([]);
-    expect(sweptPathAudit(4, '3.1.0').filter((x) => !x.clearance)).toEqual([]);
+    expect(sweptPathAudit(4, '3.1.0').filter((x) => !x.clearance)).toEqual([
+      { movement: 'TW', type: 'semi', standing: 'Temple Street', clearance: 0 },
+    ]);
+    expect(sweptObjects(4, '3.1.1')).toEqual([]);
+    expect(sweptPathAudit(4, '3.1.1').filter((x) => !x.clearance)).toEqual([]);
+  });
+});
+
+describe('KI-86: queue-responsive Path A timing', () => {
+  function setup(profile = '2023PM', version: '3.1.0' | '3.1.1' = '3.1.1') {
+    const sim = createSim({ version });
+    sim.S.profile = profile;
+    sim.setStage(4);
+    const { S, K } = sim;
+    S.t = K.mainMin + 1;
+    S.heads.M = { s: 'G', since: 0 };
+    S.lastM = S.t;
+    return sim;
+  }
+  it('keeps earlier timing available and returns to normal after the rail window', () => {
+    const old = setup('2023PM', '3.1.0');
+    expect(old.K.mainMax).toBe(90);
+    const sim = setup('2023AM');
+    const { S, K } = sim;
+    S.t = K.mainMax + 1;
+    S.lastM = S.t;
+    expect(mainDone(sim.context)).toBe(true);
+    S.preEndT = 1;
+    expect(mainDone(sim.context)).toBe(false);
+    S.t = timing.revised.recoverySeconds + 1;
+    S.lastM = S.t;
+    expect(mainDone(sim.context)).toBe(true);
+    sim.reset();
+    expect(S.preEndT).toBeNull();
+    expect(S.cyc.interrupt).toBeUndefined();
+  });
+  it('grants a second protected left only with spillback and upstream demand, without bypassing yellow', () => {
+    const sim = setup();
+    const { S, context: c, K } = sim;
+    const sw = sim.SWITCH.EL!;
+    const left = sim.add('EL', 'car')!;
+    left.x = sw.full!;
+    left.st = timing.revised.spillSeconds;
+    const calls = { ...readCalls(c), el: true, nb: true };
+    ctl4(c, calls);
+    expect(S.st4).toBe('MAIN');
+    const following = sim.add('EB0', 'car')!;
+    following.x = sw.at - 4;
+    S.flags.fault = true;
+    ctl4(c, calls);
+    expect(S.st4).toBe('MAIN');
+    S.flags.fault = false;
+    ctl4(c, calls);
+    expect(S.st4).toBe('ML');
+    expect(S.cyc.interrupt).toBeGreaterThan(K.mainMin);
+    updateHeads(c, ctl4(c, calls), false);
+    expect(S.heads.M.s).toBe('Y');
+    expect(S.heads.ML.s).toBe('R');
+    go(c, 'MAIN');
+    S.heads.M = { s: 'G', since: 0 };
+    ctl4(c, calls);
+    expect(S.st4).toBe('MAIN');
+    S.t = K.mainMax - S.cyc.interrupt! + 0.1;
+    S.lastM = S.t;
+    expect(mainDone(c)).toBe(true);
+  });
+  it('keeps the Temple right behind the bar while a semi starts its adjacent left', () => {
+    const sim = setup();
+    const { S, K } = sim;
+    const semi = sim.add('TL', 'semi')!;
+    semi.x = K.tStop - 3;
+    semi.v = 4;
+    const right = sim.add('TL', 'car', { turn: 'R' })!;
+    right.path = 'TR';
+    right.x = K.tStop - 21;
+    right.v = 11;
+    S.heads.M.s = 'R';
+    S.heads.TR.s = 'G';
+    S.heads.TL.s = 'G';
+    expect(limitFor(sim.context, right)).toBe(K.tStop);
+    expect(right.yielding).toBe(true);
+    S.veh.splice(S.veh.indexOf(semi), 1);
+    S.t += 1;
+    expect(limitFor(sim.context, right)).toBeGreaterThan(K.tStop);
+  });
+
+  it('does not change the existing intersection or introduce any turn restrictions', () => {
+    const sim = setup();
+    expect(sim.K).toMatchObject({ noSBL: false, noSL: false, noTW: false });
+    sim.setStage(1);
+    const old = setup('2023PM', '3.1.0');
+    old.setStage(1);
+    expect(sim.K).toEqual(old.K);
+    expect(sim.S.heads).toEqual(old.S.heads);
   });
 });

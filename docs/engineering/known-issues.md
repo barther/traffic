@@ -132,6 +132,7 @@ How the issues are tested:
 | KI-83 | Exclude untravelled eastbound pavement behind a northbound right                                                                                                                   | Engineering failure | `tests/unit/yield-rules.test.ts`                                             |
 | KI-84 | Separate southbound and Temple turn lanes under Path A                                                                                                                             | Engineering failure | `tests/unit/path-a.test.ts`                                                  |
 | KI-85 | Interlock protected dual left turns and train clearance                                                                                                                            | Engineering failure | `tests/unit/path-a.test.ts`                                                  |
+| KI-86 | Revisit a protected left when the queue blocks US 78                                                                                                                               | Engineering failure | `tests/unit/path-a.test.ts`                                                  |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1752,6 +1753,29 @@ Simulation 3.1.0 Stage 4 uses a separate protected arrow at Temple for SL and TW
 Interlock each left against opposing through traffic and hold both approaches during
 rail preemption. Neither peak plan bans turns.
 
+## KI-86: US 78 left-turn queues can block the through lane
+
+In 3.1.0 a car waiting in the turn taper can hold an entire through approach even on green.
+This is especially costly after a train. Simulation 3.1.1 Stage 4 tests revised PM passage
+times and a time-limited recovery plan following preemption. If a stopped left occupies
+the taper with demand behind it, the controller can request one extra protected left
+interval within a US 78 service. The controller reserves time for the return to through
+green and keeps the normal clearance checks. Detector coverage and timing are design
+assumptions in `data/timing/path-a.json`. Recovery is measured independently of signal
+timing, with arrivals continuing. Clearing a run after closing demand is a separate check.
+
+In the revised 2023 PM T3 run (seed 20261212, call at 300 s), right-turning car #293
+stopped past the Temple bar beside turning semi #175. A Temple right now yields at
+the bar to an articulated left driver ahead within one vehicle length of the bar
+or already turning, if still able to stop. Ground conflict checks remain active.
+
+The extended PM run with seed 20261214 exposed a second conflict at 2410.7 s.
+The trailer turning into Temple reached the opposing queue after the original
+sweep ended. Extend the sweep by the setback approach length. KI-86 assumes
+a traversable outer apron and a 1.55 m tractor offset easing back to centre
+(`data/traffic/semi-left-turns.json`). Actual pavement, property and railroad
+clearance for this movement remain unverified.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1814,6 +1838,7 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | Preserve committed claims inside side clearance, hold Temple stop departures for TE turns, and hold turning semis back for Temple departures.                                                                                                                                               | KI-82               |
 | 3.0.1 (in development) | Limit eastbound occupancy to the actual northbound right join.                                                                                                                                                                                                                              | KI-83               |
 | 3.1.0 (in development) | Model Path A turn lanes and protected dual left turns in Stage 4 only.                                                                                                                                                                                                                      | KI-84, KI-85        |
+| 3.1.1 (in development) | Revise Stage 4 evening and post-train timing, preserving the original Path A comparison.                                                                                                                                                                                                    | KI-86               |
 
 ### Follow-up review of 3.0.1
 

@@ -504,6 +504,21 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     const nb = nearest(sim, 'NB', tm - 1);
     const off2 = K.trEnd - tm;
     if (nb) follow(nb.x - nb.len - T.gap + off2, nb);
+    // KI-86. A Temple right can reach the corner beside a semi that is
+    // only just leaving the adjacent bar. Its trailer sweeps the right
+    // turn before the ground look-ahead sees a committed left. Yield at
+    // the common bar while the combination is within one length of it.
+    if (
+      st4 &&
+      sim.B.has('KI-86') &&
+      H.TR.s === 'G' &&
+      v.x <= K.tStop &&
+      hold(sim, v, K.tStop) &&
+      S.veh.some((o) => o.path === 'TL' && articulated(o.type) && o.x >= K.tStop - o.len && o.x >= v.x)
+    ) {
+      v.yielding = true;
+      cap(K.tStop);
+    }
     if (st4 && v.x <= K.tStop + 0.2 && sigStop(H.TR, K.tStop, v) && !rtorTemple(sim, v)) cap(K.tStop);
   } else if (v.path === 'TE' || v.path === 'TW') {
     // leaving along Temple Street: nothing to obey but the vehicle ahead

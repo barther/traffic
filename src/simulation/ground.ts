@@ -321,10 +321,18 @@ function pointAt(sim: Sim, v: Vehicle, c: number): Point {
   const p = onLine(line, d);
   if (articulated(v.type) && sim.B.has('KI-81')) {
     const turn = sim.TURN[path] ? path : incoming;
+    // KI-86. On the Temple left the tractor uses the assumed outer apron
+    // so the trailer clears the opposing lane even after the tractor exits.
     // The tractor on the opposing right needs to finish on the outside of
     // its receiving lane. Otherwise its nose sweeps the westbound stop bar
     // and neither combination has a clear path, even if the left waits.
-    if (turn === 'NR') {
+    if (path === 'TW' && pathA(sim) && sim.B.has('KI-86')) {
+      const w =
+        swing.TW.value * smooth(d / swing.twRise.value) * smooth(1 - (d - swing.twHold.value) / swing.return.value);
+      const out = onLine(line, swing.twHold.value);
+      dx += w * out.uy;
+      dy -= w * out.ux;
+    } else if (turn === 'NR') {
       const tc = sim.TURN.NR!;
       const u = path === turn ? d - tc.end : path === tc.to ? d - tc.at : Infinity;
       const w =

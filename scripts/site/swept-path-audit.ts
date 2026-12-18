@@ -99,7 +99,16 @@ function movements(sim: Simulation): [string, string, string, number, number][] 
     ['TL', 'TL', st4 ? '' : 'L', K.tStop, K.tlEnd],
     ['TR', st4 ? 'TR' : 'TL', st4 ? '' : 'R', K.tStop, K.trEnd],
     ['TE', 'NB', 'TE', sim.SWITCH.TE!.at - 2, sim.SWITCH.TE!.at + (sim.G.teJunctionEnd ?? 14)],
-    ['TW', 'SB', 'TW', sim.SWITCH.TW!.at - 2, sim.SWITCH.TW!.at + (sim.G.twJunctionEnd ?? 18)],
+    // With the Path A setback a trailer can still cut across the
+    // opposing queue beyond the original junction limit.
+    [
+      'TW',
+      'SB',
+      'TW',
+      sim.SWITCH.TW!.at - 2,
+      sim.SWITCH.TW!.at +
+        (sim.S.heads.TSL ? K.tlEnd - K.tStop + (sim.G.twJunctionEnd ?? 18) : (sim.G.twJunctionEnd ?? 18)),
+    ],
   ];
 }
 
@@ -223,5 +232,6 @@ export function report(stage: number, version: Simulation['version'] = '3.0.1'):
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const i = process.argv.indexOf('--stage');
-  console.log(report(i >= 0 ? Number(process.argv[i + 1]) : 1, process.argv.includes('--path-a') ? '3.1.0' : '3.0.1'));
+  const version = process.argv.includes('--revised') ? '3.1.1' : process.argv.includes('--path-a') ? '3.1.0' : '3.0.1';
+  console.log(report(i >= 0 ? Number(process.argv[i + 1]) : 1, version));
 }
