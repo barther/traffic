@@ -6,11 +6,13 @@
 // Fleet assignments, substitutions and multi-platform liveries are in fleet.ts.
 import * as THREE from 'three';
 import { bodiesWithin, unit as randomUnit, railShade, trainOffsets, type RailModel } from './fleet.ts';
-import { Line, type Ground } from './ground.ts';
+import type { Ground } from './ground.ts';
 import type { ModelLibrary } from './library.ts';
 import type { InstanceColours, InstancePose } from './template.ts';
 import type { SiteView, TrainUnitView } from './types.ts';
 import { LOD, type DrawContext } from './vehicles.ts';
+import type { Track } from '../line.ts';
+export { Track } from '../line.ts';
 
 /** Metres beyond either end of the track centreline (the edge of the site) that units are still drawn. */
 export const TRACK_MARGIN = 30;
@@ -37,17 +39,6 @@ export interface DrawnUnit {
   position: THREE.Vector3;
   length: number;
   drawnAs: 'lod1' | 'lod2' | 'box';
-}
-
-/** A track of the site: its centreline with distances, and where Sweetwater Road crosses it. */
-export class Track extends Line {
-  /** Distance along the centreline of the Sweetwater Road crossing, metres. */
-  readonly crossing: number;
-
-  constructor(centreline: number[][], road: number[][]) {
-    super(centreline);
-    this.crossing = this.crossingWith(road) ?? this.nearest([0, 0]);
-  }
 }
 
 const _world = new THREE.Matrix4();

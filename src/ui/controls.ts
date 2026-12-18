@@ -10,7 +10,7 @@ import pagePlans from '../../data/timing/page-plans.json' with { type: 'json' };
 import type { FixedStepDriver } from '../simulation/clock.ts';
 import type { Simulation } from '../simulation/engine.ts';
 import type { AddOptions, VehicleTypeName } from '../simulation/types.ts';
-import { VIEW_NAMES } from '../rendering/three/camera.ts';
+import { VIEW_NAMES } from '../rendering/view-names.ts';
 import type { ThreeView } from '../rendering/three/render.ts';
 import type { Lookup } from './dom.ts';
 import type { Scorecard } from './scorecard.ts';

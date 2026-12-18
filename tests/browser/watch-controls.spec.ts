@@ -18,6 +18,7 @@ for (const version of PAGE_VERSIONS)
     test.fail(!corrects(version, 'KI-33'), `version ${version} does not correct KI-33`);
     test.setTimeout(120_000);
     await page.goto(`/?simulation=${version}`);
+    await page.waitForFunction(() => !!globalThis.sweetwater);
     expect(await page.evaluate(() => globalThis.sweetwater?.sim.version)).toBe(version);
     // Stage 3, so that the detector-failure switch applies; the lone-car test runs on the map at 12x.
     await page.locator('#stage-3').click();

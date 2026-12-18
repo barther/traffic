@@ -2,6 +2,8 @@
 // easing at the top of render3d). The camera orbits a target point on the ground; the current pose eases toward the
 // goal pose every frame.
 import type * as THREE from 'three';
+import type { ViewName } from '../view-names.ts';
+export { VIEW_NAMES, type ViewName } from '../view-names.ts';
 
 export interface CameraPose {
   /** Azimuth, radians. */
@@ -14,10 +16,6 @@ export interface CameraPose {
   tx: number;
   tz: number;
 }
-
-export type ViewName = 'overview' | 'crossing' | 'top';
-
-export const VIEW_NAMES: readonly ViewName[] = ['overview', 'crossing', 'top'];
 
 /** Rotation that puts north up on the screen. */
 const NUP = -0.367;

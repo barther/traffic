@@ -7,7 +7,7 @@ import '@fontsource/overpass-mono/400.css';
 import '@fontsource/overpass-mono/600.css';
 import './styles/app.css';
 import './styles/versions.css';
-import { createApp, type App } from './app.ts';
+import type { createApp, App } from './app.ts';
 import type { Simulation } from './simulation/engine.ts';
 import {
   isSimulationVersion,
@@ -38,26 +38,32 @@ const asked = params.get('simulation');
 if (asked !== null && !isSimulationVersion(asked))
   console.warn(`Unknown simulation version '${asked}': running the default, ${PAGE_SIMULATION_VERSION}.`);
 const earlierAid = params.has('overlay') || params.get('models') === 'check';
-let version: SimulationVersion = isSimulationVersion(asked)
+const version: SimulationVersion = isSimulationVersion(asked)
   ? asked
   : earlierAid
     ? SIMULATION_VERSION
     : PAGE_SIMULATION_VERSION;
-// The reconstructed site is drawn with WebGL and has no flat-map fallback. When the version was not asked for and the
-// browser provides no WebGL, the page opens the earlier version instead, which falls back to the flat map, and says
-// so. A version asked for by name is opened as asked (its page explains what is missing).
-let fellBack = false;
-if (VERSION_GEOMETRY[version] === 'site' && !isSimulationVersion(asked) && !webglAvailable()) {
-  fellBack = true;
-  version = SIMULATION_VERSION;
-}
 mountVersionLinks(root, version);
 // The geographic versions (3.0.x) run on the reconstructed site, drawn in its own scene (docs/engineering/
 // site-reconstruction.md); the page says that the version is in development and that what moves on it is simulated.
 // ?site=only shows the place alone and starts no simulation.
 if (VERSION_GEOMETRY[version] === 'site') {
   const site = version;
-  if (params.get('view') === '4' && params.get('site') !== 'only')
+  const sheet = params.get('view') === '2d';
+  const fallback = !sheet && site === '3.0.1' && params.get('site') !== 'only' && !webglAvailable();
+  if ((sheet || fallback) && params.get('site') !== 'only') {
+    if (fallback) {
+      const note = document.createElement('p');
+      note.id = 'version-fallback';
+      note.className = 'version-note';
+      note.textContent = '3D is unavailable on this device. The 2D map runs the same simulation ' + site + '.';
+      root.querySelector('#versions')?.after(note);
+    }
+    void import('./site/view2d/app.ts').then((m) => {
+      const app = m.createSheetApp(root, site);
+      Object.assign(globalThis, { sweetwater: { sim: app.sim, app } });
+    });
+  } else if (params.get('view') === '4' && params.get('site') !== 'only')
     void Promise.all([import('./site/app.ts'), import('./view4/renderer.ts')]).then(([m, view]) => {
       const app = m.createSiteApp(root, site, view.createRenderer);
       Object.assign(globalThis, { sweetwater: { sim: app.sim, app }, sweetwaterSite: app.viewer });
@@ -72,14 +78,7 @@ if (VERSION_GEOMETRY[version] === 'site') {
       Object.assign(globalThis, { sweetwater: { sim: app.sim, app }, sweetwaterSite: app.viewer });
     });
 } else {
-  startPage(root, version);
-  if (fellBack) {
-    const note = document.createElement('p');
-    note.id = 'version-fallback';
-    note.className = 'version-note';
-    note.textContent = `This browser does not provide WebGL, which the reconstructed site of simulation ${PAGE_SIMULATION_VERSION} needs. The page shows simulation ${SIMULATION_VERSION} on the flat map instead.`;
-    root.querySelector('#versions')?.after(note);
-  }
+  void import('./app.ts').then((m) => startPage(root, version, m.createApp));
 }
 
 /** Whether a WebGL context can be made here. The probe context is released at once. */
@@ -95,12 +94,12 @@ function webglAvailable(): boolean {
   }
 }
 
-function startPage(root: HTMLElement, version: SimulationVersion): void {
+function startPage(root: HTMLElement, version: SimulationVersion, mount: typeof createApp): void {
   // ?overlay=<dataset> draws a reference dataset over the 3D view: the id of one shipped with the page, or "local" to
   // choose a file on this computer (docs/engineering/reference-geometry.md). It is a review aid; the simulation reads no
   // reference dataset.
   const overlay = new URLSearchParams(location.search).get('overlay');
-  const app = createApp(root, { version, overlay: overlay || undefined });
+  const app = mount(root, { version, overlay: overlay || undefined });
   globalThis.sweetwater = { sim: app.sim, app };
   // ?models=check loads every converted visualization model, draws a frame of each and releases it again
   // (docs/engineering/model-assets.md). A test and review aid, downloaded only when asked for: the simulation does not

@@ -163,8 +163,14 @@ async function openPair(
     page.on('pageerror', (e) => errors.push(`${url}: ${e.message}`));
     await page.addInitScript(instrument, !webgl);
     await page.goto(url, { waitUntil: 'load' });
+    // The legacy renderer is lazy-loaded now. The harness owns rAF and
+    // supplies no frames until both pages are ready, so poll on a timer.
+    await page.waitForFunction(
+      '!!(window.legacySim || (globalThis.sweetwater && globalThis.sweetwater.sim))',
+      undefined,
+      { polling: 50 },
+    );
     await page.evaluate(() => document.fonts.ready.then(() => true));
-    await page.waitForFunction('!!(window.legacySim || (globalThis.sweetwater && globalThis.sweetwater.sim))');
     pages.push(page);
   }
   expect(await pages[1].evaluate(() => globalThis.sweetwater?.sim.version)).toBe('1.0.0');

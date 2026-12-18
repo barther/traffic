@@ -1,0 +1,83 @@
+.mapbox.survey {
+  background: #edeae2;
+  aspect-ratio: 1.5;
+}
+.survey canvas {
+  cursor: grab;
+  touch-action: none;
+}
+.survey canvas:active {
+  cursor: grabbing;
+}
+.survey canvas:focus-visible {
+  outline: 3px solid #08745b;
+  outline-offset: -4px;
+}
+.sheet-tools {
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  display: flex;
+  border: 1px solid #b7b4aa;
+  border-radius: 5px;
+  overflow: hidden;
+}
+.sheet-tools button,
+.sheet-inspector button {
+  background: #f4f2ed;
+  color: #1f2224;
+  border: 0;
+  font:
+    600 16px Overpass,
+    sans-serif;
+  min-width: 38px;
+  min-height: 38px;
+}
+.sheet-tools button + button {
+  border-left: 1px solid #cbc6b9;
+}
+.sheet-tools button:hover,
+.sheet-inspector button:hover {
+  background: #a9cdea;
+}
+.sheet-info,
+.sheet-inspector:not([hidden]) {
+  display: flex;
+  align-items: center;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+  padding: 8px 0;
+  font-size: 13px;
+}
+.sheet-info span:first-of-type {
+  margin-right: auto;
+}
+.sheet-inspector:not([hidden]) {
+  background: #26292b;
+  color: #f4f2ed;
+  justify-content: space-between;
+  padding: 6px 10px;
+  font:
+    13px/1.6 'Overpass Mono',
+    monospace;
+  flex-wrap: nowrap;
+}
+.sheet-key::before,
+.sheet-loop::before {
+  content: '';
+  display: inline-block;
+  width: 12px;
+  height: 8px;
+  background: #e2b93b;
+  border: 1px solid #3b3e41;
+  margin-right: 5px;
+}
+.sheet-loop::before {
+  background: #a9cdea;
+  border-color: #7e96ab;
+}
+@media (max-width: 700px) {
+  .mapbox.survey {
+    aspect-ratio: 4/5;
+  }
+}

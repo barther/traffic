@@ -152,9 +152,26 @@ export function verge(g: Ground, track: Track, r: () => number, group: T.Group) 
   group.add(grass, stone);
 }
 
+// A clump can lean up to 0.24 m on each axis from its root. Include the
+// edge in the removal area so blades outside the lane cannot overhang it.
+function coversGrass(ring: number[][], x: number, y: number) {
+  if (insideRing(ring, x, y)) return true;
+  for (let i = 0; i < ring.length; i++) {
+    const [a, b] = ring[i],
+      [u, v] = ring[(i + 1) % ring.length];
+    const dx = u - a,
+      dy = v - b;
+    const t = Math.min(1, Math.max(0, ((x - a) * dx + (y - b) * dy) / (dx * dx + dy * dy || 1)));
+    if ((x - a - t * dx) ** 2 + (y - b - t * dy) ** 2 < 0.35 ** 2) return true;
+  }
+  return false;
+}
+
 // Only dress exposed edges. Sample both sides to skip internal lane boundaries,
 // driveways, and the ballast corridor. The underlying road remains unchanged.
-export function roadsides(g: Ground, track: Track, group: T.Group, r: () => number) {
+export function roadsides(g: Ground, track: Track, group: T.Group, r: () => number, lane: SiteScene['proposedLane']) {
+  const existing: number[] = [],
+    existingColors: number[] = [];
   const { pavement, concrete, shoulders } = g.data.roadway;
   const rings = [...pavement, ...concrete, ...shoulders].map(([ring]) => ring);
   const paved = (x: number, y: number) => rings.some((ring) => insideRing(ring, x, y));
@@ -199,13 +216,15 @@ export function roadsides(g: Ground, track: Track, group: T.Group, r: () => numb
           const px = a + nx * d + dx * t,
             py = b + ny * d + dy * t;
           if (paved(px, py)) continue;
+          // Keep the entire tuft together and preserve the random draw order at every stage.
+          const covered = lane && coversGrass(lane.ring, px, py);
           const z = g.y(px, py),
             h = 0.055 + r() ** 2 * 0.21;
           const tint = new T.Color().setHSL(0.13 + 0.12 * r(), 0.4, 0.09 + r() * 0.11);
           for (let w = 0; w < 6; w++) {
             const X = px + r() * 0.16,
               Z = -py + r() * 0.16;
-            grass.push(
+            (covered ? existing : grass).push(
               X - 0.014,
               z - 0.03,
               Z,
@@ -216,14 +235,22 @@ export function roadsides(g: Ground, track: Track, group: T.Group, r: () => numb
               z + h * (0.45 + r()),
               Z + r() * 0.16 - 0.08,
             );
-            for (const c of [0.28, 0.41, 1.45]) colors.push(tint.r * c, tint.g * c, tint.b * c);
+            for (const c of [0.28, 0.41, 1.45])
+              (covered ? existingColors : colors).push(tint.r * c, tint.g * c, tint.b * c);
           }
         }
       }
     }
-  const geo = new T.BufferGeometry();
-  geo.setAttribute('position', new T.Float32BufferAttribute(grass, 3));
-  geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3));
+
+  const material = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide });
+  function mesh(vertices: number[], tints: number[]) {
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3));
+    geo.setAttribute('color', new T.Float32BufferAttribute(tints, 3));
+    return new T.Mesh(geo, material);
+  }
+  const existingGrass = mesh(existing, existingColors);
   curb.receiveShadow = true;
-  group.add(curb, new T.Mesh(geo, new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide })));
+  group.add(curb, mesh(grass, colors), existingGrass);
+  return existingGrass;
 }

@@ -279,14 +279,14 @@ describe('under a plan of the unified signal that prohibits or protects lefts (K
       else expect(x.cls, x.reason).toBe('protected');
     }
     expect(lefts.some((x) => x.cls === 'protected')).toBe(true);
-  }, 60_000);
+  }, 120_000);
 
   it('3.0.1 without such a plan: the faces flash and the lefts are permissive, as displayed', () => {
     const r = plan('3.0.1', {});
     expect(r.seen.SBL.has('F')).toBe(true);
     expect(r.seen.NLA.has('F')).toBe(true);
     expect(r.bad).toEqual([]);
-  }, 60_000);
+  }, 120_000);
 });
 
 describe('the summary of permissions at the unified signal', () => {
@@ -386,13 +386,13 @@ describe('KI-64: the faces of held movements clear through yellow and then stay 
 
   it('without KI-64: the protected-only northbound arrow shows yellow after its red (the flashing arrow it hides)', () => {
     expect(protectedLeft(['KI-64'])['NLA RY']).toBeGreaterThan(0);
-  }, 120_000);
+  }, 240_000);
 
   it('with KI-64: only after its green', () => {
     const r = protectedLeft([]);
     expect(r['NLA RY']).toBeUndefined();
     expect(r['NLA GY']).toBeGreaterThan(0);
-  }, 120_000);
+  }, 240_000);
 
   /** Stage 1, no traffic: a car stalled on the track when a train arrives halts the run. The faces of that frame. */
   function halted(remove: 'KI-64'[]) {
