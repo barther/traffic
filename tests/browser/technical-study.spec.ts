@@ -1,0 +1,106 @@
+import { test, expect } from '@playwright/test';
+import { watch } from './support.ts';
+const clean = { errors: [], outside: [], failed: [] };
+
+test('study links all seven sections and keeps versioned downloads separate', async ({ page, baseURL, request }) => {
+  const problems = await watch(page, baseURL!);
+  await page.goto('/study');
+  await expect(page.locator('.notice').first()).toContainText('not field data');
+  await expect(page.locator('#contents a')).toHaveCount(7);
+  await expect(page.locator('.marks .tag')).toHaveCount(9);
+  for (const route of ['/study/site', '/study/demand', '/study/proposal', '/data']) {
+    const response = await request.get(route);
+    expect(response.ok()).toBe(true);
+    expect(await response.text()).toContain('class="doc');
+  }
+  const links = await page
+    .locator('#data [download]')
+    .evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href')!));
+  expect(links).toHaveLength(26);
+  for (const path of links) expect((await request.get(path)).ok()).toBeTruthy();
+  expect(problems).toEqual(clean);
+});
+
+test('findings expose the pole conflict and reveal filtered issue permalinks', async ({ page, baseURL }) => {
+  const problems = await watch(page, baseURL!);
+  await page.goto('/study/findings#ki-21');
+  await expect(page.locator('#ki-21')).toHaveAttribute('open', '');
+  await expect(page.locator('#s5-1 table')).toHaveCount(2);
+  await expect(page.locator('#s5-2 figure')).toHaveCount(2);
+  await expect(page.locator('#s5-2 table')).toContainText('−0.92');
+  await expect(page.locator('#s5-3')).toContainText('#846');
+  await expect(page.locator('#s5-5 details')).toHaveCount(81);
+  await page.getByRole('button', { name: 'Engineering failure' }).click();
+  await page.getByRole('searchbox').fill('KI-21');
+  await expect(page.locator('details:visible')).toHaveCount(1);
+  await page.getByRole('button', { name: 'Corrected' }).click();
+  await expect(page.locator('#ki-21')).toBeHidden();
+  await page.goto('/study/findings#ki-81');
+  await expect(page.locator('#ki-81')).toHaveAttribute('open', '');
+  expect(problems).toEqual(clean);
+});
+
+test('workspace restores the scenario, switches stages, inspects a vehicle and calls T3', async ({ page, baseURL }) => {
+  const problems = await watch(page, baseURL!);
+  await page.setViewportSize({ width: 1380, height: 900 });
+  await page.goto(
+    '/simulation?stage=3&view=2d&profile=2023PM&plan=S2023PM&seed=48&t=90&speed=4&pause=1&abreast=1&block=1&fault=1&preemptPermissive=1',
+  );
+  await expect(page.locator('#scenario')).toContainText('Stage 3');
+  await page.locator('[data-stage="4"]').click();
+  await page.locator('[data-vehicle="0"]').click();
+  await page.locator('.map canvas').press('ArrowRight');
+  await expect(page.locator('.inspector')).toContainText('Stopped for');
+  await expect(page.locator('.inspector')).toContainText('Total wait');
+  await page.locator('#train').selectOption('T3');
+  await page.locator('#send').click();
+  await expect(page.locator('#message')).toContainText('T3');
+  await page.locator('[data-category="2"]').click();
+  await expect(page.locator('#events')).toContainText('93 reported cars');
+  const link = await page.locator('#url').inputValue();
+  await page.goto(link);
+  for (const id of ['block', 'fault', 'abreast', 'preemptPermissive'])
+    await expect(page.locator('#' + id)).toBeChecked();
+  await expect(page.locator('#profile')).toHaveValue('2023PM');
+  await expect(page.locator('#plan')).toHaveValue('S2023PM');
+  await expect(page.locator('#seed')).toHaveValue('48');
+  await expect(page.locator('#message')).toContainText('T3');
+  await expect(page.locator('[data-stage="4"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('[data-speed="4"]')).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#pause')).toHaveText('Resume');
+  expect(problems).toEqual(clean);
+});
+
+test('mobile starts with a folded setup and can return from View 4 to the survey', async ({ page, baseURL }) => {
+  test.setTimeout(180000);
+  const problems = await watch(page, baseURL!);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/simulation?t=0&pause=1');
+  await expect(page.locator('#profile')).toBeHidden();
+  await expect(page.locator('.map canvas')).toBeVisible();
+  expect(await page.evaluate(() => document.body.scrollWidth)).toBe(390);
+  await page.locator('[data-view="4"]').click();
+  await expect(page.locator('#world canvas')).toBeAttached({ timeout: 90000 });
+  await page.locator('[data-view="2d"]').click();
+  await expect(page.locator('#world')).toBeHidden();
+  await expect(page.locator('.map canvas')).toBeVisible();
+  expect(problems).toEqual(clean);
+});
+
+test('five-minute morning snapshot agrees with the campaign and accounts for every approach', async ({ page }) => {
+  await page.goto('/simulation?stage=1&profile=2023AM&seed=20261212&t=300&pause=1');
+  await expect(page.locator('#clock')).toHaveText('5:00', { timeout: 60000 });
+  await expect(page.locator('#counts b')).toHaveText([
+    '37',
+    '14',
+    '0',
+    '0',
+    '18',
+    '3',
+    '0',
+    '2',
+    '187.1 s',
+    '235.9 s',
+    '0',
+  ]);
+});

@@ -1,6 +1,8 @@
 // Vite builds the interactive page into dist/client, which the Cloudflare Worker serves as static assets.
 // During development `npm run dev` serves the page with hot reload and proxies /api to `wrangler dev` (port 8787)
 // when it is running; the page itself never needs the API.
+import { technical, routes, workspaceShell } from './scripts/site/technical.ts';
+import { downloads } from './scripts/site/study-data.ts';
 import { pageHTML, title } from './src/campaign/pages.ts';
 import type { Page } from './src/campaign/shell.ts';
 import { readFileSync } from 'node:fs';
@@ -38,15 +40,33 @@ export function studyVersionLabel(): string {
 }
 
 function studyContent(): Plugin {
+  const files = downloads();
   return {
     name: 'sweetwater-study-content',
+    generateBundle() {
+      for (const [fileName, source] of files) this.emitFile({ type: 'asset', fileName, source });
+    },
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const path = req.url?.slice(1) ?? '';
+        const asset = files.get(path);
+        if (asset === undefined) return next();
+        res.setHeader('Content-Type', path.endsWith('.csv') ? 'text/csv' : 'application/json');
+        res.end(asset);
+      });
+    },
     transformIndexHtml: {
       order: 'pre',
       handler(html) {
+        const route = html.match(/data-study="([a-z]+)"/)?.[1];
+        if (route === 'simulation') return html.replace('<template id="campaign"></template>', workspaceShell);
         const page = (html.match(/data-route="(demo|study|petition)"/)?.[1] ?? 'home') as Page;
         html = html
-          .replace('<title>Campaign</title>', () => '<title>' + title(page) + '</title>')
-          .replace('<template id="campaign"></template>', () => pageHTML(page));
+          .replace(
+            '<title>Campaign</title>',
+            () => '<title>' + title(page) + (route && route !== 'study' ? ' · ' + route : '') + '</title>',
+          )
+          .replace('<template id="campaign"></template>', () => pageHTML(page, route ? technical(route) : undefined));
         if (page !== 'home') return html;
         for (const { mount, file } of STUDY_CONTENT) {
           if (html.split(mount).length !== 2) throw new Error(`index.html must contain ${mount} exactly once`);
@@ -77,7 +97,12 @@ export default defineConfig({
     // Three.js r128 is large; it is one cacheable, fingerprinted chunk.
     chunkSizeWarningLimit: 900,
     rollupOptions: {
-      input: ['index.html', 'demo.html', 'petition.html', 'study.html'],
+      input: [
+        'index.html',
+        'demo.html',
+        'petition.html',
+        ...routes.map((name, i) => (i > 0 && i < 5 ? 'study/' : '') + name + '.html'),
+      ],
       output: {
         manualChunks(id) {
           // Only the library itself. Its example modules (the glTF loader the model check imports on demand) stay

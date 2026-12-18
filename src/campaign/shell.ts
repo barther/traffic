@@ -28,9 +28,9 @@ export function masthead(page: Page) {
   const links = study
     ? [
         ['Summary', '/study'],
-        ['Findings', '/study#findings'],
-        ['Workspace', '/?simulation=3.0.1'],
-        ['Data', '/?simulation=3.0.1#study-version'],
+        ['Findings', '/study/findings'],
+        ['Workspace', '/simulation'],
+        ['Data', '/study#data'],
       ]
     : [
         ['The problem', '/#chapters'],
