@@ -10,7 +10,7 @@ import { describe, expect, it } from 'vitest';
 import { loadSite } from '../../scripts/geometry/site-geometry.ts';
 import { limitFor, nrOK, templeBlocked } from '../../src/simulation/behavior.ts';
 import { northboundInTheWay } from '../../src/simulation/conflicts.ts';
-import { covers, gapNeeded, reach, timeToDrive, toClear } from '../../src/simulation/conflicts.ts';
+import { acrossAhead, covers, gapNeeded, reach, timeToDrive, toClear } from '../../src/simulation/conflicts.ts';
 import type { Simulation } from '../../src/simulation/engine.ts';
 import type { Vehicle, VehicleTypeName } from '../../src/simulation/types.ts';
 import { behaviorOf, type CorrectionId } from '../../src/simulation/version.ts';
@@ -464,11 +464,11 @@ describe('KI-73: simultaneous westbound left and northbound right by articulated
   }
 
   it.each([1, 4])('stage %i: the protected left clears, then the right can finish', (stage) => {
-    const before = pair(stage, ['KI-73', 'KI-81']);
+    const before = pair(stage, ['KI-73', 'KI-81', 'KI-82']);
     expect(before.left).toMatchObject({ path: 'WL', v: 0 });
     expect(before.right).toMatchObject({ path: 'NR', v: 0 });
-    // Check the original yield rule alone and with the wider tractor paths.
-    for (const after of [pair(stage, ['KI-81']), pair(stage, [])]) {
+    // Check the original yield rule alone and with the wider tractor paths and KI-82.
+    for (const after of [pair(stage, ['KI-81', 'KI-82']), pair(stage, ['KI-82']), pair(stage, [])]) {
       expect(after.positionAtStart).toBe(after.line);
       expect(after.left.path).toBe('SB');
       expect(after.right.path).toBe('EB0');
@@ -580,5 +580,23 @@ describe('KI-78 southbound clearance under braking', () => {
       q.car.mustStop = true;
       expect(q.limit()).toBe(q.K.rrLine);
     });
+  }
+});
+
+it('KI-83: a semi joining EB0 from NR does not strand a committed WL upstream of the join', () => {
+  for (const fixed of [false, true]) {
+    const sim = engineWith('3.0.1', { remove: fixed ? [] : ['KI-83'] });
+    sim.setStage(4);
+    const left = place(sim, 'WL', 384.64);
+    const truck = place(sim, 'EB0', 342.5, 'semi');
+    truck.from = 'NR';
+    const nr = sim.TURN.NR!;
+    expect(covers(sim.context, truck, 'NR', nr.end - 2, 0.1)).toBe(true);
+    expect(covers(sim.context, truck, 'EB0', nr.at, 0.1)).toBe(true);
+    expect(covers(sim.context, truck, 'EB0', 333.6, 2.55)).toBe(!fixed);
+    if (fixed) expect(acrossAhead(sim.context, left)).toBeNull();
+    else expect(acrossAhead(sim.context, left)).toBeCloseTo(387.02);
+    delete truck.from;
+    expect(acrossAhead(sim.context, left)).toBeCloseTo(387.02);
   }
 });

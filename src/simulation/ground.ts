@@ -878,7 +878,15 @@ function lookAhead(sim: Sim, a: Vehicle, reach: number): LeaderStub | null {
       }
       c.clear = 0;
     }
-    if (c.sweep && meetsClaim(here, claimOf(sim, c.b, c.g, c.whole), c.clear)) c.sweep = false;
+    if (c.sweep) {
+      const claim = claimOf(sim, c.b, c.g, c.whole);
+      if (meetsClaim(here, claim, c.clear)) {
+        // KI-82: a committed sweep that clears this standing vehicle at zero clearance (only inside sideClearance)
+        // must degrade c.clear to 0 rather than discarding the claim and letting the standing vehicle pull into it.
+        if (sim.B.has('KI-82') && c.clear > 0 && !meetsClaim(here, claim, 0)) c.clear = 0;
+        else c.sweep = false;
+      }
+    }
   }
   if (!cands.length) return null;
 

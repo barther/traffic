@@ -9,6 +9,34 @@ export type Profile = '2023AM' | '2023PM';
 const site = loadSite2D(),
   paths = sitePaths(site.roadway);
 
+// Keep the campaign's concurrent plan distinct from the restricted timing
+// preset that supplies its maxima, including in shareable workspace links.
+export const campaignPM = 'campaign2023PM';
+export function proposedId(profile: Profile) {
+  return profile === '2023AM' ? 'S2023AM' : campaignPM;
+}
+
+export function applyWorkspacePlan(sim: Simulation, id: string) {
+  applyPlan(sim.K, id === campaignPM ? 'P2023PM' : id, sim.behavior);
+  if (id === campaignPM) {
+    sim.K.noSBL = false;
+    sim.K.noSL = false;
+    sim.K.noTW = false;
+    sim.K.twHold = true;
+    sim.K.nlProt = true;
+  }
+}
+
+export function proposedPlan(profile: Profile, behavior: Simulation['behavior']) {
+  const id = profile === '2023AM' ? 'S2023AM' : 'P2023PM';
+  const plan = menuPlan(
+    PLAN_LIST.find((p) => p.id === id)!,
+    behavior,
+  );
+  const phasing = profile === '2023AM' ? 'split' : 'concurrent';
+  return { id: proposedId(profile), phasing, summary: `${phasing} · ${plan.max.join('/')}` };
+}
+
 export function connectMap(sim: ReturnType<typeof createSim>) {
   return { sim, live: createLiveView(sim, paths, site.tracks[0].crossing, site.roadway) };
 }
@@ -16,13 +44,12 @@ export function scenario(stage: Layout, profile: Profile) {
   const sim = createSim({ version: '3.0.1' });
   sim.S.seed = 20261212;
   sim.setStage(stage);
-  const plan = PLAN_LIST.find((p) => p.id === 'P' + profile)!;
-  if (stage === 4) applyPlan(sim.K, plan.id, sim.behavior);
+  const chosen = proposedPlan(profile, sim.behavior);
+  if (stage === 4) applyWorkspacePlan(sim, chosen.id);
   sim.add('SB', 'car', { cautious: true, tracked: true });
   sim.S.flags.traffic = 3;
   sim.S.profile = profile;
-  const { live } = connectMap(sim);
-  return { sim, stage, live, plan: menuPlan(plan, sim.behavior).max.join('/') };
+  return { ...connectMap(sim), stage, plan: chosen.summary };
 }
 export type Run = ReturnType<typeof scenario>;
 type MapRun = ReturnType<typeof connectMap>;

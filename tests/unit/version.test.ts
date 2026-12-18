@@ -46,7 +46,7 @@ describe('behaviour versions', () => {
     expect([...behaviorOf('3.0.1').corrections].slice(0, behaviorOf('3.0.0').corrections.length)).toEqual([
       ...behaviorOf('3.0.0').corrections,
     ]);
-    expect(behaviorOf('3.0.1').corrections.slice(-3)).toEqual(['KI-79', 'KI-80', 'KI-81']);
+    expect(behaviorOf('3.0.1').corrections.slice(-4)).toEqual(['KI-80', 'KI-81', 'KI-82', 'KI-83']);
     expect(behaviorOf('3.0.1').geometry).toBe('site');
     expect([...behaviorOf('2.0.0').corrections].sort()).toEqual(
       ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33'].sort(),

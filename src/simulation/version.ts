@@ -112,6 +112,9 @@ export const CORRECTIONS = {
   'KI-79': 'Use Temple southbound green with US 78 red for KI-78 at Stage 4.',
   'KI-80': 'Allow committed southbound long vehicles to clear the tracks on yellow at the existing signal.',
   'KI-81': 'Adjust tractor paths on the four US 78 lefts and the opposing northbound right.',
+  'KI-82':
+    'Preserve committed claims inside side clearance, hold Temple stop departures for TE turns, and hold turning semis back for Temple departures.',
+  'KI-83': 'Keep a northbound right trailer on its approach until it reaches the eastbound join.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -176,6 +179,8 @@ export const SIMULATION_VERSIONS = {
     'KI-79',
     'KI-80',
     'KI-81',
+    'KI-82',
+    'KI-83',
   ] as CorrectionId[],
 } as const;
 

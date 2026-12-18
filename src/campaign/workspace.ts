@@ -5,9 +5,9 @@ import { PROFILE_KEYS } from '../simulation/demand.ts';
 import { TRAIN_OBSERVATIONS } from '../simulation/train-observations.ts';
 import { displayedIndications } from '../signals/display.ts';
 import { callObservedTrain } from '../signals/preemption.ts';
-import { applyPlan, menuPlan, PLAN_LIST } from '../ui/controls.ts';
+import { menuPlan, PLAN_LIST } from '../ui/controls.ts';
 import type { mountStory } from '../view4/embed.ts';
-import { connectMap, clock, mapPanel, warm } from './model.ts';
+import { applyWorkspacePlan, campaignPM, proposedPlan, connectMap, clock, mapPanel, warm } from './model.ts';
 import { map, studyMark } from './shell.ts';
 
 const root = document.querySelector<HTMLElement>('.workspace')!;
@@ -38,7 +38,7 @@ root.innerHTML = `<header><a href="/study">← Technical study</a><div><h1>§6 E
 <div class="desk"><details id="setup"><summary>Scenario setup</summary>
 <h2>Signal arrangement</h2><div class="stages">${names.map((label, i) => `<button data-stage="${i + 1}">0${i + 1} · ${label}</button>`).join('')}</div>
 <label>Traffic demand<select id="profile">${PROFILE_KEYS.map((p) => option(p, p + ' · GDOT design hour')).join('')}${option('light', 'Light · synthetic')}${option('heavy', 'Heavy · synthetic')}${option('none', 'None')}</select></label>
-<label>Timing plan · max green, s<select id="plan">${PLAN_LIST.map((p) => option(p.id, menuPlan(p, sim.behavior).name)).join('')}</select></label>
+<label>Timing plan · max green, s<select id="plan">${PLAN_LIST.map((p) => option(p.id, menuPlan(p, sim.behavior).name)).join('')}${option(campaignPM, '2023 PM, campaign · all turns · ' + proposedPlan('2023PM', sim.behavior).summary)}</select></label>
 <div class="seed"><label>Seed<input type="number" min="0" max="4294967295" id="seed"></label><label>Warm-up (s)<input id="t" type="number" min="0" max="3600"></label></div>
 <label>Train · eight observed<select id="train">${TRAIN_OBSERVATIONS.map((t) => option(t.id, `${t.id} · ${t.direction} · ${t.speedMph} mph · ${t.cars} cars`)).join('')}</select></label>
 <div class="inject"><button id="send">Send this train</button><button id="next">Next from seed</button></div>
@@ -211,7 +211,7 @@ async function restart() {
   sim = engine();
   sim.S.seed = Number(value('seed'));
   sim.setStage(stage);
-  applyPlan(sim.K, value('plan'), sim.behavior);
+  applyWorkspacePlan(sim, value('plan'));
   const profile = value('profile');
   const synthetic = ['none', 'light', 'heavy'].indexOf(profile);
   // The legacy traffic level 0 retains US 78 through traffic. None is manual only.

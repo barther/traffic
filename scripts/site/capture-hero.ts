@@ -33,7 +33,8 @@ try {
       const url =
         server.resolvedUrls!.local[0] +
         '?simulation=3.0.1&view=4&embed=1&paused=1&profile=2023AM&seed=20261212&stage=' +
-        stage;
+        stage +
+        (stage === 4 ? '&plan=S2023AM' : '');
       await page.goto(url, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => !!(window as unknown as CaptureWindow).sweetwaterStory);
       await page.evaluate(() => {
