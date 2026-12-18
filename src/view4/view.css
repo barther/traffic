@@ -119,3 +119,17 @@ body.in-cinema {
     font-size: 9px;
   }
 }
+.story-full {
+  position: fixed;
+  inset: 0;
+}
+.story-host canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.story-host canvas[inert] {
+  pointer-events: none;
+  touch-action: auto;
+}

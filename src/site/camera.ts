@@ -151,6 +151,11 @@ export class SiteCamera {
     this.onChange('free');
   }
 
+  /** A copy for a transition out of user control, including the ground-relative target height. */
+  orbit() {
+    return { ...this.pose, lift: this.lift };
+  }
+
   /** Makes the orbit rig's pose the one the perspective camera has now, about a target 30 m ahead of it. */
   private adopt(): void {
     const c = this.perspective;

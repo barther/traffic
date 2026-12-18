@@ -135,12 +135,14 @@ export interface SiteRenderer {
   };
   setPixelRatio(ratio: number): void;
   setSize(width: number, height: number, style: boolean): void;
+  beforeCamera?(dt: number): void;
   showEquipment?(visible: boolean): void;
   setup?(site: SiteScene, actors: Actors, camera: SiteCamera, debug: SiteDebug): void;
   render(scene: THREE.Scene, camera: THREE.Camera): void;
 }
 
 export interface SiteViewerOptions {
+  embed?: boolean;
   renderer?: () => SiteRenderer;
   /**
    * The page runs a simulation and will connect it: the notice then says that what moves is simulated, in place of
@@ -196,8 +198,8 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
     if (text) e.textContent = text;
     return e;
   };
-  doc.body.classList.add('site-mode');
-  const box = root.querySelector<HTMLElement>('#mapbox');
+  if (!options.embed) doc.body.classList.add('site-mode');
+  const box = options.embed ? root : root.querySelector<HTMLElement>('#mapbox');
   if (!box) throw new Error('Page markup missing (#mapbox)');
   // The earlier page's canvas, labels and view buttons go; its "simulation stopped" box stays for a page that runs one.
   const halt = box.querySelector('#halt');
@@ -218,10 +220,12 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
   status.textContent = 'Loading the site…';
   const help = el('p', 'hint');
   help.id = 'site-help';
-  const viewport = root.querySelector('.viewport');
-  if (!viewport) throw new Error('Page markup missing (.viewport)');
-  viewport.before(notice, fixtureNotice);
-  box.after(bar, help, status);
+  if (!options.embed) {
+    const viewport = root.querySelector('.viewport');
+    if (!viewport) throw new Error('Page markup missing (.viewport)');
+    viewport.before(notice, fixtureNotice);
+    box.after(bar, help, status);
+  }
 
   const state: SiteViewerState = {
     ready: false,
@@ -430,6 +434,7 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
         state.view = view;
         // Looking straight down from far above, haze would only wash the plan out.
         site!.scene.fog = view === 'overhead' ? null : site!.fog;
+        if (options.embed) return;
         for (const [v, b] of viewButtons) b.setAttribute('aria-pressed', v === view ? 'true' : 'false');
         describe();
       },
@@ -524,6 +529,7 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
       clock += dt;
       if (box!.clientWidth !== renderer.domElement.clientWidth) resize();
 
+      renderer.beforeCamera?.(dt);
       current = script
         ? fixtureView(data.roadway, stage.track.crossing, { ...script.options, time: clock - script.t0 })
         : (fixed ?? source?.() ?? null);
