@@ -5,9 +5,18 @@ import * as T from 'three4';
 import type { SiteRenderer } from '../site/viewer.ts';
 import { bridge } from './bridge.ts';
 import { landscape } from './landscape.ts';
+import { storyCamera, type StoryCamera } from './story.ts';
 import { cinema } from './cinema.ts';
 
-export function createRenderer(): SiteRenderer {
+export interface RendererOptions {
+  embed?: boolean;
+  fixedResolution?: boolean;
+  onReady?: (camera: StoryCamera) => void;
+  onFrame?: (camera: StoryCamera) => void;
+}
+
+export function createRenderer(options: RendererOptions = {}): SiteRenderer {
+  let story: StoryCamera | undefined;
   const small = matchMedia('(pointer:coarse)').matches;
   const gpu = new T.WebGLRenderer({ antialias: !small, powerPreference: 'high-performance' });
   gpu.toneMapping = T.ACESFilmicToneMapping;
@@ -67,7 +76,19 @@ export function createRenderer(): SiteRenderer {
       driver = cabin(scene, actors);
       sync = bridge(site, scene, tread(actors.ground));
       update = landscape(scene, actors, site);
-      cinema(gpu.domElement, cam, debug);
+      if (options.embed) {
+        const motion = matchMedia('(prefers-reduced-motion: reduce)');
+        story = storyCamera(
+          cam,
+          gpu.domElement,
+          () => debug.select(null),
+          () => motion.matches,
+        );
+        options.onReady?.(story);
+      } else cinema(gpu.domElement, cam, debug);
+    },
+    beforeCamera(dt) {
+      story?.frame(dt);
     },
     showEquipment(visible) {
       equipment = visible;
@@ -83,6 +104,11 @@ export function createRenderer(): SiteRenderer {
       driver(camera);
       update(equipment, camera.position);
       gpu.render(scene, camera);
+      if (story) {
+        cam.updateMatrixWorld();
+        options.onFrame?.(story);
+      }
+      if (options.fixedResolution) return;
       const next = quality(performance.now(), document.hidden);
       if (next !== scale) {
         scale = next;
