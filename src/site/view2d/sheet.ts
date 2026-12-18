@@ -4,6 +4,7 @@ import type { SiteView, VehicleView, VehicleBodyView } from '../actors/types.ts'
 import type { Site2D } from '../data2d.ts';
 import type { SitePaths } from '../paths.ts';
 import { stageArrangement } from '../stage.ts';
+import { registrationOf } from '../data2d.ts';
 import { base, ink, white, yellow, paper } from './base.ts';
 
 const angle = (21.6 * Math.PI) / 180,
@@ -45,6 +46,31 @@ export class SurveySheet {
     this.geometry = geometry;
   }
 
+  private detection = true;
+  private zone = true;
+  private aerial = false;
+  private photo?: HTMLImageElement;
+  private extent?: { x: number; y: number; width: number; height: number };
+  overlays(detection: boolean, zone: boolean, aerial: boolean) {
+    if (this.detection === detection && this.zone === zone && this.aerial === aerial) return;
+    this.detection = detection;
+    this.zone = zone;
+    this.aerial = aerial;
+    this.cachedStage = 0;
+    if (aerial && !this.photo) {
+      this.photo = new Image();
+      this.photo.onload = () => {
+        this.cachedStage = 0;
+      };
+      const image = this.photo;
+      void import('../../../data/site/ortho.json').then(({ default: ortho }) => {
+        const { dx, dy } = registrationOf('usda-naip-' + ortho.acquired.slice(0, 4));
+        const { x0, y0, x1, y1 } = ortho.extent;
+        this.extent = { x: x0 + dx, y: -y1 - dy, width: x1 - x0, height: y1 - y0 };
+        image.src = '/site/' + ortho.file;
+      });
+    }
+  }
   fit() {
     this.zoom = 1;
     this.offset = { x: 0, y: 0 };
@@ -83,7 +109,15 @@ export class SurveySheet {
     c.fillStyle = paper;
     c.fillRect(0, 0, this.w, this.h);
     this.world(c);
-    base(c, this.site, this.paths, this.geometry, stage, this.scale);
+    base(c, this.site, this.paths, this.geometry, stage, this.scale, this.detection, this.zone);
+    if (this.aerial && this.photo?.naturalWidth && this.extent) {
+      const { x, y, width, height } = this.extent;
+      c.save();
+      c.globalAlpha = 0.46;
+      c.scale(1, -1);
+      c.drawImage(this.photo, x, y, width, height);
+      c.restore();
+    }
     this.screen(c);
     c.fillStyle = ink;
     c.font = '600 12px "Overpass Mono", monospace';

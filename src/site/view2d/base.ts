@@ -19,6 +19,8 @@ export function base(
   { G, K, behavior }: Pick<Simulation, 'G' | 'K' | 'behavior'>,
   stage: number,
   scale: number,
+  detection = true,
+  zone = true,
 ) {
   const layout = stageArrangement(stage);
   const px = 1 / scale;
@@ -66,6 +68,7 @@ export function base(
     line(lane.line, white, 0.13, [1, 1]);
   }
   function strip(id: string, from: number, to: number) {
+    if (!detection) return;
     const tr = G.templeRight;
     const path =
       id === 'TR' && tr && behavior.has('KI-36')
@@ -112,6 +115,7 @@ export function base(
         Math.max(0.14, px),
       );
     }
+    if (!zone) continue;
     const north = pose(paths.SB, K.trkN),
       south = pose(paths.SB, K.trkS);
     const h = Math.hypot(north.x - south.x, north.y - south.y) / 2;

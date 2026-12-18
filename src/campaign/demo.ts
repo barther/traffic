@@ -12,7 +12,7 @@ export const published = `<section class="published" id="findings"><h2>Published
 <tr><th>Stops on the tracks, five morning hours</th><td>29</td><td>0</td></tr>
 <tr><th>The same with every turn still allowed</th><td>—</td><td class="fail">52</td></tr>
 <tr><th>Longest wait at the front of a line (limit 90 s)</th><td class="fail">381 s</td><td class="fail">117 s</td></tr></tbody></table>
-<p>Run on the earlier schematic model, not on the reconstructed site shown above. <a href="/?simulation=1.0.0#study-version">Findings and limitations →</a></p></section>`;
+<p>Run on the earlier schematic model, not on the reconstructed site shown above. <a href="/study/findings#s5-1">Findings and limitations →</a></p></section>`;
 export const demo = `<main class="inner demo"><div class="intro"><div><div class="k">/demo · side by side</div><h1>Same <span id="period">morning</span>. Two layouts. One clock.</h1></div><p>The proposed side runs with <strong>southbound left turns prohibited</strong>. Drivers who would make those turns are not in its picture.</p></div>
 <div class="toolbar">${demand}${train}<div class="group"><button data-mode="2d" aria-pressed="true">2D overhead · both</button><button data-mode="3d">3D · one at a time</button></div>${pause}<button data-action="restart">Restart</button>${times}<output class="mono">0:00</output></div>
 <div class="chooser">${layouts}<div class="only3d" hidden>${driver} 3D runs one layout on one canvas. Switching restarts the run from the same seed.</div></div>
@@ -27,4 +27,4 @@ ${published}
 <p><strong>These are not the same cars.</strong> About 20 drivers an hour turn left from Sweetwater onto US 78 in the morning. The proposed side prohibits that turn and the model does not reroute them.</p>
 <p><strong>Evenings go the other way.</strong> The proposed layout is slower in the evening peak.</p>
 <p><strong>The 3D site model is unfinished.</strong> The published study uses the earlier schematic model.</p></aside>
-<a class="action" href="/?simulation=3.0.1">Open the engineering workspace →</a></main>`;
+<a class="action" href="/simulation">Open the engineering workspace →</a></main>`;
