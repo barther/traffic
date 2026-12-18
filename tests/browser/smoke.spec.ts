@@ -54,6 +54,7 @@ test.describe('the page', () => {
     ) as { matrix: Record<string, Record<string, { status: string }>> };
     // Version 1.0.0, the version the legacy scorecard is a baseline of; the worker runs the page's version.
     await page.goto('/?simulation=1.0.0');
+    await page.waitForFunction(() => !!globalThis.sweetwater);
     expect(await page.evaluate(() => globalThis.sweetwater?.sim.version)).toBe('1.0.0');
     // Every applicable cell leaves the pending state once its test has run in the background worker.
     await expect(page.locator('#score button.res.pend')).toHaveCount(0, { timeout: 280_000 });

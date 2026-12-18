@@ -13,6 +13,7 @@ for (const version of PAGE_VERSIONS)
     test.fail(!corrects(version, 'KI-32'), `version ${version} does not correct KI-32`);
     test.setTimeout(300_000);
     await page.goto(`/?simulation=${version}`);
+    await page.waitForFunction(() => !!globalThis.sweetwater);
     expect(await page.evaluate(() => globalThis.sweetwater?.sim.version)).toBe(version);
     // The first scorecard has started: every applicable cell is pending, the worker is busy.
     await page.waitForFunction(() => globalThis.sweetwater?.app.scorecard.idle === false);
