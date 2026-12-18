@@ -2,6 +2,7 @@
 // hold, safeV, fullStop, nrOK, rtorOK, rtorTemple, templeBlocked, stopHold, courtesy, limitFor). Vehicles read the
 // authoritative head states and the movement permissions in signals/permissions.ts; they never read what a display
 // shows.
+import { dual, leftFile } from './path-a.ts';
 import { articulated } from './bodies.ts';
 import { gateOn } from '../signals/crossing.ts';
 import { arrowProtected, permissiveOnThroughGreen, turnLocked } from '../signals/permissions.ts';
@@ -349,14 +350,15 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     if (
       st4 &&
       v.x <= K.tLine + 0.2 &&
-      (sigStop(H.TS, K.tLine, v) || (hold(sim, v, K.tLine) && v.turn !== 'TW' && !exitRoom(sim, v, xl)))
+      (sigStop(dual(sim) && leftFile(v.turn) ? H.TSL! : H.TS, K.tLine, v) ||
+        (hold(sim, v, K.tLine) && v.turn !== 'TW' && !exitRoom(sim, v, xl)))
     )
       cap(K.tLine);
     // Left into Temple yields to northbound traffic. Normally the driver pulls forward to the turn and waits there,
     // which under the unified signal is inside the zone. With K.twHold the driver waits for the gap behind the stop
     // line instead. Starting from rest 12 ft further back takes about 3 s longer, so the gap needed is 7.5 s in place
     // of 4.5 s.
-    if (v.turn === 'TW' && v.x <= sim.G.twTurnPoint) {
+    if (!dual(sim) && v.turn === 'TW' && v.x <= sim.G.twTurnPoint) {
       if (st4 && K.twHold && v.x <= K.tLine + 0.2) {
         if (nbNearTemple(sim, 3, v) && hold(sim, v, K.tLine)) {
           cap(K.tLine);
@@ -389,7 +391,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       hold(sim, v, kc)
     )
       cap(kc);
-    if (v.x <= K.rrLine + 0.2) {
+    if (!dual(sim) && v.x <= K.rrLine + 0.2) {
       let stop = false;
       canStop = K.rrLine - v.x >= (v.v * v.v) / 13 - 0.05;
       room = lr - T.gap - T.len >= K.trkS;
@@ -426,7 +428,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       }
       if (stop) cap(K.rrLine);
     }
-    if (v.x <= K.xLine + 0.2) {
+    if (!dual(sim) && v.x <= K.xLine + 0.2) {
       room = st4 ? exitRoom(sim, v, xl) : xl !== 'S' || lr - T.gap - T.len >= K.boxS || lv > 3;
       const yl = v.turn === 'SL' && nbOncoming(sim) && hold(sim, v, K.xLine); // a southbound left waits here for a gap in northbound traffic
       if (yl && marking) v.yielding = true;
@@ -470,7 +472,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       )
         cap(K.nbLine);
     }
-    if (v.x <= K.nbRR + 0.2) {
+    if (!dual(sim) && v.x <= K.nbRR + 0.2) {
       canStop = K.nbRR - v.x >= (v.v * v.v) / 13 - 0.05;
       room = lr - T.gap - T.len >= K.nbTrkB || lv > 2;
       if (canStop && (gateOn(sim) || !room)) cap(K.nbRR);
@@ -520,7 +522,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       // A green arrow is protected only while it is displayed. Otherwise a left is a permissive turn that needs a gap.
       const prot = arrowProtected(sim, tc);
       const locked = turnLocked(sim, tc);
-      let red = sigStop(H[tc.head], tc.stop, v);
+      let red = sigStop(dual(sim) && tc.yieldSB ? H.NLA : H[tc.head], tc.stop, v);
       if (red && permissiveOnThroughGreen(sim, tc) && !oppBusy(sim, v)) red = false;
       if (red && tc.rtor && room && !locked && rtorOK(sim, v, tc)) red = false;
       // Whatever the signal shows, nobody turns across a vehicle that is physically in the way.

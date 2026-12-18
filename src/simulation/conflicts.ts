@@ -45,7 +45,7 @@ export function arrowFoul(sim: Sim, k: 'NLA' | 'ML'): boolean {
     const f = o.from;
     if (!inBox(sim, o)) continue;
     if (k === 'NLA') {
-      if (p === 'SB' && f !== 'ER' && f !== 'WL') return true;
+      if (p === 'SB' && f !== 'ER' && f !== 'WL' && !(S.heads.TSL && o.turn === 'SL')) return true;
     } else {
       if ((p === 'EB0' || p === 'WB0') && f !== 'NR' && f !== 'SR') return true;
       if (
@@ -332,7 +332,15 @@ export function covers(sim: Sim, o: Vehicle, path: string, at: number, half: num
   if (o.path === path) {
     // KI-83: the tail of a northbound right is still on NR. It never travelled
     // along EB0 upstream of the join. Ground occupancy still checks the sweep.
-    const join = o.from === 'NR' && path === 'EB0' && sim.B.has('KI-83') ? sim.TURN.NR!.at : rear;
+    // KI-84: a trailer that joined a receiving path cannot occupy the
+    // section upstream of that join. Its remaining length stays on the turn.
+    const incoming = o.from && sim.S.stage === 4 && sim.B.has('KI-84') ? sim.TURN[o.from] : undefined;
+    const join =
+      incoming?.to === path
+        ? incoming.at
+        : o.from === 'NR' && path === 'EB0' && sim.B.has('KI-83')
+          ? sim.TURN.NR!.at
+          : rear;
     return o.x > at - half && Math.max(rear, join) < at + half;
   }
   // The part of it still on the path it left: from the place of its rear to that path's end.

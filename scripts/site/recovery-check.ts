@@ -11,6 +11,11 @@ import { expandConfig, type StudyConfig } from '../../study/runner/config.ts';
 import { shortHash } from '../../study/runner/output.ts';
 import { runOne } from '../../study/runner/run.ts';
 
+// Run the Path A matrix with the same per-step footprint and standstill criteria.
+if (process.argv[2]) {
+  await import('./path-a-audit.ts');
+  process.exit(0);
+}
 const job = expandConfig(rail as StudyConfig, shortHash).find(
   (j) => j.kind === 'rail' && j.scenario === 'eastbound train' && j.stage === 1,
 );

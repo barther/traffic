@@ -5,6 +5,7 @@
 //
 // These handlers are the user actions the legacy page performed on the engine (set the stage, add a vehicle or a
 // train, set a flag or a plan parameter); the simulation itself only advances in the frame loop (app.ts).
+import { pathATiming } from '../simulation/path-a.ts';
 import defaults from '../../data/timing/controller-defaults.json' with { type: 'json' };
 import pagePlans from '../../data/timing/page-plans.json' with { type: 'json' };
 import type { FixedStepDriver } from '../simulation/clock.ts';
@@ -45,6 +46,10 @@ export function menuPlan(plan: PagePlan, behavior?: Simulation['behavior']): Pag
  * plan that is not split sets K.nlMax and leaves K.nbMax as a previous split plan left it (legacy inventory items 3, 4).
  */
 export function applyPlan(K: Simulation['K'], id: string, behavior?: Simulation['behavior']): void {
+  if (behavior?.has('KI-85') && (id === 'A2023AM' || id === 'A2023PM')) {
+    Object.assign(K, pathATiming(id.slice(1)));
+    return;
+  }
   let pl = PLAN_LIST[0];
   for (let i = 0; i < PLAN_LIST.length; i++) if (PLAN_LIST[i].id === id) pl = PLAN_LIST[i];
   pl = menuPlan(pl, behavior);

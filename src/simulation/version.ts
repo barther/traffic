@@ -115,12 +115,14 @@ export const CORRECTIONS = {
   'KI-82':
     'Preserve committed claims inside side clearance, hold Temple stop departures for TE turns, and hold turning semis back for Temple departures.',
   'KI-83': 'Keep a northbound right trailer on its approach until it reaches the eastbound join.',
+  'KI-84': 'Model the proposed Sweetwater centre turn lane and south-widened Temple approach in stage 4.',
+  'KI-85': 'Serve the two protected left arrows independently of the Sweetwater through heads in stage 4.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
 
 /** The behaviour versions the engine can run, each with the corrections it applies. */
-export const SIMULATION_VERSIONS = {
+const previousVersions = {
   '1.0.0': [] as CorrectionId[],
   '2.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33'] as CorrectionId[],
   '3.0.0': ['KI-19', 'KI-27', 'KI-28', 'KI-29', 'KI-30', 'KI-31', 'KI-32', 'KI-33', 'KI-34', 'KI-35'] as CorrectionId[],
@@ -184,6 +186,10 @@ export const SIMULATION_VERSIONS = {
   ] as CorrectionId[],
 } as const;
 
+export const SIMULATION_VERSIONS = {
+  ...previousVersions,
+  '3.1.0': [...previousVersions['3.0.1'], 'KI-84', 'KI-85'] as CorrectionId[],
+};
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;
 
 /**
@@ -195,6 +201,7 @@ export const VERSION_GEOMETRY: Readonly<Record<SimulationVersion, GeometrySetNam
   '2.0.0': 'model',
   '3.0.0': 'site',
   '3.0.1': 'site',
+  '3.1.0': 'site',
 };
 
 /**
@@ -215,7 +222,7 @@ export const PAGE_SIMULATION_VERSION: SimulationVersion = '3.0.1';
  * Versions still in development: their set of corrections can still change, so nothing run on them is published
  * (study/runner/publish.ts refuses it). A version leaves this list in the change that releases it.
  */
-export const IN_DEVELOPMENT: readonly SimulationVersion[] = ['3.0.0', '3.0.1'];
+export const IN_DEVELOPMENT: readonly SimulationVersion[] = ['3.0.0', '3.0.1', '3.1.0'];
 
 /** The version that reproduces the legacy engine and the results published before the correctness release. */
 export const LEGACY_SIMULATION_VERSION: SimulationVersion = '1.0.0';

@@ -1,5 +1,6 @@
 // Paths, movements and how vehicles pass from one path to another (legacy GRP, APP, LEG, PHASE_OF, SERVED,
 // leaderOf, nearest, lineOf, turnStep, trMergeU).
+import { bay, leftFile, pathA } from './path-a.ts';
 import type { HeadKey, Leader, Sim, Vehicle } from './types.ts';
 
 /** Reporting group of each path (performance panel). */
@@ -138,6 +139,12 @@ export function leaderOf(sim: Sim, v: { path: string; x: number; turn?: string; 
     const sw = SWITCH[o.path];
     let ox = o.x;
     if (o === v) continue;
+    // KI-84. Both files use SB longitudinal coordinates through the
+    // common bar. As in KI-34 the rear must be clear of the taper.
+    if (v.path === 'SB' && pathA(sim) && (o.path === 'SB' || o.path === 'TW' || o.path === 'SL' || o.path === 'SR')) {
+      const station = o.path === 'TW' ? ox + SWITCH.TW!.at : ox;
+      if (station - o.len >= bay.full && leftFile(v.turn) !== leftFile(o.path === 'SB' ? o.turn : o.path)) continue;
+    }
     if (o.path !== v.path) {
       if (!sw || sw.from !== v.path) continue;
       if (o.path === 'TE' || o.path === 'TW') ox += sw.at;

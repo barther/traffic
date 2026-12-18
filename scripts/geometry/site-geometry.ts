@@ -25,6 +25,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   buildPaths,
+  pathAPaths,
   locateOn,
   pose,
   shiftedPath,
@@ -1335,6 +1336,39 @@ export function report(site: Site = loadSite()): string {
   return lines.join('\n');
 }
 
+// Separate proposed overlay keeps both registered site inputs byte-stable for 3.0.x.
+export function pathAData(site: Site = loadSite()) {
+  const { proposed, ...stations } = pathAPaths(site.paths, site.track);
+  const lines = Object.fromEntries(
+    Object.entries(proposed).map(([id, p]) => {
+      const keep = simplify(p.points, GROUND_TOLERANCE / 2);
+      return [
+        id,
+        {
+          d: keep.map((i) => cm(p.dist[i])),
+          x: keep.map((i) => cm(p.points[i][0])),
+          y: keep.map((i) => cm(p.points[i][1])),
+        },
+      ];
+    }),
+  );
+  return {
+    id: 'sweetwater-path-a',
+    version: '1.0.0',
+    condition: 'proposed',
+    basis: 'assumed',
+    sources: [SITE_ASSUMPTION],
+    unit: 'm',
+    description: 'Path A design brief, registered site stations. Not a survey or ROW determination.',
+    derivedFrom: site.ids,
+    ...stations,
+    templeSetback: 18,
+    westLeftSetback: 4,
+    proposedXY: { '1': [12.5, -1.72], '2': [16, -3.37], '10': [0, 32] },
+    lines,
+  };
+}
+
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (process.argv.includes('--report')) console.log(report());
   else {
@@ -1342,6 +1376,7 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
     const outputs: [string, string][] = [
       [SITE_GEOMETRY, siteGeometryText(site)],
       [SITE_GROUND, siteGroundText(site)],
+      [join(ROOT, 'data/geometry/path-a.json'), formatted(pathAData(site)) + '\n'],
     ];
     if (process.argv.includes('--check')) {
       let stale = false;

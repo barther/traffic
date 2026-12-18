@@ -72,6 +72,7 @@ export function sbBall(S: Pick<SimState, 'heads' | 'stage'>): SignalState {
 
 /** Southbound left arrow face (legacy sbArrowState). */
 export function sbArrowFace(S: Pick<SimState, 'heads' | 'stage'>): SignalState {
+  if (S.stage === 4 && S.heads.TSL) return S.heads.TSL.s;
   const x = sbBall(S);
   return x === 'G' ? 'F' : x === 'Y' ? 'Y' : 'R';
 }

@@ -64,6 +64,7 @@ function announce(sim: Sim, dir?: number | null, selected?: (typeof TRAIN_OBSERV
   };
   if (obs) train.obs = obs;
   S.trains.push(train);
+  delete S.rings;
   S.pre = { start: S.t, phase: 'xfer', clearAt: 0 };
   S.ph = 'MAIN';
   S.st4 = 'MAIN';
@@ -107,7 +108,8 @@ export function updatePreempt(sim: Sim): void {
     }
     if (t >= tr.arriveAt - 5 && t < trainClearAt(tr)) {
       const H = S.heads;
-      if (H.XS.s === 'G' || H.XN.s === 'G' || (S.stage === 4 && (H.TS.s === 'G' || H.TL.s === 'G'))) S.conflict = true;
+      if (H.XS.s === 'G' || H.XN.s === 'G' || (S.stage === 4 && (H.TSL?.s === 'G' || H.TS.s === 'G' || H.TL.s === 'G')))
+        S.conflict = true;
     }
   }
   if (S.pre) {
@@ -175,8 +177,14 @@ export function wantPreempt(sim: Sim): Wants {
   let i: number;
   if (S.stage === 4) {
     if (p.phase === 'xfer') {
-      const red = H.ML.s === 'R' && H.TS.s === 'R' && H.XN.s === 'R' && H.TL.s === 'R' && H.TR.s === 'R';
-      if (red && !zoneSouthBusy(sim) && (gateOn(sim) || !occ(sim, 'SB', K.tLine + 0.5, K.rrLine + 0.3)))
+      const red =
+        (!H.TSL || (H.TSL.s === 'R' && H.NLA.s === 'R')) &&
+        H.ML.s === 'R' &&
+        H.TS.s === 'R' &&
+        H.XN.s === 'R' &&
+        H.TL.s === 'R' &&
+        H.TR.s === 'R';
+      if (red && !zoneSouthBusy(sim) && ((!H.TSL && gateOn(sim)) || !occ(sim, 'SB', K.tLine + 0.5, K.rrLine + 0.3)))
         p.phase = 'hold';
     }
     if (p.phase === 'xfer') return {};

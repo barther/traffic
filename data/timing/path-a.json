@@ -1,0 +1,11 @@
+{
+  "id": "sweetwater-path-a-timing",
+  "version": "1.0.0",
+  "basis": "assumed",
+  "condition": "proposed",
+  "sources": ["site-model-assumption"],
+  "unit": "s",
+  "description": "Path A peak maximum greens. US 78 through, Sweetwater through, protected Sweetwater lefts, Temple, US 78 lefts.",
+  "2023AM": [62, 30, 12, 18, 16],
+  "2023PM": [90, 24, 8, 14, 12]
+}

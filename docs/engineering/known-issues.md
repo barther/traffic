@@ -130,6 +130,8 @@ How the issues are tested:
 | KI-81 | Adjust tractor paths on all four US 78 lefts and the northbound right                                                                                                              | Engineering failure | `tests/unit/semi-left-turns.test.ts`                                         |
 | KI-82 | Preserve committed claims inside side clearance, hold Temple stop departures for TE turns, and hold turning semis back for Temple departures                                       | Engineering failure | `tests/unit/temple-deadlock.test.ts`, `tests/unit/semi-left-turns.test.ts`   |
 | KI-83 | Exclude untravelled eastbound pavement behind a northbound right                                                                                                                   | Engineering failure | `tests/unit/yield-rules.test.ts`                                             |
+| KI-84 | Separate southbound and Temple turn lanes under Path A                                                                                                                             | Engineering failure | `tests/unit/path-a.test.ts`                                                  |
+| KI-85 | Interlock protected dual left turns and train clearance                                                                                                                            | Engineering failure | `tests/unit/path-a.test.ts`                                                  |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1738,6 +1740,18 @@ stood inside the clear zone. Semi #500 joined eastbound US 78 at 341.33 m, but t
 check projected its rear back over the crossing at 333.60 m. Limit the eastbound interval to
 the part actually travelled. The remaining trailer is still checked on NR and by body geometry.
 
+## KI-84: Separate the Path A queues
+
+Simulation 3.1.0 Stage 4 models a dedicated SL/TW lane and separate Temple approaches.
+The overlay is a design assumption. Pole, gate, cabinet and stop-line relocations must
+be field checked before using its swept clearances in design.
+
+## KI-85: Protect the southbound left
+
+Simulation 3.1.0 Stage 4 uses a separate protected arrow at Temple for SL and TW.
+Interlock each left against opposing through traffic and hold both approaches during
+rail preemption. Neither peak plan bans turns.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1799,6 +1813,7 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | Adjust tractor paths on all four US 78 lefts and the northbound right.                                                                                                                                                                                                                      | KI-81               |
 | 3.0.1 (in development) | Preserve committed claims inside side clearance, hold Temple stop departures for TE turns, and hold turning semis back for Temple departures.                                                                                                                                               | KI-82               |
 | 3.0.1 (in development) | Limit eastbound occupancy to the actual northbound right join.                                                                                                                                                                                                                              | KI-83               |
+| 3.1.0 (in development) | Model Path A turn lanes and protected dual left turns in Stage 4 only.                                                                                                                                                                                                                      | KI-84, KI-85        |
 
 ### Follow-up review of 3.0.1
 

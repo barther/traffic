@@ -27,6 +27,7 @@
 // Vehicles follow fixed lines. KI-81 gives articulated lefts their own wider line at US 78.
 // There is no dynamic steering around obstructions.
 import data from '../../data/geometry/site-ground.json' with { type: 'json' };
+import { leftFile, pathA } from './path-a.ts';
 import swing from '../../data/traffic/semi-left-turns.json' with { type: 'json' };
 import { articulated, bodySpecs, layBodies, layCombination, TRAILER_HISTORY, type Rect } from './bodies.ts';
 import { inFlareFile, laidInFlareFile, trMergeU } from './routing.ts';
@@ -215,8 +216,8 @@ function handover(sim: Sim, from: string, to: string): { end: number; at: number
 export function noteLeg(sim: Sim, v: Vehicle, from: string): void {
   const legs = v.legs ?? (v.legs = []);
   const h = handover(sim, from, v.path);
-  const a = lineOf(sim, from);
-  const b = lineOf(sim, v.path);
+  const a = lineOf(sim, from === 'SB' && v.path === 'TW' && pathA(sim) ? 'SBL' : from);
+  const b = lineOf(sim, v.path === 'SB' && v.turn === 'SL' && pathA(sim) ? 'SBL' : v.path);
   if (h && a && b) {
     const p = onLine(a, h.end);
     const q = onLine(b, h.at);
@@ -300,8 +301,10 @@ function pointAt(sim: Sim, v: Vehicle, c: number): Point {
       const h = from && handover(sim, from, path);
       const leg = v.legs?.[0];
       if (from && h && d < h.at + JOIN_EASE) {
-        const a = onLine(lineOf(sim, from)!, h.end);
-        const b = onLine(lineOf(sim, path)!, h.at);
+        // Follow the same lane in a forecast as in noteLeg. A TW vehicle
+        // never swings back over the through lane when the branch opens.
+        const a = onLine(lineOf(sim, from === 'SB' && path === 'TW' && pathA(sim) ? 'SBL' : from)!, h.end);
+        const b = onLine(lineOf(sim, path === 'SB' && turn === 'SL' && pathA(sim) ? 'SBL' : path)!, h.at);
         const k = smooth(1 - (d - h.at) / JOIN_EASE);
         dx = (a.x - b.x) * k;
         dy = (a.y - b.y) * k;
@@ -312,6 +315,8 @@ function pointAt(sim: Sim, v: Vehicle, c: number): Point {
       }
     }
   }
+  if (path === 'SB' && pathA(sim) && (leftFile(v.turn) || v.path === 'TW' || (v.path === 'TL' && v.us === 'SL')))
+    path = 'SBL';
   const line = lineOf(sim, path) ?? lineOf(sim, v.path)!;
   const p = onLine(line, d);
   if (articulated(v.type) && sim.B.has('KI-81')) {
@@ -748,6 +753,7 @@ const CLAIM = 2;
  * follow each other as vehicles of one path do, so they are kept apart on the ground like vehicles of two paths.
  */
 function otherFile(sim: Sim, a: Vehicle, b: Vehicle): boolean {
+  if (a.path === 'SB' && pathA(sim)) return leftFile(a.turn) !== leftFile(b.turn);
   return !!sim.K.abreast && !!sim.G.flare && a.path === 'SB' && inFlareFile(sim, a) !== inFlareFile(sim, b);
 }
 

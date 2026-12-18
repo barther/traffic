@@ -1,5 +1,6 @@
 // What the controller's detection reports (legacy seen, readCalls). Calls are recomputed every step from vehicle
 // positions over each detector.
+import { dual, leftFile } from './path-a.ts';
 import { log } from './state.ts';
 import { inBox, occ } from './occupancy.ts';
 import type { Calls, Sim, Vehicle } from './types.ts';
@@ -49,6 +50,12 @@ export function readCalls(sim: Sim): Calls {
     fb: f && S.alarm,
     recall: st === 2,
   };
+  if (dual(sim)) {
+    const presence = (left: boolean) =>
+      !f && S.veh.some((v) => v.path === 'SB' && leftFile(v.turn) === left && v.x > K.aN && v.x - v.len < K.aS);
+    c.a = presence(false);
+    c.sl = presence(true);
+  }
   if (c.b) S.lastB = S.t;
   S.calls = c;
   return c;

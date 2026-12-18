@@ -8,10 +8,10 @@ import { registrationOf } from '../../src/site/data.ts';
 const pole = equipment.items.find((i) => i.type === 'utility-pole' && i.xy[0] === -5.7 && i.xy[1] === 30.7);
 if (!pole) throw new Error('Review Temple corner pole selection against the equipment inventory');
 const { dx, dy } = registrationOf(equipment.digitizedOn);
-const px = pole.xy[0] + dx;
-const py = pole.xy[1] + dy;
+import design from '../../data/geometry/path-a.json' with { type: 'json' };
+const version = process.argv.includes('--path-a') ? '3.1.0' : '3.0.1';
 
-function clearance(b: Box): number {
+function clearance(b: Box, px: number, py: number): number {
   const x = px - b.x;
   const y = py - b.y;
   const along = Math.abs(x * b.ux + y * b.uy) - b.length / 2;
@@ -22,7 +22,8 @@ function clearance(b: Box): number {
 const trace = process.argv.includes('--trace');
 for (const stage of [1, 4])
   for (const type of ['car', 'moto', 'su', 'bus', 'semi'] as const) {
-    const sim = createSim({ version: '3.0.1' });
+    const sim = createSim({ version });
+    const [px, py] = version === '3.1.0' && stage === 4 ? design.proposedXY['10'] : [pole.xy[0] + dx, pole.xy[1] + dy];
     sim.setStage(stage);
     sim.S.flags.external = true;
     const v = sim.add('TR', type)!;
@@ -36,7 +37,7 @@ for (const stage of [1, 4])
       if (trace && bodies.some((b) => Math.hypot(b.x - px, b.y - py) < 23)) {
         footprints.push(bodies.map((b) => [b.x, b.y, Math.atan2(b.uy, b.ux), b.length, b.width]));
       }
-      const gapsNow = bodies.map(clearance);
+      const gapsNow = bodies.map((b) => clearance(b, px, py));
       if (gapsNow.some((g) => g < 0)) samplesInside++;
       gapsNow.forEach((g, i) => {
         gaps[i] = Math.min(gaps[i] ?? Infinity, g);

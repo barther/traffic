@@ -50,7 +50,9 @@ export function perfStep(sim: Sim): void {
     if (ln != null && v.x > ln - 25) near[k as PhaseKey] = true;
   }
   const gs: Record<PhaseKey, boolean> = {
-    SW: st4 ? H.TS.s === 'G' || H.XN.s === 'G' : H.XS.s === 'G' || H.XN.s === 'G',
+    SW: st4
+      ? (!!H.TSL && (H.TSL.s === 'G' || H.NLA.s === 'G')) || H.TS.s === 'G' || H.XN.s === 'G'
+      : H.XS.s === 'G' || H.XN.s === 'G',
     TEMPLE: st4 && (H.TL.s === 'G' || H.TR.s === 'G'),
     ML: H.ML.s === 'G',
   };

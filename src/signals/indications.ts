@@ -1,6 +1,7 @@
 // Signal indications: the state of every head, advanced each step from the controller's wants (legacy updateHeads,
 // updateArrows). This is the single authoritative signal state; displays read it through display.ts.
-import { CONF, CONF4, STAGE_HEADS, UNIFIED_HEADS } from './phases.ts';
+import { dual, leftFile } from '../simulation/path-a.ts';
+import { DUAL_CONFLICTS, DUAL_HEADS, CONF, CONF4, STAGE_HEADS, UNIFIED_HEADS } from './phases.ts';
 import { boxBusy, mainBusy, turnBusy } from '../simulation/occupancy.ts';
 import { sbConflict, sweetwaterInTheWay } from '../simulation/conflicts.ts';
 import { mlFace } from './display.ts';
@@ -17,11 +18,11 @@ export function updateHeads(sim: Sim, W: Wants, force: boolean): void {
   const K = sim.K;
   const t = S.t;
   const H = S.heads;
-  const keys = S.stage === 4 ? UNIFIED_HEADS : STAGE_HEADS;
-  const CF = S.stage === 4 ? CONF4 : CONF;
+  const keys = dual(sim) ? DUAL_HEADS : S.stage === 4 ? UNIFIED_HEADS : STAGE_HEADS;
+  const CF: typeof DUAL_CONFLICTS = dual(sim) ? DUAL_CONFLICTS : S.stage === 4 ? CONF4 : CONF;
   for (let i = 0; i < keys.length; i++) {
     const k = keys[i];
-    const h = H[k];
+    const h = H[k]!;
     if (h.s === 'G') {
       if (!W[k] && (force || t - h.since >= 3)) {
         h.s = 'Y';
@@ -36,7 +37,7 @@ export function updateHeads(sim: Sim, W: Wants, force: boolean): void {
       let ok = true;
       const cf = CF[k]!;
       for (let j = 0; j < cf.length; j++) {
-        const o = H[cf[j]];
+        const o = H[cf[j]]!;
         if (o.s !== 'R' || t - o.since < K.allRed) {
           ok = false;
           break;
@@ -46,6 +47,21 @@ export function updateHeads(sim: Sim, W: Wants, force: boolean): void {
       // the whole junction outline to be empty (a car waiting for the gates stands with its rear inside the outline).
       if (ok && (k === 'M' || k === 'ML') && (sim.B.has('KI-41') ? sweetwaterInTheWay(sim) : boxBusy(sim))) ok = false;
       if (ok && k !== 'M' && mainBusy(sim)) ok = false;
+      // A left already past the remote head must be through the conflict
+      // before its opposing through head can open, even after all-red.
+      if (ok && dual(sim)) {
+        if (
+          k === 'XN' &&
+          S.veh.some(
+            (v) =>
+              (v.path === 'SB' && leftFile(v.turn) && v.x > K.tLine + 0.2) ||
+              v.path === 'SL' ||
+              (v.path === 'TW' && v.x - v.len < (sim.G.twJunctionEnd ?? 0)),
+          )
+        )
+          ok = false;
+        if (k === 'TS' && S.veh.some((v) => v.path === 'NL' && v.x > sim.TURN.NL!.stop + 0.2)) ok = false;
+      }
       if (ok && turnBusy(sim, k)) ok = false;
       if (ok) {
         h.s = 'G';
@@ -68,7 +84,8 @@ export function updateArrows(sim: Sim): void {
   const a = H.NLA;
   const sbH = S.stage === 4 ? H.TS : H.XS;
   let s: SignalState;
-  if (H.XN.s === 'G') {
+  if (dual(sim)) s = a.s;
+  else if (H.XN.s === 'G') {
     const prot = (S.stage === 4 ? S.st4 : S.ph) === 'SWN' && !S.pre;
     s = prot && (a.s === 'G' || (sbH.s === 'R' && t - sbH.since >= K.allRed && !sbConflict(sim))) ? 'G' : 'F';
     // KI-59 (versions that correct it): a protected arrow that ends clears through its yellow, even while the through

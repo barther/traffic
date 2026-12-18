@@ -77,6 +77,7 @@ function heldByPlan(sim: Sim, key: string, tc: TurnDef): boolean {
  *   stop: otherwise (red or yellow; right turn on red may still apply after a full stop).
  */
 export function movementPermission(sim: Sim, key: string): MovementPermission {
+  if (sim.S.heads.TSL && (key === 'SL' || key === 'TW')) return sim.S.heads.TSL.s === 'G' ? 'protected' : 'stop';
   const tc = sim.TURN[key];
   if (!tc) throw new Error(`Unknown turning movement '${key}'`);
   const H = sim.S.heads;
@@ -120,5 +121,6 @@ export function heldMovements(sim: Sim): HeldMovements {
 export function movementPermissions(sim: Sim): Record<string, MovementPermission> {
   const out: Record<string, MovementPermission> = {};
   for (const k of Object.keys(sim.TURN)) out[k] = movementPermission(sim, k);
+  if (sim.S.heads.TSL) out.TW = movementPermission(sim, 'TW');
   return out;
 }
