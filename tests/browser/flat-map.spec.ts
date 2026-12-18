@@ -11,6 +11,8 @@ test('falls back to the flat overhead map', async ({ page }) => {
   await page.goto('/');
   await page.waitForFunction(() => (globalThis.sweetwater?.sim.S.t ?? 0) > 40);
   expect(await page.evaluate(() => globalThis.sweetwater?.app.renderer)).toBe('canvas');
+  expect(await page.evaluate(() => globalThis.sweetwater?.sim.version)).toBe('3.0.1');
+  await expect(page.locator('#version-fallback')).toContainText('3D is unavailable');
   await expect(page.locator('#map')).toBeVisible();
   const t0 = await simTime(page);
   await page.waitForTimeout(1000);

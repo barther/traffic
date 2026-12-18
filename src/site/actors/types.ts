@@ -27,6 +27,11 @@ export interface VehicleBodyView {
 }
 
 export interface VehicleView {
+  /** Live engine readings. Scripted vehicles have no wait history or engine route. */
+  readonly st?: number;
+  readonly w?: number;
+  readonly path?: string;
+  readonly turn?: string;
   /** Identity of the vehicle for as long as it exists (Vehicle.id). The model and colour drawn follow from it. */
   readonly id: number;
   readonly type: VehicleTypeName;

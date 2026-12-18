@@ -80,7 +80,7 @@ export function landscape(scene: T.Scene, actors: Actors, site: SiteScene) {
   );
   fasteners(site, bed);
   verge(g, track, r, grove);
-  roadsides(g, track, grove, r);
+  const existingGrass = roadsides(g, track, grove, r, site.proposedLane);
   ribbon([-1.47, 1.47], true, rubber);
   ribbon([-1.45, -0.84, -0.59, 0.59, 0.84, 1.45], true, panel);
   return (visible: boolean, camera: T.Vector3) => {
@@ -89,6 +89,7 @@ export function landscape(scene: T.Scene, actors: Actors, site: SiteScene) {
     lines.visible = visible;
     proposed.visible = actors.equipment.unified;
     existing.visible = !proposed.visible;
+    existingGrass.visible = existing.visible;
     grove.visible = site.layers.vegetation.visible;
     bed.visible = site.layers.rail.visible;
   };

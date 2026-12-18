@@ -13,6 +13,16 @@ import type { Sim, Train, Wants } from '../simulation/types.ts';
  * train drawn) and starts preemption.
  */
 export function addTrain(sim: Sim, dir?: number | null): boolean {
+  return announce(sim, dir);
+}
+
+/** An explicit call leaves the seeded train draw for the next random call. */
+export function callObservedTrain(sim: Sim, id: string): boolean {
+  const observation = TRAIN_OBSERVATIONS.find((o) => o.id === id);
+  return !!observation && sim.B.has('KI-35') && announce(sim, null, observation);
+}
+
+function announce(sim: Sim, dir?: number | null, selected?: (typeof TRAIN_OBSERVATIONS)[number]): boolean {
   const S = sim.S;
   const K = sim.K;
   if (S.pre) return false;
@@ -23,10 +33,12 @@ export function addTrain(sim: Sim, dir?: number | null): boolean {
   if (sim.B.has('KI-35')) {
     // One observed train, whole. Asked for in a direction: one of that direction's observations.
     const want = dir == null ? null : dir > 0 ? 'east' : 'west';
-    const o = sampleObservation(
-      rgen(sim, 'T'),
-      want ? TRAIN_OBSERVATIONS.map((x) => (x.direction === want ? 1 : 0)) : undefined,
-    );
+    const o =
+      selected ??
+      sampleObservation(
+        rgen(sim, 'T'),
+        want ? TRAIN_OBSERVATIONS.map((x) => (x.direction === want ? 1 : 0)) : undefined,
+      );
     dir = o.direction === 'east' ? 1 : -1;
     len = o.lengthFt * FT;
     sp = o.speedMph * MPH;

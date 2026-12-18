@@ -6,14 +6,15 @@
 // track bed. The roadway geometry (data/site/roadway.json) is the reconstruction's own: digitized from those sources
 // and agency drawings, each feature recording what it rests on.
 import buildings from '../../data/site/buildings.json' with { type: 'json' };
-import frame from '../../data/site/frame.json' with { type: 'json' };
+import { registrationOf, registeredRoadway } from './data2d.ts';
+export { registrationOf } from './data2d.ts';
 import ortho from '../../data/site/ortho.json' with { type: 'json' };
 import railroad from '../../data/site/railroad.json' with { type: 'json' };
 import roadway from '../../data/site/roadway.json' with { type: 'json' };
 import sources from '../../data/site/sources.json' with { type: 'json' };
 import terrain from '../../data/site/terrain.json' with { type: 'json' };
 import vegetation from '../../data/site/vegetation.json' with { type: 'json' };
-import { buildRoadway, type Registration, type Roadway, type RoadwaySpec } from './roadway.ts';
+import type { Roadway } from './roadway.ts';
 import { decodeTerrain, type TerrainGrid } from './terrain.ts';
 
 /** A line, as points [x, y]. */
@@ -67,12 +68,6 @@ function image(url: string): Promise<HTMLImageElement> {
   });
 }
 
-/** The registration of a source to the site frame (data/site/frame.json); none for a source that needs none. */
-export function registrationOf(source: string | undefined): Registration {
-  const r = (frame.registrations as Record<string, Registration | undefined>)[source ?? ''];
-  return r ? { dx: r.dx, dy: r.dy } : { dx: 0, dy: 0 };
-}
-
 /** The key of the orthoimage's registration: the NAIP image of its year. */
 export const ORTHO_SOURCE = `usda-naip-${String(ortho.acquired).slice(0, 4)}`;
 
@@ -84,7 +79,6 @@ export async function loadSiteData(): Promise<SiteData> {
     grids.core ? grid(grids.core) : Promise.resolve(null),
     image(`/site/${ortho.file}`),
   ]);
-  const spec = roadway as unknown as RoadwaySpec;
   const shift = registrationOf(ORTHO_SOURCE);
   return {
     label: `${terrain.frame} / ${roadway.id}@${roadway.version}`,
@@ -98,7 +92,7 @@ export async function loadSiteData(): Promise<SiteData> {
       x1: ortho.extent.x1 + shift.dx,
       y1: ortho.extent.y1 + shift.dy,
     },
-    roadway: buildRoadway(spec, registrationOf(spec.digitizedOn)),
+    roadway: registeredRoadway(),
     tracks: railroad.tracks,
     buildings: buildings.buildings,
     trees: vegetation.trees,

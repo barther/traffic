@@ -365,6 +365,10 @@ export function createLiveView(
     const back = (v.len - lead.length) / 2;
     return {
       id: v.id,
+      st: v.st,
+      w: v.w,
+      path: v.path,
+      turn: v.turn,
       type: v.type,
       length: v.len,
       width: v.T.w,
