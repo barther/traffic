@@ -89,12 +89,19 @@ test('mobile switches layouts on the same paused evening clock', async ({ page, 
   await page.locator('[data-profile="2023PM"]').click();
   await pauseDemo(page);
   await expect(page.locator('#plan-name')).toHaveText('plan concurrent · 90/24/8/14/12');
+  await expect(page.locator('#proposal-workspace')).toHaveAttribute(
+    'href',
+    '/simulation?stage=4&profile=2023PM&plan=campaign2023PM',
+  );
   const time = await page.locator('output').innerText();
   await page.locator('[data-layout="4"]').click();
   await expect(page.locator('[data-map=Today]')).toBeHidden();
   await expect(page.locator('[data-map=Proposed]')).toBeVisible();
   await expect(page.locator('output')).toHaveText(time);
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(mobile.width);
+  await page.locator('#proposal-workspace').click();
+  await expect(page.locator('#plan')).toHaveValue('campaign2023PM');
+  await expect(page.locator('#profile')).toHaveValue('2023PM');
   expect(problems).toEqual(clean);
 });
 

@@ -3,6 +3,12 @@ import { demo, published } from '../../src/campaign/demo.ts';
 import { home } from '../../src/campaign/home.ts';
 import { scenario } from '../../src/campaign/model.ts';
 
+function restrictedMovements(run: ReturnType<typeof scenario>) {
+  const ledger = run.sim.S.mv;
+  if (!ledger) throw new Error('Campaign requires movement accounting');
+  return Object.values(ledger.restricted).reduce((sum, count) => sum + count, 0);
+}
+
 describe('campaign Proposed view (all turns allowed) and copy', () => {
   it('uses S2023AM split phasing with all lefts allowed in AM and concurrent 90/24/8/14/12 with twHold+nlProt in PM', () => {
     const am = scenario(4, '2023AM');
@@ -35,10 +41,16 @@ describe('campaign Proposed view (all turns allowed) and copy', () => {
       expect(run.sim.S.halt).toBeNull();
       expect(run.sim.S.counters.blockages).toBe(0);
       expect(run.sim.S.counters.stood).toBe(0);
-      const restricted = Object.values(run.sim.S.mv ?? {}).reduce((sum, m) => sum + (m.restricted ?? 0), 0);
-      expect(restricted).toBe(0);
+      expect(restrictedMovements(run)).toBe(0);
     }
   }, 60000);
+
+  it('detects refused demand when the southbound ban is enabled', () => {
+    const run = scenario(4, '2023AM');
+    run.sim.K.noSBL = true;
+    run.sim.advance(5);
+    expect(restrictedMovements(run)).toBeGreaterThan(0);
+  });
 
   it('removes southbound-left-ban copy from live 3.0.1 views and notes the P.I. 0013563 3-lane alternative', () => {
     expect(home).not.toContain('prohibits southbound lefts');
@@ -50,6 +62,7 @@ describe('campaign Proposed view (all turns allowed) and copy', () => {
     expect(demo).not.toContain('southbound lefts prohibited');
     expect(demo).not.toContain('southbound left turns prohibited');
     expect(demo).not.toContain('These are not the same cars');
+    expect(demo).toContain('same requested traffic demand');
     expect(demo).toContain('all turns allowed');
     expect(demo).toContain('3-lane cross-section');
     expect(demo).toContain('southbound left-turn pocket');

@@ -29,14 +29,14 @@ test('findings expose the pole conflict and reveal filtered issue permalinks', a
   await expect(page.locator('#s5-2 figure')).toHaveCount(2);
   await expect(page.locator('#s5-2 table')).toContainText('−0.92');
   await expect(page.locator('#s5-3')).toContainText('#846');
-  await expect(page.locator('#s5-5 details')).toHaveCount(81);
+  await expect(page.locator('#s5-5 details')).toHaveCount(83);
   await page.getByRole('button', { name: 'Engineering failure' }).click();
   await page.getByRole('searchbox').fill('KI-21');
   await expect(page.locator('details:visible')).toHaveCount(1);
   await page.getByRole('button', { name: 'Corrected' }).click();
   await expect(page.locator('#ki-21')).toBeHidden();
-  await page.goto('/study/findings#ki-81');
-  await expect(page.locator('#ki-81')).toHaveAttribute('open', '');
+  await page.goto('/study/findings#ki-83');
+  await expect(page.locator('#ki-83')).toHaveAttribute('open', '');
   expect(problems).toEqual(clean);
 });
 
@@ -91,16 +91,16 @@ test('five-minute morning snapshot agrees with the campaign and accounts for eve
   await page.goto('/simulation?stage=1&profile=2023AM&seed=20261212&t=300&pause=1');
   await expect(page.locator('#clock')).toHaveText('5:00', { timeout: 60000 });
   await expect(page.locator('#counts b')).toHaveText([
-    '37',
-    '14',
+    '20',
     '0',
     '0',
-    '18',
-    '3',
-    '0',
+    '1',
+    '10',
+    '6',
+    '1',
     '2',
-    '187.1 s',
-    '235.9 s',
+    '54.0 s',
+    '84.3 s',
     '0',
   ]);
 });

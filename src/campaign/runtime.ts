@@ -2,7 +2,7 @@ import { callObservedTrain } from '../signals/preemption.ts';
 import { FixedStepDriver } from '../simulation/clock.ts';
 import type { mountStory } from '../view4/embed.ts';
 import type { StoryCamera } from '../view4/story.ts';
-import { clock, counts, mapPanel, scenario, warm, type Profile, type Layout, type Run } from './model.ts';
+import { clock, counts, mapPanel, proposedId, scenario, warm, type Profile, type Layout, type Run } from './model.ts';
 import { narrative, proposal } from './narrative.ts';
 
 function capability() {
@@ -65,6 +65,10 @@ export function start(root: HTMLElement, page: 'home' | 'demo') {
     if (!home) {
       get('.demo').classList.toggle('proposed', layout === 4);
       get('.only3d').hidden = mode !== '3d';
+      get('#proposal-workspace').setAttribute(
+        'href',
+        `/simulation?stage=4&profile=${profile}&plan=${proposedId(profile)}`,
+      );
       get('#period').textContent = profile === '2023AM' ? 'morning' : 'evening';
     } else {
       get('.launch').hidden = mode !== 'poster';

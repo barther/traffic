@@ -9,6 +9,24 @@ export type Profile = '2023AM' | '2023PM';
 const site = loadSite2D(),
   paths = sitePaths(site.roadway);
 
+// Keep the campaign's concurrent plan distinct from the restricted timing
+// preset that supplies its maxima, including in shareable workspace links.
+export const campaignPM = 'campaign2023PM';
+export function proposedId(profile: Profile) {
+  return profile === '2023AM' ? 'S2023AM' : campaignPM;
+}
+
+export function applyWorkspacePlan(sim: Simulation, id: string) {
+  applyPlan(sim.K, id === campaignPM ? 'P2023PM' : id, sim.behavior);
+  if (id === campaignPM) {
+    sim.K.noSBL = false;
+    sim.K.noSL = false;
+    sim.K.noTW = false;
+    sim.K.twHold = true;
+    sim.K.nlProt = true;
+  }
+}
+
 export function proposedPlan(profile: Profile, behavior: Simulation['behavior']) {
   const id = profile === '2023AM' ? 'S2023AM' : 'P2023PM';
   const plan = menuPlan(
@@ -16,7 +34,7 @@ export function proposedPlan(profile: Profile, behavior: Simulation['behavior'])
     behavior,
   );
   const phasing = profile === '2023AM' ? 'split' : 'concurrent';
-  return { id, phasing, summary: `${phasing} · ${plan.max.join('/')}` };
+  return { id: proposedId(profile), phasing, summary: `${phasing} · ${plan.max.join('/')}` };
 }
 
 export function connectMap(sim: ReturnType<typeof createSim>) {
@@ -27,17 +45,7 @@ export function scenario(stage: Layout, profile: Profile) {
   sim.S.seed = 20261212;
   sim.setStage(stage);
   const chosen = proposedPlan(profile, sim.behavior);
-  if (stage === 4) {
-    applyPlan(sim.K, chosen.id, sim.behavior);
-    if (profile === '2023PM') {
-      // Keep all southbound lefts allowed concurrently in PM (GDOT counted 0 SB US 78 lefts and 5 Temple lefts).
-      sim.K.noSBL = false;
-      sim.K.noSL = false;
-      sim.K.noTW = false;
-      sim.K.twHold = true;
-      sim.K.nlProt = true;
-    }
-  }
+  if (stage === 4) applyWorkspacePlan(sim, chosen.id);
   sim.add('SB', 'car', { cautious: true, tracked: true });
   sim.S.flags.traffic = 3;
   sim.S.profile = profile;
