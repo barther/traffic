@@ -20,7 +20,7 @@ runner's `--simulation`, the page's `?simulation=`):
   the geometry set it runs on (`VERSION_GEOMETRY`); 1.0.0 and 2.0.0 keep the model set. It has no baselines, no study
   has been run on it, and nothing run on it can be published.
 - **3.0.1** is in development and is not released: 3.0.0 plus the corrections of the physical-correctness review
-  (the corrections through KI-81), each a switch of its own. 3.0.0 stays selectable beside it, so that what each correction
+  (the corrections through KI-82), each a switch of its own. 3.0.0 stays selectable beside it, so that what each correction
   changes can be measured. The same limits apply: no study, nothing published.
 
 The results published under 1.0.0 (`study/results/published/`, served by the site) stay as published. The studies
@@ -128,6 +128,7 @@ How the issues are tested:
 | KI-79 | Use the active southbound signal at Stage 4                                                                                                                                        | Engineering failure | `tests/unit/yield-rules.test.ts`                                             |
 | KI-80 | Hold short of the rails or clear on yellow when committed                                                                                                                          | Engineering failure | `tests/unit/southbound-clearance.test.ts`                                    |
 | KI-81 | Adjust tractor paths on all four US 78 lefts and the northbound right                                                                                                              | Engineering failure | `tests/unit/semi-left-turns.test.ts`                                         |
+| KI-82 | Preserve committed claims inside side clearance, hold Temple stop departures for TE turns, and widen articulated SB-to-TW left turns                                               | Engineering failure | `tests/unit/temple-deadlock.test.ts`, `tests/unit/semi-left-turns.test.ts`   |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1703,6 +1704,33 @@ still govern progression. The projected distance on the wider line can differ. T
 remains tight near the crossing. A body corner extends about 1.1 m beyond the estimated asphalt
 outline at one point. These paths do not establish field clearance or certify a design vehicle.
 
+## KI-82: Permanent semi/bus deadlock at Temple Street and articulated SB-to-TW stop-bar conflict
+
+In the 2023 AM Stage 1 run with seed `20261212`, tracked southbound car and train `T3` called at 360 s,
+committed northbound-to-Temple semi #144 switched from `NB` onto `TE` at 365.5 s while bus #104 stood
+behind `K.tStop` (`TL@434.56`). Semi #144's future trailer sweep cleared the standing bus by about
+0.22 m (clear at zero clearance and `standingClearance = 0.05 m`, but within `sideClearance = 0.30 m`).
+Two defects then allowed bus #104 to pull 5.4 m past `K.tStop` into the trailer's path, locking both
+vehicles permanently from 372 s onward:
+
+1. In `src/simulation/ground.ts` (`lookAhead`), when a candidate's committed claim intersected `here`
+   only inside `c.clear`, the check cleared `c.sweep = false` instead of degrading `c.clear` to `0`
+   as the adjacent body check already does. Under KI-82, a claim that is clear at zero clearance keeps
+   `c.sweep = true` with `c.clear = 0`; only a genuine zero-clearance overlap drops the claim.
+2. In `src/simulation/conflicts.ts` (`templeInTheWay`), stop-control gap acceptance inspected `NB` and
+   US 78 turn paths but stopped seeing a turning vehicle once it switched onto `TE`. Under KI-82,
+   Temple stop departures hold while any vehicle on `TE` has its rear short of `sim.G.teJunctionEnd`.
+3. Separately, a southbound-to-Temple (`SB → TW`) semitrailer's trailer swept directly across a car,
+   bus or truck waiting at `TL@K.tStop`, causing permanent deadlock in Stage 1 when a moving semi
+   committed into `TW` and multi-cycle starvation (391+ s) of southbound Sweetwater under Stage 4 split
+   phasing whenever a Temple vehicle waited on red. Under KI-82, `data/traffic/semi-left-turns.json`
+   (1.2.0) adds an assumed `TW` tractor wide-swing offset (`3.2 m` lateral with the existing `3 m`
+   apex delay) so the trailer clears vehicles stopped at the Temple stop bar in Stages 1 and 4 without
+   touching mapped site equipment. This wider `TW` path extends about 2.77 m beyond the estimated
+   Temple Street asphalt and shoulder outline at its apex; it is a model assumption to prevent
+   unphysical deadlock and does not establish field clearance or certify a WB-67 turning left onto
+   Temple Street.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1762,6 +1790,7 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | Use the active southbound signal at Stage 4.                                                                                                                                                                                                                                                | KI-79               |
 | 3.0.1 (in development) | Hold short of the rails or clear on yellow when committed.                                                                                                                                                                                                                                  | KI-80               |
 | 3.0.1 (in development) | Adjust tractor paths on all four US 78 lefts and the northbound right.                                                                                                                                                                                                                      | KI-81               |
+| 3.0.1 (in development) | Preserve committed claims inside side clearance, hold Temple stop departures for TE turns, and widen articulated SB-to-TW left turns.                                                                                                                                                       | KI-82               |
 
 ### Follow-up review of 3.0.1
 

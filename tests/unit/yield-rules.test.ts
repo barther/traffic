@@ -464,11 +464,11 @@ describe('KI-73: simultaneous westbound left and northbound right by articulated
   }
 
   it.each([1, 4])('stage %i: the protected left clears, then the right can finish', (stage) => {
-    const before = pair(stage, ['KI-73', 'KI-81']);
+    const before = pair(stage, ['KI-73', 'KI-81', 'KI-82']);
     expect(before.left).toMatchObject({ path: 'WL', v: 0 });
     expect(before.right).toMatchObject({ path: 'NR', v: 0 });
-    // Check the original yield rule alone and with the wider tractor paths.
-    for (const after of [pair(stage, ['KI-81']), pair(stage, [])]) {
+    // Check the original yield rule alone and with the wider tractor paths and KI-82.
+    for (const after of [pair(stage, ['KI-81', 'KI-82']), pair(stage, ['KI-82']), pair(stage, [])]) {
       expect(after.positionAtStart).toBe(after.line);
       expect(after.left.path).toBe('SB');
       expect(after.right.path).toBe('EB0');

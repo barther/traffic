@@ -272,6 +272,8 @@ export function templeInTheWay(sim: Sim, v: Vehicle): boolean {
     const o = S.veh[i];
     if (o === v) continue;
     if (!right && o.path === 'TW' && o.x - o.len < turn) return true;
+    // KI-82: a northbound right into Temple Street leaves NB onto TE before its trailer clears the junction.
+    if (sim.B.has('KI-82') && o.path === 'TE' && o.x - o.len < (sim.G.teJunctionEnd ?? 0)) return true;
     if (northboundInTheWay(sim, o, at, sec + (right ? o.T.tau : 0), 4)) return true;
   }
   return false;

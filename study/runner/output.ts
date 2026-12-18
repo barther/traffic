@@ -70,7 +70,9 @@ export function dataVersions(versions: readonly SimulationVersion[] = [SIMULATIO
           vehicleBodies: fileHash('data/traffic/vehicle-bodies.json'),
         }
       : {}),
-    ...(used.some((b) => b.has('KI-81')) ? { semiLeftTurns: fileHash('data/traffic/semi-left-turns.json') } : {}),
+    ...(used.some((b) => b.has('KI-81') || b.has('KI-82'))
+      ? { semiLeftTurns: fileHash('data/traffic/semi-left-turns.json') }
+      : {}),
     ...(used.some((b) => b.has('KI-38'))
       ? { syntheticMovements: fileHash('data/traffic/synthetic-movements.json') }
       : {}),

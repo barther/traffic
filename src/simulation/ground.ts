@@ -314,47 +314,67 @@ function pointAt(sim: Sim, v: Vehicle, c: number): Point {
   }
   const line = lineOf(sim, path) ?? lineOf(sim, v.path)!;
   const p = onLine(line, d);
-  if (articulated(v.type) && sim.B.has('KI-81')) {
-    const turn = sim.TURN[path] ? path : incoming;
-    // The tractor on the opposing right needs to finish on the outside of
-    // its receiving lane. Otherwise its nose sweeps the westbound stop bar
-    // and neither combination has a clear path, even if the left waits.
-    if (turn === 'NR') {
-      const tc = sim.TURN.NR!;
-      const u = path === turn ? d - tc.end : path === tc.to ? d - tc.at : Infinity;
-      const w =
-        swing.NR.value *
-        smooth(1 + u / (tc.end - sim.SWITCH.NR!.at)) *
-        smooth(1 - (u - swing.hold.value) / swing.return.value);
-      if (w > 0) {
-        const out = onLine(lineOf(sim, tc.to)!, tc.at);
-        dx += w * out.uy;
-        dy -= w * out.ux;
+  if (articulated(v.type)) {
+    if (sim.B.has('KI-81')) {
+      const turn = sim.TURN[path] ? path : incoming;
+      // The tractor on the opposing right needs to finish on the outside of
+      // its receiving lane. Otherwise its nose sweeps the westbound stop bar
+      // and neither combination has a clear path, even if the left waits.
+      if (turn === 'NR') {
+        const tc = sim.TURN.NR!;
+        const u = path === turn ? d - tc.end : path === tc.to ? d - tc.at : Infinity;
+        const w =
+          swing.NR.value *
+          smooth(1 + u / (tc.end - sim.SWITCH.NR!.at)) *
+          smooth(1 - (u - swing.hold.value) / swing.return.value);
+        if (w > 0) {
+          const out = onLine(lineOf(sim, tc.to)!, tc.at);
+          dx += w * out.uy;
+          dy -= w * out.ux;
+        }
+      } else if (turn === 'WL' || turn === 'EL' || turn === 'NL' || turn === 'SL') {
+        const tc = sim.TURN[turn]!;
+        // Measure continuously across the handover, both in a forecast and when
+        // following the recorded legs back from the receiving lane to the trailer.
+        const u = path === turn ? d - tc.end : path === tc.to ? d - tc.at : Infinity;
+        const span = tc.end - tc.stop;
+        const rise = smooth((u + span) / (span * swing.rise.value));
+        // An eastbound left continuing to Temple must be back on the lane
+        // centreline by the next turn, including when predicting across both joins.
+        const next = turn === 'EL' && v.toT ? sim.SWITCH.TE : undefined;
+        const run = next ? Math.min(swing.return.value, next.at - tc.at - swing.hold.value) : swing.return.value;
+        const w = swing[turn].value * rise * smooth(1 - (u - swing.hold.value) / run);
+        if (w > 0) {
+          const out = onLine(lineOf(sim, tc.to)!, tc.at);
+          // EL runs beside the crossing. Keep its apex farther south so the
+          // tractor needs less lateral room over the tracks.
+          if (turn === 'EL') {
+            const pastPeak = u + span * (1 - swing.rise.value);
+            const bias = swing.approach.value * rise * smooth(1 - pastPeak / swing.return.value);
+            dx -= bias * out.ux;
+            dy -= bias * out.uy;
+          }
+          dx += w * out.uy;
+          dy -= w * out.ux;
+        }
       }
-    } else if (turn === 'WL' || turn === 'EL' || turn === 'NL' || turn === 'SL') {
-      const tc = sim.TURN[turn]!;
-      // Measure continuously across the handover, both in a forecast and when
-      // following the recorded legs back from the receiving lane to the trailer.
-      const u = path === turn ? d - tc.end : path === tc.to ? d - tc.at : Infinity;
-      const span = tc.end - tc.stop;
-      const rise = smooth((u + span) / (span * swing.rise.value));
-      // An eastbound left continuing to Temple must be back on the lane
-      // centreline by the next turn, including when predicting across both joins.
-      const next = turn === 'EL' && v.toT ? sim.SWITCH.TE : undefined;
-      const run = next ? Math.min(swing.return.value, next.at - tc.at - swing.hold.value) : swing.return.value;
-      const w = swing[turn].value * rise * smooth(1 - (u - swing.hold.value) / run);
-      if (w > 0) {
-        const out = onLine(lineOf(sim, tc.to)!, tc.at);
-        // EL runs beside the crossing. Keep its apex farther south so the
-        // tractor needs less lateral room over the tracks.
-        if (turn === 'EL') {
+    }
+    // KI-82: widen the southbound left into Temple Street so an articulated trailer clears vehicles waiting at K.tStop.
+    if (path === 'TW' && sim.B.has('KI-82')) {
+      const span = sim.G.twJunctionEnd ?? 0;
+      if (span > 0) {
+        const u = d - span;
+        const rise = smooth((u + span) / (span * swing.rise.value));
+        const w = swing.TW.value * rise * smooth(1 - (u - swing.hold.value) / swing.return.value);
+        if (w > 0) {
+          const out = onLine(lineOf(sim, 'TW')!, span);
           const pastPeak = u + span * (1 - swing.rise.value);
           const bias = swing.approach.value * rise * smooth(1 - pastPeak / swing.return.value);
           dx -= bias * out.ux;
           dy -= bias * out.uy;
+          dx += w * out.uy;
+          dy -= w * out.ux;
         }
-        dx += w * out.uy;
-        dy -= w * out.ux;
       }
     }
   }
@@ -878,7 +898,15 @@ function lookAhead(sim: Sim, a: Vehicle, reach: number): LeaderStub | null {
       }
       c.clear = 0;
     }
-    if (c.sweep && meetsClaim(here, claimOf(sim, c.b, c.g, c.whole), c.clear)) c.sweep = false;
+    if (c.sweep) {
+      const claim = claimOf(sim, c.b, c.g, c.whole);
+      if (meetsClaim(here, claim, c.clear)) {
+        // KI-82: a committed sweep that clears this standing vehicle at zero clearance (only inside sideClearance)
+        // must degrade c.clear to 0 rather than discarding the claim and letting the standing vehicle pull into it.
+        if (sim.B.has('KI-82') && c.clear > 0 && !meetsClaim(here, claim, 0)) c.clear = 0;
+        else c.sweep = false;
+      }
+    }
   }
   if (!cands.length) return null;
 

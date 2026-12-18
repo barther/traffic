@@ -320,15 +320,16 @@ export function createLiveView(
       const key = [v.path, v.x, v.len, v.T.w, v.turn, v.from, S.stage, sim.K.abreast, legs.get(v.id)?.length].join('|');
       const cached = poses.get(v);
       if (cached?.key === key) return cached.rects;
-      const rects = sim.behavior.has('KI-81')
-        ? bodiesAt(sim.context, v, v.x)
-        : articulatedBodies(combination(v.len, v.T.w), (d) => locate(v, d), v.x).map((b) => ({
-            x: b.position.x,
-            y: b.position.y,
-            heading: b.heading,
-            length: b.length,
-            width: b.width,
-          }));
+      const rects =
+        sim.behavior.has('KI-81') || sim.behavior.has('KI-82')
+          ? bodiesAt(sim.context, v, v.x)
+          : articulatedBodies(combination(v.len, v.T.w), (d) => locate(v, d), v.x).map((b) => ({
+              x: b.position.x,
+              y: b.position.y,
+              heading: b.heading,
+              length: b.length,
+              width: b.width,
+            }));
       poses.set(v, { key, rects });
       return rects;
     }
