@@ -19,22 +19,30 @@ function clearance(b: Box): number {
   return Math.max(along, across) > 0 ? Math.hypot(Math.max(along, 0), Math.max(across, 0)) : Math.max(along, across);
 }
 
+const trace = process.argv.includes('--trace');
 for (const stage of [1, 4])
   for (const type of ['car', 'moto', 'su', 'bus', 'semi'] as const) {
     const sim = createSim({ version: '3.0.1' });
     sim.setStage(stage);
     sim.S.flags.external = true;
     const v = sim.add('TR', type)!;
+    if (trace && type !== 'semi') continue;
+    const footprints: number[][][] = [];
     const gaps: number[] = [];
     let samplesInside = 0;
     while (sim.S.t < 240 && sim.S.veh.includes(v)) {
       sim.step();
-      const gapsNow = bodiesAt(sim.context, v, v.x).map(clearance);
+      const bodies = bodiesAt(sim.context, v, v.x);
+      if (trace && bodies.some((b) => Math.hypot(b.x - px, b.y - py) < 23)) {
+        footprints.push(bodies.map((b) => [b.x, b.y, Math.atan2(b.uy, b.ux), b.length, b.width]));
+      }
+      const gapsNow = bodies.map(clearance);
       if (gapsNow.some((g) => g < 0)) samplesInside++;
       gapsNow.forEach((g, i) => {
         gaps[i] = Math.min(gaps[i] ?? Infinity, g);
       });
     }
     if (v.path !== 'NB' || sim.S.veh.includes(v)) throw new Error('Temple right did not finish');
-    console.log({ stage, type, pole: [px, py], bodyClearanceM: gaps, samplesInside });
+    if (trace) console.log(JSON.stringify({ stage, px, py, footprints, gaps }));
+    else console.log({ stage, type, pole: [px, py], bodyClearanceM: gaps, samplesInside });
   }

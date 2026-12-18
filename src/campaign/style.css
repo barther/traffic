@@ -628,7 +628,7 @@ body:has(.campaign.manual) {
     left: 12px;
     font: 500 13px var(--mono);
   }
-  #plan {
+  .proposal #plan {
     position: relative;
     aspect-ratio: 1/1.1;
     border: var(--rule);

@@ -19,6 +19,9 @@ export function proposedPlan(profile: Profile, behavior: Simulation['behavior'])
   return { id, phasing, summary: `${phasing} · ${plan.max.join('/')}` };
 }
 
+export function connectMap(sim: ReturnType<typeof createSim>) {
+  return { sim, live: createLiveView(sim, paths, site.tracks[0].crossing, site.roadway) };
+}
 export function scenario(stage: Layout, profile: Profile) {
   const sim = createSim({ version: '3.0.1' });
   sim.S.seed = 20261212;
@@ -38,14 +41,14 @@ export function scenario(stage: Layout, profile: Profile) {
   sim.add('SB', 'car', { cautious: true, tracked: true });
   sim.S.flags.traffic = 3;
   sim.S.profile = profile;
-  const live = createLiveView(sim, paths, site.tracks[0].crossing, site.roadway);
-  return { sim, stage, live, plan: chosen.summary };
+  return { ...connectMap(sim), stage, plan: chosen.summary };
 }
 export type Run = ReturnType<typeof scenario>;
+type MapRun = ReturnType<typeof connectMap>;
 
 /** Yield between batches so the masthead, chapter links and controls stay responsive. */
-export async function warm(runs: Run[], cancelled: () => boolean, paint?: () => void) {
-  const steps = Math.round(300 / runs[0].sim.K.dt);
+export async function warm(runs: MapRun[], cancelled: () => boolean, paint?: () => void, seconds = 300) {
+  const steps = Math.round(seconds / runs[0].sim.K.dt);
   let last = -Infinity;
   let next = performance.now() + 22;
   for (let i = 0; i < steps; i++) {
@@ -77,7 +80,7 @@ export function counts(sim: Simulation) {
   ];
 }
 
-export function sheetFor(canvas: HTMLCanvasElement, run: Run) {
+export function sheetFor(canvas: HTMLCanvasElement, run: MapRun) {
   return new SurveySheet(canvas, site, paths, run.sim);
 }
 
@@ -86,7 +89,7 @@ export function mapPanel(box: HTMLElement) {
   const panel = box.querySelector<HTMLElement>('.inspector')!;
   const reading = panel.querySelector('div')!;
   let sheet: SurveySheet | undefined;
-  let current: Run | undefined;
+  let current: MapRun | undefined;
   const clear = () => {
     sheet?.clear();
     panel.hidden = true;
@@ -103,7 +106,7 @@ export function mapPanel(box: HTMLElement) {
       sheet?.cycle(['ArrowLeft', 'ArrowUp'].includes(e.key) ? -1 : 1);
     }
   };
-  return (run: Run, alpha: number) => {
+  return (run: MapRun, alpha: number) => {
     if (!sheet || current !== run) {
       clear();
       current = run;

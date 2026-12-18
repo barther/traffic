@@ -22,7 +22,7 @@ const plan = `<section class="inner proposal" id="proposal">
 <p><strong>A stalled vehicle.</strong> A stall south of the tracks left vehicles <b>stopped on the tracks twice (KI-43)</b> across the morning and evening test cases.</p>
 <p><strong>An unmeasured turn bay.</strong> Evening results hinge on the <b>unmeasured length of the westbound left-turn bay</b> on US 78.</p>
 <p><strong>The state’s widening stops short.</strong> GDOT’s approved South Sweetwater project, <b>P.I. 0013563</b>, ends on the south side of US 78, <b>about 100 ft before the railroad</b>. Extending P.I. 0013563’s 3-lane cross-section north across US 78—or adding a southbound left-turn pocket north of Temple Street—is an alternative for GDOT, Douglas County and Norfolk Southern to evaluate.</p>
-<a href="/study#findings">Read the findings and limitations →</a></aside></section>`;
+<a href="/study/findings">Read the findings and limitations →</a> · <a href="/study/findings#s5-2">Swept path and acceptance tests →</a> · <a href="/study/findings#ki-21">KI-21</a></aside></section>`;
 
 export function petition(standalone = false) {
   return `<section class="petition" id="petition"><div class="inner split"><div><div class="k">Chapter 6 · the petition</div>
