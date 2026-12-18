@@ -1,23 +1,24 @@
 import { expect, test } from '@playwright/test';
+import { watch } from './support.ts';
+import type { Simulation } from '../../src/simulation/engine.ts';
 import type { SurveySheet } from '../../src/site/view2d/sheet.ts';
 
 test.use({ launchOptions: { args: ['--disable-webgl', '--disable-3d-apis'] } });
 
 for (const stage of [1, 4]) {
-  test('survey sheet without WebGL, stage ' + stage, async ({ page }) => {
-    const forbidden: string[] = [],
-      errors: string[] = [];
+  test('survey sheet without WebGL, stage ' + stage, async ({ page, baseURL }) => {
+    const problems = await watch(page, baseURL!);
+    const forbidden: string[] = [];
     page.on('request', (req) => {
       const path = new URL(req.url()).pathname;
       if (/ortho|terrain|\.glb|three|view4|\/viewer-|\/renderer-/i.test(path)) forbidden.push(path);
     });
-    page.on('pageerror', (e) => errors.push(e.message));
     await page.goto('/?view=2d&stage=' + stage + '&profile=2023AM&seed=48&plan=S2023AM&train=T4');
     await page.waitForFunction(() => (globalThis.sweetwater?.sim.S.t ?? 0) > 120);
     const frame = await page.evaluate(() => {
-      const { sim, app } = globalThis.sweetwater!;
+      const { app } = globalThis.sweetwater!;
+      const { sim, sheet } = app as unknown as { sim: Simulation; sheet: SurveySheet };
       app.setPaused(true);
-      const { sheet } = app as unknown as { sheet: SurveySheet };
       const { signals, gates, vehicles } = sheet.snapshot();
       const canvas = document.querySelector('canvas#map')!;
       const target = vehicles.find(
@@ -63,6 +64,6 @@ for (const stage of [1, 4]) {
     await map.press('ArrowRight');
     await expect(info).toBeVisible();
     expect(forbidden).toEqual([]);
-    expect(errors).toEqual([]);
+    expect(problems).toEqual({ errors: [], outside: [], failed: [] });
   });
 }
