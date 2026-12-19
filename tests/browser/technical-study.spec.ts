@@ -15,6 +15,9 @@ test('study links all seven sections and keeps versioned downloads separate', as
     expect(await response.text()).toContain('class="doc');
   }
   await expect(page.locator('#sensitivity + p + pre')).toContainText(
+    'node scripts/site/peak-audit.ts 3.1.7 2023AM 777 123457',
+  );
+  await expect(page.locator('#sensitivity + p + pre')).toContainText(
     'node scripts/site/peak-audit.ts 3.1.7 2023PM 90210',
   );
   const links = await page
@@ -37,7 +40,8 @@ test('study links all seven sections and keeps versioned downloads separate', as
 test('findings expose the pole conflict and reveal filtered issue permalinks', async ({ page, baseURL }) => {
   const problems = await watch(page, baseURL!);
   await page.goto('/study/findings#ki-21');
-  await expect(page.locator('#wait-sensitivity')).toContainText('91 seconds');
+  for (const detail of ['95.5 seconds', '289 eastbound', '91 seconds'])
+    await expect(page.locator('#wait-sensitivity')).toContainText(detail);
   await expect(page.locator('#wait-sensitivity a')).toHaveAttribute('href', '/data#sensitivity');
   await expect(page.locator('#train-recovery')).toContainText('391.9 s');
   await expect(page.locator('#train-recovery tbody tr')).toHaveCount(6);

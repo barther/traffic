@@ -41,7 +41,16 @@ export const pathStudy = `<p><strong>Simulation ${dataset.provenance.simulationV
 <p>Delay covers served vehicles across all approaches (mean ± 95% confidence interval). Unserved includes arrivals waiting outside the model at the end of the hour. Lead wait is the longest time stopped first in line. The proposed rows use the <a href="/downloads/3.1.7/peak-audit.csv">individual runs</a> because the study file rounds waits to whole seconds. Stops are totals. Only the proposed redesign monitors the unified signal zone. Red flags delay over 55 s, lead wait of 90 s or more or any stops or overlap.</p>
 ${tradeoff}${uncertainty}
 <p><strong>What changed since 3.1.5?</strong> With the same proposed layout, the revised signals served ${capacityChange[0]} vehicles in the morning and ${capacityChange[1]} in the evening. Across the five published seeds, the longest wait for a driver first in line fell from 140 seconds to under 90 in both peaks. Five runs per peak cannot establish equal capacity in the field.</p>
-<p id="wait-sensitivity"><strong>The 90-second target can be missed.</strong> In a separate evening simulation with the proposed layout, a driver at the front of the Temple Street line waited 91 seconds. This run used the same 2023 demand and timing, with a different sequence of arrivals (seed 90210). It is outside the five runs in the table. <a href="/data#sensitivity">Reproduce this check</a>.</p>
+<div id="wait-sensitivity">
+<p><strong>What changed with more runs?</strong> A separate check added five arrival sequences per peak to the five in the table. It kept the layouts, demand, timing and no-train conditions the same. Across all ten matched pairs per peak, Temple Street delay fell and northbound delay rose every time. Average delay for served vehicles fell in six morning pairs and nine evening pairs.</p>
+<p>Across the ten runs per layout, mean delay went from 81.5 to 58.8 seconds in the morning and from 62.0 to 45.6 seconds in the evening. The proposed morning mean exceeded the study’s 55-second target. The 95% confidence interval for the morning saving included zero (22.7 ± 24.8 seconds across matched pairs).</p>
+<p>The proposed layout recorded no stops on the tracks and no protected-arrow overlap in these runs. Three examples show where it still struggled.</p>
+<ul>
+<li><strong>Morning, seed 777.</strong> A driver waiting to turn left from US 78 spent 95.5 seconds first in line. Two northbound cars stopped while turning inside the US 78 intersection. The model counted both as stops in the monitored zone. Neither stopped on the tracks.</li>
+<li><strong>Morning, seed 123457.</strong> The proposed layout left 304 vehicles unserved at the end of the hour, including 289 eastbound on US 78. The existing layout left 30 unserved across all approaches. Average delay for served vehicles alone misses this queue.</li>
+<li><strong>Evening, seed 90210.</strong> A driver at the front of the Temple Street line waited 91 seconds. The 90-second target can be missed in either peak.</li>
+</ul>
+<p><a href="/data#sensitivity">Reproduce these checks</a></p></div>
 <p><strong>Arrow overlap</strong> totals the seconds a protected green arrow was on while the model flagged a potentially conflicting vehicle in the intersection. This calls for a clearance review. The flag alone cannot establish a collision.</p>`;
 
 export const peakSummary = peaks
