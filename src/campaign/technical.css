@@ -308,6 +308,14 @@
     table {
       min-width: 500px;
     }
+    #train-recovery table {
+      min-width: 0;
+      white-space: normal;
+    }
+    #train-recovery :is(th, td) {
+      padding-inline: 3px;
+      font-size: 13px;
+    }
     dt {
       min-width: 80px;
     }

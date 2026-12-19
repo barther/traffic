@@ -134,3 +134,18 @@ test('None suppresses automatic arrivals and still allows manual vehicles', asyn
   await page.locator('#restart').click();
   await expect(page.locator('#active-count')).toHaveText('Vehicles in model · 0.');
 });
+
+test('mobile readers can see all T3 results without scripts or horizontal scrolling', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto('/');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    await page.goto('/study/findings');
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const recovery = page.locator('#train-recovery .scrolltable');
+    await expect(recovery).toContainText('944.4');
+    expect(await recovery.evaluate((table) => table.scrollWidth <= table.clientWidth)).toBe(true);
+  } finally {
+    await page.close();
+  }
+});
