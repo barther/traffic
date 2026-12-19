@@ -157,6 +157,20 @@ function approaching(v: Vehicle, bar: number) {
   return !v.out && v.x >= bar - timing.actuated.detector && v.x + v.v * timing.actuated.lookAhead <= bar;
 }
 
+// KI-98. When a stopped queue extends past the left bay entrance,
+// start the normal phase change sooner. Waiting until the stop-bar
+// deadline can leave only the minimum through green before Temple.
+function northboundQueue(sim: Sim): boolean {
+  const { S } = sim;
+  if (S.profile !== '2023PM' || !S.calls.nb) return false;
+  const opening = sim.SWITCH.NL?.at;
+  if (opening === undefined) return false;
+  const { upstreamMetres, stoppedSeconds } = timing.northboundQueue;
+  return S.veh.some(
+    (v) => v.path === 'NB' && v.st >= stoppedSeconds && v.x - v.len <= opening && v.x >= opening - upstreamMetres,
+  );
+}
+
 /** US 78 keeps its green from the minimum up to the maximum for as long as vehicles keep arriving over its stop-line detectors. */
 export function mainDone(sim: Sim): boolean {
   const S = sim.S;
@@ -170,7 +184,7 @@ export function mainDone(sim: Sim): boolean {
   const regular = ordinaryPlan(sim, plan);
   if (regular && age >= K.mainMin) {
     if (sim.B.has('KI-92') && !S.flags.fault) {
-      if (queuedCall(sim, false)) return true;
+      if (queuedCall(sim, false) || (sim.B.has('KI-98') && northboundQueue(sim))) return true;
     } else if (t - S.swStart >= regular.cycle || serviceDue(sim, 'mainCut')) return true;
   }
   if (plan) {

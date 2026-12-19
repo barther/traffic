@@ -129,6 +129,7 @@ export const CORRECTIONS = {
   'KI-95': 'Keep the eastbound US 78 approach moving at the turn bay.',
   'KI-96': 'Check the northbound turn path before entering US 78.',
   'KI-97': 'Reserve clearance time before a waiting movement is due.',
+  'KI-98': 'Request northbound service when the evening queue reaches the left-turn bay entrance.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -242,7 +243,7 @@ export const SIMULATION_VERSIONS = {
     'KI-91',
   ] as CorrectionId[],
   '3.1.7': frozen317,
-  '3.1.8': [...frozen317, 'KI-95', 'KI-96', 'KI-97'] as CorrectionId[],
+  '3.1.8': [...frozen317, 'KI-95', 'KI-96', 'KI-97', 'KI-98'] as CorrectionId[],
 };
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;
 
