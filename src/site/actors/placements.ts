@@ -52,8 +52,8 @@ export interface HeadPlacement extends Common {
   heading: number;
   /** The displayed face it shows. */
   face: keyof DisplayedIndications;
-  /** Three round sections, or the four arrow sections of a flashing-yellow-arrow left-turn face. */
-  kind: 'ball' | 'left-arrow';
+  /** Three ball or protected arrow sections, or four sections on a flashing-yellow-arrow face. */
+  kind: 'ball' | 'left-arrow' | 'protected-left';
   /** Its group in SIGNAL_HEADS, and the lane whose continuation it hangs over. */
   group: string;
   lane: string;

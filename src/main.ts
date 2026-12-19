@@ -50,7 +50,8 @@ mountVersionLinks(root, version);
 if (VERSION_GEOMETRY[version] === 'site') {
   const site = version;
   const sheet = params.get('view') === '2d';
-  const fallback = !sheet && site === '3.0.1' && params.get('site') !== 'only' && !webglAvailable();
+  const fallback =
+    !sheet && (site === '3.0.1' || site.startsWith('3.1.')) && params.get('site') !== 'only' && !webglAvailable();
   if ((sheet || fallback) && params.get('site') !== 'only') {
     if (fallback) {
       const note = document.createElement('p');

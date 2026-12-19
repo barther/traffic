@@ -36,7 +36,7 @@ export function createSiteApp(
   renderer?: SiteViewerOptions['renderer'],
 ): SiteApp {
   const { sim, driver, movements, setPaused, start } = createSession(root, version);
-  const viewer = mountSiteViewer(root, { live: true, version, renderer });
+  const viewer = mountSiteViewer(root, { live: true, version, renderer, planSource: sim });
 
   let live: LiveView | null = null;
   let alpha = 1;

@@ -169,7 +169,14 @@ function coversGrass(ring: number[][], x: number, y: number) {
 
 // Only dress exposed edges. Sample both sides to skip internal lane boundaries,
 // driveways, and the ballast corridor. The underlying road remains unchanged.
-export function roadsides(g: Ground, track: Track, group: T.Group, r: () => number, lane: SiteScene['proposedLane']) {
+export function roadsides(
+  g: Ground,
+  track: Track,
+  group: T.Group,
+  r: () => number,
+  lane: SiteScene['proposedLane'],
+  widenedAt?: SiteScene['widenedAt'],
+) {
   const existing: number[] = [],
     existingColors: number[] = [];
   const { pavement, concrete, shoulders } = g.data.roadway;
@@ -200,6 +207,7 @@ export function roadsides(g: Ground, track: Track, group: T.Group, r: () => numb
           ny = dx * sign;
         if (paved(a + nx * 0.16, b + ny * 0.16) || !paved(a - nx * 0.16, b - ny * 0.16)) continue;
         const street = b < -13 && Math.abs(b - 0.4 * a + 16) < 18;
+        if (widenedAt?.(a, b)) continue;
         if (street && curb.count < 3000) {
           const h0 = g.y(a - dx * step * 0.5, b - dy * step * 0.5),
             h1 = g.y(a + dx * step * 0.5, b + dy * step * 0.5);
@@ -217,7 +225,7 @@ export function roadsides(g: Ground, track: Track, group: T.Group, r: () => numb
             py = b + ny * d + dy * t;
           if (paved(px, py)) continue;
           // Keep the entire tuft together and preserve the random draw order at every stage.
-          const covered = lane && coversGrass(lane.ring, px, py);
+          const covered = widenedAt?.(px, py) || (lane && coversGrass(lane.ring, px, py));
           const z = g.y(px, py),
             h = 0.055 + r() ** 2 * 0.21;
           const tint = new T.Color().setHSL(0.13 + 0.12 * r(), 0.4, 0.09 + r() * 0.11);

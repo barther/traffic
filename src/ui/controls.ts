@@ -122,6 +122,8 @@ export function createControls(o: ControlsOptions): Controls {
   // The dashboard keeps the train buttons disabled by the same rule (src/ui/dashboard.ts).
   const SCENARIO = ['send-car', 'send-moto', 'send-bus', 'send-nb', 'send-train', 'send-train-w'];
   const SETTINGS = ['traffic', 'load', 'plan', 'block', 'recall'];
+  const automatic = () => sim.behavior.has('KI-85') && S.stage === 4;
+  let previousPlan: string | undefined;
   function syncControls(): void {
     const st = S.stage;
     const locked = scenarioLocked(sim, scorecard);
@@ -132,6 +134,25 @@ export function createControls(o: ControlsOptions): Controls {
     $('lbl-fault').classList.toggle('off', st < 3);
     for (const id of SCENARIO) $<HTMLButtonElement>(id).disabled = locked;
     for (const id of SETTINGS) $<HTMLInputElement | HTMLSelectElement>(id).disabled = locked;
+    if (automatic()) {
+      previousPlan ??= plan.value;
+      let option = plan.querySelector<HTMLOptionElement>('option[value="path-a"]');
+      if (!option) {
+        option = new Option('', 'path-a');
+        plan.add(option);
+      }
+      option.text =
+        'Path A ' +
+        (S.profile === '2023AM' ? 'AM' : 'PM') +
+        ' · ' +
+        [K.mainMax, K.entryMax, K.nlMax, K.templeMax, K.leftMax].join('/');
+      plan.value = option.value;
+      plan.disabled = true;
+    } else if (previousPlan !== undefined) {
+      plan.querySelector('option[value="path-a"]')?.remove();
+      plan.value = previousPlan;
+      previousPlan = undefined;
+    }
     $<HTMLSelectElement>('traffic').value = S.flags.traffic === 3 ? 'p:' + S.profile : String(S.flags.traffic);
     $<HTMLSelectElement>('load').value = String(S.load || 1);
   }
@@ -197,6 +218,7 @@ export function createControls(o: ControlsOptions): Controls {
     if (traffic.value.indexOf('p:') === 0) {
       S.profile = traffic.value.slice(2);
       S.flags.traffic = 3;
+      if (automatic()) chooseStage(S.stage);
     } else S.flags.traffic = +traffic.value;
   });
   const load = $<HTMLSelectElement>('load');

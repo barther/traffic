@@ -7,6 +7,7 @@
 // connect(), and the notice then says that what moves is simulated; opened with ?site=only the viewer is given no
 // view, the equipment stays dark and the notice says that no simulation runs. The debug hook can hand it a scripted
 // view for tests and screenshots; the page then says that what it shows is a test fixture.
+import type { PlanSource } from './path-a-drawing.ts';
 import * as THREE from 'three';
 import { behaviorOf, isSimulationVersion } from '../simulation/version.ts';
 import { Actors, type ActorStats } from './actors/actors.ts';
@@ -142,6 +143,7 @@ export interface SiteRenderer {
 }
 
 export interface SiteViewerOptions {
+  planSource?: PlanSource;
   embed?: boolean;
   renderer?: () => SiteRenderer;
   /**
@@ -424,8 +426,9 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
   function start(data: SiteData): void {
     dataRef = data;
     const proposedLane = isSimulationVersion(options.version) && behaviorOf(options.version).has('KI-36');
-    site = buildSiteScene(data, renderer, proposedLane);
-    const stage = new Actors(site.scene, data, site.baseZ, site.proposedLane);
+    const pathA = options.planSource?.behavior.has('KI-84') ? options.planSource : undefined;
+    site = buildSiteScene(data, renderer, proposedLane && !pathA, pathA);
+    const stage = new Actors(site.scene, data, site.baseZ, site.proposedLane, !!pathA);
     actors = stage;
     ride.line = rideLine(data.roadway, ride.spec);
     const cam = new SiteCamera(
@@ -495,7 +498,7 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
       input.addEventListener('change', () => {
         state.layers[id] = input.checked;
         if (id === 'equipment') {
-          stage.equipment.visible = input.checked;
+          stage.showEquipment(input.checked);
           renderer.showEquipment?.(input.checked);
         } else site!.layers[id].visible = input.checked;
       });
@@ -508,9 +511,12 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
     state.dataset = data.label;
     const where = stage.equipment.located ? 'located' : 'estimated';
     notice.textContent = named(
-      options.live ? `${LIVE_NOTICE} ${LIVE_EQUIPMENT_NOTICE[where]}` : `${NOTICE} ${EQUIPMENT_NOTICE[where]}`,
+      options.live
+        ? `${LIVE_NOTICE} ${pathA ? 'Path A is a Stage 4 concept. Widening, mast arms and equipment relocations are design assumptions.' : LIVE_EQUIPMENT_NOTICE[where]}`
+        : `${NOTICE} ${EQUIPMENT_NOTICE[where]}`,
     );
-    status.textContent = `${data.credits} Signals, gates and signs: ${stage.equipment.source}.`;
+    const nextStatus = (source: string) => `${data.credits} Signals, gates and signs: ${source}.`;
+    status.textContent = nextStatus(stage.equipment.source);
     describe();
     const resize = (): void => {
       const w = box!.clientWidth || 800;
@@ -566,6 +572,10 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
       }
       stage.hide = cam.view === 'driver' ? state.selected : null;
       stage.update(current, dt, cam.active);
+      if (pathA && arranged) {
+        state.stats.equipment = stage.equipment.placements.length;
+        status.textContent = nextStatus(stage.equipment.source);
+      }
 
       // What the driver and follow views ride with: the selected vehicle, or (driver only) a ride along a lane.
       let subject: Subject | null = null;

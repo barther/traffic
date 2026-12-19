@@ -41,7 +41,19 @@ export class Actors {
   readonly group = new THREE.Group();
   readonly ground: Ground;
   readonly track: Track;
-  readonly equipment: Equipment;
+  readonly pathA: boolean;
+  private readonly original: Equipment;
+  private readonly widened?: Equipment;
+  private showProposed = false;
+  private equipmentVisible = true;
+  get equipment() {
+    return this.showProposed && this.widened ? this.widened : this.original;
+  }
+  showEquipment(visible: boolean) {
+    this.equipmentVisible = visible;
+    this.original.visible = visible && !this.showProposed;
+    if (this.widened) this.widened.visible = visible && this.showProposed;
+  }
   private readonly library: ModelLibrary;
   private readonly vehicles: VehicleLayer;
   private readonly trains: TrainLayer;
@@ -58,7 +70,8 @@ export class Actors {
   /** The vehicle the driver camera sits in, which is then not drawn. */
   hide: number | null = null;
 
-  constructor(scene: THREE.Scene, data: SiteData, baseZ: number, lane?: TempleLane | null) {
+  constructor(scene: THREE.Scene, data: SiteData, baseZ: number, lane?: TempleLane | null, pathA = false) {
+    this.pathA = pathA;
     this.group.name = 'actors';
     scene.add(this.group);
     this.ground = new Ground(data, baseZ);
@@ -72,7 +85,17 @@ export class Actors {
         i === 0 ? this.track : new Track(t.centreline, data.roadway.alignments.sweetwater.points),
       ),
     );
-    this.equipment = new Equipment(this.group, data, this.ground, this.track, lane);
+    this.original = new Equipment(this.group, data, this.ground, this.track, lane);
+    if (pathA) {
+      this.widened = new Equipment(this.group, data, this.ground, this.track, null, true);
+      this.widened.visible = false;
+      // The View 4 utility spans are built once, before the first stage update.
+      for (const pole of this.original.placements)
+        if (pole.type === 'pole' && pole.id === 'utility-pole-11') {
+          const moved = this.widened.placements.find((p) => p.id === pole.id);
+          if (moved?.type === 'pole') pole.proposedXY = moved.xy;
+        }
+    }
   }
 
   /**
@@ -99,6 +122,11 @@ export class Actors {
         const equivalent = (o.top - o.bottom) / 2 / Math.tan((BASE_FOV * Math.PI) / 360);
         ctx.lodScale = equivalent / Math.max(1, ctx.eye.y);
       }
+    }
+    const useWidening = this.pathA && view?.stage === 4;
+    if (useWidening !== this.showProposed) {
+      this.showProposed = useWidening;
+      this.showEquipment(this.equipmentVisible);
     }
     this.equipment.update(view, ctx);
     if (!view) {
@@ -175,7 +203,8 @@ export class Actors {
   /** Releases everything, the equipment included, and takes this out of the scene. */
   dispose(): void {
     this.clear();
-    this.equipment.dispose();
+    this.original.dispose();
+    this.widened?.dispose();
     this.group.parent?.remove(this.group);
   }
 }

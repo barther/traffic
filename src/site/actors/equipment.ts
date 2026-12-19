@@ -1,3 +1,4 @@
+import { mastArms, pathAEquipment } from '../path-a-drawing.ts';
 // Roadside equipment of the site scene: the crossing gates with their flashers and crossbucks, the traffic signal
 // heads with the span wire and poles they hang from, the stop sign. Where each stands comes from placements.ts (which
 // says what is located, reported, estimated and assumed); what each SHOWS comes from the view and from nowhere else:
@@ -213,7 +214,7 @@ interface HeadState {
 /** What a set of signal equipment consists of as drawn, for tests: its parts, and how well they meet. */
 export interface SupportSummary {
   /** How the heads are supported: 'span-wire' when every head hangs from a messenger wire between two poles. */
-  type: 'span-wire' | 'none';
+  type: 'span-wire' | 'mast-arm' | 'none';
   heads: number;
   messengers: number;
   tethers: number;
@@ -348,6 +349,24 @@ class SignalSet {
         block(at, [0.36, 0.1, 0.36], steel);
       }
     }
+    const mast = heads.length > 0 && heads.every((h) => h.span in mastArms);
+    if (mast)
+      for (const [from, to] of Object.values(mastArms)) {
+        const foot = ground.place(from[0], from[1]);
+        const top = foot.clone().add(new THREE.Vector3(0, 7.6, 0));
+        const tip = new THREE.Vector3(to[0], top.y, -to[1]);
+        poles.push(
+          new THREE.Matrix4().compose(
+            foot.clone().lerp(top, 0.5),
+            new THREE.Quaternion(),
+            new THREE.Vector3(1.35, 7.6, 1.35),
+          ),
+        );
+        block(foot.clone().add(new THREE.Vector3(0, 0.19, 0)), [0.64, 0.38, 0.64], steel);
+        bar(top, tip, 0.22, steel);
+        bar(top.clone().add(new THREE.Vector3(0, -0.92, 0)), top.clone().lerp(tip, 0.22), 0.12, steel);
+        for (const u of [0.02, 0.23, 0.52, 0.82]) block(top.clone().lerp(tip, u), [0.27, 0.27, 0.27], steel);
+      }
     const lensMatrices: THREE.Matrix4[] = [];
     const arrowMatrices: THREE.Matrix4[] = [];
     for (const n of [3, 4]) {
@@ -368,7 +387,7 @@ class SignalSet {
             .add(centre);
           state.lens.push(lensMatrices.length);
           lensMatrices.push(new THREE.Matrix4().compose(_p, _q, _s.set(1, 1, 1)));
-          if (h.kind === 'left-arrow') {
+          if (h.kind !== 'ball') {
             _p.set(0, ((n - 1) / 2 - k) * SECTION, 0.096)
               .applyQuaternion(_q)
               .add(centre);
@@ -384,9 +403,10 @@ class SignalSet {
         const onWire = scenePoint(h.xy, h.zWire);
         bar(top, onWire, 0.05, steel);
         block(onWire, [0.12, 0.09, 0.12], steel);
-        block(scenePoint(h.xy, h.zTether), [0.1, 0.06, 0.1], steel);
+        if (!mast) block(scenePoint(h.xy, h.zTether), [0.1, 0.06, 0.1], steel);
         hangers++;
         // As drawn against as placed: the hanger ends on its messenger, the foot of the housing on its tether.
+        if (mast) return;
         const span = spans.find((x) => x.id === h.span);
         const tether = spans.find((x) => x.id === `${h.span}-tether`);
         loose = Math.max(
@@ -397,7 +417,7 @@ class SignalSet {
       });
     }
     this.summary = {
-      type: heads.length && Number.isFinite(loose) ? 'span-wire' : 'none',
+      type: mast ? 'mast-arm' : heads.length && Number.isFinite(loose) ? 'span-wire' : 'none',
       heads: heads.length,
       messengers: spans.filter((x) => x.kind === 'messenger').length,
       tethers: spans.filter((x) => x.kind === 'tether').length,
@@ -417,7 +437,7 @@ class SignalSet {
     }
     if (poles.length) {
       const mesh = instanced(
-        tinted(new THREE.CylinderGeometry(0.13, 0.17, 1, 10), poleColour),
+        tinted(new THREE.CylinderGeometry(0.13, 0.17, 1, 10), mast ? steel : poleColour),
         materials.hardware,
         poles.length,
       );
@@ -463,11 +483,13 @@ class SignalSet {
           lens.setXYZ(h.lens[k], colour.r, colour.g, colour.b);
         });
       } else {
-        // Red arrow, yellow arrow, flashing yellow arrow, green arrow from the top.
-        const lit = state === 'R' ? 0 : state === 'Y' ? 1 : state === 'F' ? (flashOn ? 2 : -1) : state === 'G' ? 3 : -1;
-        (['R', 'Y', 'Y', 'G'] as const).forEach((c, k) => {
+        // Only a four-section face has a flashing-yellow section.
+        const sections =
+          h.placement.kind === 'protected-left' ? (['R', 'Y', 'G'] as const) : (['R', 'Y', 'F', 'G'] as const);
+        sections.forEach((code, k) => {
+          const c = code === 'F' ? 'Y' : code;
           lens.setXYZ(h.lens[k], BLACK.r, BLACK.g, BLACK.b);
-          const colour = k === lit ? LIT[c] : BLACK;
+          const colour = code === state && (code !== 'F' || flashOn) ? LIT[c] : BLACK;
           arrow?.setXYZ(h.arrow[k], colour.r, colour.g, colour.b);
         });
       }
@@ -483,7 +505,7 @@ class SignalSet {
     const arrow = this.arrows?.instanceColor ?? null;
     const c = new THREE.Color();
     for (const h of this.heads) {
-      const names = h.placement.kind === 'ball' ? ['R', 'Y', 'G'] : ['R', 'Y', 'F', 'G'];
+      const names = h.placement.kind !== 'left-arrow' ? ['R', 'Y', 'G'] : ['R', 'Y', 'F', 'G'];
       let lit = '';
       names.forEach((name, k) => {
         const from = h.placement.kind === 'ball' ? lens : arrow!;
@@ -570,7 +592,14 @@ export class Equipment {
   /** The plan stage of the view last drawn (null: none given, the existing arrangement). */
   private stage: number | null = null;
 
-  constructor(parent: THREE.Object3D, data: SiteData, ground: Ground, track: Line, lane?: TempleLane | null) {
+  constructor(
+    parent: THREE.Object3D,
+    data: SiteData,
+    ground: Ground,
+    track: Line,
+    lane?: TempleLane | null,
+    pathA = false,
+  ) {
     this.ground = ground;
     this.group.name = 'equipment';
     parent.add(this.group);
@@ -580,14 +609,19 @@ export class Equipment {
     const found = placementsFor(data.roadway, track, file, registrationOf(file?.digitizedOn), (x, y) =>
       ground.terrain(x, y),
     );
-    this.placements = found.placements;
+    this.placements = pathA
+      ? pathAEquipment(found.placements, (x, y) => ground.place(x, y).y + ground.baseZ)
+      : found.placements;
+
     if (lane)
       for (const p of this.placements) {
         if (p.type === 'pole' && !p.strain && insideRing(lane.ring, p.xy[0], p.xy[1])) {
           p.proposedXY = [p.xy[0] + lane.shift[0], p.xy[1] + lane.shift[1]];
         }
       }
-    this.source = found.source;
+    this.source = pathA
+      ? 'Path A conceptual mast arms and relocated crossing equipment. Positions are assumed'
+      : found.source;
     this.located = found.placements.some(
       (p) => p.rule.startsWith('data/site/equipment.json') || p.basis === 'measured',
     );
