@@ -53,7 +53,7 @@ function objects(proposed = false): Item[] {
   const { dx, dy } = registrationOf(data.digitizedOn);
   return data.items
     .map((i, index): Item => {
-      const xy = proposed ? (design.proposedXY as Record<string, number[]>)[index] : undefined;
+      const xy = proposed ? (design.proposedXY as Record<string, { value: number[] }>)[index]?.value : undefined;
       return { ...i, xy: xy ? [xy[0], xy[1]] : [i.xy[0] + dx, i.xy[1] + dy] };
     })
     .filter((i) => i.type !== 'traffic-signal-heads');
@@ -86,8 +86,8 @@ function movements(sim: Simulation): [string, string, string, number, number][] 
   return [
     ['SB', 'SB', '', st4 ? K.tLine : K.xLine, K.boxS],
     ['NB', 'NB', '', K.nbLine, st4 ? K.nbClear : K.nbTrkB],
-    ['EB0', 'EB0', '', K.xEB, wide ? storage.EB0.end : sim.G.ebBoxEnd],
-    ['WB0', 'WB0', '', K.xWB, wide ? storage.WB0.end : sim.G.wbBoxEnd],
+    ['EB0', 'EB0', '', K.xEB, wide ? storage.EB0.end.value : sim.G.ebBoxEnd],
+    ['WB0', 'WB0', '', K.xWB, wide ? storage.WB0.end.value : sim.G.wbBoxEnd],
     ...['EL', 'WL', 'ER', 'WR', 'NL'].map((k): [string, string, string, number, number] => [
       k,
       k,

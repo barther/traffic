@@ -23,7 +23,8 @@ const trace = process.argv.includes('--trace');
 for (const stage of [1, 4])
   for (const type of ['car', 'moto', 'su', 'bus', 'semi'] as const) {
     const sim = createSim({ version });
-    const [px, py] = version === '3.1.0' && stage === 4 ? design.proposedXY['10'] : [pole.xy[0] + dx, pole.xy[1] + dy];
+    const [px, py] =
+      version === '3.1.0' && stage === 4 ? design.proposedXY['10'].value : [pole.xy[0] + dx, pole.xy[1] + dy];
     sim.setStage(stage);
     sim.S.flags.external = true;
     const v = sim.add('TR', type)!;

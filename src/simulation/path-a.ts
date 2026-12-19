@@ -10,13 +10,13 @@ export function proposedGeometry(site: SimGeometry): SimGeometry {
   const ground = site.ground!;
   return {
     ...site,
-    wlLoop: [site.wlLoop[0] - overlay.westLeftSetback, site.wlLoop[1] - overlay.westLeftSetback],
+    wlLoop: [site.wlLoop[0] - overlay.westLeftSetback.value, site.wlLoop[1] - overlay.westLeftSetback.value],
     ground: {
       ...ground,
       data: overlay.id + '@' + overlay.version,
       lines: { ...ground.lines, ...overlay.lines, 'TR@4': overlay.lines.TR },
     },
-    templeRight: { open: overlay.templeOpen, full: overlay.templeFull, shift: [0, 0] },
+    templeRight: { open: overlay.templeOpen.value, full: overlay.templeFull.value, shift: [0, 0] },
   };
 }
 
@@ -34,18 +34,19 @@ export function selectLayout(
   sim.G = active ? proposed : site;
   const { SB, SBL, NB } = overlay.rails;
   const margin = (original.trkS - original.trkN - 1.435) / 2;
-  sim.TURN.WL!.stop = wl - (active ? overlay.westLeftSetback : 0);
+  sim.TURN.WL!.stop = wl - (active ? overlay.westLeftSetback.value : 0);
   const overrides = {
-    xWB: original.xWB - overlay.westLeftSetback,
-    tStop: original.tStop - overlay.templeSetback,
-    trkN: Math.min(SB[0], SBL[0]) - margin,
-    trkS: Math.max(SB[1], SBL[1]) + margin,
-    nbTrkA: NB[0] - margin,
-    nbTrkB: NB[1] + margin,
+    xWB: original.xWB - overlay.westLeftSetback.value,
+    tStop: original.tStop - overlay.templeSetback.value,
+    trkN: Math.min(SB.value[0], SBL.value[0]) - margin,
+    trkS: Math.max(SB.value[1], SBL.value[1]) + margin,
+    nbTrkA: NB.value[0] - margin,
+    nbTrkB: NB.value[1] + margin,
   };
   for (const key of Object.keys(overrides) as (keyof typeof overrides)[])
     sim.K[key] = active ? overrides[key] : original[key];
-  if (tr) sim.SWITCH.TR = active ? { from: 'TL', at: overlay.templeOpen, full: overlay.templeFull } : { ...tr };
+  if (tr)
+    sim.SWITCH.TR = active ? { from: 'TL', at: overlay.templeOpen.value, full: overlay.templeFull.value } : { ...tr };
 }
 export const bay = overlay;
 export function pathATiming(profile: string, revised = false) {
@@ -66,8 +67,19 @@ export function pathATiming(profile: string, revised = false) {
     nlProt: true,
   };
 }
-export function applyPathATiming(sim: Sim, original: Sim['K']) {
-  const keys = pathATiming(sim.S.profile, sim.B.has('KI-86'));
-  if (dual(sim)) Object.assign(sim.K, keys);
-  else for (const key of Object.keys(keys) as (keyof typeof keys)[]) Object.assign(sim.K, { [key]: original[key] });
+// Snapshot only the keys Path A owns. A plan can change between visits,
+// and a Stage 4 restart must not replace the snapshot with its own plan.
+export function pathATimingController(sim: Sim) {
+  let saved: Partial<Sim['K']> | undefined;
+  return () => {
+    if (dual(sim)) {
+      const plan = pathATiming(sim.S.profile, sim.B.has('KI-86'));
+      const keys = Object.keys(plan) as (keyof typeof plan)[];
+      saved ??= Object.fromEntries(keys.map((key) => [key, sim.K[key]]));
+      Object.assign(sim.K, plan);
+    } else if (saved) {
+      Object.assign(sim.K, saved);
+      saved = undefined;
+    }
+  };
 }

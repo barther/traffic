@@ -1753,6 +1753,8 @@ be field checked before using its swept clearances in design.
 Simulation 3.1.0 Stage 4 uses a separate protected arrow at Temple for SL and TW.
 Interlock each left against opposing through traffic and hold both approaches during
 rail preemption. Neither peak plan bans turns.
+Path A timing applies only in Stage 4. Each visit saves the selected timing on entry
+and restores it on exit. Restarting Stages 1–3 keeps the selected plan.
 
 ## KI-86: US 78 left-turn queues can block the through lane
 

@@ -1,5 +1,6 @@
 import timing from '../../data/timing/path-a.json' with { type: 'json' };
 import { describe, expect, it } from 'vitest';
+import { applyPlan } from '../../src/ui/controls.ts';
 import { createSim } from '../../src/simulation/engine.ts';
 import { limitFor, nrOK } from '../../src/simulation/behavior.ts';
 import { readCalls } from '../../src/simulation/detection.ts';
@@ -20,6 +21,24 @@ function proposed(profile = '2023AM') {
   return sim;
 }
 describe('Path A', () => {
+  it.each(['3.1.0', '3.1.1', '3.1.2'] as const)('preserves selected plans outside Stage 4 in %s', (version) => {
+    const sim = createSim({ version });
+    for (const stage of [1, 2, 3]) {
+      sim.setStage(stage);
+      applyPlan(sim.K, stage === 2 ? 'S2023AM' : 'P2023PM', sim.behavior);
+      const selected = { ...sim.K };
+      sim.setStage(stage);
+      expect(sim.K).toEqual(selected);
+      sim.K.mainMax = 123;
+      sim.setStage(stage);
+      expect(sim.K.mainMax).toBe(123);
+      sim.setStage(4);
+      expect(sim.K.mainMax).not.toBe(123);
+      sim.setStage(4);
+      sim.setStage(stage);
+      expect(sim.K).toEqual({ ...selected, mainMax: 123 });
+    }
+  });
   it('restores the original site and stage 1 traces after changing stages', () => {
     const old = createSim({ version: '3.0.1' });
     const next = proposed();

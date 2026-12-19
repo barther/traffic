@@ -1338,13 +1338,17 @@ export function report(site: Site = loadSite()): string {
 
 // Separate proposed overlay keeps both registered site inputs byte-stable for 3.0.x.
 export function pathAData(site: Site = loadSite()) {
-  const { proposed, ...stations } = pathAPaths(site.paths, site.track);
+  const { proposed, open, full, templeOpen, templeFull, rails } = pathAPaths(site.paths, site.track);
+  const assumed = { unit: 'm', condition: 'proposed', basis: 'assumed', confidence: 'low', sources: [SITE_ASSUMPTION] };
+  const derived = { ...assumed, basis: 'derived', sources: [SITE_ASSUMPTION, NAIP] };
+  const dimension = (value: number | number[], meta = assumed) => ({ value, ...meta });
   const lines = Object.fromEntries(
     Object.entries(proposed).map(([id, p]) => {
       const keep = simplify(p.points, GROUND_TOLERANCE / 2);
       return [
         id,
         {
+          ...derived,
           d: keep.map((i) => cm(p.dist[i])),
           x: keep.map((i) => cm(p.points[i][0])),
           y: keep.map((i) => cm(p.points[i][1])),
@@ -1354,17 +1358,26 @@ export function pathAData(site: Site = loadSite()) {
   );
   return {
     id: 'sweetwater-path-a',
-    version: '1.0.0',
+    version: '1.1.0',
     condition: 'proposed',
     basis: 'assumed',
     sources: [SITE_ASSUMPTION],
     unit: 'm',
     description: 'Path A design brief, registered site stations. Not a survey or ROW determination.',
     derivedFrom: site.ids,
-    ...stations,
-    templeSetback: 18,
-    westLeftSetback: 4,
-    proposedXY: { '1': [12.5, -1.72], '2': [16, -3.37], '10': [0, 32] },
+    open: dimension(open),
+    full: dimension(full),
+    templeOpen: dimension(templeOpen, derived),
+    templeFull: dimension(templeFull, derived),
+    rails: Object.fromEntries(
+      Object.entries(rails).map(([id, pair]) => [
+        id,
+        dimension(pair, { ...derived, sources: [SITE_ASSUMPTION, NAIP, LIDAR] }),
+      ]),
+    ),
+    templeSetback: dimension(18),
+    westLeftSetback: dimension(4),
+    proposedXY: { '1': dimension([12.5, -1.72]), '2': dimension([16, -3.37]), '10': dimension([0, 32]) },
     lines,
   };
 }

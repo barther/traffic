@@ -143,7 +143,8 @@ export function leaderOf(sim: Sim, v: { path: string; x: number; turn?: string; 
     // common bar. As in KI-34 the rear must be clear of the taper.
     if (v.path === 'SB' && pathA(sim) && (o.path === 'SB' || o.path === 'TW' || o.path === 'SL' || o.path === 'SR')) {
       const station = o.path === 'TW' ? ox + SWITCH.TW!.at : ox;
-      if (station - o.len >= bay.full && leftFile(v.turn) !== leftFile(o.path === 'SB' ? o.turn : o.path)) continue;
+      if (station - o.len >= bay.full.value && leftFile(v.turn) !== leftFile(o.path === 'SB' ? o.turn : o.path))
+        continue;
     }
     if (o.path !== v.path) {
       if (!sw || sw.from !== v.path) continue;

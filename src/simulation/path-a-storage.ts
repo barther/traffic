@@ -4,7 +4,11 @@ import { onLine, bayLine, type GroundLine } from './ground.ts';
 import type { Sim, SimGeometry } from './types.ts';
 
 function departure(line: GroundLine, key: 'EB0' | 'WB0'): GroundLine {
-  const { start, rise, end } = design[key];
+  const {
+    start: { value: start },
+    rise: { value: rise },
+    end: { value: end },
+  } = design[key];
   const ease = (u: number) => (u <= 0 ? 0 : u >= 1 ? 1 : u * u * (3 - 2 * u));
   const d = line.d.filter((t) => t < start);
   for (let t = start; t < end; t += 0.5) d.push(t);
@@ -18,7 +22,8 @@ function departure(line: GroundLine, key: 'EB0' | 'WB0'): GroundLine {
       b = onLine(line, t + 5);
     const dx = b.x - a.x,
       dy = b.y - a.y;
-    const w = (design.offset * ease((t - start) / rise) * ease((end - t) / design.return)) / Math.hypot(dx, dy);
+    const w =
+      (design.offset.value * ease((t - start) / rise) * ease((end - t) / design.return.value)) / Math.hypot(dx, dy);
     x.push(p.x + w * dy);
     y.push(p.y - w * dx);
   }
@@ -32,8 +37,8 @@ export function storageLayout(sim: Sim, proposed: SimGeometry) {
   const extended = { ...original };
   for (const key of ['WL', 'EL', 'WR'] as const) {
     const sw = original[key];
-    const stop = sim.TURN[key]!.stop - (key === 'WL' ? bay.westLeftSetback : 0);
-    const at = stop - design[key];
+    const stop = sim.TURN[key]!.stop - (key === 'WL' ? bay.westLeftSetback.value : 0);
+    const at = stop - design[key].value;
     lines[key] = bayLine(ground.lines[sw.from], ground.lines[key], sw.at, sw.full!, stop, at);
     extended[key] = { ...sw, at, full: at + (sw.full! - sw.at) };
   }
