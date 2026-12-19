@@ -21,6 +21,7 @@ const plan = `<section class="inner proposal" id="proposal">
 <aside id="still-open" class="limits"><h3>What our own testing has not solved</h3>${badge('Still open')}
 ${tradeoff}
 <p><strong>How much time would drivers save?</strong> Morning delays at Temple Street and on southbound Sweetwater varied widely between runs with the existing layout. We need field counts and actual signal timings to estimate how many minutes a driver might save.</p>
+<p><strong>Long waits can still happen.</strong> In <a href="/study/findings#wait-sensitivity">one additional evening simulation</a>, a driver at the front of the Temple Street line waited 91 seconds under the proposed signals, just over our 90-second target.</p>
 <p><strong>Room for the turns.</strong> A train blocks left turns from eastbound US 78. When the turn lane fills, the next driver can block through traffic even on green. The proposed redesign gives that turn 150 metres, the westbound left 110 metres and the westbound right 95 metres, including tapers.</p>
 <p><strong>Would it fit?</strong> The model shifts opposing lanes by up to 3.6 metres. A survey would need to confirm property boundaries, utility relocations, drainage, truck clearance and space for signal foundations.</p>
 <p><strong>Railroad coordination.</strong> The model assumes an early warning and space for trucks to clear. A stalled vehicle can still <a href="/study/findings#ki-43">block the crossing</a>. The railroad and traffic engineers would need to verify the sequence and test failures.</p>

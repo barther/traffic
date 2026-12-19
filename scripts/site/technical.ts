@@ -75,6 +75,10 @@ npm run study:rail
 npm run study:all
 node scripts/site/temple-clearance.ts
 node scripts/site/recovery-check.ts</pre>
+<h3 id="sensitivity">Check sensitivity to different traffic arrivals</h3>
+<p>The first command repeats the <a href="/study/findings#wait-sensitivity">91-second Temple Street wait</a> with the sixth registered seed. The second runs both layouts and peaks with all ten seeds, including the five in the frozen comparison.</p>
+<pre>node scripts/site/peak-audit.ts 3.1.7 2023PM 90210
+npm run study:path-a -- --seeds 10</pre>
 <p>${studyMark('Public source')} USGS 3DEP lidar and USDA NAIP imagery · ${source('docs/engineering/site-reconstruction.md')}</p>
 <p>${studyMark('Agency data')} GDOT P.I. 0013563 · ${source('data/reference/gdot-no-build-delay.json')}</p>
 <p>${studyMark('Unverified')} Reported train scenarios · ${source('data/scenarios/train-observations.json')}</p>
