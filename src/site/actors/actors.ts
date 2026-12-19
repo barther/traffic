@@ -70,7 +70,14 @@ export class Actors {
   /** The vehicle the driver camera sits in, which is then not drawn. */
   hide: number | null = null;
 
-  constructor(scene: THREE.Scene, data: SiteData, baseZ: number, lane?: TempleLane | null, pathA = false) {
+  constructor(
+    scene: THREE.Scene,
+    data: SiteData,
+    baseZ: number,
+    lane?: TempleLane | null,
+    pathA = false,
+    refined = false,
+  ) {
     this.pathA = pathA;
     this.group.name = 'actors';
     scene.add(this.group);
@@ -87,7 +94,7 @@ export class Actors {
     );
     this.original = new Equipment(this.group, data, this.ground, this.track, lane);
     if (pathA) {
-      this.widened = new Equipment(this.group, data, this.ground, this.track, null, true);
+      this.widened = new Equipment(this.group, data, this.ground, this.track, null, true, refined);
       this.widened.visible = false;
       // The View 4 utility spans are built once, before the first stage update.
       for (const pole of this.original.placements)

@@ -106,6 +106,7 @@ describe('source provenance of data/', () => {
       'data/geometry/path-a.json',
       'data/geometry/path-a-storage.json',
       'data/geometry/path-a-equipment.json',
+      'data/geometry/temple-stagger.json',
     ]) {
       const data = files.find((f) => f.file === file)!.json;
       const recorded = entries.filter((e) => e.file === file && e.path !== '(whole file)');
@@ -114,7 +115,7 @@ describe('source provenance of data/', () => {
         const entry = recorded.find((e) => e.path === path);
         if (entry) {
           const ratio =
-            file.endsWith('path-a-equipment.json') &&
+            (file.endsWith('path-a-equipment.json') || file.endsWith('temple-stagger.json')) &&
             (path.startsWith('headAt.') || ['poleScale', 'braceAt', 'collars'].includes(path));
           expect(entry).toMatchObject({ unit: ratio ? 'ratio' : 'm', condition: 'proposed', confidence: 'low' });
           expect(entry.sources).toContain('site-model-assumption');

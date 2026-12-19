@@ -2,7 +2,7 @@
 // not set indications: indications.ts turns the wants into head states, honouring yellow, all-red and occupancy
 // interlocks. (Legacy mainDone, setPh, ctl13, go, leaveMain, ctl4.)
 import timing from '../../data/timing/path-a.json' with { type: 'json' };
-import { dual } from '../simulation/path-a.ts';
+import { dual, widenedUS78 } from '../simulation/path-a.ts';
 import { clearFor } from './clearance.ts';
 import { turnLocked } from './permissions.ts';
 import { gateOn } from './crossing.ts';
@@ -181,7 +181,7 @@ export function ctl4(sim: Sim, c: Calls): Wants {
   // The longer pockets can hold more than a normal left phase discharges.
   // Keep the gap-outs and emergency interlocks, raising only the PM recovery caps.
   const caps =
-    plan === timing.revised.recovery && S.profile === '2023PM' && sim.B.has('KI-87') ? timing.storageRecovery : K;
+    plan === timing.revised.recovery && S.profile === '2023PM' && widenedUS78(sim.B) ? timing.storageRecovery : K;
   const blk = S.flags.blocked;
   const el = t - S.stSince;
   let age: number;

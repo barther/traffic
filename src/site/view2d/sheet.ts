@@ -40,7 +40,9 @@ export class SurveySheet {
     this.site = site;
     this.paths = paths;
     this.geometry = geometry;
-    this.proposed = geometry.behavior.has('KI-84') ? pathAEquipment(site.placements) : site.placements;
+    this.proposed = geometry.behavior.has('KI-84')
+      ? pathAEquipment(site.placements, undefined, geometry.behavior.has('KI-88'))
+      : site.placements;
   }
 
   private detection = true;

@@ -1,8 +1,10 @@
 // Plan graphics only. Stationing, setbacks and actual vehicle poses belong to the engine.
+import stagger from '../../data/geometry/temple-stagger.json' with { type: 'json' };
 import equipment from '../../data/geometry/path-a-equipment.json' with { type: 'json' };
 import type { Simulation } from '../simulation/engine.ts';
-import { onLine } from '../simulation/ground.ts';
-import { bay } from '../simulation/path-a.ts';
+import swing from '../../data/traffic/semi-left-turns.json' with { type: 'json' };
+import { onLine, templeSwing } from '../simulation/ground.ts';
+import { bay, widenedUS78 } from '../simulation/path-a.ts';
 import type { XY } from './roadway.ts';
 import { SECTION, BACKPLATE_MARGIN, type Placement } from './actors/placements.ts';
 
@@ -47,6 +49,17 @@ export function pathADrawing(sim: PlanSource) {
   lane('TR', bay.templeOpen.value, 450);
   lane('TE', 0, 170);
   lane('TW', 0, 170);
+  // The assumed apron follows the tractor's outside excursion. Keep the
+  // white edge stripe on the travel lane so the extra width reads as shoulder.
+  if (behavior.has('KI-88')) {
+    const out = onLine(lines.TW, swing.twHold.value);
+    paving.push(
+      sample('TW', 0, swing.twHold.value + swing.return.value).map(([x, y], d) => {
+        const w = templeSwing(d, true);
+        return [x + w * out.uy, y - w * out.ux];
+      }),
+    );
+  }
   for (const id of ['SL', 'SR', 'WR', 'EL', 'NR']) lane(id, TURN[id]!.stop - 3, TURN[id]!.end);
   stripe('SB', 213, K.tLine, -1.58);
   stripe('SB', bay.full.value, K.tLine, 1.67);
@@ -55,14 +68,14 @@ export function pathADrawing(sim: PlanSource) {
   stripe('SB', 326, 357, 1.67, false, true);
   stripe('NB', 350, 357, -1.58);
   stripe('NB', 383, 465, -1.58);
-  stripe('TR', bay.templeOpen.value, K.tStop, -1.58);
+  stripe('TR', bay.templeOpen.value, K.trStop ?? K.tStop, -1.58);
   stripe('TL', bay.templeFull.value, K.tStop, -1.67);
   centre('TL', bay.templeOpen.value, K.tStop);
   stripe('TE', 21, 170, -1.58);
   stop('SB', K.tLine, 0);
   stop('SBL', K.tLine, 1);
   stop('TL', K.tStop, 1);
-  stop('TR', K.tStop, -1);
+  stop('TR', K.trStop ?? K.tStop, -1);
   const nl = SWITCH.NL!;
   lane('NB', nl.at, 320);
   lane('NL', nl.at, TURN.NL!.end);
@@ -71,7 +84,7 @@ export function pathADrawing(sim: PlanSource) {
   centre('NL', nl.at, TURN.NL!.stop);
   stop('NL', TURN.NL!.stop, 1);
   stop('NB', K.nbLine, 0);
-  const wide = behavior.has('KI-87');
+  const wide = widenedUS78(behavior);
   for (const [main, left, right, end, limit] of [
     ['EB0', 'EL', 'ER', K.xEB, wide ? 549 : 365],
     ['WB0', 'WL', 'WR', K.xWB, wide ? 649 : 430],
@@ -163,7 +176,9 @@ export type PathADrawing = ReturnType<typeof pathADrawing>;
 export function pathAEquipment(
   placements: Placement[],
   height: (x: number, y: number) => number = () => 0,
+  refined = false,
 ): Placement[] {
+  const arms = refined ? staggeredArms : mastArms;
   const moves: Record<string, number[]> = {
     'crossing-gate-mast-2': bay.proposedXY[1].value,
     'railroad-signal-cabinet-3': bay.proposedXY[2].value,
@@ -190,10 +205,12 @@ export function pathAEquipment(
       if (p.type === 'signal-head') {
         const left = p.id === 'head-sww-n-sb-2-SB';
         const arm = p.face === 'TL' || p.face === 'TR' ? 'temple' : 'sweetwater';
-        const face = left ? 'SBL' : p.face;
-        if (!(face in equipment.headAt)) throw new Error('Missing Path A mounting position for ' + face);
-        const u = equipment.headAt[face as keyof typeof equipment.headAt].value;
-        const [from, to] = mastArms[arm];
+        const second = refined && p.face === 'XN';
+        const face = second ? 'SB2' : left ? 'SBL' : p.face;
+        const offsets: Record<string, { value: number }> = refined ? stagger.headAt : equipment.headAt;
+        if (!(face in offsets)) throw new Error('Missing Path A mounting position for ' + face);
+        const u = offsets[face].value;
+        const [from, to] = arms[arm];
         const xy: XY = [from[0] + u * (to[0] - from[0]), from[1] + u * (to[1] - from[1])];
         const zWire = height(from[0], from[1]) + equipment.armHeight.value;
         return {
@@ -207,6 +224,10 @@ export function pathAEquipment(
           clearance: zWire - equipment.drop.value - 1.5 * SECTION - BACKPLATE_MARGIN - height(xy[0], xy[1]),
           basis: 'assumed',
           rule: 'Path A conceptual mast arm',
+          ...(refined
+            ? { heading: Math.atan2(to[1] - from[1], to[0] - from[0]) + ((arm === 'temple' ? -1 : 1) * Math.PI) / 2 }
+            : {}),
+          ...(second ? { face: 'SB', id: 'head-sww-n-sb-repeat-SB', lane: 'SB', group: 'sweetwater-sb' } : {}),
           ...(left ? { kind: 'protected-left', face: 'SBL', lane: 'SBL', id: 'head-sww-n-sbl-TSL' } : {}),
         };
       }
@@ -217,4 +238,8 @@ export function pathAEquipment(
 export const mastArms: Record<string, [XY, XY]> = {
   sweetwater: [equipment.sweetwaterFoot.value, equipment.sweetwaterTip.value],
   temple: [equipment.templeFoot.value, equipment.templeTip.value],
+};
+export const staggeredArms: typeof mastArms = {
+  sweetwater: [stagger.sweetwaterFoot.value, stagger.sweetwaterTip.value],
+  temple: [stagger.templeFoot.value, stagger.templeTip.value],
 };
