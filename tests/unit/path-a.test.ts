@@ -609,6 +609,39 @@ describe('KI-92: actuated calls and service order', () => {
     semi.st += 1;
     expect(mainDone(context)).toBe(true);
   });
+  it('reserves time for both Sweetwater arrows without a Temple call', () => {
+    const sim = setup();
+    const { S, context } = sim;
+    const left = sim.add('WL', 'car')!;
+    Object.assign(left, { path: 'WL', x: sim.TURN.WL!.stop, st: timing.actuated.leftCall, v: 0 });
+    S.calls.sl = true;
+    expect(mainDone(context)).toBe(false);
+    S.calls.nl = true;
+    expect(mainDone(context)).toBe(true);
+  });
+  it('allows two starts when a stopped Temple right semi blocks the adjacent left', () => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    go(context, 'SW');
+    S.heads.M = { s: 'R', since: 80 };
+    S.heads.XN = { s: 'G', since: 100 };
+    S.heads.TS = { s: 'G', since: 100 };
+    Object.assign(sim.add('NB', 'car')!, { x: K.nbLine - 5, v: 0 });
+    Object.assign(sim.add('TL', 'car')!, {
+      x: K.tStop,
+      v: 0,
+      st: timing.actuated.templeCall - 2 * timing.actuated.startAllowance,
+    });
+    const semi = sim.add('TR', 'semi')!;
+    Object.assign(semi, { path: 'TR', x: K.trStop, v: 0, st: 0 });
+    ctl4(context, readCalls(context));
+    S.t += K.entryMin + K.dt;
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('SW');
+    semi.st = 1;
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('CLR');
+  });
   it('budgets a heavy northbound left even before a late Temple call arrives', () => {
     const sim = setup();
     const { context } = sim;

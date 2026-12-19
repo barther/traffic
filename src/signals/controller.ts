@@ -91,9 +91,10 @@ function queuedCall(sim: Sim, duringSide: boolean) {
       // Creep on a permissive gap does not erase the lead vehicle's previous stop.
       if (duringSide) return Math.max(v.st, v.hw) >= leftDue + extra - margin;
       if (v.st < leftCall - margin) return false;
-      // A long northbound left already at the bar may delay both through releases.
+      // Both protected lefts or a long northbound turn can delay through service.
       return (
         v.st >= leftCall + extra - margin ||
+        (S.calls.sl && S.calls.nl) ||
         S.veh.some((o) => !o.out && o.path === 'NL' && o.len >= sim.TYPES.su.len && o.x >= TURN.NL!.stop - approach)
       );
     }
@@ -101,7 +102,21 @@ function queuedCall(sim: Sim, duringSide: boolean) {
     if (v.path === 'TL' || v.path === 'TR') {
       const bar = v.path === 'TL' ? K.tStop : (K.trStop ?? K.tStop);
       const due = duringSide ? templeCall : timing.actuated.templeMain;
-      if (v.x < bar - approach || v.st < due - timing.actuated.startAllowance) return false;
+      if (v.x < bar - approach) return false;
+      // KI-87 holds a Temple left until the adjacent truck's rear
+      // passes the right bar. Reserve time for two sequential starts.
+      const allowance = timing.actuated.startAllowance;
+      if (
+        duringSide &&
+        v.path === 'TL' &&
+        v.type !== 'semi' &&
+        v.st >= due - 2 * allowance &&
+        S.veh.some(
+          (o) => o.path === 'TR' && !o.out && o.type === 'semi' && o.st > 0 && o.x >= (K.trStop ?? K.tStop) - approach,
+        )
+      )
+        return true;
+      if (v.st < due - allowance) return false;
       return (
         v.st >= due ||
         S.veh.some(
