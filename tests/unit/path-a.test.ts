@@ -609,6 +609,31 @@ describe('KI-92: actuated calls and service order', () => {
     semi.st += 1;
     expect(mainDone(context)).toBe(true);
   });
+  it('ends a longer Sweetwater arrow extension before a due highway left and Temple service', () => {
+    const sim = createSim({ version: '3.1.7' });
+    sim.S.profile = '2023AM';
+    sim.setStage(4);
+    const { S, K, context } = sim;
+    S.t = 100;
+    go(context, 'SW');
+    S.heads.M = { s: 'R', since: 80 };
+    S.heads.NLA = { s: 'G', since: S.t - timing.actuated.arrowExtension };
+    expect(K.nlMax).toBeGreaterThan(timing.actuated.arrowExtension);
+    const north = sim.add('NL', 'car')!;
+    Object.assign(north, { path: 'NL', x: sim.TURN.NL!.stop - 2, v: 3 });
+    const left = sim.add('WL', 'car')!;
+    const due = timing.actuated.leftDue - K.yellow - K.allRed - K.entryMin;
+    Object.assign(left, { path: 'WL', x: sim.TURN.WL!.stop, v: 0, st: due });
+    expect(ctl4(context, readCalls(context)).NLA).toBe(1);
+    Object.assign(sim.add('TL', 'car')!, { x: K.tStop, v: 0 });
+    left.st -= K.dt;
+    expect(ctl4(context, readCalls(context)).NLA).toBe(1);
+    left.st = due;
+    Object.assign(north, { x: sim.TURN.NL!.stop, v: 0 });
+    expect(ctl4(context, readCalls(context)).NLA).toBe(1);
+    north.v = 3;
+    expect(ctl4(context, readCalls(context)).NLA).toBeUndefined();
+  });
   it('reserves time for both Sweetwater arrows without a Temple call', () => {
     const sim = setup();
     const { S, context } = sim;

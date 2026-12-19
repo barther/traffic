@@ -1920,7 +1920,11 @@ condition removes the extra main-road extension normally allowed when
 Temple has no call. During side service,
 at the US 78 left bar, use the longer of the current stop and time stopped
 first in line. This assumes individual vehicle tracking through short
-creeps. No timer, score or clearance definition changes.
+creeps. When Temple has a call, check whether a highway left will be due
+by the end of the minimum Sweetwater through green. If so, limit a longer
+Sweetwater arrow to the normal PM maximum of nine seconds. Keep the check
+for a slow vehicle still starting at the bar. No timer, score or clearance
+definition changes.
 
 The assumed extension detectors project the front of each vehicle at constant
 speed. A departing vehicle's rear no longer extends green for itself.

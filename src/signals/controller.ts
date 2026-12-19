@@ -424,6 +424,23 @@ export function ctl4(sim: Sim, c: Calls): Wants {
             )
           )
             return false;
+          // If a highway left will already be due when through service
+          // can first end, reserve the remaining time for Temple. Keep
+          // the regular protected minimum and slow-start check above.
+          if (
+            actuated &&
+            tem &&
+            caps.nlMax > actuated.arrowExtension &&
+            age >= actuated.arrowExtension &&
+            S.veh.some(
+              (v) =>
+                !v.out &&
+                (v.path === 'WL' || v.path === 'EL') &&
+                v.x >= sim.TURN[v.path]!.stop - timing.ordinary.approach &&
+                Math.max(v.hw, v.st) + K.yellow + K.allRed + K.entryMin >= actuated.leftDue,
+            )
+          )
+            return true;
           return age >= caps.nlMax || t - last >= gap;
         };
         if (blk || done('TSL', r.lastSouth)) r.south = false;
