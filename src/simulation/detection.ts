@@ -43,7 +43,7 @@ export function readCalls(sim: Sim): Calls {
     b: st >= 3 && !f && occ(sim, 'SB', K.bN, K.bS),
     a: st === 4 && !f && occ(sim, 'SB', K.aN, K.aS),
     d: st === 4 && occ(sim, 'TL', K.tStop - 14, K.tStop + 0.5),
-    e: st === 4 && occ(sim, 'TR', K.tStop - 14, K.tStop + 0.5),
+    e: st === 4 && occ(sim, 'TR', (K.trStop ?? K.tStop) - 14, (K.trStop ?? K.tStop) + 0.5),
     el: occ(sim, 'EL', sim.G.elLoop[0], sim.G.elLoop[1]),
     wl: occ(sim, 'WL', sim.G.wlLoop[0], sim.G.wlLoop[1]),
     nl: occ(sim, 'NL', sim.G.nlLoop[0], sim.G.nlLoop[1]),

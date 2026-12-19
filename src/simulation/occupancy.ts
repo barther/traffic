@@ -89,7 +89,8 @@ export function sbDir(sim: Sim, o: Positioned): boolean {
 export function nbDir(sim: Sim, o: Positioned): boolean {
   const K = sim.K;
   return (
-    (o.path === 'NB' && o.x > K.nbLine + 0.5 && o.x - o.len < K.nbClear) || (o.path === 'TR' && o.x > K.tStop + 0.3)
+    (o.path === 'NB' && o.x > K.nbLine + 0.5 && o.x - o.len < K.nbClear) ||
+    (o.path === 'TR' && o.x > (K.trStop ?? K.tStop) + 0.3)
   );
 }
 
@@ -308,7 +309,11 @@ export function exitRoom(sim: Sim, v: Vehicle, lane: string): boolean {
       if (o.x > (v.path === tp ? v.x : entry) && o.x - o.len < B - 0.01) used += o.len + o.T.gap;
     } else if (tc) {
       if (tc.lane === lane && o.x > tc.stop + 0.3) used += o.len + o.T.gap;
-    } else if (st4 && ((lane === 'S' && o.path === 'TL') || (lane === 'N' && o.path === 'TR')) && o.x > K.tStop + 0.05)
+    } else if (
+      st4 &&
+      ((lane === 'S' && o.path === 'TL') || (lane === 'N' && o.path === 'TR')) &&
+      o.x > (o.path === 'TR' ? (K.trStop ?? K.tStop) : K.tStop) + 0.05
+    )
       used += o.len + o.T.gap;
   }
   return B - used >= edge + 0.3;

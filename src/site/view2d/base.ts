@@ -1,5 +1,5 @@
 // The cached survey is in site metres. Only annotation widths have a screen-space minimum.
-import { crossingEdges, pathADrawing, mastArms, type PlanSource } from '../path-a-drawing.ts';
+import { crossingEdges, pathADrawing, mastArms, staggeredArms, type PlanSource } from '../path-a-drawing.ts';
 import type { Site2D } from '../data2d.ts';
 import { pose, shiftedPath, type SitePaths } from '../paths.ts';
 import { stageArrangement } from '../stage.ts';
@@ -71,7 +71,7 @@ export function base(
   }
   if (drawing) {
     drawing.paint(c, true);
-    for (const arm of Object.values(mastArms)) {
+    for (const arm of Object.values(behavior.has('KI-88') ? staggeredArms : mastArms)) {
       line(arm, '#89929b', 0.28);
       line([arm[0], [arm[0][0] + 0.05, arm[0][1]]], ink, 0.6);
     }
@@ -100,7 +100,9 @@ export function base(
   if (layout.unified) {
     if (drawing) strip('SBL', K.aN, K.aS);
     strip('SB', K.aN, K.aS);
-    for (const id of ['TL', 'TR']) strip(id, K.tStop - 14, K.tStop + 0.5);
+    strip('TL', K.tStop - 14, K.tStop + 0.5);
+    const right = K.trStop ?? K.tStop;
+    strip('TR', right - 14, right + 0.5);
   }
   for (const track of site.tracks) {
     const mid = track.at(track.crossing);

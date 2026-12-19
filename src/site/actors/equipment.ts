@@ -13,7 +13,7 @@
 // hanger clamped to the messenger with its foot clamped to the tether. Wires are drawn 25 and 15 mm thick, about
 // two and a half times their real size, so that they show at all.
 import mounts from '../../../data/geometry/path-a-equipment.json' with { type: 'json' };
-import { mastArms, pathAEquipment } from '../path-a-drawing.ts';
+import { mastArms, staggeredArms, pathAEquipment } from '../path-a-drawing.ts';
 import * as THREE from 'three';
 import type { TempleLane } from '../temple-lane.ts';
 import { registrationOf, type SiteData } from '../data.ts';
@@ -252,6 +252,7 @@ class SignalSet {
     materials: { hardware: THREE.Material; lens: THREE.Material; arrow: THREE.Material },
     /** Colour of the poles: timber for what stands, galvanized steel for what is proposed. */
     poleColour: THREE.Color,
+    arms = mastArms,
   ) {
     const heads = placements.filter((p): p is HeadPlacement => p.type === 'signal-head');
     const instanced = (geometry: THREE.BufferGeometry, material: THREE.Material, n: number): THREE.InstancedMesh => {
@@ -352,7 +353,7 @@ class SignalSet {
     }
     const mast = heads.length > 0 && heads.every((h) => h.span in mastArms);
     if (mast)
-      for (const [from, to] of Object.values(mastArms)) {
+      for (const [from, to] of Object.values(arms)) {
         const foot = ground.place(from[0], from[1]);
         const top = foot.clone().add(new THREE.Vector3(0, mounts.armHeight.value, 0));
         const tip = new THREE.Vector3(to[0], top.y, -to[1]);
@@ -614,6 +615,7 @@ export class Equipment {
     track: Line,
     lane?: TempleLane | null,
     pathA = false,
+    refined = false,
   ) {
     this.ground = ground;
     this.group.name = 'equipment';
@@ -625,7 +627,7 @@ export class Equipment {
       ground.terrain(x, y),
     );
     this.placements = pathA
-      ? pathAEquipment(found.placements, (x, y) => ground.place(x, y).y + ground.baseZ)
+      ? pathAEquipment(found.placements, (x, y) => ground.place(x, y).y + ground.baseZ, refined)
       : found.placements;
 
     if (lane)
@@ -660,6 +662,7 @@ export class Equipment {
         ground,
         this.materials,
         srgb('#8b9094'),
+        refined ? staggeredArms : mastArms,
       ),
     };
     this.group.add(this.sets.existing.group, this.sets.proposed.group);

@@ -119,6 +119,7 @@ export const CORRECTIONS = {
   'KI-85': 'Serve the two protected left arrows independently of the Sweetwater through heads in stage 4.',
   'KI-86': 'Use queue-responsive US 78 timing and a bounded recovery plan after rail preemption in Path A.',
   'KI-87': 'Extend the Path A US 78 left-turn bays with widened departures and rebalance recovery service.',
+  'KI-88': 'Stagger the Temple bars and refine the Temple-bound tractor sweep on the limited US 78 layout.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -193,6 +194,7 @@ export const SIMULATION_VERSIONS = {
   '3.1.0': [...previousVersions['3.0.1'], 'KI-84', 'KI-85'] as CorrectionId[],
   '3.1.1': [...previousVersions['3.0.1'], 'KI-84', 'KI-85', 'KI-86'] as CorrectionId[],
   '3.1.2': [...previousVersions['3.0.1'], 'KI-84', 'KI-85', 'KI-86', 'KI-87'] as CorrectionId[],
+  '3.1.3': [...previousVersions['3.0.1'], 'KI-84', 'KI-85', 'KI-86', 'KI-87', 'KI-88'] as CorrectionId[],
 };
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;
 
@@ -208,6 +210,7 @@ export const VERSION_GEOMETRY: Readonly<Record<SimulationVersion, GeometrySetNam
   '3.1.0': 'site',
   '3.1.1': 'site',
   '3.1.2': 'site',
+  '3.1.3': 'site',
 };
 
 /**
@@ -228,7 +231,7 @@ export const PAGE_SIMULATION_VERSION: SimulationVersion = '3.0.1';
  * Versions still in development: their set of corrections can still change, so nothing run on them is published
  * (study/runner/publish.ts refuses it). A version leaves this list in the change that releases it.
  */
-export const IN_DEVELOPMENT: readonly SimulationVersion[] = ['3.0.0', '3.0.1', '3.1.0', '3.1.1', '3.1.2'];
+export const IN_DEVELOPMENT: readonly SimulationVersion[] = ['3.0.0', '3.0.1', '3.1.0', '3.1.1', '3.1.2', '3.1.3'];
 
 /** The version that reproduces the legacy engine and the results published before the correctness release. */
 export const LEGACY_SIMULATION_VERSION: SimulationVersion = '1.0.0';

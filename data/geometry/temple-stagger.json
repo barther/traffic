@@ -1,0 +1,116 @@
+{
+  "id": "sweetwater-temple-stagger",
+  "version": "1.0.0",
+  "sources": ["site-model-assumption"],
+  "description": "KI-88 Stage 4 concept on the 3.1.1 footprint. Parcel boundaries, rail easements and curb geometry need field verification.",
+  "left": {
+    "value": 11,
+    "unit": "m",
+    "condition": "proposed",
+    "basis": "assumed",
+    "confidence": "low",
+    "sources": ["site-model-assumption"],
+    "note": "Temple left setback from existing bar"
+  },
+  "right": {
+    "value": 6,
+    "unit": "m",
+    "condition": "proposed",
+    "basis": "assumed",
+    "confidence": "low",
+    "sources": ["site-model-assumption"],
+    "note": "Temple right setback from existing bar"
+  },
+  "swing": {
+    "value": 2.2,
+    "unit": "m",
+    "condition": "proposed",
+    "basis": "assumed",
+    "confidence": "low",
+    "sources": ["site-model-assumption"],
+    "note": "Temple-bound semi tractor displacement assuming a traversable outer apron"
+  },
+  "sweetwaterFoot": {
+    "value": [9, 12],
+    "unit": "m",
+    "condition": "proposed",
+    "basis": "assumed",
+    "confidence": "low",
+    "sources": ["site-model-assumption"],
+    "note": "Southeast base east and north"
+  },
+  "sweetwaterTip": {
+    "value": [-14, 3.2],
+    "unit": "m",
+    "condition": "proposed",
+    "basis": "assumed",
+    "confidence": "low",
+    "sources": ["site-model-assumption"],
+    "note": "Southbound arm tip east and north"
+  },
+  "templeFoot": {
+    "value": [-21, 22],
+    "unit": "m",
+    "condition": "proposed",
+    "basis": "assumed",
+    "confidence": "low",
+    "sources": ["site-model-assumption"],
+    "note": "West side base east and north"
+  },
+  "templeTip": {
+    "value": [-14, 8],
+    "unit": "m",
+    "condition": "proposed",
+    "basis": "assumed",
+    "confidence": "low",
+    "sources": ["site-model-assumption"],
+    "note": "Far-side tip east and north"
+  },
+  "headAt": {
+    "SB": {
+      "value": 0.68,
+      "unit": "ratio",
+      "condition": "proposed",
+      "basis": "assumed",
+      "confidence": "low",
+      "sources": ["site-model-assumption"],
+      "note": "Fraction along cantilever from base"
+    },
+    "SB2": {
+      "value": 0.8,
+      "unit": "ratio",
+      "condition": "proposed",
+      "basis": "assumed",
+      "confidence": "low",
+      "sources": ["site-model-assumption"],
+      "note": "Fraction along cantilever from base"
+    },
+    "SBL": {
+      "value": 0.54,
+      "unit": "ratio",
+      "condition": "proposed",
+      "basis": "assumed",
+      "confidence": "low",
+      "sources": ["site-model-assumption"],
+      "note": "Fraction along cantilever from base"
+    },
+    "TL": {
+      "value": 0.77,
+      "unit": "ratio",
+      "condition": "proposed",
+      "basis": "assumed",
+      "confidence": "low",
+      "sources": ["site-model-assumption"],
+      "note": "Fraction along cantilever from base"
+    },
+    "TR": {
+      "value": 0.51,
+      "unit": "ratio",
+      "condition": "proposed",
+      "basis": "assumed",
+      "confidence": "low",
+      "sources": ["site-model-assumption"],
+      "note": "Fraction along cantilever from base"
+    }
+  }
+}

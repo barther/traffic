@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { watch } from './support.ts';
 const clean = { errors: [], outside: [], failed: [] };
@@ -29,7 +30,9 @@ test('findings expose the pole conflict and reveal filtered issue permalinks', a
   await expect(page.locator('#s5-2 figure')).toHaveCount(2);
   await expect(page.locator('#s5-2 table')).toContainText('−0.92');
   await expect(page.locator('#s5-3')).toContainText('#846');
-  await expect(page.locator('#s5-5 details')).toHaveCount(87);
+  const register = readFileSync(new URL('../../docs/engineering/known-issues.md', import.meta.url), 'utf8');
+  const ids = Array.from(register.matchAll(/^## (KI-\d+):/gm), (match) => match[1].toLowerCase());
+  expect(await page.locator('#s5-5 details').evaluateAll((items) => items.map((item) => item.id))).toEqual(ids);
   await page.getByRole('button', { name: 'Engineering failure' }).click();
   await page.getByRole('searchbox').fill('KI-21');
   await expect(page.locator('details:visible')).toHaveCount(1);

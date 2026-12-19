@@ -28,6 +28,7 @@
 // There is no dynamic steering around obstructions.
 import data from '../../data/geometry/site-ground.json' with { type: 'json' };
 import { leftFile, pathA } from './path-a.ts';
+import stagger from '../../data/geometry/temple-stagger.json' with { type: 'json' };
 import swing from '../../data/traffic/semi-left-turns.json' with { type: 'json' };
 import { articulated, bodySpecs, layBodies, layCombination, TRAILER_HISTORY, type Rect } from './bodies.ts';
 import { inFlareFile, laidInFlareFile, trMergeU } from './routing.ts';
@@ -150,6 +151,13 @@ function interpolate(xs: readonly number[], ys: readonly number[], x: number): n
   return ys[lo] + ((ys[hi] - ys[lo]) * (x - xs[lo])) / (xs[hi] - xs[lo] || 1);
 }
 
+export function templeSwing(d: number, refined: boolean) {
+  return (
+    (refined ? stagger.swing.value : swing.TW.value) *
+    smooth(d / swing.twRise.value) *
+    smooth(1 - (d - swing.twHold.value) / swing.return.value)
+  );
+}
 const smooth = (k: number): number => (k <= 0 ? 0 : k >= 1 ? 1 : k * k * (3 - 2 * k));
 
 /** KI-70: move the taper along the through lane, keeping the turn beyond the stop unchanged. */
@@ -327,8 +335,7 @@ function pointAt(sim: Sim, v: Vehicle, c: number): Point {
     // its receiving lane. Otherwise its nose sweeps the westbound stop bar
     // and neither combination has a clear path, even if the left waits.
     if (path === 'TW' && pathA(sim) && sim.B.has('KI-86')) {
-      const w =
-        swing.TW.value * smooth(d / swing.twRise.value) * smooth(1 - (d - swing.twHold.value) / swing.return.value);
+      const w = templeSwing(d, sim.B.has('KI-88'));
       const out = onLine(line, swing.twHold.value);
       dx += w * out.uy;
       dy -= w * out.ux;
@@ -499,7 +506,7 @@ export function junctionOf(sim: Sim, v: Vehicle): { line: number; clear: number 
     if (v.turn === 'R') return { line: K.tStop, clear: K.trEnd + len };
     return { line: K.tStop, clear: K.tlEnd + (st4 ? K.boxS - K.tlMerge : 0) + len };
   }
-  if (p === 'TR') return { line: K.tStop, clear: K.trEnd + len };
+  if (p === 'TR') return { line: K.trStop ?? K.tStop, clear: K.trEnd + len };
   if (p === 'TE') return { line: -1, clear: (G.teJunctionEnd ?? 0) + len };
   if (p === 'TW') return { line: -1, clear: (G.twJunctionEnd ?? 0) + len };
   return null;

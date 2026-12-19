@@ -263,7 +263,7 @@ export function northboundInTheWay(sim: Sim, o: Vehicle, at: number, sec: number
 export function templeInTheWay(sim: Sim, v: Vehicle): boolean {
   const { S, K } = sim;
   const right = v.turn === 'R';
-  const turn = (right ? K.trEnd : K.tlEnd) - K.tStop;
+  const turn = right ? K.trEnd - (K.trStop ?? K.tStop) : K.tlEnd - K.tStop;
   const sec = v.T.react + Math.sqrt((2 * (turn + (right ? 0 : v.len))) / v.T.a);
   // The right turn joins the northbound lane (and the driver behind it must not have to brake hard: its time gap is
   // added); the left crosses it abreast of the stop line.
