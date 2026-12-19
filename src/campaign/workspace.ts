@@ -41,7 +41,7 @@ root.innerHTML = `<header><a href="/study">← Technical study</a><div><h1>§6 E
 <label>Traffic demand<select id="profile">${PROFILE_KEYS.map((p) => option(p, p + ' · GDOT design hour')).join('')}${option('light', 'Light · synthetic')}${option('heavy', 'Heavy · synthetic')}${option('none', 'None')}</select></label>
 <label>Timing plan · max green, s<select id="plan">${PLAN_LIST.map((p) => option(p.id, menuPlan(p, sim.behavior).name)).join('')}${['2023AM', '2023PM'].map((p) => option(proposedId(p), proposedPlan(p))).join('')}</select></label>
 <div class="seed"><label>Seed<input type="number" min="0" max="4294967295" id="seed"></label><label>Warm-up (s)<input id="t" type="number" min="0" max="3600"></label></div>
-<label>Train · eight observed<select id="train">${TRAIN_OBSERVATIONS.map((t) => option(t.id, `${t.id} · ${t.direction} · ${t.speedMph} mph · ${t.cars} cars`)).join('')}</select></label>
+<label>Train scenario<select id="train">${TRAIN_OBSERVATIONS.map((t) => option(t.id, `${t.id} · ${t.direction} · ${t.speedMph} mph`)).join('')}</select></label>
 <div class="inject"><button id="send">Send this train</button><button id="next">Next from seed</button></div>
 <h2>Faults and behaviour</h2>${check('fault', 'Fail upstream detection (3–4)')}${check('block', 'Block exit past US 78')}${check('abreast', 'Two abreast at the flare')}${check('preemptPermissive', 'Permissive turns during preemption')}
 <h2>Send a vehicle</h2><div class="inject">${group(

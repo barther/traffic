@@ -3,11 +3,23 @@ import dataset from '../../study/results/corrected/3.1.7/path-a.json' with { typ
 import earlier from '../../study/results/corrected/3.1.5/path-a.json' with { type: 'json' };
 
 const rows = dataset.rows;
+const peaks = ['2023AM', '2023PM'].map((profile) => {
+  const layout = (stage: number) => rows.find((r) => r.profile === profile && r.stage === stage)!;
+  return { profile, existing: layout(1), proposed: layout(4) };
+});
+const northbound = peaks.map(
+  ({ existing, proposed }) =>
+    `from ${existing.delay.NB.mean.toFixed(1)} to ${proposed.delay.NB.mean.toFixed(1)} seconds`,
+);
+export const tradeoff = `<p><strong>Northbound drivers wait longer.</strong> In the five no-train simulations for each peak, the proposed redesign raised average delay on northbound Sweetwater Road ${northbound[0]} in the morning and ${northbound[1]} in the evening.</p>`;
+
+const { Temple, SB } = peaks[0].existing.delay;
+const uncertainty = `<p><strong>How much time might drivers save?</strong> Morning delays under the existing layout varied widely across the five runs. Mean delay was ${Temple.mean} ± ${Temple.ci} seconds on Temple Street and ${SB.mean} ± ${SB.ci} seconds southbound on Sweetwater. The ± figures are 95% confidence half-widths for simulated means. They reflect variation across seeds and exclude uncertainty about real traffic and signal settings. The size of any savings remains uncertain.</p>`;
 // The aggregate study stores whole seconds. Keep the peak audit's
 // step resolution for the two proposed rows near the 90-second limit.
 const auditedWait: Record<string, number> = { '2023AM': 89.55, '2023PM': 88.7 };
 const lead = (r: (typeof rows)[number]) => (r.stage === 4 ? auditedWait[r.profile] : r.lead);
-const capacityChange = ['2023AM', '2023PM'].map((profile) => {
+const capacityChange = peaks.map(({ profile }) => {
   const proposed = (data: typeof rows) => data.find((r) => r.profile === profile && r.stage === 4)!.servedAll.mean;
   const prior = proposed(earlier.rows);
   const change = (100 * (proposed(rows) - prior)) / prior;
@@ -27,14 +39,12 @@ export const pathStudy = `<p><strong>Simulation ${dataset.provenance.simulationV
   .join('')}</tbody></table></div>
 <p>Each row averages five one-hour runs after a five-minute warm-up. Both layouts use the same seeds and keep every turn. Existing uses placeholder timing. The proposed redesign combines new lanes with protected turns and peak-specific timing.</p>
 <p>Delay covers served vehicles across all approaches (mean ± 95% confidence interval). Unserved includes arrivals waiting outside the model at the end of the hour. Lead wait is the longest time stopped first in line. The proposed rows use the <a href="/downloads/3.1.7/peak-audit.csv">individual runs</a> because the study file rounds waits to whole seconds. Stops are totals. Only the proposed redesign monitors the unified signal zone. Red flags delay over 55 s, lead wait of 90 s or more or any stops or overlap.</p>
+${tradeoff}${uncertainty}
 <p><strong>What changed since 3.1.5?</strong> With the same proposed layout, the revised signals served ${capacityChange[0]} vehicles in the morning and ${capacityChange[1]} in the evening. The longest wait for a driver first in line fell from 140 seconds to under 90 in both peaks. Five runs per peak cannot establish equal capacity in the field.</p>
 <p><strong>Arrow overlap</strong> totals the seconds a protected green arrow was on while the model flagged a potentially conflicting vehicle in the intersection. This calls for a clearance review. The flag alone cannot establish a collision.</p>`;
 
-export const peakSummary = ['2023AM', '2023PM']
-  .map((profile) => {
-    const [existing, proposed] = [1, 4].map((stage) =>
-      rows.find((row) => row.stage === stage && row.profile === profile)!,
-    );
+export const peakSummary = peaks
+  .map(({ profile, existing, proposed }) => {
     return `<p><strong>${profile.endsWith('AM') ? 'Morning' : 'Evening'}</strong> · Mean delay was ${existing.delayAll.mean} s under the existing signal and ${proposed.delayAll.mean} s with the proposed redesign. The average number left unserved was ${existing.left.mean} and ${proposed.left.mean}, respectively.</p>`;
   })
   .join('');

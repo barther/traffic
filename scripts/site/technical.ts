@@ -1,4 +1,4 @@
-import { pathStudy, peakSummary } from '../../src/campaign/path-study.ts';
+import { pathStudy, peakSummary, tradeoff } from '../../src/campaign/path-study.ts';
 import { acceptance, holds, issues, results, sets, sweep, validation as v, read } from './study-data.ts';
 import { studyMark, versionBadge } from '../../src/campaign/shell.ts';
 import delay from '../../data/reference/gdot-no-build-delay.json' with { type: 'json' };
@@ -63,7 +63,7 @@ ${table(
 <p>${dev} <a download href="/downloads/site-validation-301.json">Site validation JSON</a> · <a download href="/downloads/known-issues.json">Known issues JSON</a></p>
 <h3>Reproduce the runs</h3><p>The model advances in seeded 0.05 s steps. Study commands default to 2.0.0. Use the recorded configuration and version for a historical comparison.</p>
 <pre>npm ci
-node study/cli.ts run --config study/configs/path-a.json --simulation 3.1.7
+npm run study:path-a
 node scripts/site/peak-audit.ts 3.1.7 2023AM
 node scripts/site/peak-audit.ts 3.1.7 2023PM
 node scripts/site/hold-audit.ts 3.1.7 0 6
@@ -76,7 +76,8 @@ npm run study:all
 node scripts/site/temple-clearance.ts
 node scripts/site/recovery-check.ts</pre>
 <p>${studyMark('Public source')} USGS 3DEP lidar and USDA NAIP imagery · ${source('docs/engineering/site-reconstruction.md')}</p>
-<p>${studyMark('Agency data')} GDOT P.I. 0013563 · ${source('data/reference/gdot-no-build-delay.json')} · ${source('data/scenarios/train-observations.json')}</p>
+<p>${studyMark('Agency data')} GDOT P.I. 0013563 · ${source('data/reference/gdot-no-build-delay.json')}</p>
+<p>${studyMark('Unverified')} Reported train scenarios · ${source('data/scenarios/train-observations.json')}</p>
 <p>${source('docs/engineering/site-validation-301.md')} · ${source('docs/engineering/known-issues.md')} · ${source('docs/findings/2.0.0-discrepancy-report.md')}</p>
 <p class="notice"><strong>Petition signatures are not research data.</strong> Names, emails and ZIP codes are separate from this study and excluded from these downloads.</p></section>`;
 const labels = [
@@ -93,7 +94,7 @@ const intro = `<div class="k">Living technical study · draft for independent re
   ['Studies', '3.1.7 · Proposed and existing signals · earlier studies archived'],
   ['Ground', 'USGS 3DEP lidar, 26 Jan 2020 · USDA NAIP, 15 Oct 2025'],
   ['Demand', 'GDOT P.I. 0013563 design hours, 2023 to 2053'],
-  ['Trains', trains.observations.length + ' observations, T1 to T8, as reported'],
+  ['Trains', trains.observations.length + ' reported scenarios, T1 to T8'],
   ['Reproduce', 'npm run study:path-a · seeded, deterministic'],
   ['Download', '<a href="#data">Datasets (JSON, CSV)</a> · <button data-print>Print / PDF</button>'],
 ]
@@ -104,7 +105,7 @@ const intro = `<div class="k">Living technical study · draft for independent re
 <p>Open the current design or compare it with an earlier model.</p>
 <div class="versions">${['Published · schematic', 'Corrected · schematic', 'Site model · development', 'Corrected site · development', 'Earlier timing · frozen', 'Proposed redesign · frozen'].map((s, i) => `<a href="/?simulation=${versions[i]}"><b>${versions[i]}</b>${s}</a>`).join('')}</div>
 <h3>What changes at Temple Street?</h3><p>The proposed redesign keeps every turn legal. It combines a signal on Temple Street, protected left turns and wider turn bays on US 78. The study compares that design with the existing signal under the same requested demand. The geometry and railroad coordination still need field review.</p>
-${peakSummary}<p><a href="/study/findings#s5-1">Read the comparison →</a> · <a href="/demo">Try both layouts →</a></p></section>
+${peakSummary}${tradeoff}<p><a href="/study/findings#s5-1">Read the comparison →</a> · <a href="/demo">Try both layouts →</a></p></section>
 <section id="contents"><h2>Seven sections</h2>${nav(0)}</section>
 <section><h2>How to read the evidence</h2><div class="marks">${(['Measured', 'Agency data', 'Public source', 'Field observation', 'Derived', 'Assumed', 'Simulated', 'Unverified', 'Unresolved'] as const).map((m, i) => `<div>${studyMark(m)} ${['Read from survey or drawing', 'Supplied by an agency', 'Public imagery or records', 'Observed on site', 'Calculated from inputs', 'Modeling choice', 'Versioned model output', 'Awaiting verification', 'Open question or failed test'][i]}</div>`).join('')}</div></section>${data}`;
 
@@ -238,15 +239,8 @@ const chapters: Record<string, () => Section[]> = {
       )}${source('data/reference/gdot-no-build-delay.json')}`,
     ],
     [
-      'Train observations',
-      studyMark('Unverified') +
-        '<p>' +
-        esc(trains.description) +
-        '</p>' +
-        table(
-          ['Train', 'Direction', 'mph', 'Cars', 'Feet'],
-          trains.observations.map((t) => [t.id, t.direction, t.speedMph, t.cars, t.lengthFt]),
-        ),
+      'Train scenarios',
+      `${studyMark('Unverified')}<p>The model uses eight reported examples for crossing 726570V. Each scenario keeps the supplied direction, speed, car count and length together. The project has no measurement method or timestamps for these examples and has not checked them against railroad records. They cannot establish train frequency or a typical wait. The simulation sets arrival times separately.</p>`,
     ],
   ],
   proposal: () => [

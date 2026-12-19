@@ -38,7 +38,7 @@
     "study:followup": "node study/cli.ts followup",
     "study:webster": "node study/cli.ts webster",
     "study:compare": "node study/cli.ts compare",
-    "study:path-a": "node study/cli.ts run --config study/configs/path-a.json --simulation 3.1.5",
+    "study:path-a": "node study/cli.ts run --config study/configs/path-a.json --simulation 3.1.7",
     "study:all": "node study/cli.ts all",
     "study:list": "node study/cli.ts list",
     "regression:capture-legacy": "node scripts/legacy/capture-baselines.mjs",

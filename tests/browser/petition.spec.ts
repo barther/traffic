@@ -13,6 +13,24 @@ test('closed petition offers no form or invented number and links to the project
   expect(issues).toEqual(clean);
 });
 
+test('petition links across the campaign and study follow availability even without a count badge', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let verified: number | null = null;
+  await page.route('**/api/petition/count', (route) => route.fulfill({ json: { verified } }));
+  for (const path of ['/demo', '/study', '/study/findings']) {
+    for (verified of [null, 0]) {
+      const response = page.waitForResponse('**/api/petition/count');
+      await page.goto(path);
+      await response;
+      const links = page.locator('.mast a[href="/petition"]');
+      const label = verified === null ? 'Read the petition' : 'Sign the petition';
+      await expect(links).toHaveText([label, label]);
+    }
+  }
+});
+
 test('mobile signer corrects an address and must explicitly verify before sharing', async ({ page, baseURL }) => {
   const issues = await watch(page, baseURL!);
   await page.setViewportSize({ width: 390, height: 844 });

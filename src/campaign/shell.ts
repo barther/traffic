@@ -21,7 +21,7 @@ export function studyMark(mark: StudyMark) {
 export function versionBadge(version: '1.0.0' | '3.0.1 dev' | typeof PAGE_SIMULATION_VERSION) {
   return `<span class="version" data-version="${version}">${version}</span>`;
 }
-export const sign = '<a href="/petition" class="action green">Sign the petition</a>';
+export const sign = '<a href="/petition" class="action green">Read the petition</a>';
 export const pause =
   '<button data-action="pause" aria-label="Pause simulation"><span aria-hidden="true">❚❚</span> <span class="pause-label">Pause</span></button>';
 export function masthead(page: Page) {

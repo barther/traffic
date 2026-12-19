@@ -1,3 +1,4 @@
+import { tradeoff } from './path-study.ts';
 import { PAGE_SIMULATION_VERSION } from '../simulation/version.ts';
 import { pause, badge, driver, demand, layouts, map, scene, sign, status, times, train } from './shell.ts';
 
@@ -18,6 +19,8 @@ const plan = `<section class="inner proposal" id="proposal">
 <div class="split"><div><div id="plan"><canvas aria-label="Proposed layout"></canvas>${points.map((_, i) => `<button data-point="${i}" aria-label="Proposal point ${i + 1}">${i + 1}</button>`).join('')}</div><p class="mono">Drawn from the digitized lanes and the model’s vehicles. Yellow vehicles are stopped. Yellow hatch: no-storage zone. Blue outline: detection.</p></div>
 <ol>${points.map((text, i) => `<li><button data-point="${i}"><span>${i + 1}</span><span>${text}</span></button></li>`).join('')}</ol></div>
 <aside id="still-open" class="limits"><h3>What our own testing has not solved</h3>${badge('Still open')}
+${tradeoff}
+<p><strong>How much time would drivers save?</strong> Morning delays at Temple Street and on southbound Sweetwater varied widely between runs with the existing layout. We need field counts and actual signal timings to estimate how many minutes a driver might save.</p>
 <p><strong>Room for the turns.</strong> A train blocks left turns from eastbound US 78. When the turn lane fills, the next driver can block through traffic even on green. The proposed redesign gives that turn 150 metres, the westbound left 110 metres and the westbound right 95 metres, including tapers.</p>
 <p><strong>Would it fit?</strong> The model shifts opposing lanes by up to 3.6 metres. A survey would need to confirm property boundaries, utility relocations, drainage, truck clearance and space for signal foundations.</p>
 <p><strong>Railroad coordination.</strong> The model assumes an early warning and space for trucks to clear. A stalled vehicle can still <a href="/study/findings#ki-43">block the crossing</a>. The railroad and traffic engineers would need to verify the sequence and test failures.</p>
@@ -38,9 +41,9 @@ const chapters = [
 <div class="bars"><span>Space 27 ft</span><i></i><span>Car 15 ft</span><i></i><span>Bus 39 ft</span><i></i><span>Semi 73.5 ft</span><i></i></div>
 <p>When that one car cannot clear, everyone behind it waits north of the tracks and the line grows back past Temple Street. In the first five minutes of the example run, southbound waits reached 1 min 37 s.</p>
 ${badge('Reported')} ${badge('Documented')} ${badge('Simulated')}<p class="mono">Sign as reported · 27 ft from 2020 lidar and 2025 aerial photo · WB-67 is GDOT’s design vehicle here</p>`,
-  `<h2>Then a train comes through</h2><p>A resident logged eight trains here, from 3,809 to 8,304 feet long. This is the third: eastbound at 28 mph, 93 cars, 7,103 feet. The model holds the crossing for about 174 seconds.</p><p>US 78 keeps running. Sweetwater and Temple wait. In the example run, 25 seconds after arrival, 43 vehicles were stopped across the intersection and the longest total wait was nearly 2 minutes.</p>
+  `<h2>Then a train comes through</h2><p>In this simulation an eastbound freight train blocks the crossing for about 174 seconds. That’s nearly three minutes.</p><p>US 78 keeps running. Sweetwater and Temple wait. In the example run, 25 seconds after arrival, 43 vehicles were stopped across the intersection and the longest total wait was nearly 2 minutes.</p>
 <div class="row">${times} So you don’t wait three minutes for it.</div>
-${badge('Reported')} ${badge('Simulated')}<p class="mono">Train T3 of eight observed trains · warning and gate times are assumptions · seed 20261212</p>`,
+${badge('Simulated')}<p class="mono">Train scenario T3 · warning and gate times are assumptions · seed 20261212</p>`,
   `<h2>Now try it yourself.</h2><p>Switch between the intersection as it is and as proposed, send a train, or ride through as a driver.</p><button class="action" data-action="take">Take the controls</button> <a class="action outline" href="/demo">Compare side by side</a>`,
 ];
 export const home = `<main>
