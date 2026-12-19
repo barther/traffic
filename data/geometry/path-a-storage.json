@@ -1,0 +1,16 @@
+{
+  "id": "sweetwater-path-a-storage",
+  "version": "1.0.0",
+  "condition": "proposed",
+  "basis": "assumed",
+  "sources": ["site-model-assumption"],
+  "unit": "m",
+  "description": "Stage 4 concept only. Total bay lengths include existing tapers. Opposing departures shift right after turn joins and return to registered alignment. Stations in site metres, no survey or right-of-way determination.",
+  "WL": 110,
+  "EL": 150,
+  "WR": 95,
+  "offset": 3.6,
+  "EB0": { "start": 349, "rise": 100, "end": 549 },
+  "WB0": { "start": 409, "rise": 96, "end": 649 },
+  "return": 70
+}

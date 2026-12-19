@@ -121,7 +121,7 @@ function indexLine(line: GroundLine) {
 }
 
 /** The point of a line at a distance along it; beyond either end, on the straight continuation of its last piece. */
-function onLine(line: GroundLine, d: number): Point {
+export function onLine(line: GroundLine, d: number): Point {
   const D = line.d;
   const { pieces, starts } = segments.get(line) ?? indexLine(line);
   let lo = d >= D[D.length - 1] ? D.length - 2 : (starts[Math.floor(d)] ?? 0);

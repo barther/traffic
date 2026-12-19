@@ -29,7 +29,7 @@ test('findings expose the pole conflict and reveal filtered issue permalinks', a
   await expect(page.locator('#s5-2 figure')).toHaveCount(2);
   await expect(page.locator('#s5-2 table')).toContainText('−0.92');
   await expect(page.locator('#s5-3')).toContainText('#846');
-  await expect(page.locator('#s5-5 details')).toHaveCount(86);
+  await expect(page.locator('#s5-5 details')).toHaveCount(87);
   await page.getByRole('button', { name: 'Engineering failure' }).click();
   await page.getByRole('searchbox').fill('KI-21');
   await expect(page.locator('details:visible')).toHaveCount(1);

@@ -1,6 +1,7 @@
 {
   "id": "sweetwater-path-a-timing",
-  "version": "1.1.0",
+  "version": "1.2.0",
+  "storageRecovery": { "entryMax": 48, "leftMax": 32, "nlMax": 14 },
   "revised": {
     "2023AM": [62, 30, 12, 18, 16],
     "2023PM": [72, 24, 9, 17, 16],
@@ -22,7 +23,7 @@
   "condition": "proposed",
   "sources": ["site-model-assumption"],
   "unit": "s",
-  "description": "Path A maximum greens in seconds for US 78 through, Sweetwater through, protected Sweetwater lefts, Temple and US 78 lefts. Revised 3.1.1 detector timings in seconds, upstream approach length in metres. Null retains the peak cap.",
+  "description": "Path A maximum greens in seconds for US 78 through, Sweetwater through, protected Sweetwater lefts, Temple and US 78 lefts. Revised 3.1.1 detector timings in seconds, upstream approach length in metres. 3.1.2 storageRecovery changes the PM Sweetwater through, US 78 left and protected Sweetwater left maxima during rail recovery only. Null retains the peak cap.",
   "2023AM": [62, 30, 12, 18, 16],
   "2023PM": [90, 24, 8, 14, 12]
 }

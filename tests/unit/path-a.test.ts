@@ -1,7 +1,7 @@
 import timing from '../../data/timing/path-a.json' with { type: 'json' };
 import { describe, expect, it } from 'vitest';
 import { createSim } from '../../src/simulation/engine.ts';
-import { limitFor } from '../../src/simulation/behavior.ts';
+import { limitFor, nrOK } from '../../src/simulation/behavior.ts';
 import { readCalls } from '../../src/simulation/detection.ts';
 import { ctl4, go, mainDone } from '../../src/signals/controller.ts';
 import { updateHeads } from '../../src/signals/indications.ts';
@@ -9,7 +9,7 @@ import { movementPermission } from '../../src/signals/permissions.ts';
 import { sbArrowFace } from '../../src/signals/display.ts';
 import { callObservedTrain } from '../../src/signals/preemption.ts';
 import { sweptObjects, sweptPathAudit } from '../../scripts/site/swept-path-audit.ts';
-import { bodiesAt, noteLeg } from '../../src/simulation/ground.ts';
+import { bodiesAt, noteLeg, onLine } from '../../src/simulation/ground.ts';
 import { pathAData } from '../../scripts/geometry/site-geometry.ts';
 import { bay } from '../../src/simulation/path-a.ts';
 
@@ -200,5 +200,138 @@ describe('KI-86: queue-responsive Path A timing', () => {
     old.setStage(1);
     expect(sim.K).toEqual(old.K);
     expect(sim.S.heads).toEqual(old.S.heads);
+  });
+});
+
+describe('KI-87: US 78 storage and recovery service', () => {
+  it('adds storage upstream of the Path A stop bars and restores the site on every stage change', () => {
+    const sim = createSim({ version: '3.1.2' });
+    const original = sim.G;
+    const before = structuredClone(sim.SWITCH);
+    const prior = createSim({ version: '3.1.1' });
+    prior.setStage(4);
+    for (let i = 0; i < 2; i++) {
+      sim.setStage(4);
+      const lines = sim.G.ground!.lines;
+      for (const key of ['WL', 'EL', 'WR'] as const) {
+        const sw = sim.SWITCH[key]!,
+          stop = sim.TURN[key]!.stop;
+        expect(stop - sw.at).toBeCloseTo(key === 'WL' ? 110 : key === 'WR' ? 95 : 150);
+        expect(sw.full! - sw.at).toBeCloseTo(before[key]!.full! - before[key]!.at);
+        expect(onLine(lines[key], stop).x).toBeCloseTo(onLine(prior.G.ground!.lines[key], stop).x);
+        expect(onLine(lines[key], stop).y).toBeCloseTo(onLine(prior.G.ground!.lines[key], stop).y);
+      }
+      sim.setStage(1);
+      expect(sim.G).toBe(original);
+      expect(sim.SWITCH).toEqual(before);
+    }
+  });
+  it('keeps the full-width bays apart from both through lanes, including on the bends', () => {
+    const sim = createSim({ version: '3.1.2' });
+    sim.setStage(4);
+    const lines = sim.G.ground!.lines;
+    for (const key of ['WL', 'EL', 'WR'] as const) {
+      const sw = sim.SWITCH[key]!;
+      for (const through of ['WB0', 'EB0']) {
+        let nearest = Infinity;
+        const lane = lines[through];
+        for (let t = through === sw.from ? sw.full! : sw.at; t <= sim.TURN[key]!.stop; t += 0.5) {
+          const p = onLine(lines[key], t);
+          for (let j = 1; j < lane.d.length; j++) {
+            const x = p.x - lane.x[j - 1],
+              y = p.y - lane.y[j - 1];
+            const dx = lane.x[j] - lane.x[j - 1],
+              dy = lane.y[j] - lane.y[j - 1];
+            const k = Math.min(1, Math.max(0, (x * dx + y * dy) / (dx * dx + dy * dy)));
+            nearest = Math.min(nearest, Math.hypot(x - k * dx, y - k * dy));
+          }
+        }
+        expect(nearest).toBeGreaterThan(3);
+      }
+    }
+  });
+  it('allows the extended protected left only during evening recovery and still gaps out', () => {
+    const sim = createSim({ version: '3.1.2' });
+    const { S, context } = sim;
+    S.profile = '2023PM';
+    sim.setStage(4);
+    const phase = (profile: string, release: number | null, demand: boolean, age = 20) => {
+      S.profile = profile;
+      S.t = 2000;
+      S.preEndT = release;
+      go(context, 'ML');
+      S.heads.ML = { s: 'G', since: S.t - age };
+      S.lastL = S.t - 4;
+      ctl4(context, { ...readCalls(context), wl: demand });
+      return S.st4;
+    };
+    expect(phase('2023PM', null, true)).toBe('MAIN');
+    expect(phase('2023AM', 1900, true)).toBe('MAIN');
+    expect(phase('2023PM', 1900, true)).toBe('ML');
+    expect(phase('2023PM', 1900, true, 32)).toBe('MAIN');
+    expect(phase('2023PM', 1900, false)).toBe('MAIN');
+    expect(phase('2023PM', 200, true)).toBe('MAIN');
+  });
+  it('waits at the northbound left bar for a bus starting its adjacent right', () => {
+    const sim = createSim({ version: '3.1.2' });
+    sim.setStage(4);
+    const { S, K, context } = sim;
+    S.heads.NLA.s = 'G';
+    S.heads.XN.s = 'G';
+    S.heads.M.s = 'R';
+    const left = sim.add('NL', 'car')!;
+    left.path = 'NL';
+    left.turn = '';
+    left.x = sim.TURN.NL!.stop - 8;
+    const bus = sim.add('NB', 'bus', { turn: 'NR' })!;
+    left.v = 6;
+    bus.x = K.nbLine - 4;
+    bus.v = 4;
+    expect(limitFor(context, left)).toBe(sim.TURN.NL!.stop);
+    expect(left.yielding).toBe(true);
+    bus.turn = '';
+    S.t += 1;
+    expect(limitFor(context, left)).toBeGreaterThan(sim.TURN.NL!.stop);
+  });
+  it('holds the Temple left at the bar when a large right starts alongside', () => {
+    const sim = createSim({ version: '3.1.2' });
+    sim.setStage(4);
+    const { S, K, context } = sim;
+    S.heads.TL.s = S.heads.TR.s = 'G';
+    S.heads.M.s = 'R';
+    const left = sim.add('TL', 'car')!;
+    left.x = K.tStop;
+    left.v = 0;
+    const truck = sim.add('TL', 'su', { turn: 'R' })!;
+    truck.path = 'TR';
+    truck.x = K.tStop;
+    truck.v = 0;
+    expect(limitFor(context, left)).toBe(K.tStop);
+    expect(left.yielding).toBe(true);
+    expect(limitFor(context, truck)).toBeGreaterThan(K.tStop);
+  });
+  it('keeps a northbound truck at red during an opposing protected westbound left', () => {
+    const sim = createSim({ version: '3.1.2' });
+    sim.setStage(4);
+    const { S, K, context } = sim;
+    S.heads.ML.s = 'G';
+    S.heads.M.s = S.heads.XN.s = 'R';
+    const truck = sim.add('NB', 'su', { turn: 'NR' })!;
+    truck.x = K.nbLine;
+    truck.v = 0;
+    truck.rtT = 1;
+    expect(nrOK(context, truck)).toBe(true);
+    const car = sim.add('WB0', 'car', { turn: 'WL' })!;
+    car.path = 'WL';
+    car.turn = '';
+    car.x = sim.TURN.WL!.stop;
+    car.v = 0;
+    expect(nrOK(context, truck)).toBe(false);
+    S.heads.ML.s = 'R';
+    expect(nrOK(context, truck)).toBe(true);
+  });
+  it('sweeps the widened layout clear of equipment and standing vehicles', () => {
+    expect(sweptObjects(4, '3.1.2')).toEqual([]);
+    expect(sweptPathAudit(4, '3.1.2').filter((x) => !x.clearance)).toEqual([]);
   });
 });

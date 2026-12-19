@@ -24,7 +24,8 @@ const kindOf = (id: string): string | undefined => registry.sources[id]?.kind;
  * docs/assumptions/README.md. Adding a file here is a reviewed decision, not a way to pass the test.
  */
 const FILE_LEVEL_ONLY = [
-  // Both Path A files describe a single assumed design, with the site inputs recorded on the overlay.
+  // The Path A files describe a single assumed design, with the site inputs recorded on the overlay.
+  'data/geometry/path-a-storage.json',
   'data/geometry/path-a.json',
   'data/timing/best-plans.json',
   'data/timing/page-plans.json',

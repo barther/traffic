@@ -178,6 +178,10 @@ export function ctl4(sim: Sim, c: Calls): Wants {
   const W: Wants = {};
   const plan = revisedPlan(sim);
   const gap = plan?.sidePassage ?? K.gap;
+  // The longer pockets can hold more than a normal left phase discharges.
+  // Keep the gap-outs and emergency interlocks, raising only the PM recovery caps.
+  const caps =
+    plan === timing.revised.recovery && S.profile === '2023PM' && sim.B.has('KI-87') ? timing.storageRecovery : K;
   const blk = S.flags.blocked;
   const el = t - S.stSince;
   let age: number;
@@ -233,7 +237,7 @@ export function ctl4(sim: Sim, c: Calls): Wants {
       // before the next side service and charge it to the US 78 budget.
       if (plan && left && !S.cyc.interrupt && H.M.s === 'G' && !S.flags.fault && !gateOn(sim)) {
         const age = t - H.M.since;
-        const spent = age + K.leftMax + K.yellow + K.allRed;
+        const spent = age + caps.leftMax + K.yellow + K.allRed;
         if (
           age >= K.mainMin &&
           spent + K.mainMin <= (plan.mainMax ?? K.mainMax) &&
@@ -274,7 +278,7 @@ export function ctl4(sim: Sim, c: Calls): Wants {
         const done = (k: 'NLA' | 'TSL', last: number) => {
           const h = H[k]!,
             age = t - h.since;
-          return h.s === 'G' && age >= 4 && (age >= K.nlMax || t - last >= gap);
+          return h.s === 'G' && age >= 4 && (age >= caps.nlMax || t - last >= gap);
         };
         if (blk || done('TSL', r.lastSouth)) r.south = false;
         if (done('NLA', r.lastNorth)) r.north = false;
@@ -287,7 +291,7 @@ export function ctl4(sim: Sim, c: Calls): Wants {
         r.through ??= t;
         if (c.a || c.nb) S.lastA = t;
         age = t - r.through;
-        if (age >= (c.fb ? K.fbMin : K.entryMin) && (age >= K.entryMax || t - S.lastA >= gap)) {
+        if (age >= (c.fb ? K.fbMin : K.entryMin) && (age >= caps.entryMax || t - S.lastA >= gap)) {
           S.cyc.sw = 1;
           S.swSince = null;
           go(sim, 'CLR', tem && !S.cyc.tem ? 'TEMPLE' : 'MAIN');
@@ -386,7 +390,7 @@ export function ctl4(sim: Sim, c: Calls): Wants {
       if (H.ML.s === 'G') {
         if (left) S.lastL = t;
         age = t - H.ML.since;
-        if (age >= 4 && (t - S.lastL >= gap || age >= K.leftMax)) go(sim, 'MAIN');
+        if (age >= 4 && (t - S.lastL >= gap || age >= caps.leftMax)) go(sim, 'MAIN');
       } else S.lastL = t;
       break;
     case 'TEMPLE':

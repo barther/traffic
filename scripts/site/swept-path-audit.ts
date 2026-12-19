@@ -45,6 +45,7 @@ interface Item {
 }
 
 /** The located objects of the site that stand on the ground (signal heads hang over the road and are left out). */
+import storage from '../../data/geometry/path-a-storage.json' with { type: 'json' };
 import design from '../../data/geometry/path-a.json' with { type: 'json' };
 function objects(proposed = false): Item[] {
   const file = fileURLToPath(new URL('../../data/site/equipment.json', import.meta.url));
@@ -81,16 +82,17 @@ function movements(sim: Simulation): [string, string, string, number, number][] 
   const K = sim.K;
   const T = sim.TURN;
   const st4 = sim.S.stage === 4;
+  const wide = st4 && sim.behavior.has('KI-84') && sim.behavior.has('KI-87');
   return [
     ['SB', 'SB', '', st4 ? K.tLine : K.xLine, K.boxS],
     ['NB', 'NB', '', K.nbLine, st4 ? K.nbClear : K.nbTrkB],
-    ['EB0', 'EB0', '', K.xEB, sim.G.ebBoxEnd],
-    ['WB0', 'WB0', '', K.xWB, sim.G.wbBoxEnd],
+    ['EB0', 'EB0', '', K.xEB, wide ? storage.EB0.end : sim.G.ebBoxEnd],
+    ['WB0', 'WB0', '', K.xWB, wide ? storage.WB0.end : sim.G.wbBoxEnd],
     ...['EL', 'WL', 'ER', 'WR', 'NL'].map((k): [string, string, string, number, number] => [
       k,
       k,
       '',
-      T[k]!.stop,
+      wide && ['WL', 'EL', 'WR'].includes(k) ? sim.SWITCH[k]!.at : T[k]!.stop,
       T[k]!.end,
     ]),
     ['NR', 'NB', 'NR', K.nbLine, T.NR!.end],
@@ -232,6 +234,12 @@ export function report(stage: number, version: Simulation['version'] = '3.0.1'):
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const i = process.argv.indexOf('--stage');
-  const version = process.argv.includes('--revised') ? '3.1.1' : process.argv.includes('--path-a') ? '3.1.0' : '3.0.1';
+  const version = process.argv.includes('--storage')
+    ? '3.1.2'
+    : process.argv.includes('--revised')
+      ? '3.1.1'
+      : process.argv.includes('--path-a')
+        ? '3.1.0'
+        : '3.0.1';
   console.log(report(i >= 0 ? Number(process.argv[i + 1]) : 1, version));
 }

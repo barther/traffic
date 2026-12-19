@@ -105,11 +105,12 @@ export function nrOK(sim: Sim, v: Vehicle): boolean {
     o = S.veh[i];
     if (o.path === 'SL') return false;
     // KI-73: a westbound articulated left sweeps into the northbound right.
+    // KI-87: a large northbound right also sweeps into an ordinary westbound left.
     // Yield at the red before either front enters, including driver reaction time.
     if (
       o.path === 'WL' &&
       sim.B.has('KI-73') &&
-      articulated(o.type) &&
+      (articulated(o.type) || (dual(sim) && sim.B.has('KI-87') && v.len >= sim.TYPES.su.len)) &&
       (o.x > sim.TURN.WL!.stop + 0.3 ||
         (o.x >= sim.G.wlLoop[0] &&
           (H.ML.s === 'G' ||
@@ -490,6 +491,21 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     if (sb && !rt) follow(sr - T.gap + off, sb);
     if (v.x <= K.tStop + 0.2) {
       room = rt || !sb || sr - T.gap - T.len >= K.tlMerge + 1 || sb.v > 3;
+      // KI-87. Give an adjacent large right room to start before entering
+      // Temple together. An articulated left keeps priority under KI-86.
+      if (
+        dual(sim) &&
+        sim.B.has('KI-87') &&
+        !articulated(v.type) &&
+        H.TR.s === 'G' &&
+        hold(sim, v, K.tStop) &&
+        S.veh.some(
+          (o) => o.path === 'TR' && o.len >= sim.TYPES.su.len && o.x >= K.tStop - 0.05 && o.x - o.len <= K.tStop,
+        )
+      ) {
+        room = false;
+        v.yielding = true;
+      }
       // KI-41 (versions that correct it): under stop control, a vehicle too long to stand between the northbound lane
       // and the bar at the track starts the left only when it will not have to stop at that bar.
       if (room && !rt && !st4 && sim.B.has('KI-41') && !templeLeftFits(sim, v)) room = false;
@@ -546,6 +562,27 @@ export function limitFor(sim: Sim, v: Vehicle): number {
           ? (prot ? inBoxStill(sim, true) : sbOncoming(sim, v)) || occ(sim, 'SR', K.xLine + 0.3, 1e9)
           : prot && oppInBox(sim, v)) && hold(sim, v, tc.stop);
       const tt = (tc.end - v.x) / Math.max(v.v, 3.5);
+      // KI-87. A large northbound right swings into the adjacent left's
+      // swept path before the ground predictor sees the turn commitment.
+      // Yield at the bar when it is already turning or arriving alongside.
+      if (
+        v.path === 'NL' &&
+        dual(sim) &&
+        sim.B.has('KI-87') &&
+        hold(sim, v, tc.stop) &&
+        S.veh.some(
+          (o) =>
+            o.len >= sim.TYPES.su.len &&
+            ((o.path === 'NR' && o.x - o.len <= K.nbLine) ||
+              (o.path === 'NB' &&
+                o.turn === 'NR' &&
+                H.XN.s === 'G' &&
+                o.v > 0 &&
+                o.x >= K.nbLine - o.len &&
+                K.nbLine - o.x <= tc.stop - v.x)),
+        )
+      )
+        yieldTo = true;
       const mate = v.path === 'WR' ? 'EL' : v.path === 'ER' ? 'WL' : '';
       if (
         ((tl && tr2 + tl.v * tt * 0.8 < tc.at + T.gap + 2) || (mate && occ(sim, mate, TURN[mate]!.stop + 0.3, 1e9))) &&
