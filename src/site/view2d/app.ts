@@ -21,7 +21,7 @@ export function createSheetApp(root: HTMLElement, version: SimulationVersion) {
   notice.textContent = `Simulation ${siteVersionLabel(version)}. Traffic, trains, signals and gates are simulated on reconstructed geometry. Equipment positions are approximate. Select a vehicle or use the arrow keys to inspect it.`;
   if (sim.behavior.has('KI-84'))
     notice.textContent +=
-      ' Path A is a Stage 4 concept. Widening, mast arms and equipment relocations are design assumptions.';
+      ' Proposed redesign (Stage 4). Widening, mast arms and equipment relocations are design assumptions.';
   box.before(notice);
   canvas.tabIndex = 0;
   canvas.setAttribute('role', 'group');

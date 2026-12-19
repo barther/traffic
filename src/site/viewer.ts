@@ -514,7 +514,7 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
     const where = stage.equipment.located ? 'located' : 'estimated';
     notice.textContent = named(
       options.live
-        ? `${LIVE_NOTICE} ${pathA ? 'Path A is a Stage 4 concept. Widening, mast arms and equipment relocations are design assumptions.' : LIVE_EQUIPMENT_NOTICE[where]}`
+        ? `${LIVE_NOTICE} ${pathA ? 'Proposed redesign (Stage 4). Widening, mast arms and equipment relocations are design assumptions.' : LIVE_EQUIPMENT_NOTICE[where]}`
         : `${NOTICE} ${EQUIPMENT_NOTICE[where]}`,
     );
     const nextStatus = (source: string) => `${data.credits} Signals, gates and signs: ${source}.`;

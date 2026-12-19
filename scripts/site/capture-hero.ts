@@ -1,3 +1,4 @@
+import { PAGE_SIMULATION_VERSION } from '../../src/simulation/version.ts';
 // node scripts/site/capture-hero.ts (Playwright Chromium, or CHROMIUM_PATH).
 import { chromium } from '@playwright/test';
 import { build, preview } from 'vite';
@@ -32,7 +33,7 @@ try {
       });
       const url =
         server.resolvedUrls!.local[0] +
-        '?simulation=3.1.5&view=4&embed=1&paused=1&profile=2023AM&seed=20261212&stage=' +
+        `?simulation=${PAGE_SIMULATION_VERSION}&view=4&embed=1&paused=1&profile=2023AM&seed=20261212&stage=` +
         stage;
       await page.goto(url, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => !!(window as unknown as CaptureWindow).sweetwaterStory);

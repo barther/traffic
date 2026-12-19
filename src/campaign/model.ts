@@ -30,7 +30,7 @@ export function applyWorkspacePlan(sim: Simulation, id: string) {
 
 export function proposedPlan(profile: string) {
   const { mainMax, entryMax, nlMax, templeMax, leftMax } = pathATiming(profile, true);
-  return 'Path A · ' + [mainMax, entryMax, nlMax, templeMax, leftMax].join('/');
+  return 'Proposed · ' + [mainMax, entryMax, nlMax, templeMax, leftMax].join('/');
 }
 
 export function connectMap(sim: ReturnType<typeof createSim>) {

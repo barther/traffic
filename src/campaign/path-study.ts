@@ -1,7 +1,18 @@
 // Rendered into the static HTML for both /demo and /study/findings.
-import dataset from '../../study/results/corrected/3.1.5/path-a.json' with { type: 'json' };
+import dataset from '../../study/results/corrected/3.1.7/path-a.json' with { type: 'json' };
+import earlier from '../../study/results/corrected/3.1.5/path-a.json' with { type: 'json' };
 
 const rows = dataset.rows;
+// The aggregate study stores whole seconds. Keep the peak audit's
+// step resolution for the two proposed rows near the 90-second limit.
+const auditedWait: Record<string, number> = { '2023AM': 89.55, '2023PM': 88.7 };
+const lead = (r: (typeof rows)[number]) => (r.stage === 4 ? auditedWait[r.profile] : r.lead);
+const capacityChange = ['2023AM', '2023PM'].map((profile) => {
+  const proposed = (data: typeof rows) => data.find((r) => r.profile === profile && r.stage === 4)!.servedAll.mean;
+  const prior = proposed(earlier.rows);
+  const change = (100 * (proposed(rows) - prior)) / prior;
+  return Math.abs(change).toFixed(2) + '% ' + (change < 0 ? 'fewer' : 'more');
+});
 const mark = (value: string | number, failed: boolean) =>
   failed ? `<strong class="bad fail">${value}</strong>` : value;
 
@@ -10,12 +21,13 @@ export const pathStudy = `<p><strong>Simulation ${dataset.provenance.simulationV
 <table><thead><tr><th scope="col">Peak and layout</th><th scope="col">Delay (s)</th><th scope="col">Served</th><th scope="col">Unserved</th><th scope="col">Max lead wait (s)</th><th scope="col">Track stops</th><th scope="col">Zone stops</th><th scope="col">Arrow overlap (s)</th></tr></thead>
 <tbody>${rows
   .map(
-    (r) => `<tr><th scope="row">${r.profile.slice(4)} · ${r.stage === 1 ? 'Existing' : 'Path A'}</th>
-<td>${mark(r.delayAll.mean + ' ± ' + r.delayAll.ci, r.delayAll.mean > 55)}</td><td>${r.servedAll.mean}</td><td>${r.left.mean}</td><td>${mark(r.lead, r.lead > 90)}</td><td>${mark(r.trackStops, r.trackStops > 0)}</td><td>${r.stage === 4 ? mark(r.zoneStops, r.zoneStops > 0) : 'n/a'}</td><td>${mark(r.protBad, r.protBad > 0)}</td></tr>`,
+    (r) => `<tr><th scope="row">${r.profile.slice(4)} · ${r.stage === 1 ? 'Existing' : 'Proposed (3-lane)'}</th>
+<td>${mark(r.delayAll.mean + ' ± ' + r.delayAll.ci, r.delayAll.mean > 55)}</td><td>${r.servedAll.mean}</td><td>${r.left.mean}</td><td>${mark(lead(r), lead(r) >= 90)}</td><td>${mark(r.trackStops, r.trackStops > 0)}</td><td>${r.stage === 4 ? mark(r.zoneStops, r.zoneStops > 0) : 'n/a'}</td><td>${mark(r.protBad, r.protBad > 0)}</td></tr>`,
   )
   .join('')}</tbody></table></div>
-<p>Each row averages five one-hour runs after a five-minute warm-up. Both layouts use the same seeds and keep every turn. Existing uses placeholder timing. Path A combines new lanes with protected turns and peak-specific timing.</p>
-<p>Delay covers served vehicles across all approaches (mean ± 95% confidence interval). Unserved includes arrivals waiting outside the model at the end of the hour. Lead wait is the maximum across runs. Stops are totals. Only Path A monitors the unified signal zone. Red flags delay over 55 s, lead wait over 90 s or any stops or overlap.</p>
+<p>Each row averages five one-hour runs after a five-minute warm-up. Both layouts use the same seeds and keep every turn. Existing uses placeholder timing. The proposed redesign combines new lanes with protected turns and peak-specific timing.</p>
+<p>Delay covers served vehicles across all approaches (mean ± 95% confidence interval). Unserved includes arrivals waiting outside the model at the end of the hour. Lead wait is the longest time stopped first in line. The proposed rows use the <a href="/downloads/3.1.7/peak-audit.csv">individual runs</a> because the study file rounds waits to whole seconds. Stops are totals. Only the proposed redesign monitors the unified signal zone. Red flags delay over 55 s, lead wait of 90 s or more or any stops or overlap.</p>
+<p><strong>What changed since 3.1.5?</strong> With the same proposed layout, the revised signals served ${capacityChange[0]} vehicles in the morning and ${capacityChange[1]} in the evening. The longest wait for a driver first in line fell from 140 seconds to under 90 in both peaks. Five runs per peak cannot establish equal capacity in the field.</p>
 <p><strong>Arrow overlap</strong> totals the seconds a protected green arrow was on while the model flagged a potentially conflicting vehicle in the intersection. This calls for a clearance review. The flag alone cannot establish a collision.</p>`;
 
 export const peakSummary = ['2023AM', '2023PM']
@@ -23,6 +35,6 @@ export const peakSummary = ['2023AM', '2023PM']
     const [existing, proposed] = [1, 4].map((stage) =>
       rows.find((row) => row.stage === stage && row.profile === profile)!,
     );
-    return `<p><strong>${profile.endsWith('AM') ? 'Morning' : 'Evening'}</strong> · Mean delay was ${existing.delayAll.mean} s under the existing signal and ${proposed.delayAll.mean} s with Path A. The average number left unserved was ${existing.left.mean} and ${proposed.left.mean}, respectively.</p>`;
+    return `<p><strong>${profile.endsWith('AM') ? 'Morning' : 'Evening'}</strong> · Mean delay was ${existing.delayAll.mean} s under the existing signal and ${proposed.delayAll.mean} s with the proposed redesign. The average number left unserved was ${existing.left.mean} and ${proposed.left.mean}, respectively.</p>`;
   })
   .join('');

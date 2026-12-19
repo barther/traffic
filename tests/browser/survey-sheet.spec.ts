@@ -44,7 +44,7 @@ for (const stage of [1, 4]) {
       };
     });
     expect(frame).toMatchObject({
-      version: '3.1.5',
+      version: '3.1.7',
       stage,
       profile: '2023AM',
       seed: 48,
@@ -68,16 +68,16 @@ for (const stage of [1, 4]) {
   });
 }
 
-test('Path A fallback follows the stage and profile without WebGL', async ({ page, baseURL }) => {
+test('Proposed fallback follows the stage and profile without WebGL', async ({ page, baseURL }) => {
   const problems = await watch(page, baseURL!);
   await page.goto('/?simulation=3.1.2&view=4&stage=4&profile=2023AM&seed=48');
   await expect(page.locator('#version-fallback')).toContainText('3.1.2');
-  await expect(page.locator('#site-notice')).toContainText('Path A');
+  await expect(page.locator('#site-notice')).toContainText('Proposed');
   const plan = page.locator('#plan');
   await expect(plan).toBeDisabled();
-  await expect(plan.locator('option:checked')).toContainText('Path A AM');
+  await expect(plan.locator('option:checked')).toContainText('Proposed AM');
   await page.locator('#traffic').selectOption('p:2023PM');
-  await expect(plan.locator('option:checked')).toContainText('Path A PM');
+  await expect(plan.locator('option:checked')).toContainText('Proposed PM');
   for (const stage of [1, 4]) {
     await page.locator('#stage-' + stage).click();
     await expect

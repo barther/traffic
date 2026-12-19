@@ -66,7 +66,7 @@ export const acceptance = [
     `A 90 s stall south of the track produced ${validation.stall} qualifying track stops across AM and PM. Neither stall scenario recorded a train meeting a vehicle.`,
   ],
 ] as const;
-const register = doc('known-issues');
+const register = doc('known-issues').replaceAll('Path A', 'proposed redesign');
 const categories = new Map(
   register
     .split('\n')
@@ -108,15 +108,55 @@ export const results = [baseline, corrected].map(({ rows }) =>
   ),
 );
 export const sets = ['baseline', 'capacity', 'followup', 'geometry', 'rail', 'webster'];
+// Supplemental controller audit. Keep the raw hold-audit output separate
+// from the study runner's aggregated, manifest-backed design-hour rows.
+interface HoldRow {
+  version: string;
+  seed: number;
+  base: number;
+  atRelease: number;
+  studyRecovery: number | null;
+}
+export const holds: HoldRow[] = read('study/results/corrected/3.1.7/t3.jsonl')
+  .trim()
+  .split('\n')
+  .map((line) => JSON.parse(line));
+if (holds.length !== 6 || holds.some((r, i) => r.version !== '3.1.7' || r.seed !== 20261212 + i))
+  throw Error('Expected the six 3.1.7 T3 study seeds in order');
+
 export function downloads() {
   const files = new Map<string, string>();
   for (const [version, folder] of [
     ['1.0.0', 'published'],
     ['2.0.0', 'corrected/2.0.0'],
     ['3.1.5', 'corrected/3.1.5'],
+    ['3.1.7', 'corrected/3.1.7'],
   ]) {
-    for (const name of version === '3.1.5' ? ['path-a'] : sets) {
-      const json = read(`study/results/${folder}/${name}.json`);
+    for (const name of version === '3.1.7' ? ['path-a', 't3'] : version === '3.1.5' ? ['path-a'] : sets) {
+      const json =
+        name === 't3'
+          ? JSON.stringify(
+              {
+                id: 't3',
+                title: 'Proposed redesign, 2023 PM train recovery',
+                provenance: {
+                  simulationVersion: version,
+                  gitCommit: JSON.parse(read(`study/results/${folder}/path-a.json`)).provenance.gitCommit,
+                  command: 'node scripts/site/hold-audit.ts 3.1.7 0 6',
+                  stage: 4,
+                  profile: '2023PM',
+                  train: 'T3',
+                  callSeconds: 300,
+                  endSeconds: 1800,
+                  measure:
+                    'Seconds from release to the first check with active and pending demand at most two above the count at the call. Check at release and every five seconds on the simulation clock. Null means no recovery by the end.',
+                },
+                rows: holds,
+              },
+              null,
+              2,
+            )
+          : read(`study/results/${folder}/${name}.json`);
       const path = `downloads/${version}/${name}`;
       files.set(path + '.json', json);
       const rows: Record<string, unknown>[] = JSON.parse(json).rows;
@@ -126,6 +166,7 @@ export function downloads() {
       files.set(path + '.csv', [keys.join(','), ...rows.map((r) => keys.map((k) => csv(r[k])).join(','))].join('\r\n'));
     }
   }
+  files.set('downloads/3.1.7/peak-audit.csv', read('study/results/corrected/3.1.7/peak-audit.csv'));
   files.set('downloads/site-validation-301.json', JSON.stringify(validation, null, 2));
   files.set('downloads/known-issues.json', JSON.stringify(issues, null, 2));
   return files;
