@@ -1,7 +1,11 @@
+import stagger from '../../data/geometry/temple-stagger.json' with { type: 'json' };
 import timing from '../../data/timing/path-a.json' with { type: 'json' };
 import overlay from '../../data/geometry/path-a.json' with { type: 'json' };
 import type { Sim, SimGeometry } from './types.ts';
 
+// KI-88 keeps the large-vehicle yielding fixes but returns to the limited
+// US 78 footprint and its original recovery caps.
+export const widenedUS78 = (behavior: Sim['B']) => behavior.has('KI-87') && !behavior.has('KI-88');
 export const pathA = (sim: Sim) => sim.S.stage === 4 && sim.B.has('KI-84');
 export const dual = (sim: Sim) => sim.S.stage === 4 && sim.B.has('KI-85');
 export const leftFile = (turn?: string) => turn === 'SL' || turn === 'TW';
@@ -35,9 +39,12 @@ export function selectLayout(
   const { SB, SBL, NB } = overlay.rails;
   const margin = (original.trkS - original.trkN - 1.435) / 2;
   sim.TURN.WL!.stop = wl - (active ? overlay.westLeftSetback.value : 0);
+  const refined = sim.B.has('KI-88');
+  if (active && refined) sim.K.trStop = original.tStop - stagger.right.value;
+  else delete sim.K.trStop;
   const overrides = {
     xWB: original.xWB - overlay.westLeftSetback.value,
-    tStop: original.tStop - overlay.templeSetback.value,
+    tStop: original.tStop - (refined ? stagger.left.value : overlay.templeSetback.value),
     trkN: Math.min(SB.value[0], SBL.value[0]) - margin,
     trkS: Math.max(SB.value[1], SBL.value[1]) + margin,
     nbTrkA: NB.value[0] - margin,

@@ -246,7 +246,7 @@ export function linesOn(sim: Sim, path: string): ControlledLine[] {
   if (path === 'EB0') return [line('xEB', K.xEB, 'signal', 'M')];
   if (path === 'WB0') return [line('xWB', K.xWB, 'signal', 'M')];
   if (path === 'TL') return [st4 ? line('tStop', K.tStop, 'signal', 'TL') : line('tStop', K.tStop, 'stop-sign')];
-  if (path === 'TR') return st4 ? [line('tStop', K.tStop, 'signal', 'TR')] : [];
+  if (path === 'TR') return st4 ? [line('tStop', K.trStop ?? K.tStop, 'signal', 'TR')] : [];
   if (tc) {
     // The southbound turns are served by the southbound head: XS at the existing signal, TS under the unified one.
     const head = tc.head === 'XS' && st4 ? 'TS' : tc.head;
@@ -762,7 +762,7 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
       const inJunction =
         inBox(sim, v) ||
         (p === 'TL' && v.x > K.tStop) ||
-        (p === 'TR' && v.x > K.tStop) ||
+        (p === 'TR' && v.x > (K.trStop ?? K.tStop)) ||
         ((p === 'TE' || p === 'TW') && v.x - v.len < 20) ||
         (p === 'SB' && v.x > K.tLine && v.x - v.len < K.tlMerge + 6) ||
         (p === 'NB' && v.x > K.nbTrkB && v.x - v.len < K.nbClear + 12) ||

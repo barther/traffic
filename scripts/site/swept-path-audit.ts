@@ -45,6 +45,8 @@ interface Item {
 }
 
 /** The located objects of the site that stand on the ground (signal heads hang over the road and are left out). */
+import stagger from '../../data/geometry/temple-stagger.json' with { type: 'json' };
+import { widenedUS78 } from '../../src/simulation/path-a.ts';
 import storage from '../../data/geometry/path-a-storage.json' with { type: 'json' };
 import design from '../../data/geometry/path-a.json' with { type: 'json' };
 function objects(proposed = false): Item[] {
@@ -82,7 +84,7 @@ function movements(sim: Simulation): [string, string, string, number, number][] 
   const K = sim.K;
   const T = sim.TURN;
   const st4 = sim.S.stage === 4;
-  const wide = st4 && sim.behavior.has('KI-84') && sim.behavior.has('KI-87');
+  const wide = st4 && sim.behavior.has('KI-84') && widenedUS78(sim.behavior);
   return [
     ['SB', 'SB', '', st4 ? K.tLine : K.xLine, K.boxS],
     ['NB', 'NB', '', K.nbLine, st4 ? K.nbClear : K.nbTrkB],
@@ -99,7 +101,7 @@ function movements(sim: Simulation): [string, string, string, number, number][] 
     ['SR', 'SB', 'SR', K.xLine, T.SR!.end],
     ['SL', 'SB', 'SL', K.xLine, T.SL!.end],
     ['TL', 'TL', st4 ? '' : 'L', K.tStop, K.tlEnd],
-    ['TR', st4 ? 'TR' : 'TL', st4 ? '' : 'R', K.tStop, K.trEnd],
+    ['TR', st4 ? 'TR' : 'TL', st4 ? '' : 'R', K.trStop ?? K.tStop, K.trEnd],
     ['TE', 'NB', 'TE', sim.SWITCH.TE!.at - 2, sim.SWITCH.TE!.at + (sim.G.teJunctionEnd ?? 14)],
     // With the Path A setback a trailer can still cut across the
     // opposing queue beyond the original junction limit.
@@ -133,7 +135,7 @@ function standing(sim: Simulation): [string, Vehicle][] {
     ...(sim.S.heads.TSL
       ? ([
           ['Centre lane', car('SB', K.tLine, 'SL')],
-          ['Right lane', car('TR', K.tStop)],
+          ['Right lane', car('TR', K.trStop ?? K.tStop)],
         ] as [string, Vehicle][])
       : []),
   ];
@@ -167,6 +169,9 @@ export function sweptObjects(stage: number, version: Simulation['version'] = '3.
   sim.setStage(stage);
   const out: SweptObject[] = [];
   const items = objects(stage === 4 && sim.behavior.has('KI-84'));
+  if (sim.K.trStop !== undefined)
+    for (const foot of [stagger.sweetwaterFoot, stagger.templeFoot])
+      items.push({ type: 'mast', xy: [foot.value[0], foot.value[1]] });
   for (const type of TYPES)
     for (const [name, path, turn, from, to] of movements(sim)) {
       const v = ghost(sim, path, type, from, turn);
@@ -234,12 +239,14 @@ export function report(stage: number, version: Simulation['version'] = '3.0.1'):
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const i = process.argv.indexOf('--stage');
-  const version = process.argv.includes('--storage')
-    ? '3.1.2'
-    : process.argv.includes('--revised')
-      ? '3.1.1'
-      : process.argv.includes('--path-a')
-        ? '3.1.0'
-        : '3.0.1';
+  const version = process.argv.includes('--stagger')
+    ? '3.1.3'
+    : process.argv.includes('--storage')
+      ? '3.1.2'
+      : process.argv.includes('--revised')
+        ? '3.1.1'
+        : process.argv.includes('--path-a')
+          ? '3.1.0'
+          : '3.0.1';
   console.log(report(i >= 0 ? Number(process.argv[i + 1]) : 1, version));
 }

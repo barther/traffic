@@ -233,7 +233,8 @@ export function lineOf(sim: Sim, v: Vehicle): number | null {
   if (p === 'TE' || p === 'TW') return -1;
   if (p === 'SB') return v.origin === 'SB' ? (S.stage === 4 ? K.tLine : K.xLine) : null;
   if (p === 'NB') return v.origin === 'NB' ? K.nbLine : null;
-  if (p === 'TL' || p === 'TR') return K.tStop;
+  if (p === 'TR') return K.trStop ?? K.tStop;
+  if (p === 'TL') return K.tStop;
   return p === 'EB0' ? K.xEB : K.xWB;
 }
 

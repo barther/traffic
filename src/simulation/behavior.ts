@@ -178,13 +178,13 @@ export function rtorTemple(sim: Sim, v: Vehicle): boolean {
   const S = sim.S;
   const K = sim.K;
   if (K.ntor !== false) return false;
-  if (S.heads.TR.s !== 'R' || !fullStop(sim, v, K.tStop)) return false;
+  if (S.heads.TR.s !== 'R' || !fullStop(sim, v, K.trStop ?? K.tStop)) return false;
   for (let i = 0; i < S.veh.length; i++) {
     const o = S.veh[i];
     if (o.path === 'NB' && o.x > K.nbTrkA - 3 && o.x - (sim.B.has('KI-75') ? o.len : 0) < trMergeU(sim) + 2)
       return false;
     if (o.path === 'NB' && o.v > 4 && o.x > K.nbBoxEnd - 6 && o.x <= K.nbTrkA - 3) return false;
-    if (o.path === 'TR' && o !== v && o.x > K.tStop + 0.05) return false;
+    if (o.path === 'TR' && o !== v && o.x > (K.trStop ?? K.tStop) + 0.05) return false;
     if (o.path === 'TL' && o.x > K.tStop + 0.05) return false;
   }
   return true;
@@ -500,7 +500,11 @@ export function limitFor(sim: Sim, v: Vehicle): number {
         H.TR.s === 'G' &&
         hold(sim, v, K.tStop) &&
         S.veh.some(
-          (o) => o.path === 'TR' && o.len >= sim.TYPES.su.len && o.x >= K.tStop - 0.05 && o.x - o.len <= K.tStop,
+          (o) =>
+            o.path === 'TR' &&
+            o.len >= sim.TYPES.su.len &&
+            o.x >= (K.trStop ?? K.tStop) - 0.05 &&
+            o.x - o.len <= (K.trStop ?? K.tStop),
         )
       ) {
         room = false;
@@ -520,6 +524,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     const nb = nearest(sim, 'NB', tm - 1);
     const off2 = K.trEnd - tm;
     if (nb) follow(nb.x - nb.len - T.gap + off2, nb);
+    const bar = K.trStop ?? K.tStop;
     // KI-86. A Temple right can reach the corner beside a semi that is
     // only just leaving the adjacent bar. Its trailer sweeps the right
     // turn before the ground look-ahead sees a committed left. Yield at
@@ -528,14 +533,16 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       st4 &&
       sim.B.has('KI-86') &&
       H.TR.s === 'G' &&
-      v.x <= K.tStop &&
-      hold(sim, v, K.tStop) &&
-      S.veh.some((o) => o.path === 'TL' && articulated(o.type) && o.x >= K.tStop - o.len && o.x >= v.x)
+      v.x <= bar &&
+      hold(sim, v, bar) &&
+      S.veh.some(
+        (o) => o.path === 'TL' && articulated(o.type) && o.x >= K.tStop - o.len && o.x >= v.x - (bar - K.tStop),
+      )
     ) {
       v.yielding = true;
-      cap(K.tStop);
+      cap(bar);
     }
-    if (st4 && v.x <= K.tStop + 0.2 && sigStop(H.TR, K.tStop, v) && !rtorTemple(sim, v)) cap(K.tStop);
+    if (st4 && v.x <= bar + 0.2 && sigStop(H.TR, bar, v) && !rtorTemple(sim, v)) cap(bar);
   } else if (v.path === 'TE' || v.path === 'TW') {
     // leaving along Temple Street: nothing to obey but the vehicle ahead
   } else if (TURN[v.path]) {

@@ -146,6 +146,7 @@ export interface SimConstants {
   nbTLine: number;
   nbClear: number;
   tStop: number;
+  trStop?: number;
   tlEnd: number;
   tlMerge: number;
   trEnd: number;
