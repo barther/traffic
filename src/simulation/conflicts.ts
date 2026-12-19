@@ -47,7 +47,12 @@ export function arrowFoul(sim: Sim, k: 'NLA' | 'ML'): boolean {
     if (k === 'NLA') {
       if (p === 'SB' && f !== 'ER' && f !== 'WL' && !(S.heads.TSL && o.turn === 'SL')) return true;
     } else {
-      if ((p === 'EB0' || p === 'WB0') && f !== 'NR' && f !== 'SR') return true;
+      if ((p === 'EB0' || p === 'WB0') && f !== 'NR' && f !== 'SR') {
+        // Only the opposing left conflicts. The same-direction arrow
+        // can continue after the opposing arrow has cleared.
+        const h = S.highway;
+        if (!h || h.through !== p || h.arrow.s !== 'R' || h.ball.s !== 'G') return true;
+      }
       if (
         (p === 'SB' && f !== 'ER' && f !== 'WL') ||
         (p === 'NB' && f !== 'EL' && f !== 'WR') ||

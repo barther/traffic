@@ -359,7 +359,7 @@ describe('where the heads hang', () => {
 });
 
 describe('which head shows which face: one table for every stage', () => {
-  const KEYS = ['M', 'EBL', 'WBL', 'WBR', 'SB', 'SBL', 'XN', 'NLA', 'TL', 'TR'] as const;
+  const KEYS = ['M', 'EBT', 'WBT', 'EBL', 'WBL', 'WBR', 'SB', 'SBL', 'XN', 'NLA', 'TL', 'TR'] as const;
   const STATES: SignalState[] = ['R', 'Y', 'G', 'F'];
   const rows = headTable();
 
@@ -389,7 +389,7 @@ describe('which head shows which face: one table for every stage', () => {
           .sort(),
       );
       expect(new Set(there.map((r) => r.key[stage - 1]))).toEqual(
-        new Set(['M', 'EBL', 'WBL', 'WBR', 'SB', 'SBL', 'XN', 'NLA']),
+        new Set(['M', 'EBT', 'WBT', 'EBL', 'WBL', 'WBR', 'SB', 'SBL', 'XN', 'NLA']),
       );
       for (const r of there) expect(r.role[stage - 1], r.id).toBe('primary');
     }
@@ -410,8 +410,8 @@ describe('which head shows which face: one table for every stage', () => {
     expect(at4('sweetwater-nb-us78')).toEqual({ keys: ['NLA', 'XN'], role: 'primary' });
     expect(at4('sweetwater-nb-temple')).toEqual({ keys: ['XN'], role: 'repeater' });
     expect(at4('temple-wb')).toEqual({ keys: ['TL', 'TR'], role: 'primary' });
-    expect(at4('us78-eb')).toEqual({ keys: ['EBL', 'M', 'M'], role: 'primary' });
-    expect(at4('us78-wb')).toEqual({ keys: ['M', 'WBL', 'WBR'], role: 'primary' });
+    expect(at4('us78-eb')).toEqual({ keys: ['EBL', 'EBT', 'M'], role: 'primary' });
+    expect(at4('us78-wb')).toEqual({ keys: ['WBL', 'WBR', 'WBT'], role: 'primary' });
     // Where they hang: the southbound entry control and the northbound repeater at Temple Street, the others at US 78.
     expect(group('sweetwater-sb-temple').installation).toBe('temple-sweetwater');
     expect(group('sweetwater-nb-temple').installation).toBe('temple-sweetwater');

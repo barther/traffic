@@ -231,6 +231,7 @@ export function go(sim: Sim, s: string, next?: string): void {
   const K = sim.K;
   if (S.st4 === 'SW' || S.st4 === 'SWN' || S.st4 === 'TEMPLE') S.swEnd = S.t;
   delete S.rings;
+  if (s === 'ML') delete S.cyc.lastOpposing;
   S.st4 = s;
   S.stSince = S.t;
   if (next) S.next4 = next;
@@ -536,6 +537,30 @@ export function ctl4(sim: Sim, c: Calls): Wants {
           : left;
         if (leftCall) S.lastL = t;
         age = t - H.ML.since;
+        // KI-94. End the opposing arrow once its own detector gaps.
+        // The other left retains the existing cap and service deadlines.
+        if (
+          actuated &&
+          sim.B.has('KI-94') &&
+          !S.highway &&
+          !hz &&
+          !gateOn(sim) &&
+          (S.profile === '2023PM' || S.profile === '2023AM')
+        ) {
+          const through = timing.highway[S.profile];
+          const opposing = through === 'WB0' ? 'EL' : 'WL';
+          if (
+            S.cyc.lastOpposing === undefined ||
+            S.veh.some((v) => v.path === opposing && approaching(v, sim.TURN[opposing]!.stop))
+          )
+            S.cyc.lastOpposing = t;
+          if (
+            age >= timing.highway.minimumArrow &&
+            t - S.cyc.lastOpposing >= gap &&
+            (through === 'WB0' || through === 'EB0')
+          )
+            W.advance = through;
+        }
         // A protected left arriving just after its arrow must wait through
         // MAIN and both change intervals before its next opportunity.
         const reserve =

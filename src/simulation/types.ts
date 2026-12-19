@@ -27,7 +27,16 @@ export interface Head {
 export type Heads = Record<HeadKey, Head> & { TSL?: Head };
 
 /** Greens the controller wants this step (a controller decision, not yet an indication). */
-export type Wants = Partial<Record<DrivenHead, number>>;
+export type Wants = Partial<Record<DrivenHead, number>> & { advance?: 'WB0' | 'EB0' };
+
+// During the transition from paired lefts to paired through greens, ML
+// serves the continuing left and M the waiting through lane and rights.
+export interface HighwayTransition {
+  through: 'EB0' | 'WB0';
+  opposing: 'EL' | 'WL';
+  arrow: Head;
+  ball: Head;
+}
 
 export type VehicleTypeName = 'car' | 'moto' | 'bus' | 'su' | 'semi';
 
@@ -524,8 +533,9 @@ export interface SimState {
   counters: Counters;
   zoneAlarm: boolean;
   zoneHold: ZoneHold | null;
+  highway?: HighwayTransition;
   lastM: number;
-  cyc: { sw?: number; tem?: number; interrupt?: number };
+  cyc: { sw?: number; tem?: number; interrupt?: number; lastOpposing?: number };
   swSince: number | null;
   temSince: number | null;
   next: Record<string, number>;

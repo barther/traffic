@@ -38,7 +38,7 @@
 // inside a junction (yieldFailures).
 import { gateOn } from '../signals/crossing.ts';
 import { displayedIndications, type DisplayedIndications } from '../signals/display.ts';
-import { movementPermission, turnLocked } from '../signals/permissions.ts';
+import { highwayHead, movementPermission, turnLocked } from '../signals/permissions.ts';
 import { acrossAhead, nbNearTemple, nbOncoming } from '../simulation/conflicts.ts';
 import type { Simulation } from '../simulation/engine.ts';
 import { exitRoom, inBox, inZone } from '../simulation/occupancy.ts';
@@ -266,6 +266,10 @@ export function faceOf(line: ControlledLine, intent: string): keyof DisplayedInd
       return 'XN';
     case 'NL':
       return 'NLA';
+    case 'EB0':
+      return 'EBT';
+    case 'WB0':
+      return 'WBT';
     case 'EL':
       return 'EBL';
     case 'WL':
@@ -357,11 +361,16 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
   /** What a head allows a movement that is not in the turn table. */
   const headPermission = (s: SignalState): string => (s === 'G' ? 'permitted' : 'stop');
 
+  function laneHead(line: ControlledLine, k: HeadKey) {
+    if (k === 'ML' || (k === 'M' && (line.path === 'EB0' || line.path === 'WB0'))) return highwayHead(S, line.path);
+    return S.heads[k];
+  }
+
   function permissionOf(intent: string, line: ControlledLine): string {
     if (line.control === 'rail') return gateOn(sim) ? 'stop' : 'permitted';
     if (line.control === 'stop-sign') return 'stop, then yield';
     if (sim.TURN[intent]) return movementPermission(sim, intent);
-    return headPermission(S.heads[line.head!].s);
+    return headPermission(laneHead(line, line.head!).s);
   }
 
   /** Right turns on red the arrangement forbids, whatever the driver did (the unified signal's rules, behavior.ts). */
@@ -405,11 +414,11 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
       const face = line.key === 'xLine' ? 'southbound' : 'northbound';
       return out('repeater-traverse', `paired ${face} repeater location, repeating ${line.head} (${H[line.head!].s})`);
     }
-    const h = H[line.head!];
+    const h = laneHead(line, line.head!);
     const tc = sim.TURN[line.path];
     // The yellow rule, for whichever head's yellow the driver is facing.
     const onYellow = (head: HeadKey): { cls: EntryClass; reason: string; stood: number } =>
-      w.yellow.get(`${line.key}@${head}@${H[head].since}`) === false
+      w.yellow.get(`${line.key}@${head}@${laneHead(line, head).since}`) === false
         ? out('committed', `yellow ${head}: could not stop when it began`)
         : out('unauthorized', `entered on yellow ${head} though able to stop when it began`);
     const onRed = (rightOnRed: boolean): { cls: EntryClass; reason: string; stood: number } => {
@@ -489,7 +498,7 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
               ? ['NLA', line.head!]
               : [line.head!];
         for (const k of heads) {
-          const h = S.heads[k];
+          const h = laneHead(line, k);
           if (h.s !== 'Y') continue;
           const key = `${line.key}@${k}@${h.since}`;
           if (!w.yellow.has(key)) w.yellow.set(key, line.at - b.x >= (b.v * b.v) / 6 - 0.05);
@@ -536,7 +545,7 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
               ? (d[face] as SignalState)
               : '',
         head: line.head ?? '',
-        headState: line.head ? S.heads[line.head].s : '',
+        headState: line.head ? laneHead(line, line.head).s : '',
         permission: permissionOf(intent, line),
         speed: v.v,
         cls: c.cls,

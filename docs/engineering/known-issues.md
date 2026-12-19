@@ -136,6 +136,7 @@ How the issues are tested:
 | KI-87 | Test additional US 78 left-turn storage and post-train service                                                                                                                     | Engineering failure    | `tests/unit/path-a.test.ts`                                                  |
 | KI-88 | Stagger Temple stop bars and relocate the proposed mast arms                                                                                                                       | Engineering assumption | `tests/unit/temple-stagger.test.ts`                                          |
 | KI-89 | Test a protected westbound left during the evening rail hold                                                                                                                       | Engineering assumption | `tests/unit/west-hold.test.ts`                                               |
+| KI-94 | Paired US 78 arrows can hold a clear through lane                                                                                                                                  | Engineering assumption | `tests/unit/highway-transition.test.ts`                                      |
 | KI-93 | Opposing heavy vehicles can block the outer Temple bend                                                                                                                            | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
 | KI-92 | Excess delay and residual queues under short ordinary cycles                                                                                                                       | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
 | KI-91 | Long lead waits and protected-arrow clearance in Path A                                                                                                                            | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
@@ -1943,6 +1944,30 @@ leave room for braking. They assume the drivers can see each other.
 Sight distance and field behavior have not been verified. The ground
 clearance checks and off-network arrival queues still apply.
 
+## KI-94: Paired US 78 arrows can hold a clear through lane
+
+In the initial 3.1.7 experiment, mean PM westbound delay reached 65.0 s
+versus 37.2 s in 3.1.5. Both US 78 arrows stayed up as long as either left
+called, even after the opposing queue cleared. This used through time on
+the busiest approach, 510 vehicles/h westbound in the PM design hour and
+505 vehicles/h eastbound in the AM.
+
+In the ordinary Stage 4 design hours, try independent ends to the two
+arrows. The same occupancy checks still admit both arrows together. After
+the minimum green, the opposing arrow may gap out on its own detector.
+Its through conflict waits for yellow, all-red and the last conflicting turn
+to clear. The continuing left retains its time limit. The other through lane
+and both rights retain their normal signal timing and the railroad locks.
+An early through green continues into the shared green or clears through
+yellow on preemption. Check the protected arrow against the actual opposing
+lane and keep the physical footprint test separate.
+
+The assumed phasing, lanes, minimum and detector settings are in
+`data/timing/path-a.json`. This requires independent control of through
+and right-turn faces. Cabinet capabilities and timing have no field
+verification. No new directional starts during a detector fault, train
+hold or recovery. Run the KI-91 audits on 3.1.7 before any release.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -2006,7 +2031,7 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | Limit eastbound occupancy to the actual northbound right join.                                                                                                                                                                                                                              | KI-83               |
 | 3.1.0 (in development) | Model Path A turn lanes and protected dual left turns in Stage 4 only.                                                                                                                                                                                                                      | KI-84, KI-85        |
 | 3.1.1 (in development) | Revise Stage 4 evening and post-train timing, preserving the original Path A comparison.                                                                                                                                                                                                    | KI-86               |
-| 3.1.7 (in development) | Test actuated extensions, stopped calls and yielding on the Temple bend with KI-91 arrow interlocks in Stage 4.                                                                                                                                                                             | KI-92, KI-93        |
+| 3.1.7 (in development) | Test independent US 78 arrow endings, actuated extensions, stopped calls and yielding on the Temple bend with KI-91 arrow interlocks in Stage 4.                                                                                                                                            | KI-92, KI-93, KI-94 |
 | 3.1.6 (in development) | KI-91 tests cycle timing and protected-arrow occupancy in Stage 4.                                                                                                                                                                                                                          |
 | 3.1.5 (frozen)         | Frozen at the behavior merged in #36, including KI-87 storage, KI-88 geometry and KI-89 service. Further behavior changes require a new version.                                                                                                                                            |
 | 3.1.4 (in development) | KI-89 tests protected westbound left service during a PM rail hold.                                                                                                                                                                                                                         |

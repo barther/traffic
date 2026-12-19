@@ -60,8 +60,13 @@ export class Dashboard {
     const r = sim.reason();
     $('reason').setAttribute('data-tone', r.tone);
     $('reason-text').textContent = r.text;
-    this.setHead('h-M', D.M, true);
-    this.setHead('h-ML', D.ML, true);
+    const separate = st === 4 && sim.behavior.has('KI-94');
+    for (const key of ['M', 'ML', 'EBT', 'EBL', 'WBT', 'WBL'] as const) {
+      const id = 'h-' + key;
+      const enabled = (key === 'M' || key === 'ML') !== separate;
+      $(id).hidden = !enabled;
+      this.setHead(id, D[key], enabled);
+    }
     this.setHead('h-SB', D.SB, true);
     this.setHead('h-XN', D.XN, true);
     this.setHead('h-NLA', D.NLA, true);

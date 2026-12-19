@@ -6,7 +6,7 @@ import timing from '../../data/timing/path-a.json' with { type: 'json' };
 import { dual, leftFile } from './path-a.ts';
 import { articulated } from './bodies.ts';
 import { gateOn } from '../signals/crossing.ts';
-import { arrowProtected, permissiveOnThroughGreen, turnLocked } from '../signals/permissions.ts';
+import { highwayHead, arrowProtected, permissiveOnThroughGreen, turnLocked } from '../signals/permissions.ts';
 import {
   acrossAhead,
   nbNearTemple,
@@ -594,7 +594,11 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       // A green arrow is protected only while it is displayed. Otherwise a left is a permissive turn that needs a gap.
       const prot = arrowProtected(sim, tc);
       const locked = turnLocked(sim, tc);
-      let red = sigStop(dual(sim) && tc.yieldSB ? H.NLA : H[tc.head], tc.stop, v);
+      let red = sigStop(
+        dual(sim) && tc.yieldSB ? H.NLA : tc.head === 'ML' ? highwayHead(S, v.path) : H[tc.head],
+        tc.stop,
+        v,
+      );
       if (red && permissiveOnThroughGreen(sim, tc) && !oppBusy(sim, v)) red = false;
       if (red && tc.rtor && room && !locked && rtorOK(sim, v, tc)) red = false;
       // Whatever the signal shows, nobody turns across a vehicle that is physically in the way.
@@ -651,7 +655,11 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       const bt = nearest(sim, v.turn, v.x);
       if (bt) follow(bt.x - bt.len - T.gap, bt);
     }
-    if (v.x <= line + 0.2 && (sigStop(H.M, line, v) || (inBoxStill(sim, false) && hold(sim, v, line)))) cap(line);
+    if (
+      v.x <= line + 0.2 &&
+      (sigStop(highwayHead(S, v.path), line, v) || (inBoxStill(sim, false) && hold(sim, v, line)))
+    )
+      cap(line);
   }
   // KI-41 (versions that correct it): nobody drives into a vehicle that is across its path, whatever the signal shows.
   if (sim.B.has('KI-41')) {

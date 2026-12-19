@@ -21,10 +21,13 @@
 // left a plan of the unified signal prohibits or protects. In every other version S.held is absent and the faces are
 // the legacy mapping, defects included. ML and M themselves are never changed. With KI-64 a held face clears through
 // its yellow when the hold begins and then stays red (S.held.clear).
+import { highwayHead } from './permissions.ts';
 import type { SignalState, SimState } from '../simulation/types.ts';
 
 export interface DisplayedIndications {
-  /** US 78 through ball. */
+  /** Through lanes can start separately. M is the shared phase and the eastbound right. */
+  EBT: SignalState;
+  WBT: SignalState;
   M: SignalState;
   /**
    * US 78 left-turn arrow face as the legacy page drew it, one state for both directions (flashing yellow arrow
@@ -33,7 +36,7 @@ export interface DisplayedIndications {
   ML: SignalState;
   /**
    * The left-turn arrow face over the eastbound left lane (toward the railroad) and over the westbound left lane.
-   * Both are ML, except that with KI-40 the eastbound face shows red while the engine holds that turn.
+   * Either can end independently with KI-94. KI-40 also holds the eastbound face on a rail lock.
    */
   EBL: SignalState;
   WBL: SignalState;
@@ -91,7 +94,7 @@ const heldFace = (shown: SignalState): SignalState => (shown === 'Y' ? 'Y' : 'R'
  * the legacy mapping.
  */
 export function displayedIndications(
-  S: Pick<SimState, 'heads' | 'stage'> & Partial<Pick<SimState, 'held' | 't'>>,
+  S: Pick<SimState, 'heads' | 'stage'> & Partial<Pick<SimState, 'held' | 't' | 'highway'>>,
 ): DisplayedIndications {
   const H = S.heads;
   const st4 = S.stage === 4;
@@ -107,9 +110,11 @@ export function displayedIndications(
     clear ? (S.t! < (clear[key] ?? -Infinity) ? 'Y' : 'R') : heldFace(shown);
   return {
     M: H.M.s,
+    EBT: highwayHead(S, 'EB0').s,
+    WBT: highwayHead(S, 'WB0').s,
     ML: ml,
-    EBL: held?.EL ? heldAt('EL', ml) : ml,
-    WBL: ml,
+    EBL: held?.EL ? heldAt('EL', ml) : S.highway?.opposing === 'EL' ? S.highway.arrow.s : ml,
+    WBL: S.highway?.opposing === 'WL' ? S.highway.arrow.s : ml,
     WBR: held?.WR ? heldAt('WR', H.M.s) : H.M.s,
     SB: sbBall(S),
     // A left the plan prohibits has a red arrow; one it protects has no flashing arrow, only its green and yellow.

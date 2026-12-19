@@ -125,6 +125,7 @@ export const CORRECTIONS = {
   'KI-91': 'Bound ordinary Path A service cycles and check protected-arrow clearance.',
   'KI-92': 'Reserve green for queued approaches while retaining protected-arrow clearance.',
   'KI-93': 'Yield before opposing heavy vehicles meet on the outer Temple bend.',
+  'KI-94': 'End one US 78 left independently before releasing the peak through lane.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -234,6 +235,7 @@ export const SIMULATION_VERSIONS = {
     'KI-91',
     'KI-92',
     'KI-93',
+    'KI-94',
   ] as CorrectionId[],
 };
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;
