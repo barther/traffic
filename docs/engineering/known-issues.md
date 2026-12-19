@@ -1956,7 +1956,8 @@ In the ordinary Stage 4 design hours, try independent ends to the two
 arrows. The same occupancy checks still admit both arrows together. After
 the minimum green, the opposing arrow may gap out on its own detector.
 Its through conflict waits for yellow, all-red and the last conflicting turn
-to clear. The continuing left retains its time limit. The other through lane
+to clear. The continuing left retains its time limit. A new call on the red
+arrow cannot extend the other arrow. The other through lane
 and both rights retain their normal signal timing and the railroad locks.
 An early through green continues into the shared green or clears through
 yellow on preemption. Check the protected arrow against the actual opposing

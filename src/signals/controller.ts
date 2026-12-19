@@ -532,8 +532,15 @@ export function ctl4(sim: Sim, c: Calls): Wants {
     case 'ML':
       W.ML = 1;
       if (H.ML.s === 'G') {
+        // A new arrival at the terminated arrow waits for its next
+        // opportunity. It cannot extend the continuing protected turn.
         const leftCall = actuated
-          ? S.veh.some((v) => (v.path === 'WL' || v.path === 'EL') && approaching(v, sim.TURN[v.path]!.stop))
+          ? S.veh.some(
+              (v) =>
+                (v.path === 'WL' || v.path === 'EL') &&
+                v.path !== S.highway?.opposing &&
+                approaching(v, sim.TURN[v.path]!.stop),
+            )
           : left;
         if (leftCall) S.lastL = t;
         age = t - H.ML.since;

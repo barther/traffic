@@ -67,6 +67,25 @@ describe('KI-94: independent end of US 78 protected arrows', () => {
       expect(S.highway).toBeUndefined();
     },
   );
+  it('does not extend the other arrow for a late call at the terminated face', () => {
+    const { sim, step } = setup();
+    const { S, K } = sim;
+    step(4);
+    step(K.yellow);
+    expect(step(K.allRed)).toMatchObject({ WBT: 'G', EBT: 'R', EBL: 'R', WBL: 'G' });
+    const west = S.veh.find((v) => v.path === 'WL')!;
+    west.out = true;
+    west.x += 30;
+    const late = sim.add('EL', 'car')!;
+    Object.assign(late, { path: 'EL', x: sim.TURN.EL!.stop, v: 0 });
+    step(2);
+    expect(S.st4).toBe('MAIN');
+    expect(step(K.dt)).toMatchObject({ WBT: 'G', EBT: 'R', EBL: 'R', WBL: 'Y' });
+    S.veh.splice(S.veh.indexOf(west), 1);
+    step(K.yellow);
+    expect(step(K.allRed)).toMatchObject({ WBT: 'G', EBT: 'G', EBL: 'F', WBL: 'F' });
+    expect(S.highway).toBeUndefined();
+  });
   it('waits for the opposing vehicle even after its timer expired', () => {
     const { sim, step } = setup();
     const { K, TURN } = sim;
