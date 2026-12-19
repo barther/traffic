@@ -19,11 +19,10 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  checks:
-    name: Typecheck, lint, unit tests, build
+  build:
+    name: Typecheck, lint and build
     runs-on: ubuntu-latest
-    # The safety criteria exercise all retained simulation versions.
-    timeout-minutes: 40
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -34,7 +33,6 @@ jobs:
       - run: npm run typecheck
       - run: npm run lint
       - run: npm run format:check
-      - run: npm test
       - run: npm run build
       - name: Bundle the Cloudflare Worker without deploying it
         run: npx wrangler deploy --dry-run --outdir dist/worker
@@ -43,6 +41,66 @@ jobs:
           name: site
           path: dist/client
           retention-days: 7
+
+  tests:
+    name: Tests · ${{ matrix.group }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Vitest shards files, so partition the two longest files by test name.
+          # The complements include new versions and new tests by default.
+          - group: Model 3.0.1
+            file: tests/safety/model-checks.test.ts
+            pattern: '\[3\.0\.1\]'
+          - group: Model 3.1.0
+            file: tests/safety/model-checks.test.ts
+            pattern: '\[3\.1\.0\]'
+          - group: Model 3.1.1
+            file: tests/safety/model-checks.test.ts
+            pattern: '\[3\.1\.1\]'
+          - group: Model 3.1.2 and remaining versions
+            file: tests/safety/model-checks.test.ts
+            pattern: '^(?!.*\[3\.(?:0\.1|1\.[01])\])'
+          - group: Signal clearance
+            file: tests/unit/face-permission.test.ts
+            pattern: '^KI-64:'
+          - group: Other signal permissions
+            file: tests/unit/face-permission.test.ts
+            pattern: '^(?!KI-64:)'
+          - group: Remaining suites 1/2
+            shard: 1/2
+          - group: Remaining suites 2/2
+            shard: 2/2
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+      - if: matrix.file
+        run: npx vitest run "$FILE" --testNamePattern="$PATTERN"
+        env:
+          FILE: ${{ matrix.file }}
+          PATTERN: ${{ matrix.pattern }}
+      - if: matrix.shard
+        run: >-
+          npm test --
+          --exclude=tests/safety/model-checks.test.ts
+          --exclude=tests/unit/face-permission.test.ts
+          --shard=${{ matrix.shard }}
+
+  # Keep the required check red if any test, build or artifact step fails or is skipped.
+  checks:
+    name: Typecheck, lint, unit tests, build
+    needs: [build, tests]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.build.result }}" = success && test "${{ needs.tests.result }}" = success
 
   regression:
     name: Regression parity with the legacy engine
