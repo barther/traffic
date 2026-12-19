@@ -10,7 +10,7 @@ import { movementPermission } from '../../src/signals/permissions.ts';
 import { sbArrowFace } from '../../src/signals/display.ts';
 import { callObservedTrain } from '../../src/signals/preemption.ts';
 import { sweptObjects, sweptPathAudit } from '../../scripts/site/swept-path-audit.ts';
-import { bodiesAt, noteLeg, onLine } from '../../src/simulation/ground.ts';
+import { bodiesAt, noteLeg, onLine, touching } from '../../src/simulation/ground.ts';
 import { pathAData } from '../../scripts/geometry/site-geometry.ts';
 import { leaderOf } from '../../src/simulation/routing.ts';
 import { bay } from '../../src/simulation/path-a.ts';
@@ -22,24 +22,27 @@ function proposed(profile = '2023AM') {
   return sim;
 }
 describe('Path A', () => {
-  it.each(['3.1.0', '3.1.1', '3.1.2'] as const)('preserves selected plans outside Stage 4 in %s', (version) => {
-    const sim = createSim({ version });
-    for (const stage of [1, 2, 3]) {
-      sim.setStage(stage);
-      applyPlan(sim.K, stage === 2 ? 'S2023AM' : 'P2023PM', sim.behavior);
-      const selected = { ...sim.K };
-      sim.setStage(stage);
-      expect(sim.K).toEqual(selected);
-      sim.K.mainMax = 123;
-      sim.setStage(stage);
-      expect(sim.K.mainMax).toBe(123);
-      sim.setStage(4);
-      expect(sim.K.mainMax).not.toBe(123);
-      sim.setStage(4);
-      sim.setStage(stage);
-      expect(sim.K).toEqual({ ...selected, mainMax: 123 });
-    }
-  });
+  it.each(['3.1.0', '3.1.1', '3.1.2', '3.1.6'] as const)(
+    'preserves selected plans outside Stage 4 in %s',
+    (version) => {
+      const sim = createSim({ version });
+      for (const stage of [1, 2, 3]) {
+        sim.setStage(stage);
+        applyPlan(sim.K, stage === 2 ? 'S2023AM' : 'P2023PM', sim.behavior);
+        const selected = { ...sim.K };
+        sim.setStage(stage);
+        expect(sim.K).toEqual(selected);
+        sim.K.mainMax = 123;
+        sim.setStage(stage);
+        expect(sim.K.mainMax).toBe(123);
+        sim.setStage(4);
+        expect(sim.K.mainMax).not.toBe(123);
+        sim.setStage(4);
+        sim.setStage(stage);
+        expect(sim.K).toEqual({ ...selected, mainMax: 123 });
+      }
+    },
+  );
   it('restores the original site and stage 1 traces after changing stages', () => {
     const old = createSim({ version: '3.0.1' });
     const next = proposed();
@@ -398,4 +401,151 @@ describe('KI-90: combined Temple and highway layout', () => {
     expect(sweptObjects(4, '3.1.5')).toEqual([]);
     expect(sweptPathAudit(4, '3.1.5').filter((x) => x.clearance === 0 || x.movement === 'TW')).toEqual([]);
   });
+});
+
+describe('KI-91: ordinary service and clearance at the remote bar', () => {
+  function setup(version: '3.1.5' | '3.1.6' = '3.1.6') {
+    const sim = createSim({ version });
+    sim.S.profile = '2023PM';
+    sim.setStage(4);
+    sim.S.t = 100;
+    Object.assign(sim.S.heads.M, { s: 'R', since: 80 });
+    return sim;
+  }
+  it('checks the path from Temple through the far edge of the US 78 box before granting NLA', () => {
+    const { S, K, context, add } = setup();
+    const car = add('SB', 'car')!;
+    car.x = (K.tLine + K.boxN) / 2;
+    updateHeads(context, { NLA: 1 }, false);
+    expect(S.heads.NLA.s).toBe('R');
+    car.x = K.boxS + car.len - 0.1;
+    updateHeads(context, { NLA: 1 }, false);
+    expect(S.heads.NLA.s).toBe('R');
+    car.x += 0.2;
+    updateHeads(context, { NLA: 1 }, false);
+    expect(S.heads.NLA.s).toBe('G');
+  });
+  it('keeps the old grant reproducible and the new opposing left compatible', () => {
+    const old = setup('3.1.5');
+    old.add('SB', 'car')!.x = old.K.boxN + 2;
+    updateHeads(old.context, { NLA: 1 }, false);
+    expect(old.S.heads.NLA.s).toBe('G');
+    const sim = setup();
+    sim.add('SB', 'car', { turn: 'SL' })!.x = sim.K.tLine + 2;
+    updateHeads(sim.context, { NLA: 1, TSL: 1 }, false);
+    expect(sim.S.heads.NLA.s).toBe('G');
+    expect(sim.S.heads.TSL!.s).toBe('G');
+  });
+  it.each(['TR', 'TL', 'EL', 'WL'] as const)('reserves time for a waiting %s at its own bar only', (path) => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    S.swStart = S.lastM = S.t;
+    S.heads.M = { s: 'G', since: S.t - K.mainMin };
+    S.calls.d = true;
+    const v = sim.add(path, 'car')!;
+    v.path = path;
+    const stop = path === 'TR' ? K.trStop! : path === 'TL' ? K.tStop : sim.TURN[path]!.stop;
+    v.st = path === 'TR' || path === 'TL' ? timing.ordinary.mainCut.temple : timing.ordinary.mainCut.left;
+    v.x = stop - 5;
+    expect(mainDone(context)).toBe(false);
+    v.x = stop;
+    expect(mainDone(context)).toBe(true);
+    S.preEndT = 90;
+    expect(mainDone(context)).toBe(false);
+  });
+  it('reserves more of the morning cycle for northbound traffic when a highway left is waiting', () => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    S.swStart = S.lastM = S.t;
+    S.heads.M = { s: 'G', since: S.t - K.mainMin };
+    S.calls.d = true;
+    const car = sim.add('WL', 'car')!;
+    car.path = 'WL';
+    car.x = sim.TURN.WL!.stop;
+    car.st = timing.ordinary.mainCutAM.left;
+    expect(mainDone(context)).toBe(false);
+    S.profile = '2023AM';
+    expect(mainDone(context)).toBe(true);
+    S.calls.d = false;
+    expect(mainDone(context)).toBe(false);
+  });
+  it('bounds repeated service without taking green below the minimum or clipping post-train recovery', () => {
+    const { S, K, context } = setup();
+    S.lastM = S.t;
+    S.swStart = 1;
+    S.heads.M = { s: 'G', since: S.t - K.mainMin + 1 };
+    expect(mainDone(context)).toBe(false);
+    S.heads.M.since -= 2;
+    expect(mainDone(context)).toBe(true);
+    S.preEndT = 10;
+    expect(mainDone(context)).toBe(false);
+  });
+});
+
+describe('KI-91: service order and late starts', () => {
+  it('serves Sweetwater before Temple in successive cycles with both calls, then serves Temple', () => {
+    const sim = createSim({ version: '3.1.6' });
+    sim.setStage(4);
+    const { S, K, context: c } = sim;
+    S.t = 100;
+    S.temSince = 40;
+    S.swSince = 60;
+    const calls = { ...readCalls(c), a: true, d: true };
+    Object.assign(S.heads.M, { s: 'G', since: 30 });
+    ctl4(c, calls);
+    expect(S.st4).toBe('SW');
+    Object.assign(S.heads.M, { s: 'R', since: 90 });
+    Object.assign(S.heads.TS, { s: 'G', since: 99 });
+    Object.assign(S.heads.XN, { s: 'G', since: 99 });
+    ctl4(c, calls);
+    S.t += timing.ordinary.entryMax + K.dt;
+    ctl4(c, calls);
+    expect([S.st4, S.next4]).toEqual(['CLR', 'TEMPLE']);
+  });
+  it('keeps Temple green for a driver starting after a truck clears, up to the original maximum', () => {
+    const sim = createSim({ version: '3.1.6' });
+    sim.setStage(4);
+    const { S, K, context: c } = sim;
+    const car = sim.add('TR', 'car')!;
+    car.path = 'TR';
+    car.x = K.trStop!;
+    car.v = 0.06;
+    go(c, 'TEMPLE');
+    Object.assign(S.heads.TR, { s: 'G', since: 0 });
+    S.t = timing.ordinary.templeMax + K.dt;
+    ctl4(c, readCalls(c));
+    expect(S.st4).toBe('TEMPLE');
+    S.t = K.templeMax + K.dt;
+    ctl4(c, readCalls(c));
+    expect(S.st4).toBe('CLR');
+  });
+});
+
+it('KI-91 lets a northbound bus start its protected left before the adjacent queue closes the turning gap', () => {
+  function trial(version: '3.1.5' | '3.1.6') {
+    const sim = createSim({ version });
+    sim.setStage(4);
+    const { S, K, context: c } = sim;
+    S.flags.traffic = 0;
+    S.t = 100;
+    go(c, 'SW');
+    Object.assign(S.heads.M, { s: 'R', since: 80 });
+    const bus = sim.add('NL', 'bus')!;
+    const line = sim.TURN.NL!.stop;
+    Object.assign(bus, { path: 'NL', x: line, v: 0 });
+    const cars = Array.from({ length: 8 }, (_, i) => {
+      const car = sim.add('NB', 'car')!;
+      Object.assign(car, { x: K.nbLine - 7 * i, v: 0 });
+      return car;
+    });
+    let contact = false;
+    for (let i = 0; i < 12 / K.dt; i++) {
+      sim.step();
+      const body = bodiesAt(c, bus, bus.x)[0];
+      if (cars.some((car) => touching(body, bodiesAt(c, car, car.x)[0]))) contact = true;
+    }
+    return { contact, departed: bus.out, through: cars[0].out, overlap: S.counters.protBad };
+  }
+  expect(trial('3.1.5').departed).toBe(false);
+  expect(trial('3.1.6')).toEqual({ contact: false, departed: true, through: true, overlap: 0 });
 });

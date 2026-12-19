@@ -1,6 +1,24 @@
 {
   "id": "sweetwater-path-a-timing",
-  "version": "1.3.0",
+  "version": "1.4.0",
+  "ordinary": {
+    "cycle": 85,
+    "northThrough": 15,
+    "mainCut": { "temple": 53, "left": 42 },
+    "sideCut": { "temple": 76, "left": 60 },
+    "mainCutAM": { "temple": 53, "left": 38 },
+    "templeAllowance": 13,
+    "approach": 1,
+    "headStart": 2,
+    "entryMax": 10,
+    "nlMax": 5,
+    "templeAM": 5,
+    "templeMax": 6,
+    "leftAM": 7,
+    "leftPM": 9,
+    "barTolerance": 0.4,
+    "startSpeed": 1.5
+  },
   "westHold": { "throughMin": 30, "waitMax": 20, "green": 10, "stopped": 2, "speed": 0.5 },
   "storageRecovery": { "entryMax": 48, "leftMax": 32, "nlMax": 14 },
   "revised": {
@@ -24,7 +42,7 @@
   "condition": "proposed",
   "sources": ["site-model-assumption"],
   "unit": "s",
-  "description": "Path A maximum greens in seconds for US 78 through, Sweetwater through, protected Sweetwater lefts, Temple and US 78 lefts. Revised 3.1.1 detector timings in seconds, upstream approach length in metres. 3.1.2 storageRecovery changes the PM Sweetwater through, US 78 left and protected Sweetwater left maxima during rail recovery only. Null retains the peak cap. KI-89 westHold tests one protected interval per PM hold. Times in seconds. Queue trigger in vehicles below speed in m/s. Assumed service, no agency approval or controller records.",
+  "description": "Path A maximum greens in seconds for US 78 through, Sweetwater through, protected Sweetwater lefts, Temple and US 78 lefts. Revised 3.1.1 detector timings in seconds, upstream approach length in metres. 3.1.2 storageRecovery changes the PM Sweetwater through, US 78 left and protected Sweetwater left maxima during rail recovery only. Null retains the peak cap. KI-89 westHold tests one protected interval per PM hold. Times in seconds. Queue trigger in vehicles below speed in m/s. KI-91 ordinary peak targets in seconds, including elapsed stop thresholds for ending main and side service, the extra allowance when Temple has no call and the northbound through target. Approach, stop-bar tolerance and large-left head start are metres. Starting speed is m/s. Assumed service, no agency approval or controller records.",
   "2023AM": [62, 30, 12, 18, 16],
   "2023PM": [90, 24, 8, 14, 12]
 }

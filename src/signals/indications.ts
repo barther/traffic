@@ -1,9 +1,10 @@
 // Signal indications: the state of every head, advanced each step from the controller's wants (legacy updateHeads,
 // updateArrows). This is the single authoritative signal state; displays read it through display.ts.
+import timing from '../../data/timing/path-a.json' with { type: 'json' };
 import { dual, leftFile } from '../simulation/path-a.ts';
 import { DUAL_CONFLICTS, DUAL_HEADS, CONF, CONF4, STAGE_HEADS, UNIFIED_HEADS } from './phases.ts';
-import { boxBusy, mainBusy, turnBusy } from '../simulation/occupancy.ts';
-import { sbConflict, sweetwaterInTheWay } from '../simulation/conflicts.ts';
+import { boxBusy, mainBusy, sbDir, turnBusy } from '../simulation/occupancy.ts';
+import { arrowFoul, sbConflict, sweetwaterInTheWay } from '../simulation/conflicts.ts';
 import { mlFace } from './display.ts';
 import { heldMovements } from './permissions.ts';
 import type { Sim, SignalState, Wants } from '../simulation/types.ts';
@@ -47,6 +48,26 @@ export function updateHeads(sim: Sim, W: Wants, force: boolean): void {
       // the whole junction outline to be empty (a car waiting for the gates stands with its rear inside the outline).
       if (ok && (k === 'M' || k === 'ML') && (sim.B.has('KI-41') ? sweetwaterInTheWay(sim) : boxBusy(sim))) ok = false;
       if (ok && k !== 'M' && mainBusy(sim)) ok = false;
+      if (ok && dual(sim) && sim.B.has('KI-91')) {
+        // A Temple left becomes a southbound through vehicle before it
+        // reaches US 78. Wait for its rear, even between the two boxes.
+        if (k === 'NLA' && S.veh.some((v) => sbDir(sim, v) && !(v.path === 'SB' && leftFile(v.turn)))) ok = false;
+        // Give a long left-turning vehicle room to start. A moving
+        // through queue can repeatedly interrupt its start-up reaction.
+        if (
+          k === 'XN' &&
+          W.NLA &&
+          S.veh.some(
+            (v) =>
+              v.path === 'NL' &&
+              v.len >= sim.TYPES.su.len &&
+              v.x >= sim.TURN.NL!.stop - timing.ordinary.approach &&
+              v.x <= sim.TURN.NL!.stop + timing.ordinary.headStart,
+          )
+        )
+          ok = false;
+        if (k === 'ML' && arrowFoul(sim, 'ML')) ok = false;
+      }
       // A left already past the remote head must be through the conflict
       // before its opposing through head can open, even after all-red.
       if (ok && dual(sim)) {
