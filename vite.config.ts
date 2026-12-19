@@ -1,6 +1,6 @@
 // Vite builds the interactive page into dist/client, which the Cloudflare Worker serves as static assets.
 // During development `npm run dev` serves the page with hot reload and proxies /api to `wrangler dev` (port 8787)
-// when it is running; the page itself never needs the API.
+// when it is running. Test signing directly on the local Worker origin.
 import { technical, routes, workspaceShell } from './scripts/site/technical.ts';
 import { downloads } from './scripts/site/study-data.ts';
 import { pageHTML, title } from './src/campaign/pages.ts';
@@ -44,6 +44,13 @@ function studyContent(): Plugin {
     name: 'sweetwater-study-content',
     generateBundle() {
       for (const [fileName, source] of files) this.emitFile({ type: 'asset', fileName, source });
+    },
+    configurePreviewServer(server) {
+      // Static preview has no Worker or database. Never proxy signers to another process.
+      server.middlewares.use('/api/petition/count', (_req, res) => {
+        res.setHeader('Content-Type', 'application/json');
+        res.end('{"verified":null}');
+      });
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
@@ -127,6 +134,7 @@ export default defineConfig({
   // reload injects styles the policy would block.
   preview: {
     port: 4173,
+    proxy: {},
     headers: { ...SECURITY_HEADERS },
   },
 });

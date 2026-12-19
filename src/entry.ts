@@ -25,6 +25,8 @@ if (
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') toggle(false);
   });
+  if (page === 'home' || page === 'petition')
+    void import('./campaign/sign.ts').then((m) => m.startPetition(page === 'petition'));
   if (page === 'study') void import('./campaign/register.ts');
   if (page === 'demo' || page === 'home')
     void import('./campaign/runtime.ts').then((m) => {

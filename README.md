@@ -104,7 +104,7 @@ See [known issues](docs/engineering/known-issues.md) for what each version chang
 
 ## API
 
-The Cloudflare Worker answers `GET` (and `HEAD`) on:
+See [petition setup](docs/deployment/petition.md) for optional signing, email and count endpoints. The read-only study API supports `GET` and `HEAD` on the following paths.
 
 | Endpoint                 | Returns                                                                                                          |
 | ------------------------ | ---------------------------------------------------------------------------------------------------------------- |
@@ -120,7 +120,7 @@ field measurements: simulated results (model output); for the Webster dataset, a
 simulation (the notice follows the engine in each dataset's provenance, not its id); for `/api/study/profiles`, model
 inputs and timing plans found by the model. The engine counts stops in the clear zone only under the unified signal
 (stage 4): in published rows for stages 1 to 3, `zoneStops` and `zoneSec` are 0 because they are not counted, which
-the notice says, and the summary's `stopsInZone` is `null` there. Every successful response except `/api/health`
+the notice says, and the summary's `stopsInZone` is `null` there. Every successful response in this table except `/api/health`
 carries a weak ETag computed from its body and is answered with 304 when `If-None-Match` matches; `/api/health` and
 error responses are `no-store` with no ETag. Errors are JSON, `{error: {status, code, message, requestId}}`, with no
 notice, for every path under `/api`, including `/api` itself. Data versions are not in `/api/version`; each published

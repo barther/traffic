@@ -1,5 +1,5 @@
 // Cloudflare Worker configuration. One Worker serves the compiled page (Workers Static Assets, from dist/client) and
-// a small read-only JSON API under /api. No database, KV, R2, Durable Object or paid feature is used.
+// a read-only study API plus optional petition bindings. See docs/deployment/petition.md.
 //
 // Local:       npm run build && npx wrangler dev           (http://localhost:8787, no Cloudflare account needed)
 // Preview:     the Worker 'traffic-preview' (env.preview), deployed by .github/workflows/deploy-preview.yml after CI
@@ -30,6 +30,19 @@
     "ENVIRONMENT": "development",
   },
   "env": {
+    "local": {
+      "name": "traffic-petition-local",
+      "workers_dev": false,
+      "vars": { "ENVIRONMENT": "local" },
+      "d1_databases": [
+        {
+          "binding": "PETITION_DB",
+          "database_name": "petition-local",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "worker/migrations",
+        },
+      ],
+    },
     "preview": {
       // A Worker of its own, so a preview never replaces production.
       "name": "traffic-preview",

@@ -24,12 +24,12 @@ const plan = `<section class="inner proposal" id="proposal">
 <p>The proposed redesign extends a <b>3-lane cross-section</b> across the tracks with a southbound left-turn pocket. It goes beyond the work described in GDOT P.I. 0013563. <a href="/study/findings">See the simulated results and limitations →</a></p>
 </aside></section>`;
 
-export function petition(standalone = false) {
+function petition() {
   return `<section class="petition" id="petition"><div class="inner split"><div><div class="k">Chapter 6 · the petition</div>
 <h2>Let’s fix Sweetwater.</h2><p>We ask GDOT, Douglas County and Norfolk Southern to carry out a comprehensive engineering evaluation of Temple Street, Sweetwater Road, US 78 and the crossing between them, and to develop one coordinated plan for all of it.</p>
 <p>We are not asking anyone to build a resident’s drawing. We are asking that the two intersections and the crossing be studied and designed together, with the results made public.</p>
-<p class="count"><strong>[pending]</strong> verified signatures. The count goes live at launch and only includes confirmed email addresses.</p></div>
-<div class="steps"><ol><li><strong>Sign.</strong> Your name, email and ZIP code. Your name and ZIP go to the agencies with the petition.</li><li><strong>Confirm.</strong> We email one link. Open it to confirm it is you.</li><li><strong>Counted.</strong> Only confirmed signatures are added to the count.</li></ol>${standalone ? '<p>Signature collection has not opened yet.</p><a href="/#proposal">Read the proposal →</a>' : sign}</div></div></section>`;
+<p class="count"><span data-count>Only signatures confirmed by email count.</span></p></div>
+<div class="steps"><ol><li><strong>Sign.</strong> Your name, email and ZIP code. Your name and ZIP go to the agencies with the petition.</li><li><strong>Confirm.</strong> We email one link. Open it and confirm your signature.</li><li><strong>Counted.</strong> Only confirmed signatures are added to the count.</li></ol>${sign}</div></div></section>`;
 }
 
 const chapters = [

@@ -17,7 +17,7 @@ a thin host around it.
   ui/, rendering/ scorecard tests      optimizer, CLI      safety, validation
         │
         ▼
-  Cloudflare Worker (worker/): serves the built page as static assets and a read-only /api of
+  Cloudflare Worker (worker/): serves the built page as static assets and a read-only study API of
   precomputed results. It never runs the simulation.
 ```
 
@@ -86,5 +86,4 @@ See [determinism.md](determinism.md).
 
 ## Hosting
 
-See [cloudflare.md](cloudflare.md). The site is static plus a small read-only API, so it works without any database,
-and the same build can be embedded in a larger platform later ([future-platform.md](future-platform.md)).
+See [cloudflare.md](cloudflare.md). The simulation and study run independently of [petition storage](../deployment/petition.md).
