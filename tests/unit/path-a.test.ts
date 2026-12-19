@@ -622,6 +622,39 @@ describe('KI-92: actuated calls and service order', () => {
     ctl4(context, calls);
     expect(S.st4).toBe('CLR');
   });
+  it('protects a late Temple start while a highway left is waiting', () => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    go(context, 'TEMPLE');
+    S.heads.M = { s: 'R', since: 80 };
+    S.heads.TL = { s: 'G', since: 94 };
+    S.heads.TR = { s: 'G', since: 94 };
+    const car = sim.add('TL', 'car')!;
+    Object.assign(car, { x: K.tStop, v: 0, st: 70 });
+    Object.assign(sim.add('WL', 'car')!, { path: 'WL', x: sim.TURN.WL!.stop, v: 0, st: 70 });
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('TEMPLE');
+    car.x += 1;
+    car.v = 2;
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('CLR');
+  });
+  it('budgets the mandatory main and clearance intervals for a waiting Sweetwater left', () => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    go(context, 'ML');
+    S.heads.M = { s: 'R', since: 80 };
+    S.heads.ML = { s: 'G', since: 96 };
+    Object.assign(sim.add('WL', 'car')!, { path: 'WL', x: sim.TURN.WL!.stop, v: 0 });
+    const car = sim.add('SB', 'car', { turn: 'TW' })!;
+    const limit = K.maxWait - K.mainMin - 2 * (K.yellow + K.allRed) - timing.actuated.startAllowance;
+    Object.assign(car, { x: K.tLine, v: 0, st: limit - K.dt });
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('ML');
+    car.st = limit;
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('MAIN');
+  });
   it('ends the extension once a left has cleared the detector even with its rear still over the loop', () => {
     const sim = setup();
     const { S, K, context } = sim;

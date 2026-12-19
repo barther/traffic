@@ -1903,9 +1903,12 @@ On the five design-hour seeds, KI-91 reduced maximum lead waits but raised mean
 served delay to 90.5 s in the morning and 72.4 s in the evening. The 3.1.7
 experiment retains KI-91 arrow interlocks and Sweetwater-first order. It
 replaces the 85 s cycle target with calls from stopped traffic at the bars.
-Allow for the extra phase when a Sweetwater arrow is called. During side
+Allow for the extra phase when the southbound left arrow is called. During side
 service, an assumed advance detector on Temple reserves time for late calls
-before the US 78 lefts. It cannot request green.
+before the US 78 lefts. It cannot request green. A slow starter at either
+Temple bar can use the remaining green budget. A waiting Sweetwater left
+can end a highway arrow extension to leave room for both change intervals,
+the highway minimum and starting time.
 
 The assumed extension detectors project the front of each vehicle at constant
 speed. A departing vehicle's rear no longer extends green for itself.

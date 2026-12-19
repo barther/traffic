@@ -95,9 +95,7 @@ function queuedCall(sim: Sim, duringSide: boolean) {
     if (duringSide) return false;
     if (v.path !== 'SB' && v.path !== 'NB' && v.path !== 'NL') return false;
     const bar = v.path === 'NB' ? K.nbLine : v.path === 'NL' ? TURN.NL!.stop : K.tLine;
-    return (
-      v.st >= (S.calls.sl || S.calls.nl ? timing.actuated.sweetwaterWithArrow : sweetwaterCall) && v.x >= bar - approach
-    );
+    return v.st >= (S.calls.sl ? timing.actuated.sweetwaterWithArrow : sweetwaterCall) && v.x >= bar - approach;
   });
 }
 
@@ -517,7 +515,18 @@ export function ctl4(sim: Sim, c: Calls): Wants {
           : left;
         if (leftCall) S.lastL = t;
         age = t - H.ML.since;
-        if (age >= 4 && (t - S.lastL >= gap || age >= caps.leftMax)) go(sim, 'MAIN');
+        // A protected left arriving just after its arrow must wait through
+        // MAIN and both change intervals before its next opportunity.
+        const reserve =
+          actuated &&
+          S.veh.some(
+            (v) =>
+              !v.out &&
+              v.st + K.mainMin + 2 * (K.yellow + K.allRed) + actuated.startAllowance >= K.maxWait &&
+              ((v.path === 'SB' && leftFile(v.turn) && v.x >= K.tLine - actuated.barWindow) ||
+                (v.path === 'NL' && v.x >= sim.TURN.NL!.stop - actuated.barWindow)),
+          );
+        if (age >= 4 && (reserve || t - S.lastL >= gap || age >= caps.leftMax)) go(sim, 'MAIN');
       } else S.lastL = t;
       break;
     case 'TEMPLE':
@@ -535,7 +544,7 @@ export function ctl4(sim: Sim, c: Calls): Wants {
             : K.templeMax;
         const held =
           regular &&
-          age >= templeCap &&
+          age >= (actuated ? 5 : templeCap) &&
           S.veh.some(
             (v) =>
               (v.path === 'TR' || v.path === 'TL') &&
@@ -544,7 +553,9 @@ export function ctl4(sim: Sim, c: Calls): Wants {
           );
         if (
           age >= 5 &&
-          ((actuated && queuedCall(sim, true)) || t - S.lastD >= gap || age >= (held ? K.templeMax : templeCap))
+          ((actuated && !held && queuedCall(sim, true)) ||
+            t - S.lastD >= gap ||
+            age >= (held ? K.templeMax : templeCap))
         ) {
           S.cyc.tem = 1;
           S.temSince = null;
