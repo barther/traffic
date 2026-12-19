@@ -4,8 +4,10 @@ import overlay from '../../data/geometry/path-a.json' with { type: 'json' };
 import type { Sim, SimGeometry } from './types.ts';
 
 // KI-88 keeps the large-vehicle yielding fixes but returns to the limited
-// US 78 footprint and its original recovery caps.
-export const widenedUS78 = (behavior: Sim['B']) => behavior.has('KI-87') && !behavior.has('KI-88');
+// US 78 footprint and its original recovery caps. KI-90 pairs those
+// Temple bars with the KI-87 highway geometry and recovery caps again.
+export const widenedUS78 = (behavior: Sim['B']) =>
+  behavior.has('KI-87') && (!behavior.has('KI-88') || behavior.has('KI-90'));
 export const pathA = (sim: Sim) => sim.S.stage === 4 && sim.B.has('KI-84');
 export const dual = (sim: Sim) => sim.S.stage === 4 && sim.B.has('KI-85');
 export const leftFile = (turn?: string) => turn === 'SL' || turn === 'TW';

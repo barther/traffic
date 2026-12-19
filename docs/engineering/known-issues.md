@@ -136,6 +136,7 @@ How the issues are tested:
 | KI-87 | Test additional US 78 left-turn storage and post-train service                                                                                                                     | Engineering failure    | `tests/unit/path-a.test.ts`                                                  |
 | KI-88 | Stagger Temple stop bars and relocate the proposed mast arms                                                                                                                       | Engineering assumption | `tests/unit/temple-stagger.test.ts`                                          |
 | KI-89 | Test a protected westbound left during the evening rail hold                                                                                                                       | Engineering assumption | `tests/unit/west-hold.test.ts`                                               |
+| KI-90 | Test US 78 turn storage with staggered Temple bars during evening recovery                                                                                                         | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1853,6 +1854,24 @@ two vehicles of the active plus pending count at the call. A null result
 means no recovery observed within the window. This screen does not check
 swept footprints or replace engineering acceptance.
 
+## KI-90: Turn queues obstruct through traffic during and after train holds
+
+In Stage 4 the eastbound left and westbound right must stay locked toward
+the crossing. In 3.1.4 the eastbound left has about 12 m of full-width
+storage. A queue reaching the taper holds eastbound through vehicles even
+on green. A westbound protected left alone cannot clear that queue.
+
+3.1.5 combines the KI-87 highway layout and evening recovery caps with
+KI-88 Temple geometry and KI-89 limited service. This requires the wider
+US 78 footprint described under KI-87. It assumes the same unverified
+right-of-way and departure shifts. The narrow alternative remains 3.1.4.
+No change to demand, rail locks, clearance times or recovery criteria.
+
+Compare `node scripts/site/hold-audit.ts 3.1.4` with 3.1.5. For a footprint
+and drain check on seed 20261213 run
+`node scripts/site/path-a-audit.ts combined 7 24 3600`.
+The drain after arrivals stop is separate from recovery under demand.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1916,6 +1935,7 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | Limit eastbound occupancy to the actual northbound right join.                                                                                                                                                                                                                              | KI-83               |
 | 3.1.0 (in development) | Model Path A turn lanes and protected dual left turns in Stage 4 only.                                                                                                                                                                                                                      | KI-84, KI-85        |
 | 3.1.1 (in development) | Revise Stage 4 evening and post-train timing, preserving the original Path A comparison.                                                                                                                                                                                                    | KI-86               |
+| 3.1.5 (in development) | KI-90 combines KI-87 highway storage and recovery service with KI-88 and KI-89.                                                                                                                                                                                                             |
 | 3.1.4 (in development) | KI-89 tests protected westbound left service during a PM rail hold.                                                                                                                                                                                                                         |
 | 3.1.3 (in development) | KI-88 tests staggered Temple bars and a truck apron without the KI-87 highway widening.                                                                                                                                                                                                     |
 | 3.1.2 (in development) | KI-87 extends three US 78 turn bays and changes evening recovery caps on Path A only.                                                                                                                                                                                                       |
