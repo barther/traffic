@@ -1,0 +1,19 @@
+{
+ "description": "Corrected result set: studies run on a later simulation version, kept apart from the published results (study/results/published, simulation version 1.0.0). Separate from the legacy study API. Each dataset records how it was produced and any requested comparisons.",
+ "datasets": [
+  {
+   "id": "path-a",
+   "title": "Path A and the existing signal under 2023 design-hour demand",
+   "file": "study/results/corrected/3.1.5/path-a.json",
+   "rows": 4,
+   "executed": true,
+   "engine": "migrated TypeScript engine (src/simulation)",
+   "simulationVersion": "3.1.5",
+   "gitCommit": "7f05d13ed9651bf9d35de6f43635832929621160",
+   "gitDirty": false,
+   "allowDirty": false,
+   "completedAt": "2026-12-19T06:20:35.039Z",
+   "comparisons": []
+  }
+ ]
+}

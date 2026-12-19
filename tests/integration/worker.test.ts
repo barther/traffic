@@ -16,7 +16,7 @@ import {
   datasetNotice,
   producedBy,
 } from '../../worker/routes/study.ts';
-import { SIMULATION_VERSION } from '../../src/simulation/version.ts';
+import { PAGE_SIMULATION_VERSION, SIMULATION_VERSION } from '../../src/simulation/version.ts';
 import type { Env } from '../../worker/types.ts';
 import sources from '../../data/reference/sources.json' with { type: 'json' };
 import { ROOT } from '../support/legacy.ts';
@@ -25,6 +25,7 @@ const BUILD = {
   app: 'test',
   appVersion: '9.9.9',
   simulationVersion: SIMULATION_VERSION,
+  pageSimulationVersion: PAGE_SIMULATION_VERSION,
   legacyCoreSha256: 'x',
   buildTimestamp: '2026-12-13T00:00:00.000Z',
   gitCommit: 'abc123',
@@ -63,7 +64,9 @@ describe('API', () => {
     expect(await body(r)).toMatchObject({
       appVersion: '9.9.9',
       simulationVersion: SIMULATION_VERSION,
+      pageSimulationVersion: PAGE_SIMULATION_VERSION,
       buildSimulationVersion: SIMULATION_VERSION,
+      buildPageSimulationVersion: PAGE_SIMULATION_VERSION,
       gitCommit: 'abc123',
       gitDirty: false,
       buildTimestamp: BUILD.buildTimestamp,
@@ -102,7 +105,9 @@ describe('API', () => {
           app: 'sweetwater',
           appVersion: null,
           simulationVersion: SIMULATION_VERSION,
+          pageSimulationVersion: PAGE_SIMULATION_VERSION,
           buildSimulationVersion: null,
+          buildPageSimulationVersion: null,
           gitCommit: null,
         });
       }

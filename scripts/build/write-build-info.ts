@@ -4,7 +4,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { SIMULATION_VERSION, LEGACY_CORE_SHA256 } from '../../src/simulation/version.ts';
+import { PAGE_SIMULATION_VERSION, SIMULATION_VERSION, LEGACY_CORE_SHA256 } from '../../src/simulation/version.ts';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const out = resolve(root, 'dist/client');
@@ -34,6 +34,7 @@ const info = {
   app: 'sweetwater',
   appVersion: pkg.version,
   simulationVersion: SIMULATION_VERSION,
+  pageSimulationVersion: PAGE_SIMULATION_VERSION,
   legacyCoreSha256: LEGACY_CORE_SHA256,
   buildTimestamp: new Date().toISOString(),
   gitCommit: commit,
@@ -41,5 +42,5 @@ const info = {
 };
 writeFileSync(resolve(out, 'build-info.json'), JSON.stringify(info, null, 2) + '\n');
 console.log(
-  `build-info.json: ${info.appVersion} / simulation ${info.simulationVersion} / ${info.gitCommit ?? 'no git commit'}`,
+  `build-info.json: ${info.appVersion} / page ${info.pageSimulationVersion} / runner ${info.simulationVersion} / ${info.gitCommit ?? 'no git commit'}`,
 );

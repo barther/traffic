@@ -8,6 +8,10 @@ import {
   type SimulationVersion,
 } from '../simulation/version.ts';
 
+export function siteVersionLabel(version: SimulationVersion) {
+  return version + (IN_DEVELOPMENT.includes(version) ? ', in development' : ', frozen');
+}
+
 /** What each version is, in a few words, for the reader choosing one. */
 export const VERSION_LABELS: Readonly<
   Record<Exclude<SimulationVersion, '3.1.0' | '3.1.1' | '3.1.2' | '3.1.3' | '3.1.4'>, string>

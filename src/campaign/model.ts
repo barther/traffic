@@ -1,5 +1,7 @@
 import { createSim, type Simulation } from '../simulation/engine.ts';
-import { applyPlan, menuPlan, PLAN_LIST } from '../ui/controls.ts';
+import { PAGE_SIMULATION_VERSION } from '../simulation/version.ts';
+import { pathATiming } from '../simulation/path-a.ts';
+import { applyPlan } from '../ui/controls.ts';
 import { loadSite2D } from '../site/data2d.ts';
 import { sitePaths, createLiveView } from '../site/live.ts';
 import { SurveySheet } from '../site/view2d/sheet.ts';
@@ -9,11 +11,10 @@ export type Profile = '2023AM' | '2023PM';
 const site = loadSite2D(),
   paths = sitePaths(site.roadway);
 
-// Keep the campaign's concurrent plan distinct from the restricted timing
-// preset that supplies its maxima, including in shareable workspace links.
-export const campaignPM = 'campaign2023PM';
-export function proposedId(profile: Profile) {
-  return profile === '2023AM' ? 'S2023AM' : campaignPM;
+// Preserve the old concurrent preset for the explicit 3.0.1 comparison in path-a-audit.
+const campaignPM = 'campaign2023PM';
+export function proposedId(profile: string) {
+  return profile === '2023AM' ? 'pathAM' : 'pathPM';
 }
 
 export function applyWorkspacePlan(sim: Simulation, id: string) {
@@ -27,29 +28,22 @@ export function applyWorkspacePlan(sim: Simulation, id: string) {
   }
 }
 
-export function proposedPlan(profile: Profile, behavior: Simulation['behavior']) {
-  const id = profile === '2023AM' ? 'S2023AM' : 'P2023PM';
-  const plan = menuPlan(
-    PLAN_LIST.find((p) => p.id === id)!,
-    behavior,
-  );
-  const phasing = profile === '2023AM' ? 'split' : 'concurrent';
-  return { id: proposedId(profile), phasing, summary: `${phasing} · ${plan.max.join('/')}` };
+export function proposedPlan(profile: string) {
+  const { mainMax, entryMax, nlMax, templeMax, leftMax } = pathATiming(profile, true);
+  return 'Path A · ' + [mainMax, entryMax, nlMax, templeMax, leftMax].join('/');
 }
 
 export function connectMap(sim: ReturnType<typeof createSim>) {
   return { sim, live: createLiveView(sim, paths, site.tracks[0].crossing, site.roadway) };
 }
 export function scenario(stage: Layout, profile: Profile) {
-  const sim = createSim({ version: '3.0.1' });
+  const sim = createSim({ version: PAGE_SIMULATION_VERSION });
   sim.S.seed = 20261212;
+  sim.S.profile = profile;
   sim.setStage(stage);
-  const chosen = proposedPlan(profile, sim.behavior);
-  if (stage === 4) applyWorkspacePlan(sim, chosen.id);
   sim.add('SB', 'car', { cautious: true, tracked: true });
   sim.S.flags.traffic = 3;
-  sim.S.profile = profile;
-  return { ...connectMap(sim), stage, plan: chosen.summary };
+  return { ...connectMap(sim), stage, plan: proposedPlan(profile) };
 }
 export type Run = ReturnType<typeof scenario>;
 type MapRun = ReturnType<typeof connectMap>;

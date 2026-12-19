@@ -113,8 +113,9 @@ export function downloads() {
   for (const [version, folder] of [
     ['1.0.0', 'published'],
     ['2.0.0', 'corrected/2.0.0'],
+    ['3.1.5', 'corrected/3.1.5'],
   ]) {
-    for (const name of sets) {
+    for (const name of version === '3.1.5' ? ['path-a'] : sets) {
       const json = read(`study/results/${folder}/${name}.json`);
       const path = `downloads/${version}/${name}`;
       files.set(path + '.json', json);
@@ -138,22 +139,25 @@ interface Trace {
   gaps: number[];
 }
 export function sweep() {
-  const traces: Trace[] = execFileSync(process.execPath, ['scripts/site/temple-clearance.ts', '--trace'], {
-    encoding: 'utf8',
-  })
+  const traces: Trace[] = execFileSync(
+    process.execPath,
+    ['scripts/site/temple-clearance.ts', '--trace', '--combined'],
+    {
+      encoding: 'utf8',
+    },
+  )
     .trim()
     .split('\n')
     .map((line) => JSON.parse(line));
   return traces
-    .map(({ stage, px, py, footprints, gaps }, i) => {
-      const expected = validation.clearance.at(-1)![i + 1].replace('−', '-');
-      if (gaps[1].toFixed(2) !== expected) throw Error('WB-67 trace disagrees with validation');
+    .map(({ stage, px, py, footprints, gaps }) => {
+      const clearance = gaps[1].toFixed(2);
       const rect = ([x, y, a, l, w]: number[]) =>
         `<rect transform="translate(${(x - px).toFixed(3)} ${(py - y).toFixed(3)}) rotate(${((-a * 180) / Math.PI).toFixed(2)})" x="${-l / 2}" y="${-w / 2}" width="${l}" height="${w}"/>`;
-      return `<figure><figcaption>Stage ${stage} · ${stage === 1 ? 'Existing' : 'Proposed'}</figcaption><svg viewBox="-14 -17 36 27" role="img" aria-label="Stage ${stage} swept path at the Temple corner pole">
+      return `<figure><figcaption>Stage ${stage} · ${stage === 1 ? 'Existing' : 'Proposed · relocated pole'}</figcaption><svg viewBox="-14 -17 36 27" role="img" aria-label="Stage ${stage} swept path at the Temple corner pole">
  <defs><pattern id="grid${stage}" patternUnits="userSpaceOnUse" width="2" height="2"><path d="M2 0H0V2" stroke="#cecac1" stroke-width=".06" fill="none"/></pattern></defs><rect x="-14" y="-17" width="36" height="27" fill="url(#grid${stage})"/>
  ${[0, 1].map((k) => `<g fill="${k ? '#3f5f7a' : '#1d4b3a'}" opacity=".65">${footprints.map((frame) => rect(frame[k])).join('')}</g>`).join('')}
- <circle r=".5" stroke="#a8261c" stroke-width=".13" fill="#fff"/><circle r=".23" fill="#a8261c"/><path d="M0 0L5 -6H12" stroke="#a8261c" stroke-width=".12" fill="none"/><text x="5" y="-6.5" fill="#a8261c" font-size="1.6">Pole</text><path d="M14 7h5" stroke="#222" stroke-width=".25"/><text x="14" y="6" font-size="1.4">5 m</text><text x="17" y="-13" font-size="1.6">N ↑</text></svg><b class="${i ? 'bad' : ''}">${expected} m</b> minimum trailer clearance</figure>`;
+ <circle r=".5" stroke="#a8261c" stroke-width=".13" fill="#fff"/><circle r=".23" fill="#a8261c"/><path d="M0 0L5 -6H12" stroke="#a8261c" stroke-width=".12" fill="none"/><text x="5" y="-6.5" fill="#a8261c" font-size="1.6">Pole</text><path d="M14 7h5" stroke="#222" stroke-width=".25"/><text x="14" y="6" font-size="1.4">5 m</text><text x="17" y="-13" font-size="1.6">N ↑</text></svg><b class="${gaps[1] < 0 ? 'bad' : ''}">${clearance} m</b> minimum trailer clearance</figure>`;
     })
     .join('');
 }

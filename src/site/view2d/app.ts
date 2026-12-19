@@ -1,3 +1,4 @@
+import { siteVersionLabel } from '../../ui/versions.ts';
 import '../../styles/site.css';
 import './sheet.css';
 import type { SimulationVersion } from '../../simulation/version.ts';
@@ -17,7 +18,7 @@ export function createSheetApp(root: HTMLElement, version: SimulationVersion) {
   box.classList.add('survey');
   const notice = document.createElement('p');
   notice.className = notice.id = 'site-notice';
-  notice.textContent = `Simulation ${version}, in development. Traffic, trains, signals and gates are simulated on reconstructed geometry. Equipment positions are approximate. Select a vehicle or use the arrow keys to inspect it.`;
+  notice.textContent = `Simulation ${siteVersionLabel(version)}. Traffic, trains, signals and gates are simulated on reconstructed geometry. Equipment positions are approximate. Select a vehicle or use the arrow keys to inspect it.`;
   if (sim.behavior.has('KI-84'))
     notice.textContent +=
       ' Path A is a Stage 4 concept. Widening, mast arms and equipment relocations are design assumptions.';

@@ -1,3 +1,4 @@
+import { PAGE_SIMULATION_VERSION } from '../simulation/version.ts';
 import { GRP } from '../simulation/routing.ts';
 import { createSim } from '../simulation/engine.ts';
 import { FixedStepDriver } from '../simulation/clock.ts';
@@ -7,7 +8,7 @@ import { displayedIndications } from '../signals/display.ts';
 import { callObservedTrain } from '../signals/preemption.ts';
 import { menuPlan, PLAN_LIST } from '../ui/controls.ts';
 import type { mountStory } from '../view4/embed.ts';
-import { applyWorkspacePlan, campaignPM, proposedPlan, connectMap, clock, mapPanel, warm } from './model.ts';
+import { applyWorkspacePlan, proposedId, proposedPlan, connectMap, clock, mapPanel, warm } from './model.ts';
 import { map, studyMark } from './shell.ts';
 
 const root = document.querySelector<HTMLElement>('.workspace')!;
@@ -32,13 +33,13 @@ const vehicles = [
   ['WB-67', 'TR', 'semi'],
 ] as const;
 const filters = ['All', 'Signals', 'Rail', 'Detectors', 'Safety'];
-const engine = () => createSim({ version: '3.0.1' });
+const engine = () => createSim({ version: PAGE_SIMULATION_VERSION });
 let sim = engine();
-root.innerHTML = `<header><a href="/study">← Technical study</a><div><h1>§6 Engineering workspace</h1><div id="scenario"></div></div><strong>3.0.1 · In development · Nothing here is published</strong><button id="full">Full screen</button></header>
+root.innerHTML = `<header><a href="/study">← Technical study</a><div><h1>§6 Engineering workspace</h1><div id="scenario"></div></div><strong>Simulation ${sim.version} · Live run</strong><button id="full">Full screen</button></header>
 <div class="desk"><details id="setup"><summary>Scenario setup</summary>
 <h2>Signal arrangement</h2><div class="stages">${names.map((label, i) => `<button data-stage="${i + 1}">0${i + 1} · ${label}</button>`).join('')}</div>
 <label>Traffic demand<select id="profile">${PROFILE_KEYS.map((p) => option(p, p + ' · GDOT design hour')).join('')}${option('light', 'Light · synthetic')}${option('heavy', 'Heavy · synthetic')}${option('none', 'None')}</select></label>
-<label>Timing plan · max green, s<select id="plan">${PLAN_LIST.map((p) => option(p.id, menuPlan(p, sim.behavior).name)).join('')}${option(campaignPM, '2023 PM, campaign · all turns · ' + proposedPlan('2023PM', sim.behavior).summary)}</select></label>
+<label>Timing plan · max green, s<select id="plan">${PLAN_LIST.map((p) => option(p.id, menuPlan(p, sim.behavior).name)).join('')}${['2023AM', '2023PM'].map((p) => option(proposedId(p), proposedPlan(p))).join('')}</select></label>
 <div class="seed"><label>Seed<input type="number" min="0" max="4294967295" id="seed"></label><label>Warm-up (s)<input id="t" type="number" min="0" max="3600"></label></div>
 <label>Train · eight observed<select id="train">${TRAIN_OBSERVATIONS.map((t) => option(t.id, `${t.id} · ${t.direction} · ${t.speedMph} mph · ${t.cars} cars`)).join('')}</select></label>
 <div class="inject"><button id="send">Send this train</button><button id="next">Next from seed</button></div>
@@ -52,7 +53,7 @@ root.innerHTML = `<header><a href="/study">← Technical study</a><div><h1>§6 E
 <div class="viewport">${map('Workspace')}<div id="world" hidden></div><div id="message" role="status"></div></div>
 <div id="faces"></div><p id="controller"></p></section>
 <aside><h2>Stopped right now ${studyMark('Simulated')}</h2><div id="counts"></div><small><span id="active-count"></span>Stopped below 0.05 m/s. Standstill is continuous. Total wait includes earlier stops.</small>
-<h2>Site acceptance tests · 3.0.1</h2><div id="checks"></div>
+<h2>Archived tests · 3.0.1</h2><div id="checks"></div>
 <h2>Scenario link</h2><input aria-label="Scenario URL" id="url" readonly><button id="copy">Copy scenario link</button><small>Restores setup and warm-up. Live vehicle injections and elapsed playback are excluded.</small></aside></div>
 <section class="events"><div class="tools"><h2>Event log · this run</h2>${group('category', filters)}</div><ol id="events"></ol></section>`;
 get('checks').append(criteria);
@@ -64,7 +65,7 @@ const field = (id: string, initial: string) => {
 let stage = Number(query.get('stage'));
 if (![1, 2, 3, 4].includes(stage)) stage = 4;
 field('profile', '2023AM');
-field('plan', stage === 4 ? 'P2023AM' : 'placeholder');
+field('plan', 'placeholder');
 field('seed', '20261212');
 field('t', '300');
 field('train', 'T3');
@@ -131,7 +132,7 @@ function sync() {
   const u = new URL('/simulation', location.origin);
   const q = u.searchParams;
   for (const [key, v] of Object.entries({
-    simulation: '3.0.1',
+    simulation: sim.version,
     view,
     stage,
     speed: driver.speed,
@@ -210,17 +211,25 @@ async function restart() {
     if (!control(key).validity.valid || !value(key)) control(key).value = key === 'seed' ? '20261212' : '300';
   sim = engine();
   sim.S.seed = Number(value('seed'));
-  sim.setStage(stage);
-  applyWorkspacePlan(sim, value('plan'));
   const profile = value('profile');
   const synthetic = ['none', 'light', 'heavy'].indexOf(profile);
+  if (synthetic < 0) sim.S.profile = profile;
+  sim.setStage(stage);
+  // The dual-ring controller loads its own maxima and protected movements at stage entry.
+  const plan = get('plan') as HTMLSelectElement;
+  for (const option of plan.options) option.hidden = option.value.startsWith('path') !== (stage === 4);
+  plan.disabled = stage === 4;
+  if (stage === 4) plan.value = proposedId(sim.S.profile);
+  else {
+    if (plan.value.startsWith('path')) plan.value = 'placeholder';
+    applyWorkspacePlan(sim, plan.value);
+  }
   // The legacy traffic level 0 retains US 78 through traffic. None is manual only.
   sim.S.flags.external = profile === 'none';
   sim.S.flags.traffic = synthetic < 0 ? 3 : synthetic;
   if (synthetic < 0) {
     // Reproduce the campaign and survey sheet's documented design-hour start.
     sim.add('SB', 'car', { cautious: true, tracked: true });
-    sim.S.profile = profile;
   }
   applyOptions();
   run = connectMap(sim);

@@ -88,7 +88,7 @@
     scroll-margin-top: 12px;
   }
   .versions {
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
     gap: 0;
     border: var(--rule);
   }
@@ -301,6 +301,9 @@
     }
     .docbar span {
       display: none;
+    }
+    #s5-1 .scrolltable[role="region"] {
+      white-space: nowrap;
     }
     table {
       min-width: 500px;
