@@ -59,6 +59,8 @@ for (let seed = 20261212 + Number(offset); seed < 20261212 + Number(offset) + Nu
         green++;
         if (
           f.M !== 'R' ||
+          f.EBT !== 'R' ||
+          f.WBT !== 'R' ||
           f.EBL !== 'R' ||
           f.WBR !== 'R' ||
           f.XN !== 'R' ||
