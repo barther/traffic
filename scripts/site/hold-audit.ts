@@ -6,7 +6,8 @@ import { displayedIndications } from '../../src/signals/display.ts';
 import { isSimulationVersion } from '../../src/simulation/version.ts';
 const [version, offset = '0', count = '12', limit = '1800'] = process.argv.slice(2);
 // node scripts/site/hold-audit.ts 3.1.4 [seed offset] [count] [end time in seconds]
-if (!isSimulationVersion(version) || !['3.1.3', '3.1.4'].includes(version)) throw Error('Expected 3.1.3 or 3.1.4');
+if (!isSimulationVersion(version) || !['3.1.3', '3.1.4', '3.1.5'].includes(version))
+  throw Error('Expected 3.1.3, 3.1.4 or 3.1.5');
 if (
   ![offset, count, limit].every((v) => Number.isSafeInteger(+v)) ||
   +offset < 0 ||
@@ -30,7 +31,18 @@ for (let seed = 20261212 + Number(offset); seed < 20261212 + Number(offset) + Nu
     green = 0,
     peak = 0,
     atRelease = 0,
+    // Seconds of through green with a stationary left in the taper and
+    // a stopped approach behind it. A spill indicator, not lost capacity.
+    eastSpill = 0,
+    westSpill = 0,
     studyRecovery: number | null = null;
+  const spilling = (lane: 'EL' | 'WL') => {
+    const bay = sim.SWITCH[lane]!;
+    return (
+      S.veh.some((v) => v.path === lane && v.v < 0.5 && v.x - v.len < bay.full!) &&
+      S.veh.some((v) => v.path === bay.from && v.v < 0.5 && v.x <= bay.full!)
+    );
+  };
   for (let i = 0; i < Number(limit) / K.dt && !S.halt; i++) {
     const call = i === 300 / K.dt;
     if (call && !callObservedTrain(sim.context, 'T3')) throw Error('T3 rejected');
@@ -39,6 +51,10 @@ for (let seed = 20261212 + Number(offset); seed < 20261212 + Number(offset) + Nu
     if (call) base = queue();
     if (S.pre?.phase === 'hold') {
       const f = displayedIndications(S);
+      if (f.M === 'G') {
+        if (spilling('EL')) eastSpill++;
+        if (spilling('WL')) westSpill++;
+      }
       if (f.WBL === 'G') {
         green++;
         if (
@@ -77,6 +93,8 @@ for (let seed = 20261212 + Number(offset); seed < 20261212 + Number(offset) + Nu
       seed,
       base,
       atRelease,
+      eastSpillSeconds: eastSpill * K.dt,
+      westSpillSeconds: westSpill * K.dt,
       peak,
       wl: wl.size,
       green: green * K.dt,

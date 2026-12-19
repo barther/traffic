@@ -10,7 +10,7 @@ import {
 
 /** What each version is, in a few words, for the reader choosing one. */
 export const VERSION_LABELS: Readonly<
-  Record<Exclude<SimulationVersion, '3.1.0' | '3.1.1' | '3.1.2' | '3.1.3' | '3.1.4'>, string>
+  Record<Exclude<SimulationVersion, '3.1.0' | '3.1.1' | '3.1.2' | '3.1.3' | '3.1.4' | '3.1.5'>, string>
 > = {
   '3.0.1': 'reconstructed site, corrected',
   '3.0.0': 'reconstructed site, before the corrections',

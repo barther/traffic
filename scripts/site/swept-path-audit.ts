@@ -239,14 +239,16 @@ export function report(stage: number, version: Simulation['version'] = '3.0.1'):
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const i = process.argv.indexOf('--stage');
-  const version = process.argv.includes('--stagger')
-    ? '3.1.3'
-    : process.argv.includes('--storage')
-      ? '3.1.2'
-      : process.argv.includes('--revised')
-        ? '3.1.1'
-        : process.argv.includes('--path-a')
-          ? '3.1.0'
-          : '3.0.1';
+  const version = process.argv.includes('--combined')
+    ? '3.1.5'
+    : process.argv.includes('--stagger')
+      ? '3.1.3'
+      : process.argv.includes('--storage')
+        ? '3.1.2'
+        : process.argv.includes('--revised')
+          ? '3.1.1'
+          : process.argv.includes('--path-a')
+            ? '3.1.0'
+            : '3.0.1';
   console.log(report(i >= 0 ? Number(process.argv[i + 1]) : 1, version));
 }

@@ -12,6 +12,7 @@ import { callObservedTrain } from '../../src/signals/preemption.ts';
 import { sweptObjects, sweptPathAudit } from '../../scripts/site/swept-path-audit.ts';
 import { bodiesAt, noteLeg, onLine } from '../../src/simulation/ground.ts';
 import { pathAData } from '../../scripts/geometry/site-geometry.ts';
+import { leaderOf } from '../../src/simulation/routing.ts';
 import { bay } from '../../src/simulation/path-a.ts';
 
 function proposed(profile = '2023AM') {
@@ -269,28 +270,31 @@ describe('KI-87: US 78 storage and recovery service', () => {
       }
     }
   });
-  it('allows the extended protected left only during evening recovery and still gaps out', () => {
-    const sim = createSim({ version: '3.1.2' });
-    const { S, context } = sim;
-    S.profile = '2023PM';
-    sim.setStage(4);
-    const phase = (profile: string, release: number | null, demand: boolean, age = 20) => {
-      S.profile = profile;
-      S.t = 2000;
-      S.preEndT = release;
-      go(context, 'ML');
-      S.heads.ML = { s: 'G', since: S.t - age };
-      S.lastL = S.t - 4;
-      ctl4(context, { ...readCalls(context), wl: demand });
-      return S.st4;
-    };
-    expect(phase('2023PM', null, true)).toBe('MAIN');
-    expect(phase('2023AM', 1900, true)).toBe('MAIN');
-    expect(phase('2023PM', 1900, true)).toBe('ML');
-    expect(phase('2023PM', 1900, true, 32)).toBe('MAIN');
-    expect(phase('2023PM', 1900, false)).toBe('MAIN');
-    expect(phase('2023PM', 200, true)).toBe('MAIN');
-  });
+  it.each(['3.1.2', '3.1.5'] as const)(
+    'allows the extended protected left only during evening recovery and still gaps out in %s',
+    (version) => {
+      const sim = createSim({ version });
+      const { S, context } = sim;
+      S.profile = '2023PM';
+      sim.setStage(4);
+      const phase = (profile: string, release: number | null, demand: boolean, age = 20) => {
+        S.profile = profile;
+        S.t = 2000;
+        S.preEndT = release;
+        go(context, 'ML');
+        S.heads.ML = { s: 'G', since: S.t - age };
+        S.lastL = S.t - 4;
+        ctl4(context, { ...readCalls(context), wl: demand });
+        return S.st4;
+      };
+      expect(phase('2023PM', null, true)).toBe('MAIN');
+      expect(phase('2023AM', 1900, true)).toBe('MAIN');
+      expect(phase('2023PM', 1900, true)).toBe('ML');
+      expect(phase('2023PM', 1900, true, 32)).toBe('MAIN');
+      expect(phase('2023PM', 1900, false)).toBe('MAIN');
+      expect(phase('2023PM', 200, true)).toBe('MAIN');
+    },
+  );
   it('waits at the northbound left bar for a bus starting its adjacent right', () => {
     const sim = createSim({ version: '3.1.2' });
     sim.setStage(4);
@@ -352,5 +356,46 @@ describe('KI-87: US 78 storage and recovery service', () => {
   it('sweeps the widened layout clear of equipment and standing vehicles', () => {
     expect(sweptObjects(4, '3.1.2')).toEqual([]);
     expect(sweptPathAudit(4, '3.1.2').filter((x) => !x.clearance)).toEqual([]);
+  });
+});
+
+describe('KI-90: combined Temple and highway layout', () => {
+  it('keeps the fourth queued eastbound left out of the through lane while the train locks the turn', () => {
+    for (const version of ['3.1.4', '3.1.5'] as const) {
+      const sim = createSim({ version });
+      sim.setStage(4);
+      const stop = sim.TURN.EL!.stop;
+      const { context } = sim;
+      expect(callObservedTrain(context, 'T3')).toBe(true);
+      for (let i = 0; i < 4; i++) {
+        const v = sim.add('EB0', 'car', { turn: 'EL' })!;
+        v.path = 'EL';
+        v.x = stop - i * (v.len + v.T.gap);
+        v.v = 0;
+      }
+      const leader = leaderOf(context, { path: 'EB0', x: stop - 35 });
+      if (version === '3.1.4') expect(leader?.path).toBe('EL');
+      else expect(leader).toBeNull();
+    }
+  });
+  it('uses both designs together only in Stage 4 and restores the original bars and lanes', () => {
+    const combined = createSim({ version: '3.1.5' });
+    const base = structuredClone(combined.SWITCH),
+      original = combined.G;
+    const temple = createSim({ version: '3.1.4' }),
+      wide = createSim({ version: '3.1.2' });
+    for (const sim of [combined, temple, wide]) sim.setStage(4);
+    expect(combined.K.tStop).toBe(temple.K.tStop);
+    expect(combined.K.trStop).toBe(temple.K.trStop);
+    for (const k of ['EL', 'WL', 'WR']) expect(combined.SWITCH[k]).toEqual(wide.SWITCH[k]);
+    expect(combined.G.ground!.lines.EB0).toEqual(wide.G.ground!.lines.EB0);
+    combined.setStage(1);
+    expect(combined.G).toBe(original);
+    expect(combined.K.trStop).toBeUndefined();
+    expect(combined.SWITCH).toEqual(base);
+  });
+  it('clears standing vehicles and equipment with the combined truck sweeps', () => {
+    expect(sweptObjects(4, '3.1.5')).toEqual([]);
+    expect(sweptPathAudit(4, '3.1.5').filter((x) => x.clearance === 0 || x.movement === 'TW')).toEqual([]);
   });
 });

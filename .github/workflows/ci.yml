@@ -67,9 +67,12 @@ jobs:
           - group: Model 3.1.4
             file: tests/safety/model-checks.test.ts
             pattern: '\[3\.1\.4\]'
+          - group: Model 3.1.5
+            file: tests/safety/model-checks.test.ts
+            pattern: '\[3\.1\.5\]'
           - group: Model 3.1.2 and remaining versions
             file: tests/safety/model-checks.test.ts
-            pattern: '^(?!.*\[3\.(?:0\.1|1\.[0134])\])'
+            pattern: '^(?!.*\[3\.(?:0\.1|1\.[01345])\])'
           - group: Signal clearance
             file: tests/unit/face-permission.test.ts
             pattern: '^KI-64:'
