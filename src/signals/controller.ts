@@ -48,7 +48,7 @@ function ordinaryPlan(sim: Sim, plan: ReturnType<typeof revisedPlan>) {
 // cannot tell the controller how long the first vehicle has waited.
 function serviceDue(sim: Sim, phase: 'mainCut' | 'sideCut') {
   const { approach, templeAllowance } = timing.ordinary;
-  const limits = timing.ordinary[phase === 'sideCut' && sim.S.profile === '2023AM' ? 'sideCutAM' : phase];
+  const limits = timing.ordinary[phase === 'mainCut' && sim.S.profile === '2023AM' ? 'mainCutAM' : phase];
   const { S, K, TURN } = sim;
   const temple = S.calls.d || S.calls.e;
   for (const v of S.veh) {

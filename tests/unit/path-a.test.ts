@@ -453,6 +453,22 @@ describe('KI-91: ordinary service and clearance at the remote bar', () => {
     S.preEndT = 90;
     expect(mainDone(context)).toBe(false);
   });
+  it('reserves more of the morning cycle for northbound traffic when a highway left is waiting', () => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    S.swStart = S.lastM = S.t;
+    S.heads.M = { s: 'G', since: S.t - K.mainMin };
+    S.calls.d = true;
+    const car = sim.add('WL', 'car')!;
+    car.path = 'WL';
+    car.x = sim.TURN.WL!.stop;
+    car.st = timing.ordinary.mainCutAM.left;
+    expect(mainDone(context)).toBe(false);
+    S.profile = '2023AM';
+    expect(mainDone(context)).toBe(true);
+    S.calls.d = false;
+    expect(mainDone(context)).toBe(false);
+  });
   it('bounds repeated service without taking green below the minimum or clipping post-train recovery', () => {
     const { S, K, context } = setup();
     S.lastM = S.t;

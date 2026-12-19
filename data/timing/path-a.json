@@ -6,7 +6,7 @@
     "northThrough": 15,
     "mainCut": { "temple": 53, "left": 42 },
     "sideCut": { "temple": 76, "left": 60 },
-    "sideCutAM": { "temple": 76, "left": 56 },
+    "mainCutAM": { "temple": 53, "left": 38 },
     "templeAllowance": 13,
     "approach": 1,
     "headStart": 2,
@@ -14,7 +14,7 @@
     "nlMax": 5,
     "templeAM": 5,
     "templeMax": 6,
-    "leftAM": 6,
+    "leftAM": 7,
     "leftPM": 9,
     "barTolerance": 0.4,
     "startSpeed": 1.5
