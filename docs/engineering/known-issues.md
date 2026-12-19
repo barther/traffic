@@ -1911,7 +1911,12 @@ Temple bar can use the remaining green budget. A waiting Sweetwater left
 can end a highway arrow extension to leave room for both change intervals,
 the highway minimum and starting time. Reserve five extra seconds for a
 semi at a highway left or a semi near either staggered Temple bar, since
-its turn can delay the adjacent lane too.
+its turn can delay the adjacent lane too. A large northbound left at the bar
+can delay both through releases, so it also removes the extra main-road
+extension normally allowed when Temple has no call. During side service,
+at the US 78 left bar, use the longer of the current stop and time stopped
+first in line. This assumes individual vehicle tracking through short
+creeps. No timer, score or clearance definition changes.
 
 The assumed extension detectors project the front of each vehicle at constant
 speed. A departing vehicle's rear no longer extends green for itself.

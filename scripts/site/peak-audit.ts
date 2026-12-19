@@ -1,4 +1,4 @@
-// node scripts/site/peak-audit.ts 3.1.6 2023PM [seed ...]
+// node scripts/site/peak-audit.ts 3.1.7 2023PM [seed ...]
 // Reuse the frozen study's exact options. Keep the unrounded maximum:
 // the published table rounds waits to the nearest whole second.
 import config from '../../study/configs/path-a.json' with { type: 'json' };
@@ -32,6 +32,7 @@ for (const seed of seeds) {
       leadSeconds: +s.toFixed(2),
       group: g,
       overLimit: +s.toFixed(2) > sim.K.maxWait,
+      under90: +s.toFixed(2) < 90,
       arrowSeconds: +sim.S.counters.protBad.toFixed(2),
       delay: r.delayAll,
       served: r.servedAll,

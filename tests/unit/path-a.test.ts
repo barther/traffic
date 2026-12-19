@@ -609,6 +609,42 @@ describe('KI-92: actuated calls and service order', () => {
     semi.st += 1;
     expect(mainDone(context)).toBe(true);
   });
+  it('budgets a heavy northbound left even before a late Temple call arrives', () => {
+    const sim = setup();
+    const { context } = sim;
+    const left = sim.add('WL', 'car')!;
+    Object.assign(left, { path: 'WL', x: sim.TURN.WL!.stop, st: timing.actuated.leftCall, v: 0 });
+    expect(mainDone(context)).toBe(false);
+    const semi = sim.add('NL', 'semi')!;
+    Object.assign(semi, { path: 'NL', x: sim.TURN.NL!.stop - 2, v: 0 });
+    expect(mainDone(context)).toBe(false);
+    semi.x += 2;
+    expect(mainDone(context)).toBe(true);
+  });
+  it('remembers a highway left waiting through a short creep at the bar', () => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    go(context, 'SW');
+    S.heads.M = { s: 'R', since: 80 };
+    S.heads.XN = { s: 'G', since: 100 };
+    S.heads.TS = { s: 'G', since: 100 };
+    Object.assign(sim.add('NB', 'car')!, { x: K.nbLine - 5, v: 0 });
+    const left = sim.add('WL', 'car')!;
+    Object.assign(left, {
+      path: 'WL',
+      x: sim.TURN.WL!.stop,
+      v: 0,
+      st: 1,
+      hw: timing.actuated.leftDue + timing.ordinary.templeAllowance - 1,
+    });
+    ctl4(context, readCalls(context));
+    S.t += K.entryMin + K.dt;
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('SW');
+    left.hw += 1;
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('CLR');
+  });
   it('can discharge a northbound queue beyond the previous target', () => {
     const sim = setup();
     const { S, K, context } = sim;

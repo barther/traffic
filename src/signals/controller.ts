@@ -86,8 +86,17 @@ function queuedCall(sim: Sim, duringSide: boolean) {
     if (v.out) return false;
     // A slow start or an adjacent wide turn eats into the remaining green.
     const margin = v.type === 'semi' ? timing.actuated.startAllowance : 0;
-    if (v.path === 'EL' || v.path === 'WL')
-      return v.st >= (duringSide ? leftDue : leftCall) + extra - margin && v.x >= TURN[v.path]!.stop - approach;
+    if (v.path === 'EL' || v.path === 'WL') {
+      if (v.x < TURN[v.path]!.stop - approach) return false;
+      // Creep on a permissive gap does not erase the lead vehicle's previous stop.
+      if (duringSide) return Math.max(v.st, v.hw) >= leftDue + extra - margin;
+      if (v.st < leftCall - margin) return false;
+      // A long northbound left already at the bar may delay both through releases.
+      return (
+        v.st >= leftCall + extra - margin ||
+        S.veh.some((o) => !o.out && o.path === 'NL' && o.len >= sim.TYPES.su.len && o.x >= TURN.NL!.stop - approach)
+      );
+    }
 
     if (v.path === 'TL' || v.path === 'TR') {
       const bar = v.path === 'TL' ? K.tStop : (K.trStop ?? K.tStop);
