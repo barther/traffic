@@ -209,7 +209,7 @@ const arrow = (face: keyof DisplayedIndications, left = 0): FaceSpec => ({ face,
  * A head over a lane that carries one turn reads the face of that turn (EBL, WBL, WBR; KI-40), not the shared ML or
  * M: while the engine holds the eastbound left or the westbound right (a train, a zone hold) that face shows the
  * hold, so the driver under it is not shown "go" for a movement that is held. The eastbound right lane turns away
- * from the crossing, is never held, and reads the through ball.
+ * from the crossing, is never held, and reads the shared ball. EBT and WBT allow independent through starts.
  */
 export const SIGNAL_HEADS: readonly HeadGroup[] = [
   {
@@ -219,7 +219,7 @@ export const SIGNAL_HEADS: readonly HeadGroup[] = [
     condition: 'existing',
     lanes: [
       { lane: 'us78w-eb-left', faces: [arrow('EBL')] },
-      { lane: 'us78w-eb-through', faces: [ball('M')] },
+      { lane: 'us78w-eb-through', faces: [ball('EBT')] },
       { lane: 'us78w-eb-right', faces: [ball('M')] },
     ],
   },
@@ -230,7 +230,7 @@ export const SIGNAL_HEADS: readonly HeadGroup[] = [
     condition: 'existing',
     lanes: [
       { lane: 'us78e-wb-left', faces: [arrow('WBL')] },
-      { lane: 'us78e-wb', faces: [ball('M')] },
+      { lane: 'us78e-wb', faces: [ball('WBT')] },
       { lane: 'us78e-wb-right', faces: [ball('WBR')] },
     ],
   },

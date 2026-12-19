@@ -147,7 +147,9 @@ export function createControls(o: ControlsOptions): Controls {
         (S.profile === '2023AM' ? 'AM' : 'PM') +
         ' · ' +
         [K.mainMax, K.entryMax, K.nlMax, K.templeMax, K.leftMax].join('/');
-      if (sim.behavior.has('KI-91')) {
+      if (sim.behavior.has('KI-92') && sim.behavior.has('KI-91')) {
+        option.text += ' · queue-responsive timing';
+      } else if (sim.behavior.has('KI-91')) {
         const caps = pathTiming.ordinary;
         option.text +=
           ' · ' +

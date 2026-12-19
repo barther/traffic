@@ -557,8 +557,8 @@ export class OverheadMap {
       }
     });
     // signal heads (displayed indications)
-    lamp(52.5, 119, D.M, 1.2);
-    lamp(69.5, 99.4, D.M, 1.2);
+    lamp(52.5, 119, D.EBT, 1.2);
+    lamp(69.5, 99.4, D.WBT, 1.2);
     lamp(68.6, 121.8, D.XN, 1.2);
     if (st === 4) {
       lamp(54.8, 80.4, D.SB, 1.2);

@@ -6,8 +6,57 @@ import { DUAL_CONFLICTS, DUAL_HEADS, CONF, CONF4, STAGE_HEADS, UNIFIED_HEADS } f
 import { boxBusy, mainBusy, sbDir, turnBusy } from '../simulation/occupancy.ts';
 import { arrowFoul, sbConflict, sweetwaterInTheWay } from '../simulation/conflicts.ts';
 import { mlFace } from './display.ts';
-import { heldMovements } from './permissions.ts';
+import { highwayHead, heldMovements } from './permissions.ts';
 import type { Sim, SignalState, Wants } from '../simulation/types.ts';
+
+// KI-94. No new left starts here. Both were admitted together by
+// updateHeads, including every KI-91 occupancy check. End just one,
+// complete its change interval and verify that the turn is clear.
+function advanceHighway(sim: Sim, W: Wants, force: boolean) {
+  const { S, K } = sim;
+  const { t, heads: H } = S;
+  if (
+    W.advance &&
+    W.ML &&
+    !force &&
+    H.ML.s === 'G' &&
+    t - H.ML.since >= timing.highway.minimumArrow &&
+    H.M.s === 'R' &&
+    !S.highway
+  ) {
+    S.highway = {
+      through: W.advance,
+      opposing: W.advance === 'WB0' ? 'EL' : 'WL',
+      arrow: { s: 'Y', since: t },
+      ball: { s: 'R', since: H.M.since },
+    };
+  }
+  const h = S.highway;
+  if (!h) return;
+  const { arrow, ball, opposing } = h;
+  if (arrow.s === 'Y' && t - arrow.since >= K.yellow) {
+    arrow.s = 'R';
+    arrow.since = t;
+  }
+  const interrupted = force || (!W.ML && !W.M) || S.zoneHold || S.flags.fault;
+  if (ball.s === 'G' && interrupted && (force || t - ball.since >= 3)) {
+    ball.s = 'Y';
+    ball.since = t;
+  }
+  if (ball.s === 'Y' && t - ball.since >= K.yellow) {
+    ball.s = 'R';
+    ball.since = t;
+  }
+  if (arrow.s !== 'R' || t - arrow.since < K.allRed || ball.s !== 'R' || t - ball.since < K.allRed) return;
+  if (interrupted) {
+    // Never re-light the terminated arrow if a detector fails mid-phase.
+    if (H.ML.s === 'R') delete S.highway;
+    return;
+  }
+  if (sweetwaterInTheWay(sim) || S.veh.some((v) => v.path === opposing && v.x > sim.TURN[opposing]!.stop + 0.2)) return;
+  ball.s = 'G';
+  ball.since = t;
+}
 
 /**
  * A green head not wanted turns yellow after at least 3 s of green (at once when force is set, during preemption);
@@ -19,6 +68,7 @@ export function updateHeads(sim: Sim, W: Wants, force: boolean): void {
   const K = sim.K;
   const t = S.t;
   const H = S.heads;
+  advanceHighway(sim, W, force);
   const keys = dual(sim) ? DUAL_HEADS : S.stage === 4 ? UNIFIED_HEADS : STAGE_HEADS;
   const CF: typeof DUAL_CONFLICTS = dual(sim) ? DUAL_CONFLICTS : S.stage === 4 ? CONF4 : CONF;
   for (let i = 0; i < keys.length; i++) {
@@ -35,6 +85,13 @@ export function updateHeads(sim: Sim, W: Wants, force: boolean): void {
         h.since = t;
       }
     } else if (W[k]) {
+      // A through green can join the common ball without a colour
+      // change. Any other release waits for the transition to clear.
+      if (
+        S.highway &&
+        (k !== 'M' || S.highway.ball.s === 'Y' || (S.highway.ball.s === 'R' && t - S.highway.ball.since < K.allRed))
+      )
+        continue;
       let ok = true;
       const cf = CF[k]!;
       for (let j = 0; j < cf.length; j++) {
@@ -85,6 +142,7 @@ export function updateHeads(sim: Sim, W: Wants, force: boolean): void {
       }
       if (ok && turnBusy(sim, k)) ok = false;
       if (ok) {
+        if (k === 'M') delete S.highway;
         h.s = 'G';
         h.since = t;
       }
@@ -134,8 +192,13 @@ export function updateArrows(sim: Sim): void {
         if (face === 'G' || face === 'F') return t + K.yellow;
         return face === 'Y' ? yellowSince + K.yellow : null;
       };
+      const eastLeft = highwayHead(S, 'EL');
       held.clear = {
-        EL: until('EL', mlFace(S), H.ML.s === 'Y' ? H.ML.since : H.M.since),
+        EL: until(
+          'EL',
+          S.highway?.opposing === 'EL' ? eastLeft.s : mlFace(S),
+          eastLeft.s === 'Y' ? eastLeft.since : H.M.since,
+        ),
         WR: until('WR', H.M.s, H.M.since),
         NL: a.s === 'Y' && (a.since === t ? arrowWas === 'G' : !!prev?.clear?.NL),
       };

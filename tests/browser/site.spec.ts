@@ -425,7 +425,20 @@ test('a scripted view is drawn as given, with models, level of detail and releas
     // The heads over the US 78 turn lanes read their own turn's face (EBL, WBL, WBR): in this view no turn is held,
     // so the left-turn faces flash with ML and the westbound right shows the through ball.
     expect(lit, id).toBe(
-      { M: 'G', EBL: '', WBL: '', WBR: 'G', SB: 'R', SBL: 'R', XN: 'R', NLA: 'R', TL: 'R', TR: 'R' }[face],
+      {
+        M: 'G',
+        EBT: 'G',
+        WBT: 'G',
+        EBL: '',
+        WBL: '',
+        WBR: 'G',
+        SB: 'R',
+        SBL: 'R',
+        XN: 'R',
+        NLA: 'R',
+        TL: 'R',
+        TR: 'R',
+      }[face],
     );
   }
   // With Temple Street faces in the view, the unified signal's heads are there.

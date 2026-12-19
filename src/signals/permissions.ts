@@ -15,10 +15,18 @@
 import { gateOn } from './crossing.ts';
 import type { HeldMovements, Sim, TurnDef } from '../simulation/types.ts';
 
+/** The head governing this specific US 78 lane during a staggered release. */
+export function highwayHead(S: Pick<Sim['S'], 'heads' | 'highway'>, path: string) {
+  const h = S.highway;
+  if (h?.opposing === path) return h.arrow;
+  if (h?.through === path) return h.ball;
+  return path === 'WL' || path === 'EL' ? S.heads.ML : S.heads.M;
+}
+
 /** A green arrow is protected only while it is displayed (US 78 lefts: ML; northbound left: NLA). */
 export function arrowProtected(sim: Sim, tc: TurnDef): boolean {
   const H = sim.S.heads;
-  return tc.head === 'ML' ? H.ML.s === 'G' : !!tc.yieldSB && H.NLA.s === 'G';
+  return tc.head === 'ML' ? highwayHead(sim.S, tc.rr ? 'EL' : 'WL').s === 'G' : !!tc.yieldSB && H.NLA.s === 'G';
 }
 
 /**

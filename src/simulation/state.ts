@@ -125,6 +125,7 @@ export function reset(sim: Sim): void {
   h.TN.s = 'G';
   if (S.stage === 4 && sim.B.has('KI-85')) h.TSL = { s: 'R', since: -100 };
   delete S.rings;
+  delete S.highway;
   S.heads = h;
   delete S.held;
   // KI-39: the account of demand by movement starts again with the run.

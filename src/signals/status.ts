@@ -30,6 +30,16 @@ export function reason(sim: Sim): { tone: StatusTone; text: string } {
     const v = S.veh[i];
     if (((v.path === 'SB' && !v.done) || v.path === 'TL') && v.v < 0.05 && v.stopped > 1) waiting = true;
   }
+  if (S.highway) {
+    const direction = S.highway.through === 'WB0' ? 'Westbound' : 'Eastbound';
+    return {
+      tone: 'idle',
+      text:
+        S.highway.ball.s === 'G'
+          ? direction + ' US 78 through traffic has green. The opposing left is red.'
+          : 'US 78 is clearing the opposing turn before releasing through traffic.',
+    };
+  }
   if (H.ML.s === 'G') return { tone: 'idle', text: 'US 78 left turns have their green arrow.' };
   if (S.stage === 4) {
     if (S.st4 === 'SW')

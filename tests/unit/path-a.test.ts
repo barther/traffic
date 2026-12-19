@@ -22,7 +22,7 @@ function proposed(profile = '2023AM') {
   return sim;
 }
 describe('Path A', () => {
-  it.each(['3.1.0', '3.1.1', '3.1.2', '3.1.6'] as const)(
+  it.each(['3.1.0', '3.1.1', '3.1.2', '3.1.6', '3.1.7'] as const)(
     'preserves selected plans outside Stage 4 in %s',
     (version) => {
       const sim = createSim({ version });
@@ -404,7 +404,7 @@ describe('KI-90: combined Temple and highway layout', () => {
 });
 
 describe('KI-91: ordinary service and clearance at the remote bar', () => {
-  function setup(version: '3.1.5' | '3.1.6' = '3.1.6') {
+  function setup(version: '3.1.5' | '3.1.6' | '3.1.7' = '3.1.6') {
     const sim = createSim({ version });
     sim.S.profile = '2023PM';
     sim.setStage(4);
@@ -412,19 +412,22 @@ describe('KI-91: ordinary service and clearance at the remote bar', () => {
     Object.assign(sim.S.heads.M, { s: 'R', since: 80 });
     return sim;
   }
-  it('checks the path from Temple through the far edge of the US 78 box before granting NLA', () => {
-    const { S, K, context, add } = setup();
-    const car = add('SB', 'car')!;
-    car.x = (K.tLine + K.boxN) / 2;
-    updateHeads(context, { NLA: 1 }, false);
-    expect(S.heads.NLA.s).toBe('R');
-    car.x = K.boxS + car.len - 0.1;
-    updateHeads(context, { NLA: 1 }, false);
-    expect(S.heads.NLA.s).toBe('R');
-    car.x += 0.2;
-    updateHeads(context, { NLA: 1 }, false);
-    expect(S.heads.NLA.s).toBe('G');
-  });
+  it.each(['3.1.6', '3.1.7'] as const)(
+    'checks the path from Temple through the far edge of the US 78 box before granting NLA in %s',
+    (version) => {
+      const { S, K, context, add } = setup(version);
+      const car = add('SB', 'car')!;
+      car.x = (K.tLine + K.boxN) / 2;
+      updateHeads(context, { NLA: 1 }, false);
+      expect(S.heads.NLA.s).toBe('R');
+      car.x = K.boxS + car.len - 0.1;
+      updateHeads(context, { NLA: 1 }, false);
+      expect(S.heads.NLA.s).toBe('R');
+      car.x += 0.2;
+      updateHeads(context, { NLA: 1 }, false);
+      expect(S.heads.NLA.s).toBe('G');
+    },
+  );
   it('keeps the old grant reproducible and the new opposing left compatible', () => {
     const old = setup('3.1.5');
     old.add('SB', 'car')!.x = old.K.boxN + 2;
@@ -522,7 +525,7 @@ describe('KI-91: service order and late starts', () => {
 });
 
 it('KI-91 lets a northbound bus start its protected left before the adjacent queue closes the turning gap', () => {
-  function trial(version: '3.1.5' | '3.1.6') {
+  function trial(version: '3.1.5' | '3.1.6' | '3.1.7') {
     const sim = createSim({ version });
     sim.setStage(4);
     const { S, K, context: c } = sim;
@@ -547,5 +550,288 @@ it('KI-91 lets a northbound bus start its protected left before the adjacent que
     return { contact, departed: bus.out, through: cars[0].out, overlap: S.counters.protBad };
   }
   expect(trial('3.1.5').departed).toBe(false);
+  expect(trial('3.1.7')).toEqual({ contact: false, departed: true, through: true, overlap: 0 });
   expect(trial('3.1.6')).toEqual({ contact: false, departed: true, through: true, overlap: 0 });
+});
+
+describe('KI-92: actuated calls and service order', () => {
+  function setup() {
+    const sim = createSim({ version: '3.1.7' });
+    sim.S.profile = '2023PM';
+    sim.setStage(4);
+    const { S, K } = sim;
+    S.t = S.lastM = S.swStart = 100;
+    S.heads.M = { s: 'G', since: S.t - K.mainMin };
+    return sim;
+  }
+  it('reserves time for a requested arrow without cutting minimum green or train recovery', () => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    const car = sim.add('NB', 'car')!;
+    car.x = K.nbLine;
+    car.st = timing.actuated.sweetwaterWithArrow;
+    expect(mainDone(context)).toBe(false);
+    S.calls.sl = true;
+    expect(mainDone(context)).toBe(true);
+    car.x -= 5;
+    expect(mainDone(context)).toBe(false);
+    car.x = K.nbLine;
+    S.heads.M.since += 1;
+    expect(mainDone(context)).toBe(false);
+    S.heads.M.since -= 1;
+    S.preEndT = 50;
+    expect(mainDone(context)).toBe(false);
+  });
+  it('reserves extra time only when a semi is close enough to delay a Temple start', () => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    const car = sim.add('TL', 'car')!;
+    Object.assign(car, { x: K.tStop, st: timing.actuated.templeMain - timing.actuated.startAllowance, v: 0 });
+    const semi = sim.add('TL', 'semi')!;
+    Object.assign(semi, { path: 'TR', x: K.tStop - timing.actuated.detector - 1 });
+    S.calls.d = true;
+    expect(mainDone(context)).toBe(false);
+    semi.x += 2;
+    expect(mainDone(context)).toBe(true);
+  });
+  it('reserves the slower start of a semi at a highway left', () => {
+    const sim = setup();
+    const { S, context } = sim;
+    S.calls.d = true;
+    const semi = sim.add('WL', 'semi')!;
+    Object.assign(semi, {
+      path: 'WL',
+      x: sim.TURN.WL!.stop,
+      st: timing.actuated.leftCall - timing.actuated.startAllowance - 1,
+      v: 0,
+    });
+    expect(mainDone(context)).toBe(false);
+    semi.st += 1;
+    expect(mainDone(context)).toBe(true);
+  });
+  it('ends a longer Sweetwater arrow extension before a due highway left and Temple service', () => {
+    const sim = createSim({ version: '3.1.7' });
+    sim.S.profile = '2023AM';
+    sim.setStage(4);
+    const { S, K, context } = sim;
+    S.t = 100;
+    go(context, 'SW');
+    S.heads.M = { s: 'R', since: 80 };
+    S.heads.NLA = { s: 'G', since: S.t - timing.actuated.arrowExtension };
+    expect(K.nlMax).toBeGreaterThan(timing.actuated.arrowExtension);
+    const north = sim.add('NL', 'car')!;
+    Object.assign(north, { path: 'NL', x: sim.TURN.NL!.stop - 2, v: 3 });
+    const left = sim.add('WL', 'car')!;
+    const due = timing.actuated.leftDue - K.yellow - K.allRed - K.entryMin;
+    Object.assign(left, { path: 'WL', x: sim.TURN.WL!.stop, v: 0, st: due });
+    expect(ctl4(context, readCalls(context)).NLA).toBe(1);
+    Object.assign(sim.add('TL', 'car')!, { x: K.tStop, v: 0 });
+    left.st -= K.dt;
+    expect(ctl4(context, readCalls(context)).NLA).toBe(1);
+    left.st = due;
+    Object.assign(north, { x: sim.TURN.NL!.stop, v: 0 });
+    expect(ctl4(context, readCalls(context)).NLA).toBe(1);
+    north.v = 3;
+    expect(ctl4(context, readCalls(context)).NLA).toBeUndefined();
+  });
+  it('reserves time for both Sweetwater arrows without a Temple call', () => {
+    const sim = setup();
+    const { S, context } = sim;
+    const left = sim.add('WL', 'car')!;
+    Object.assign(left, { path: 'WL', x: sim.TURN.WL!.stop, st: timing.actuated.leftCall, v: 0 });
+    S.calls.sl = true;
+    expect(mainDone(context)).toBe(false);
+    S.calls.nl = true;
+    expect(mainDone(context)).toBe(true);
+  });
+  it('allows two starts when a stopped Temple right semi blocks the adjacent left', () => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    go(context, 'SW');
+    S.heads.M = { s: 'R', since: 80 };
+    S.heads.XN = { s: 'G', since: 100 };
+    S.heads.TS = { s: 'G', since: 100 };
+    Object.assign(sim.add('NB', 'car')!, { x: K.nbLine - 5, v: 0 });
+    Object.assign(sim.add('TL', 'car')!, {
+      x: K.tStop,
+      v: 0,
+      st: timing.actuated.templeCall - 2 * timing.actuated.startAllowance,
+    });
+    const semi = sim.add('TR', 'semi')!;
+    Object.assign(semi, { path: 'TR', x: K.trStop, v: 0, st: 0 });
+    ctl4(context, readCalls(context));
+    S.t += K.entryMin + K.dt;
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('SW');
+    semi.st = 1;
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('CLR');
+  });
+  it('budgets a heavy northbound left even before a late Temple call arrives', () => {
+    const sim = setup();
+    const { context } = sim;
+    const left = sim.add('WL', 'car')!;
+    Object.assign(left, { path: 'WL', x: sim.TURN.WL!.stop, st: timing.actuated.leftCall, v: 0 });
+    expect(mainDone(context)).toBe(false);
+    const semi = sim.add('NL', 'semi')!;
+    Object.assign(semi, { path: 'NL', x: sim.TURN.NL!.stop - 2, v: 0 });
+    expect(mainDone(context)).toBe(false);
+    semi.x += 2;
+    expect(mainDone(context)).toBe(true);
+  });
+  it('remembers a highway left waiting through a short creep at the bar', () => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    go(context, 'SW');
+    S.heads.M = { s: 'R', since: 80 };
+    S.heads.XN = { s: 'G', since: 100 };
+    S.heads.TS = { s: 'G', since: 100 };
+    Object.assign(sim.add('NB', 'car')!, { x: K.nbLine - 5, v: 0 });
+    const left = sim.add('WL', 'car')!;
+    Object.assign(left, {
+      path: 'WL',
+      x: sim.TURN.WL!.stop,
+      v: 0,
+      st: 1,
+      hw: timing.actuated.leftDue + timing.ordinary.templeAllowance - 1,
+    });
+    ctl4(context, readCalls(context));
+    S.t += K.entryMin + K.dt;
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('SW');
+    left.hw += 1;
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('CLR');
+  });
+  it('can discharge a northbound queue beyond the previous target', () => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    go(context, 'SW');
+    S.heads.M = { s: 'R', since: 80 };
+    S.heads.XN = { s: 'G', since: 100 };
+    S.heads.TS = { s: 'G', since: 100 };
+    Object.assign(sim.add('NB', 'car')!, { x: K.nbLine - 3, v: 0 });
+    ctl4(context, readCalls(context));
+    S.t += timing.ordinary.northThrough + 1;
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('SW');
+    S.t = 100 + K.entryMax + K.dt;
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('CLR');
+  });
+  it('reserves time for an approaching Temple call before it reaches its stop loop', () => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    go(context, 'SW');
+    S.heads.M = { s: 'R', since: 80 };
+    S.heads.XN = { s: 'G', since: 100 };
+    S.heads.TS = { s: 'G', since: 100 };
+    Object.assign(sim.add('NB', 'car')!, { x: K.nbLine - 5, v: 0 });
+    const turn = sim.add('WL', 'car')!;
+    turn.path = 'WL';
+    turn.x = sim.TURN.WL!.stop;
+    turn.st = timing.actuated.leftDue;
+    const temple = sim.add('TL', 'car')!;
+    temple.x = K.tStop - timing.actuated.templeAdvance - 1;
+    ctl4(context, readCalls(context));
+    S.t += K.entryMin + K.dt;
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('SW');
+    temple.x += 2;
+    const calls = readCalls(context);
+    expect(calls.d).toBe(false);
+    ctl4(context, calls);
+    expect(S.st4).toBe('CLR');
+  });
+  it('protects a late Temple start while a highway left is waiting', () => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    go(context, 'TEMPLE');
+    S.heads.M = { s: 'R', since: 80 };
+    S.heads.TL = { s: 'G', since: 94 };
+    S.heads.TR = { s: 'G', since: 94 };
+    const car = sim.add('TL', 'car')!;
+    Object.assign(car, { x: K.tStop, v: 0, st: 70 });
+    Object.assign(sim.add('WL', 'car')!, { path: 'WL', x: sim.TURN.WL!.stop, v: 0, st: 70 });
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('TEMPLE');
+    car.x += 1;
+    car.v = 2;
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('CLR');
+  });
+  it('budgets the mandatory main and clearance intervals for a waiting Sweetwater left', () => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    go(context, 'ML');
+    S.heads.M = { s: 'R', since: 80 };
+    S.heads.ML = { s: 'G', since: 96 };
+    Object.assign(sim.add('WL', 'car')!, { path: 'WL', x: sim.TURN.WL!.stop, v: 0 });
+    const car = sim.add('SB', 'car', { turn: 'TW' })!;
+    const limit = K.maxWait - K.mainMin - 2 * (K.yellow + K.allRed) - timing.actuated.startAllowance;
+    Object.assign(car, { x: K.tLine, v: 0, st: limit - K.dt });
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('ML');
+    car.st = limit;
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('MAIN');
+  });
+  it('ends the extension once a left has cleared the detector even with its rear still over the loop', () => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    go(context, 'ML');
+    S.heads.M = { s: 'R', since: 80 };
+    S.heads.ML = { s: 'G', since: 96 };
+    const v = sim.add('WL', 'car')!;
+    v.path = 'WL';
+    v.x = sim.TURN.WL!.stop;
+    v.v = 0;
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('ML');
+    v.x += 1;
+    v.out = true;
+    S.t += timing.actuated.sidePassage + K.dt;
+    const call = readCalls(context);
+    expect(call.wl).toBe(true);
+    ctl4(context, call);
+    expect(S.st4).toBe('MAIN');
+  });
+});
+
+describe('KI-93: opposing heavy vehicles at the outer Temple bend', () => {
+  function pair(version: '3.1.6' | '3.1.7', outbound: number, inbound: number, speed: number) {
+    const sim = createSim({ version });
+    sim.setStage(4);
+    sim.S.flags.traffic = 0;
+    const tractor = sim.add('NB', 'semi')!;
+    Object.assign(tractor, { path: 'TE', x: outbound, v: speed, out: true, turn: '' });
+    const truck = sim.add('TL', 'su')!;
+    Object.assign(truck, { x: inbound, v: speed });
+    return { sim, tractor, truck };
+  }
+  it('reproduces the stopped pair from the AM trace on the previous version', () => {
+    const { sim, tractor, truck } = pair('3.1.6', 431.78125, 33.8125, 0);
+    sim.advance(3);
+    expect(tractor.x).toBeCloseTo(431.78125, 1);
+    expect(truck.x).toBeCloseTo(33.8125, 1);
+  });
+  it.each([
+    [385, 0],
+    [360, 30],
+  ])('clears the pair in arrival order from %i and %i metres without contact', (outbound, inbound) => {
+    const { sim, tractor, truck } = pair('3.1.7', outbound, inbound, 8);
+    const { context: c, S, G, K } = sim;
+    if (inbound === 0) expect(limitFor(c, truck)).toBe(timing.templeBend.inbound);
+    else expect(limitFor(c, tractor)).toBe(G.pathEnd.TE - timing.templeBend.outbound);
+    let contact = false;
+    for (let i = 0; i < 30 / K.dt; i++) {
+      sim.step();
+      if (!S.veh.includes(tractor)) continue;
+      const boxes = bodiesAt(c, truck, truck.x);
+      if (bodiesAt(c, tractor, tractor.x).some((a) => boxes.some((b) => touching(a, b)))) contact = true;
+    }
+    expect(contact).toBe(false);
+    expect(S.veh).not.toContain(tractor);
+    expect(truck.x).toBeGreaterThan(timing.templeBend.inboundClear);
+  });
 });

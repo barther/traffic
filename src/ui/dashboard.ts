@@ -28,6 +28,13 @@ function avg(a: number[]): number {
   return a.length ? t / a.length : 0;
 }
 
+const US78_LANES = {
+  EBT: 'EB through',
+  EBL: 'EB left',
+  WBT: 'WB through',
+  WBL: 'WB left',
+} as const;
+
 export class Dashboard {
   private readonly $: Lookup;
   private readonly sim: Simulation;
@@ -40,6 +47,18 @@ export class Dashboard {
     this.$ = $;
     this.sim = sim;
     this.locked = locked;
+    if (sim.behavior.has('KI-94')) {
+      const anchor = $('h-SB');
+      for (const [key, label] of Object.entries(US78_LANES)) {
+        const head = anchor.ownerDocument.createElement('div');
+        head.id = 'h-' + key;
+        head.className = 'head';
+        const lamp = anchor.ownerDocument.createElement('span');
+        lamp.className = 'lamp';
+        head.append(lamp, 'US 78 ' + label);
+        anchor.before(head);
+      }
+    }
   }
 
   private setHead(id: string, s: string, on: boolean): void {
@@ -60,8 +79,17 @@ export class Dashboard {
     const r = sim.reason();
     $('reason').setAttribute('data-tone', r.tone);
     $('reason-text').textContent = r.text;
-    this.setHead('h-M', D.M, true);
-    this.setHead('h-ML', D.ML, true);
+    const separate = st === 4 && sim.behavior.has('KI-94');
+    this.setHead('h-M', D.M, !separate);
+    this.setHead('h-ML', D.ML, !separate);
+    if (sim.behavior.has('KI-94')) {
+      $('h-M').hidden = $('h-ML').hidden = separate;
+      for (const key of Object.keys(US78_LANES) as (keyof typeof US78_LANES)[]) {
+        const id = 'h-' + key;
+        $(id).hidden = !separate;
+        this.setHead(id, D[key], separate);
+      }
+    }
     this.setHead('h-SB', D.SB, true);
     this.setHead('h-XN', D.XN, true);
     this.setHead('h-NLA', D.NLA, true);

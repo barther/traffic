@@ -96,7 +96,7 @@ const driver = new FixedStepDriver(
   () => {
     sim.step();
     const shown = Object.entries(displayedIndications(sim.S))
-      .filter(([k, v]) => k !== 'ML' && v)
+      .filter(([k, v]) => k !== 'ML' && v && (sim.behavior.has('KI-94') || (k !== 'EBT' && k !== 'WBT')))
       .map(([k, v]) => k + ' ' + (v === 'F' ? 'FY' : v))
       .join(' · ');
     if (shown !== faces) {
@@ -273,10 +273,10 @@ function stats() {
   get('active-count').textContent = `Vehicles in model · ${S.veh.length}. `;
   get('counts').innerHTML = rows.map(([k, v]) => `<div>${k}<b>${v}</b></div>`).join('');
   get('faces').innerHTML = Object.entries(displayedIndications(S))
-    .filter(([key, state]) => key !== 'ML' && state)
+    .filter(([key, state]) => key !== 'ML' && state && (sim.behavior.has('KI-94') || (key !== 'EBT' && key !== 'WBT')))
     .map(
       ([k, state]) =>
-        `<div><b data-face="${state}">${state === 'F' ? 'FY' : state}</b>${k === 'M' ? 'US 78' : k}</div>`,
+        `<div><b data-face="${state}">${state === 'F' ? 'FY' : state}</b>${k === 'M' ? (sim.behavior.has('KI-94') ? 'EBR' : 'US 78') : k}</div>`,
     )
     .join('');
   get('controller').textContent = 'Controller · ' + (S.halt ?? sim.reason().text);

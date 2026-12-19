@@ -136,6 +136,9 @@ How the issues are tested:
 | KI-87 | Test additional US 78 left-turn storage and post-train service                                                                                                                     | Engineering failure    | `tests/unit/path-a.test.ts`                                                  |
 | KI-88 | Stagger Temple stop bars and relocate the proposed mast arms                                                                                                                       | Engineering assumption | `tests/unit/temple-stagger.test.ts`                                          |
 | KI-89 | Test a protected westbound left during the evening rail hold                                                                                                                       | Engineering assumption | `tests/unit/west-hold.test.ts`                                               |
+| KI-94 | Paired US 78 arrows can hold a clear through lane                                                                                                                                  | Engineering assumption | `tests/unit/highway-transition.test.ts`                                      |
+| KI-93 | Opposing heavy vehicles can block the outer Temple bend                                                                                                                            | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
+| KI-92 | Excess delay and residual queues under short ordinary cycles                                                                                                                       | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
 | KI-91 | Long lead waits and protected-arrow clearance in Path A                                                                                                                            | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
 | KI-90 | Test US 78 turn storage with staggered Temple bars during evening recovery                                                                                                         | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
 
@@ -1896,6 +1899,83 @@ Run `node scripts/site/peak-audit.ts 3.1.6 2023PM` and repeat with
 `2023AM` and with 3.1.5. Check T3 separately with
 `node scripts/site/hold-audit.ts 3.1.6`.
 
+## KI-92: Short cycles can leave long queues
+
+On the five design-hour seeds, KI-91 reduced maximum lead waits but raised mean
+served delay to 90.5 s in the morning and 72.4 s in the evening. The 3.1.7
+experiment retains KI-91 arrow interlocks and Sweetwater-first order. It
+replaces the 85 s cycle target with calls from stopped traffic at the bars.
+Allow for the extra phase when the southbound left arrow is called. During side
+service, an assumed advance detector on Temple reserves time for late calls
+before the US 78 lefts. It cannot request green. A slow starter at either
+Temple bar can use the remaining green budget. A waiting Sweetwater left
+can end a highway arrow extension to leave room for both change intervals,
+the highway minimum and starting time. Reserve five extra seconds for a
+semi at a highway left or a semi near either staggered Temple bar, since
+its turn can delay the adjacent lane too. During Sweetwater service, allow
+two starts when a non-semi at the Temple left bar must wait for a stopped
+semi at the right bar to clear (KI-87). A large northbound left at the bar
+or calls for both Sweetwater arrows can delay both through releases. Either
+condition removes the extra main-road extension normally allowed when
+Temple has no call. During side service,
+at the US 78 left bar, use the longer of the current stop and time stopped
+first in line. This assumes individual vehicle tracking through short
+creeps. When Temple has a call, check whether a highway left will be due
+by the end of the minimum Sweetwater through green. If so, limit a longer
+Sweetwater arrow to the normal PM maximum of nine seconds. Keep the check
+for a slow vehicle still starting at the bar. No timer, score or clearance
+definition changes.
+
+The assumed extension detectors project the front of each vehicle at constant
+speed. A departing vehicle's rear no longer extends green for itself.
+Normal green maxima apply except for the AM highway left target. Minimum
+greens, yellow, all-red, occupancy checks, preemption and the recovery plan
+remain in force. Detector failure falls back to the 3.1.6 controller. See `data/timing/path-a.json` for the assumed thresholds.
+Recheck the peak and train audits from KI-91 with 3.1.7. A shorter lead wait
+alone does not establish capacity, and this timing has no field validation.
+
+## KI-93: Opposing trucks on the outer Temple bend
+
+During the 3.1.7 timing trials (2023AM, seed 815), a semi leaving on TE
+at 431.78 m and an inbound single-unit truck on TL at 33.81 m could
+neither advance nor pass. The queue reached US 78 even though the controller
+had no halt. The same pair stays stopped in isolation on 3.1.6.
+
+Stage 4 in 3.1.7 tests an assumed driver yield before the bend when both
+vehicles are at least as long as a single-unit truck and one is articulated.
+The inbound truck waits at 18 m if the outbound truck is in the final 130 m.
+If the inbound truck has already passed that point, an approaching outbound
+truck waits 70 m from the end until the inbound rear passes 65 m. These
+stations in `data/timing/path-a.json` bracket the modeled conflict and
+leave room for braking. They assume the drivers can see each other.
+Sight distance and field behavior have not been verified. The ground
+clearance checks and off-network arrival queues still apply.
+
+## KI-94: Paired US 78 arrows can hold a clear through lane
+
+In the initial 3.1.7 experiment, mean PM westbound delay reached 65.0 s
+versus 37.2 s in 3.1.5. Both US 78 arrows stayed up as long as either left
+called, even after the opposing queue cleared. This used through time on
+the busiest approach, 510 vehicles/h westbound in the PM design hour and
+505 vehicles/h eastbound in the AM.
+
+In the ordinary Stage 4 design hours, try independent ends to the two
+arrows. The same occupancy checks still admit both arrows together. After
+the minimum green, the opposing arrow may gap out on its own detector.
+Its through conflict waits for yellow, all-red and the last conflicting turn
+to clear. The continuing left retains its time limit. A new call on the red
+arrow cannot extend the other arrow. The other through lane
+and both rights retain their normal signal timing and the railroad locks.
+An early through green continues into the shared green or clears through
+yellow on preemption. Check the protected arrow against the actual opposing
+lane and keep the physical footprint test separate.
+
+The assumed phasing, lanes, minimum and detector settings are in
+`data/timing/path-a.json`. This requires independent control of through
+and right-turn faces. Cabinet capabilities and timing have no field
+verification. No new directional starts during a detector fault, train
+hold or recovery. Run the KI-91 audits on 3.1.7 before any release.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1959,6 +2039,7 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | Limit eastbound occupancy to the actual northbound right join.                                                                                                                                                                                                                              | KI-83               |
 | 3.1.0 (in development) | Model Path A turn lanes and protected dual left turns in Stage 4 only.                                                                                                                                                                                                                      | KI-84, KI-85        |
 | 3.1.1 (in development) | Revise Stage 4 evening and post-train timing, preserving the original Path A comparison.                                                                                                                                                                                                    | KI-86               |
+| 3.1.7 (in development) | Test independent US 78 arrow endings, actuated extensions, stopped calls and yielding on the Temple bend with KI-91 arrow interlocks in Stage 4.                                                                                                                                            | KI-92, KI-93, KI-94 |
 | 3.1.6 (in development) | KI-91 tests cycle timing and protected-arrow occupancy in Stage 4.                                                                                                                                                                                                                          |
 | 3.1.5 (frozen)         | Frozen at the behavior merged in #36, including KI-87 storage, KI-88 geometry and KI-89 service. Further behavior changes require a new version.                                                                                                                                            |
 | 3.1.4 (in development) | KI-89 tests protected westbound left service during a PM rail hold.                                                                                                                                                                                                                         |

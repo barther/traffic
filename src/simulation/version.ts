@@ -123,6 +123,9 @@ export const CORRECTIONS = {
   'KI-89': 'Test a queue-triggered westbound protected left during Stage 4 PM rail hold.',
   'KI-90': 'Combine the staggered Temple layout with US 78 storage and recovery service.',
   'KI-91': 'Bound ordinary Path A service cycles and check protected-arrow clearance.',
+  'KI-92': 'Reserve green for queued approaches while retaining protected-arrow clearance.',
+  'KI-93': 'Yield before opposing heavy vehicles meet on the outer Temple bend.',
+  'KI-94': 'End one US 78 left independently before releasing the peak through lane.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -220,6 +223,20 @@ export const SIMULATION_VERSIONS = {
     'KI-90',
     'KI-91',
   ] as CorrectionId[],
+  '3.1.7': [
+    ...previousVersions['3.0.1'],
+    'KI-84',
+    'KI-85',
+    'KI-86',
+    'KI-87',
+    'KI-88',
+    'KI-89',
+    'KI-90',
+    'KI-91',
+    'KI-92',
+    'KI-93',
+    'KI-94',
+  ] as CorrectionId[],
 };
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;
 
@@ -239,6 +256,7 @@ export const VERSION_GEOMETRY: Readonly<Record<SimulationVersion, GeometrySetNam
   '3.1.4': 'site',
   '3.1.5': 'site',
   '3.1.6': 'site',
+  '3.1.7': 'site',
 };
 
 /**
@@ -264,6 +282,7 @@ export const IN_DEVELOPMENT: readonly SimulationVersion[] = [
   '3.1.3',
   '3.1.4',
   '3.1.6',
+  '3.1.7',
 ];
 
 /** The version that reproduces the legacy engine and the results published before the correctness release. */

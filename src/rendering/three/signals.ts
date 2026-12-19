@@ -11,7 +11,7 @@ import { lin, mat, type Kit, type Materials } from './materials.ts';
 /** A round three-section head and the displayed face it shows. */
 export interface HeadFace {
   /** Which displayed indication lights it (legacy key/key4: XS with TS under the unified signal both show SB). */
-  face: 'M' | 'XN' | 'SB' | 'TL' | 'TR';
+  face: 'EBT' | 'WBT' | 'WBR' | 'M' | 'XN' | 'SB' | 'TL' | 'TR';
   ls: THREE.Mesh<THREE.SphereGeometry, THREE.MeshBasicMaterial>[];
   glow: THREE.Sprite;
   /** Last state drawn ('' forces a redraw). */
@@ -24,7 +24,7 @@ export interface FyaFace {
   arrow: THREE.Sprite;
   glow: THREE.Sprite;
   /** Which displayed arrow face lights it (legacy state callback: mlState, sbArrowState, nlaState). */
-  face: Extract<keyof DisplayedIndications, 'ML' | 'SBL' | 'NLA'>;
+  face: Extract<keyof DisplayedIndications, 'EBL' | 'WBL' | 'SBL' | 'NLA'>;
 }
 
 /** A canvas-drawn sign texture, redrawn when the fonts have loaded. */
@@ -281,17 +281,17 @@ export function buildSignals(
     signBoard(vmTex, 2.5, 0.42, 57.5, 119.6, 6.42, Math.PI);
     hang(55.7, 119.3, 'SB', false, -1);
     // eastbound faces: arrow head, sign, round head, street name, round head
-    arrowHead(69.7, 107.75, -1, true, -Math.PI / 2, 'ML');
+    arrowHead(69.7, 107.75, -1, true, -Math.PI / 2, 'EBL');
     signBoard(yieldTex, 0.62, 0.85, 69.75, 108.75, 6.15, -Math.PI / 2);
-    hang(69.8, 111.1, 'M', true, -1);
+    hang(69.8, 111.1, 'EBT', true, -1);
     signBoard(swTex, 1.9, 0.42, 69.85, 113, 6.42, -Math.PI / 2);
     hang(69.9, 114.8, 'M', true, -1);
     // westbound faces: arrow head, sign, round head, street name, round head
-    arrowHead(54.75, 109.65, 1, true, Math.PI / 2, 'ML');
+    arrowHead(54.75, 109.65, 1, true, Math.PI / 2, 'WBL');
     signBoard(yieldTex, 0.62, 0.85, 54.8, 108.65, 6.15, Math.PI / 2);
-    hang(54.9, 106.1, 'M', true, 1);
+    hang(54.9, 106.1, 'WBT', true, 1);
     signBoard(swTex, 1.9, 0.42, 54.95, 104.4, 6.42, Math.PI / 2);
-    hang(55.0, 102.75, 'M', true, 1);
+    hang(55.0, 102.75, 'WBR', true, 1);
   }
   function mkMast(
     px: number,

@@ -6,8 +6,8 @@ import { displayedIndications } from '../../src/signals/display.ts';
 import { isSimulationVersion } from '../../src/simulation/version.ts';
 const [version, offset = '0', count = '12', limit = '1800'] = process.argv.slice(2);
 // node scripts/site/hold-audit.ts 3.1.4 [seed offset] [count] [end time in seconds]
-if (!isSimulationVersion(version) || !['3.1.3', '3.1.4', '3.1.5', '3.1.6'].includes(version))
-  throw Error('Expected 3.1.3, 3.1.4, 3.1.5 or 3.1.6');
+if (!isSimulationVersion(version) || !['3.1.3', '3.1.4', '3.1.5', '3.1.6', '3.1.7'].includes(version))
+  throw Error('Expected 3.1.3, 3.1.4, 3.1.5, 3.1.6 or 3.1.7');
 if (
   ![offset, count, limit].every((v) => Number.isSafeInteger(+v)) ||
   +offset < 0 ||
@@ -59,6 +59,8 @@ for (let seed = 20261212 + Number(offset); seed < 20261212 + Number(offset) + Nu
         green++;
         if (
           f.M !== 'R' ||
+          f.EBT !== 'R' ||
+          f.WBT !== 'R' ||
           f.EBL !== 'R' ||
           f.WBR !== 'R' ||
           f.XN !== 'R' ||

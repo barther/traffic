@@ -67,6 +67,81 @@ function serviceDue(sim: Sim, phase: 'mainCut' | 'sideCut') {
   return false;
 }
 
+// KI-92. Use continuous stopped time for vehicles now at the bar. Reserve
+// less time before highway lefts when Temple has no call. Once Sweetwater
+// is running, include approaching Temple traffic in that reservation.
+function queuedCall(sim: Sim, duringSide: boolean) {
+  const { S, K, TURN } = sim;
+  const { templeAllowance, approach } = timing.ordinary;
+  const { leftCall, leftDue, templeCall, sweetwaterCall } = timing.actuated;
+  const temple =
+    S.calls.d ||
+    S.calls.e ||
+    (duringSide &&
+      S.veh.some(
+        (v) => !v.out && (v.path === 'TL' || v.path === 'TR') && v.x >= K.tStop - timing.actuated.templeAdvance,
+      ));
+  const extra = temple ? 0 : templeAllowance;
+  return S.veh.some((v) => {
+    if (v.out) return false;
+    // A slow start or an adjacent wide turn eats into the remaining green.
+    const margin = v.type === 'semi' ? timing.actuated.startAllowance : 0;
+    if (v.path === 'EL' || v.path === 'WL') {
+      if (v.x < TURN[v.path]!.stop - approach) return false;
+      // Creep on a permissive gap does not erase the lead vehicle's previous stop.
+      if (duringSide) return Math.max(v.st, v.hw) >= leftDue + extra - margin;
+      if (v.st < leftCall - margin) return false;
+      // Both protected lefts or a long northbound turn can delay through service.
+      return (
+        v.st >= leftCall + extra - margin ||
+        (S.calls.sl && S.calls.nl) ||
+        S.veh.some((o) => !o.out && o.path === 'NL' && o.len >= sim.TYPES.su.len && o.x >= TURN.NL!.stop - approach)
+      );
+    }
+
+    if (v.path === 'TL' || v.path === 'TR') {
+      const bar = v.path === 'TL' ? K.tStop : (K.trStop ?? K.tStop);
+      const due = duringSide ? templeCall : timing.actuated.templeMain;
+      if (v.x < bar - approach) return false;
+      // KI-87 holds a Temple left until the adjacent truck's rear
+      // passes the right bar. Reserve time for two sequential starts.
+      const allowance = timing.actuated.startAllowance;
+      if (
+        duringSide &&
+        v.path === 'TL' &&
+        v.type !== 'semi' &&
+        v.st >= due - 2 * allowance &&
+        S.veh.some(
+          (o) => o.path === 'TR' && !o.out && o.type === 'semi' && o.st > 0 && o.x >= (K.trStop ?? K.tStop) - approach,
+        )
+      )
+        return true;
+      if (v.st < due - allowance) return false;
+      return (
+        v.st >= due ||
+        S.veh.some(
+          (o) =>
+            (o.path === 'TR' || o.path === 'TL') &&
+            !o.out &&
+            o.type === 'semi' &&
+            o.x >= K.tStop - timing.actuated.detector,
+        )
+      );
+    }
+    if (duringSide) return false;
+    if (v.path !== 'SB' && v.path !== 'NB' && v.path !== 'NL') return false;
+    const bar = v.path === 'NB' ? K.nbLine : v.path === 'NL' ? TURN.NL!.stop : K.tLine;
+    return v.st >= (S.calls.sl ? timing.actuated.sweetwaterWithArrow : sweetwaterCall) && v.x >= bar - approach;
+  });
+}
+
+// Front-bumper extension detector. A vehicle projected beyond the bar at
+// the look-ahead time no longer extends green for its rear axle.
+// This only ends green requests. All clearance checks still run.
+function approaching(v: Vehicle, bar: number) {
+  return !v.out && v.x >= bar - timing.actuated.detector && v.x + v.v * timing.actuated.lookAhead <= bar;
+}
+
 /** US 78 keeps its green from the minimum up to the maximum for as long as vehicles keep arriving over its stop-line detectors. */
 export function mainDone(sim: Sim): boolean {
   const S = sim.S;
@@ -79,8 +154,9 @@ export function mainDone(sim: Sim): boolean {
   const plan = revisedPlan(sim);
   const regular = ordinaryPlan(sim, plan);
   if (regular && age >= K.mainMin) {
-    if (t - S.swStart >= regular.cycle) return true;
-    if (serviceDue(sim, 'mainCut')) return true;
+    if (sim.B.has('KI-92') && !S.flags.fault) {
+      if (queuedCall(sim, false)) return true;
+    } else if (t - S.swStart >= regular.cycle || serviceDue(sim, 'mainCut')) return true;
   }
   if (plan) {
     const max = (plan.mainMax ?? K.mainMax) - (S.cyc.interrupt ?? 0);
@@ -170,6 +246,7 @@ export function go(sim: Sim, s: string, next?: string): void {
   const K = sim.K;
   if (S.st4 === 'SW' || S.st4 === 'SWN' || S.st4 === 'TEMPLE') S.swEnd = S.t;
   delete S.rings;
+  if (s === 'ML') delete S.cyc.lastOpposing;
   S.st4 = s;
   S.stSince = S.t;
   if (next) S.next4 = next;
@@ -213,7 +290,8 @@ export function ctl4(sim: Sim, c: Calls): Wants {
   const W: Wants = {};
   const plan = revisedPlan(sim);
   const regular = ordinaryPlan(sim, plan);
-  const gap = plan?.sidePassage ?? K.gap;
+  const actuated = regular && sim.B.has('KI-92') && !S.flags.fault ? timing.actuated : undefined;
+  const gap = actuated?.sidePassage ?? plan?.sidePassage ?? K.gap;
   // The longer pockets can hold more than a normal left phase discharges.
   // Keep the gap-outs and emergency interlocks, raising only the PM recovery caps.
   const caps =
@@ -221,9 +299,12 @@ export function ctl4(sim: Sim, c: Calls): Wants {
       ? timing.storageRecovery
       : regular
         ? {
-            entryMax: Math.min(K.entryMax, regular.entryMax),
-            leftMax: Math.min(K.leftMax, S.profile === '2023AM' ? regular.leftAM : regular.leftPM),
-            nlMax: Math.min(K.nlMax, regular.nlMax),
+            entryMax: actuated ? K.entryMax : Math.min(K.entryMax, regular.entryMax),
+            leftMax: Math.min(
+              K.leftMax,
+              S.profile === '2023AM' ? (actuated ?? regular).leftAM : (actuated ?? regular).leftPM,
+            ),
+            nlMax: actuated ? K.nlMax : Math.min(K.nlMax, regular.nlMax),
           }
         : K;
   const blk = S.flags.blocked;
@@ -319,8 +400,14 @@ export function ctl4(sim: Sim, c: Calls): Wants {
       if (dual(sim)) {
         const r = (S.rings ??= { south: !!(c.sl || c.fb) && !blk, north: c.nl, lastSouth: t, lastNorth: t });
         // Latch calls at the barrier. Each green arrow gaps independently.
-        if (c.sl || H.TSL!.s !== 'G') r.lastSouth = t;
-        if (c.nl || H.NLA.s !== 'G') r.lastNorth = t;
+        const southCall = actuated
+          ? S.veh.some((v) => !v.out && v.path === 'SB' && leftFile(v.turn) && v.x >= K.aN)
+          : c.sl;
+        const northCall = actuated
+          ? S.veh.some((v) => !v.out && v.path === 'NL' && v.x >= sim.TURN.NL!.stop - actuated.northLeftDetector)
+          : c.nl;
+        if (southCall || H.TSL!.s !== 'G') r.lastSouth = t;
+        if (northCall || H.NLA.s !== 'G') r.lastNorth = t;
         const done = (k: 'NLA' | 'TSL', last: number) => {
           const h = H[k]!,
             age = t - h.since;
@@ -337,6 +424,23 @@ export function ctl4(sim: Sim, c: Calls): Wants {
             )
           )
             return false;
+          // If a highway left will already be due when through service
+          // can first end, reserve the remaining time for Temple. Keep
+          // the regular protected minimum and slow-start check above.
+          if (
+            actuated &&
+            tem &&
+            caps.nlMax > actuated.arrowExtension &&
+            age >= actuated.arrowExtension &&
+            S.veh.some(
+              (v) =>
+                !v.out &&
+                (v.path === 'WL' || v.path === 'EL') &&
+                v.x >= sim.TURN[v.path]!.stop - timing.ordinary.approach &&
+                Math.max(v.hw, v.st) + K.yellow + K.allRed + K.entryMin >= actuated.leftDue,
+            )
+          )
+            return true;
           return age >= caps.nlMax || t - last >= gap;
         };
         if (blk || done('TSL', r.lastSouth)) r.south = false;
@@ -348,11 +452,18 @@ export function ctl4(sim: Sim, c: Calls): Wants {
         if (r.south || r.north) break;
         if (H.XN.s !== 'G' || (!blk && H.TS.s !== 'G')) break;
         r.through ??= t;
-        if (c.a || c.nb) S.lastA = t;
+        const throughCall = actuated
+          ? S.veh.some(
+              (v) =>
+                (v.path === 'NB' && approaching(v, K.nbLine)) ||
+                (v.path === 'SB' && !leftFile(v.turn) && approaching(v, K.tLine)),
+            )
+          : c.a || c.nb;
+        if (throughCall) S.lastA = t;
         age = t - r.through;
         if (
           age >= (c.fb ? K.fbMin : K.entryMin) &&
-          ((regular && serviceDue(sim, 'sideCut')) ||
+          ((actuated ? queuedCall(sim, true) : regular && serviceDue(sim, 'sideCut')) ||
             (age >= caps.entryMax &&
               (!regular || age >= K.entryMax || !c.nb || t - H.XN.since >= regular.northThrough)) ||
             t - S.lastA >= gap)
@@ -453,9 +564,54 @@ export function ctl4(sim: Sim, c: Calls): Wants {
     case 'ML':
       W.ML = 1;
       if (H.ML.s === 'G') {
-        if (left) S.lastL = t;
+        // A new arrival at the terminated arrow waits for its next
+        // opportunity. It cannot extend the continuing protected turn.
+        const leftCall = actuated
+          ? S.veh.some(
+              (v) =>
+                (v.path === 'WL' || v.path === 'EL') &&
+                v.path !== S.highway?.opposing &&
+                approaching(v, sim.TURN[v.path]!.stop),
+            )
+          : left;
+        if (leftCall) S.lastL = t;
         age = t - H.ML.since;
-        if (age >= 4 && (t - S.lastL >= gap || age >= caps.leftMax)) go(sim, 'MAIN');
+        // KI-94. End the opposing arrow once its own detector gaps.
+        // The other left retains the existing cap and service deadlines.
+        if (
+          actuated &&
+          sim.B.has('KI-94') &&
+          !S.highway &&
+          !hz &&
+          !gateOn(sim) &&
+          (S.profile === '2023PM' || S.profile === '2023AM')
+        ) {
+          const through = timing.highway[S.profile];
+          const opposing = through === 'WB0' ? 'EL' : 'WL';
+          if (
+            S.cyc.lastOpposing === undefined ||
+            S.veh.some((v) => v.path === opposing && approaching(v, sim.TURN[opposing]!.stop))
+          )
+            S.cyc.lastOpposing = t;
+          if (
+            age >= timing.highway.minimumArrow &&
+            t - S.cyc.lastOpposing >= gap &&
+            (through === 'WB0' || through === 'EB0')
+          )
+            W.advance = through;
+        }
+        // A protected left arriving just after its arrow must wait through
+        // MAIN and both change intervals before its next opportunity.
+        const reserve =
+          actuated &&
+          S.veh.some(
+            (v) =>
+              !v.out &&
+              v.st + K.mainMin + 2 * (K.yellow + K.allRed) + actuated.startAllowance >= K.maxWait &&
+              ((v.path === 'SB' && leftFile(v.turn) && v.x >= K.tLine - actuated.barWindow) ||
+                (v.path === 'NL' && v.x >= sim.TURN.NL!.stop - actuated.barWindow)),
+          );
+        if (age >= 4 && (reserve || t - S.lastL >= gap || age >= caps.leftMax)) go(sim, 'MAIN');
       } else S.lastL = t;
       break;
     case 'TEMPLE':
@@ -467,19 +623,25 @@ export function ctl4(sim: Sim, c: Calls): Wants {
         age = t - g.since;
         // A large turn can hold its neighbour at the staggered bar.
         // Give a slow starter the remainder of the existing green budget.
-        const templeCap = regular
-          ? Math.min(K.templeMax, S.profile === '2023AM' ? regular.templeAM : regular.templeMax)
-          : K.templeMax;
+        const templeCap =
+          regular && !actuated
+            ? Math.min(K.templeMax, S.profile === '2023AM' ? regular.templeAM : regular.templeMax)
+            : K.templeMax;
         const held =
           regular &&
-          age >= templeCap &&
+          age >= (actuated ? 5 : templeCap) &&
           S.veh.some(
             (v) =>
               (v.path === 'TR' || v.path === 'TL') &&
               v.v < regular.startSpeed &&
               Math.abs(v.x - (v.path === 'TR' ? (K.trStop ?? K.tStop) : K.tStop)) < regular.barTolerance,
           );
-        if (age >= 5 && (t - S.lastD >= gap || age >= (held ? K.templeMax : templeCap))) {
+        if (
+          age >= 5 &&
+          ((actuated && !held && queuedCall(sim, true)) ||
+            t - S.lastD >= gap ||
+            age >= (held ? K.templeMax : templeCap))
+        ) {
           S.cyc.tem = 1;
           S.temSince = null;
           go(sim, 'CLR', sw && !S.cyc.sw ? 'SW' : 'MAIN');
