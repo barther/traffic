@@ -271,3 +271,35 @@ test('the running page: every face shows displayedIndications, and the repeaters
   expect(await page.evaluate(() => (globalThis as unknown as { stayed?: boolean }).stayed)).toBe(true);
   expect(problems.errors).toEqual([]);
 });
+
+test('View 4 retains US 78 span wires and switches Path A mast arms with Stage 4', async ({ page, baseURL }) => {
+  test.setTimeout(SLOW);
+  await page.setViewportSize({ width: 800, height: 600 });
+  const problems = await watch(page, baseURL!);
+  await open(page, '?simulation=3.1.2&view=4&stage=4');
+  for (const stage of [4, 1, 4]) {
+    await page.evaluate((n) => document.getElementById('stage-' + n)!.click(), stage);
+    await page.waitForFunction(
+      (n) => (globalThis as unknown as { sweetwaterSite: Hook }).sweetwaterSite.debug.equipment().signals.stage === n,
+      stage,
+      { timeout: SLOW },
+    );
+    const { shown, stats } = await drawn(page);
+    expect(shown.signals.existing).toMatchObject(SPAN_WIRE_EXISTING);
+    if (stage === 4) {
+      expect(shown.signals.proposed).toMatchObject({
+        type: 'mast-arm',
+        heads: 5,
+        hangers: 5,
+        messengers: 0,
+        tethers: 0,
+      });
+      expect(shown.signals.faces['head-sww-n-sbl-TSL']).toBe('SBL');
+      expect(stats.stopBars).toBe(12);
+    } else {
+      expect(shown.signals.proposed).toBeNull();
+      expect(shown.signals.stopSign).toBe(true);
+    }
+  }
+  expect(problems).toEqual({ errors: [], outside: [], failed: [] });
+});

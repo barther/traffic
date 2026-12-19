@@ -10,6 +10,7 @@ import { Ground, Line, insideRing, RAIL_TOP, TRACK_GAUGE } from './actors/ground
 import type { SiteData, Polygon, Polyline } from './data.ts';
 import { locate, stationOf, type PavementSymbol } from './roadway.ts';
 import { templeLane, type TempleLane } from './temple-lane.ts';
+import { pathADrawing, type PlanSource, type PathADrawing } from './path-a-drawing.ts';
 import { stageArrangement } from './stage.ts';
 import { gradientAt, heightAt, type TerrainGrid } from './terrain.ts';
 
@@ -27,6 +28,7 @@ export interface SiteScene {
   layers: Record<SiteLayer, THREE.Object3D>;
   stats: Record<string, number>;
   proposedLane: TempleLane | null;
+  widenedAt?: (x: number, y: number) => boolean;
   /**
    * Paints the roadway as it is at a plan stage (src/site/stage.ts): under the unified signal the stop bars inside
    * the unified intersection are not there. Returns the stage and the number of stop bars now painted when that
@@ -155,7 +157,7 @@ function paintRoadway(
   hidden: readonly string[],
   union: boolean,
   lane: TempleLane | null,
-  again?: { canvas: HTMLCanvasElement; part: Box },
+  again?: { canvas: HTMLCanvasElement; part: Box; drawing?: PathADrawing },
 ): HTMLCanvasElement {
   const cv = again?.canvas ?? document.createElement('canvas');
   if (!again) {
@@ -237,7 +239,7 @@ function paintRoadway(
   }
   ctx.setLineDash([]);
   fillAll(
-    R.stopBars.filter((b) => !hidden.includes(b.lane)).map((b) => [b.ring]),
+    R.stopBars.filter((b) => !again?.drawing && !hidden.includes(b.lane)).map((b) => [b.ring]),
     '#e8e6df',
   );
   if (proposed) {
@@ -322,6 +324,7 @@ function paintRoadway(
     }
     ctx.restore();
   }
+  again?.drawing?.paint(ctx);
   ctx.restore();
   return cv;
 }
@@ -375,6 +378,7 @@ function roadwayLayer(
   maxAnisotropy: number,
   hidden: readonly string[],
   union: boolean,
+  pathA: boolean,
 ): { group: THREE.Group; tiles: RoadwayTile[] } {
   const group = new THREE.Group();
   const tiles: RoadwayTile[] = [];
@@ -425,6 +429,15 @@ function roadwayLayer(
           lane.ring.forEach((p, i) => (i ? mctx.lineTo(p[0], p[1]) : mctx.moveTo(p[0], p[1])));
           mctx.closePath();
           mctx.fill();
+        }
+        if (pathA) {
+          // Retain mesh cells for the widened approaches even when the page starts in Stage 1.
+          mctx.lineWidth = 14;
+          for (const lane of R.lanes) {
+            mctx.beginPath();
+            for (const [x, y] of lane.centre) mctx.lineTo(x, y);
+            mctx.stroke();
+          }
         }
         paved = mctx.getImageData(0, 0, mw, mh).data;
       }
@@ -821,6 +834,7 @@ export function buildSiteScene(
   data: SiteData,
   renderer: { capabilities: { getMaxAnisotropy(): number }; unionPaint?: boolean },
   proposedTurn = true,
+  planSource?: PlanSource,
 ): SiteScene {
   const t = data.terrain;
   const baseZ = Math.round(heightAt(t, 0, 0));
@@ -916,7 +930,7 @@ export function buildSiteScene(
   };
   const groundMaterial = new THREE.MeshStandardMaterial({ map: orthoTex, roughness: 1, metalness: 0 });
   const ground = new THREE.Group();
-  let setShoulder: ((unified: boolean) => void) | undefined;
+  let setShoulder: ((unified: boolean, drawing?: PathADrawing) => void) | undefined;
   for (const [box, step, o] of [
     [inner, stepInner, { height: edge }],
     [
@@ -932,16 +946,25 @@ export function buildSiteScene(
     ],
   ] as const) {
     const sheet = new THREE.Mesh(groundSheet(t, baseZ, box, step, 0, o), groundMaterial);
-    if (box === inner && shoulder.size) {
+    if (box === inner && (shoulder.size || planSource)) {
       const position = sheet.geometry.attributes.position as THREE.BufferAttribute;
-      const edits = [...shoulder].map((index) => {
+      function edit(index: number) {
         const x = position.getX(index);
         const y = -position.getZ(index);
         const original = position.getY(index);
         const lowered = Math.min(original, surface.terrain(x, y) - baseZ) - 0.12;
         return { index, original, lowered };
-      });
-      setShoulder = (unified) => {
+      }
+      const edits = [...shoulder].map(edit);
+      setShoulder = (unified, drawing) => {
+        if (drawing && !edits.length) {
+          for (const path of drawing.paving)
+            for (const [x, y] of path) {
+              if (x < inner.x0 + 3 || x > inner.x1 - 3 || y < inner.y0 + 3 || y > inner.y1 - 3) continue;
+              for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) shoulder.add(key(x + i, y + j));
+            }
+          for (const index of shoulder) edits.push(edit(index));
+        }
         for (const { index, original, lowered } of edits) position.setY(index, unified ? lowered : original);
         position.needsUpdate = true;
       };
@@ -1023,14 +1046,30 @@ export function buildSiteScene(
       }
     : data;
 
-  const roadway = roadwayLayer(lane, paintedData, baseZ, maxAniso, arrangement.hiddenStopBars, union);
+  const roadway = roadwayLayer(lane, paintedData, baseZ, maxAniso, arrangement.hiddenStopBars, union, !!planSource);
   const painted = (hidden: readonly string[]): number =>
     data.roadway.stopBars.filter((b) => !hidden.includes(b.lane)).length + (lane && hidden.length ? 1 : 0);
   const setStage = (stage: number | null | undefined): { stage: number; stopBars: number } | null => {
     const next = stageArrangement(stage);
     const was = arrangement;
     arrangement = next;
-    if (was.unified !== next.unified) setShoulder?.(next.unified);
+    if (!planSource && was.unified !== next.unified) setShoulder?.(next.unified);
+    if (planSource && was.unified !== next.unified) {
+      // A scripted fixture can request Stage 4 while the live engine is still on the existing site.
+      const drawing = next.unified && planSource.G.ground?.lines.SBL ? pathADrawing(planSource) : undefined;
+      setShoulder?.(next.unified, drawing);
+      for (const t of roadway.tiles) {
+        const { x0, x1, y0, y1 } = t.box;
+        if (x0 > 180 || x1 < -260 || y0 > 150 || y1 < -110) continue;
+        paintRoadway(paintedData, t.box, t.pxPerM, next.hiddenStopBars, union, null, {
+          canvas: t.canvas,
+          part: t.box,
+          drawing,
+        });
+        t.texture.needsUpdate = true;
+      }
+      return { stage: next.stage, stopBars: drawing?.bars.length ?? painted([]) };
+    }
     const changed = data.roadway.stopBars.filter(
       (b) => was.hiddenStopBars.includes(b.lane) !== next.hiddenStopBars.includes(b.lane),
     );
@@ -1070,6 +1109,7 @@ export function buildSiteScene(
     sun,
     layers,
     proposedLane: lane,
+    widenedAt: planSource ? (x, y) => shoulder.has(key(x, y)) : undefined,
     stats: {
       terrainCells: t.nx * t.ny,
       buildings: data.buildings.length,

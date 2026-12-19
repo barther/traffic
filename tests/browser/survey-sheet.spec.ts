@@ -67,3 +67,25 @@ for (const stage of [1, 4]) {
     expect(problems).toEqual({ errors: [], outside: [], failed: [] });
   });
 }
+
+test('Path A fallback follows the stage and profile without WebGL', async ({ page, baseURL }) => {
+  const problems = await watch(page, baseURL!);
+  await page.goto('/?simulation=3.1.2&view=4&stage=4&profile=2023AM&seed=48');
+  await expect(page.locator('#version-fallback')).toContainText('3.1.2');
+  await expect(page.locator('#site-notice')).toContainText('Path A');
+  const plan = page.locator('#plan');
+  await expect(plan).toBeDisabled();
+  await expect(plan.locator('option:checked')).toContainText('Path A AM');
+  await page.locator('#traffic').selectOption('p:2023PM');
+  await expect(plan.locator('option:checked')).toContainText('Path A PM');
+  for (const stage of [1, 4]) {
+    await page.locator('#stage-' + stage).click();
+    await expect
+      .poll(() =>
+        page.evaluate(() => (globalThis.sweetwater!.app as unknown as { sheet: SurveySheet }).sheet.snapshot().signals),
+      )
+      .toBe(stage === 4 ? 15 : 11);
+    expect(await plan.isDisabled()).toBe(stage === 4);
+  }
+  expect(problems).toEqual({ errors: [], outside: [], failed: [] });
+});

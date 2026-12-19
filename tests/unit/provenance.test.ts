@@ -102,14 +102,21 @@ describe('source provenance of data/', () => {
   });
 
   it('records each Path A dimension, coordinate pair and lane line individually', () => {
-    for (const file of ['data/geometry/path-a.json', 'data/geometry/path-a-storage.json']) {
+    for (const file of [
+      'data/geometry/path-a.json',
+      'data/geometry/path-a-storage.json',
+      'data/geometry/path-a-equipment.json',
+    ]) {
       const data = files.find((f) => f.file === file)!.json;
       const recorded = entries.filter((e) => e.file === file && e.path !== '(whole file)');
       const check = (v: unknown, path: string) => {
         if (typeof v === 'string') return;
         const entry = recorded.find((e) => e.path === path);
         if (entry) {
-          expect(entry).toMatchObject({ unit: 'm', condition: 'proposed', confidence: 'low' });
+          const ratio =
+            file.endsWith('path-a-equipment.json') &&
+            (path.startsWith('headAt.') || ['poleScale', 'braceAt', 'collars'].includes(path));
+          expect(entry).toMatchObject({ unit: ratio ? 'ratio' : 'm', condition: 'proposed', confidence: 'low' });
           expect(entry.sources).toContain('site-model-assumption');
           if (!path.startsWith('lines.')) expect(entry.value).toBeDefined();
           return;

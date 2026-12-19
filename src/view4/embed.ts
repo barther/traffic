@@ -20,6 +20,7 @@ export function mountStory(
   const viewer = mountSiteViewer(host, {
     live: true,
     version: sim.version,
+    planSource: sim,
     embed: true,
     renderer: () =>
       createRenderer({

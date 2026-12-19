@@ -1,3 +1,4 @@
+import { crossingEdges } from '../site/path-a-drawing.ts';
 import { woodland } from './trees.ts';
 import { ballastHeight, fasteners, roadsides, verge } from './detail.ts';
 import { streets } from './streets.ts';
@@ -34,7 +35,9 @@ export function landscape(scene: T.Scene, actors: Actors, site: SiteScene) {
     const p = track.at(i / 4);
     return { p, road: g.inPavement(p.x, p.y), d: i / 4 };
   });
-  function ribbon(columns: number[], road: boolean, mat: T.Material) {
+  const widened = new T.Group();
+  bed.add(widened);
+  function ribbon(columns: number[], road: boolean, mat: T.Material, wide = false) {
     const positions: number[] = [],
       uv: number[] = [],
       indices: number[] = [];
@@ -53,7 +56,9 @@ export function landscape(scene: T.Scene, actors: Actors, site: SiteScene) {
     let prev = -1;
     for (let i = 0; i < rows.length - 1; i++) {
       const { p, d, road: paved } = rows[i];
-      if (paved !== road) {
+      const extension =
+        actors.pathA && !paved && d - track.crossing > crossingEdges[0] && d - track.crossing < crossingEdges[1];
+      if (wide ? !extension : paved !== road) {
         prev = -1;
         continue;
       }
@@ -71,7 +76,7 @@ export function landscape(scene: T.Scene, actors: Actors, site: SiteScene) {
     geom.computeVertexNormals();
     const mesh = new T.Mesh(geom, mat);
     mesh.receiveShadow = true;
-    bed.add(mesh);
+    (wide ? widened : bed).add(mesh);
   }
   ribbon(
     Array.from({ length: 17 }, (_, i) => (i - 8) * 0.265),
@@ -80,10 +85,23 @@ export function landscape(scene: T.Scene, actors: Actors, site: SiteScene) {
   );
   fasteners(site, bed);
   verge(g, track, r, grove);
-  const existingGrass = roadsides(g, track, grove, r, site.proposedLane);
+  const vergeBefore = new T.Group(),
+    vergeAfter = new T.Group();
+  grove.add(vergeBefore, vergeAfter);
+  const existingGrass = roadsides(g, track, vergeBefore, r, site.proposedLane);
   ribbon([-1.47, 1.47], true, rubber);
   ribbon([-1.45, -0.84, -0.59, 0.59, 0.84, 1.45], true, panel);
+  if (actors.pathA) {
+    ribbon([-1.47, 1.47], true, rubber, true);
+    ribbon([-1.45, -0.84, -0.59, 0.59, 0.84, 1.45], true, panel, true);
+  }
   return (visible: boolean, camera: T.Vector3) => {
+    const wide = actors.pathA && actors.equipment.unified;
+    if (wide && !vergeAfter.children.length)
+      roadsides(g, track, vergeAfter, randomStream(), null, site.widenedAt).visible = false;
+    vergeBefore.visible = !wide;
+    vergeAfter.visible = wide;
+    widened.visible = wide;
     updateTrees(camera);
     buildings.visible = site.layers.buildings.visible;
     lines.visible = visible;

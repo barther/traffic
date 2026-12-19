@@ -40,19 +40,21 @@ export function createSession(root: HTMLElement, version: SimulationVersion) {
 
   const params = new URLSearchParams(location.search);
   const seed = params.get('seed') ?? '';
+  const profile = params.get('profile');
+  const selected = profile && PROFILE_KEYS.includes(profile) ? profile : '2023PM';
+  if (sim.behavior.has('KI-85')) S.profile = selected;
   const stage = params.get('stage') ?? '';
   if (/^\d+$/.test(seed) && Number(seed) <= 0xffffffff) S.seed = Number(seed);
   if (/^[1-4]$/.test(stage)) sim.setStage(Number(stage));
   else if (params.has('seed')) sim.reset();
   const plan = params.get('plan');
-  if (plan && PLAN_LIST.some((p) => p.id === plan)) {
+  if (!(S.stage === 4 && sim.behavior.has('KI-85')) && plan && PLAN_LIST.some((p) => p.id === plan)) {
     applyPlan(sim.K, plan, sim.behavior);
     $<HTMLSelectElement>('plan').value = plan;
   }
   controls.loneStart();
   S.flags.traffic = 3;
-  const profile = params.get('profile');
-  S.profile = profile && PROFILE_KEYS.includes(profile) ? profile : '2023PM';
+  S.profile = selected;
   sim.advance(SITE_WARM_UP);
   const train = params.get('train');
   if (train) callObservedTrain(sim.context, train);

@@ -1,4 +1,4 @@
-import type { Simulation } from '../../simulation/engine.ts';
+import { pathAEquipment, type PlanSource } from '../path-a-drawing.ts';
 import { bodiesWithin, trainOffsets } from '../actors/fleet.ts';
 import type { SiteView, VehicleView, VehicleBodyView } from '../actors/types.ts';
 import type { Site2D } from '../data2d.ts';
@@ -20,7 +20,7 @@ export class SurveySheet {
   private readonly cache: HTMLCanvasElement;
   private readonly site: Site2D;
   private readonly paths: SitePaths;
-  private readonly geometry: Pick<Simulation, 'G' | 'K' | 'behavior'>;
+  private readonly geometry: PlanSource;
   private offset = { x: 0, y: 0 };
   private zoom = 1;
   private w = 0;
@@ -31,19 +31,16 @@ export class SurveySheet {
   private targets: Target[] = [];
   private selected?: number;
   private lastTime = -1;
+  private readonly proposed: Site2D['placements'];
   private signalCount = 0;
   private gateCount = 0;
-  constructor(
-    canvas: HTMLCanvasElement,
-    site: Site2D,
-    paths: SitePaths,
-    geometry: Pick<Simulation, 'G' | 'K' | 'behavior'>,
-  ) {
+  constructor(canvas: HTMLCanvasElement, site: Site2D, paths: SitePaths, geometry: PlanSource) {
     this.canvas = canvas;
     this.cache = canvas.ownerDocument.createElement('canvas');
     this.site = site;
     this.paths = paths;
     this.geometry = geometry;
+    this.proposed = geometry.behavior.has('KI-84') ? pathAEquipment(site.placements) : site.placements;
   }
 
   private detection = true;
@@ -232,8 +229,23 @@ export class SurveySheet {
     c.font = 'bold ' + Math.round(radius * 1.22) + 'px monospace';
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    for (const p of this.site.placements) {
+    for (const p of layout.unified ? this.proposed : this.site.placements) {
       if (p.condition === 'proposed' && !layout.unified) continue;
+      if (
+        layout.unified &&
+        this.geometry.behavior.has('KI-84') &&
+        (p.type === 'cabinet' || p.type === 'pole') &&
+        p.rule === 'Path A proposed relocation'
+      ) {
+        const { x, y } = this.project({ x: p.xy[0], y: p.xy[1] });
+        c.fillStyle = ink;
+        if (p.type === 'cabinet') c.fillRect(x - 4, y - 3, 8, 6);
+        else {
+          c.beginPath();
+          c.arc(x, y, 3, 0, 2 * Math.PI);
+          c.fill();
+        }
+      }
       if (p.type !== 'signal-head' && p.type !== 'gate' && p.type !== 'stop-sign') continue;
       const { x, y } = this.project({ x: p.xy[0], y: p.xy[1] });
       if (p.type === 'gate' && view.gates) {
@@ -270,7 +282,7 @@ export class SurveySheet {
         c.strokeStyle = white;
         c.stroke();
         c.fillStyle = colors[label] === yellow ? ink : white;
-        c.fillText(label, x, y + 0.6);
+        c.fillText(p.type === 'signal-head' && p.kind === 'protected-left' ? '←' : label, x, y + 0.6);
       }
     }
   }
