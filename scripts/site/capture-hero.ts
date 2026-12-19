@@ -22,7 +22,7 @@ try {
         deviceScaleFactor: 1,
         reducedMotion: 'reduce',
       });
-      page.setDefaultTimeout(240000);
+      page.setDefaultTimeout(480000);
       page.on('pageerror', (e) => errors.push(e.message));
       page.on('console', (msg) => {
         if (msg.type() === 'error') errors.push(msg.text());
@@ -32,9 +32,8 @@ try {
       });
       const url =
         server.resolvedUrls!.local[0] +
-        '?simulation=3.0.1&view=4&embed=1&paused=1&profile=2023AM&seed=20261212&stage=' +
-        stage +
-        (stage === 4 ? '&plan=S2023AM' : '');
+        '?simulation=3.1.5&view=4&embed=1&paused=1&profile=2023AM&seed=20261212&stage=' +
+        stage;
       await page.goto(url, { waitUntil: 'domcontentloaded' });
       await page.waitForFunction(() => !!(window as unknown as CaptureWindow).sweetwaterStory);
       await page.evaluate(() => {

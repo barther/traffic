@@ -1,3 +1,4 @@
+import { siteVersionLabel } from '../ui/versions.ts';
 // The scene of simulations 3.0.x: the reconstructed site, drawn from public data, in place of the schematic scene. It
 // is loaded only for a version on the site geometry (main.ts), so the pages of 1.0.0 and 2.0.0 download none of it.
 //
@@ -174,7 +175,7 @@ const VIEW_LABELS: Record<SiteView, string> = {
 };
 
 const NOTICE =
-  'Simulation VERSION, in development. This is the reconstructed site, built from public lidar, public orthoimagery and agency drawings. Traffic and signals do not run on this geometry yet; nothing shown here is a simulated result.';
+  'Simulation VERSION. This is the reconstructed site, built from public lidar, public orthoimagery and agency drawings. Traffic and signals do not run on this geometry yet; nothing shown here is a simulated result.';
 /** What the notice adds about the roadside equipment, by where its positions came from. */
 const EQUIPMENT_NOTICE = {
   located:
@@ -183,7 +184,7 @@ const EQUIPMENT_NOTICE = {
     'Signal heads, crossing gates and the stop sign stand at estimated positions and are dark: no simulation drives them.',
 };
 const LIVE_NOTICE =
-  'Simulation VERSION, in development. The place is the reconstructed site, built from public lidar, public orthoimagery and agency drawings. The vehicles, the signal indications, the gates and the trains are simulated on that geometry: model output, not observations of the real intersection, and nothing here is a published or validated result. Trains are drawn from eight observed trains; when one comes is chosen on this page, not observed. The acceptance tests are not on this page, and the study results further down are of the earlier versions, on the schematic model geometry, not of this one.';
+  'Simulation VERSION. Traffic, signals, gates and trains are simulated on a site reconstructed from public lidar, aerial imagery and agency drawings. The live display is model output, not observations. In this live run, nothing here is a published or validated result. Train characteristics come from eight observations. The user chooses when a train arrives. See the study for separate versioned results.';
 const LIVE_EQUIPMENT_NOTICE = {
   located:
     'The crossing gates and the poles stand where the lidar and the image show them; the signal heads, their supports and the stop sign stand at estimated positions.',
@@ -210,7 +211,8 @@ export function mountSiteViewer(root: HTMLElement, options: SiteViewerOptions = 
   box.classList.add('site');
   const notice = el('p', 'site-notice');
   notice.id = 'site-notice';
-  const named = (text: string): string => text.replace('VERSION', options.version ?? '3.0.0');
+  const versionLabel = siteVersionLabel(isSimulationVersion(options.version) ? options.version : '3.0.0');
+  const named = (text: string): string => text.replace('VERSION', versionLabel);
   notice.textContent = named(options.live ? LIVE_NOTICE : NOTICE);
   const fixtureNotice = el('p', 'site-notice site-fixture');
   fixtureNotice.id = 'site-fixture';

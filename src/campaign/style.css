@@ -859,6 +859,11 @@ body:has(.campaign.manual) {
     background: #a9cdea;
   }
   .live,
+  .published .scrolltable {
+    min-width: 0;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
   .published {
     padding-block: 32px;
     border-top: var(--rule);

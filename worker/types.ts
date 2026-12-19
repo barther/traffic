@@ -17,6 +17,7 @@ export interface BuildInfo {
   app: string;
   appVersion: string;
   simulationVersion: string;
+  pageSimulationVersion: string;
   legacyCoreSha256: string;
   buildTimestamp: string;
   gitCommit: string | null;

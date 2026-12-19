@@ -18,7 +18,7 @@ test('reduced motion keeps the poster until the chapter four handoff', async ({ 
   await expect(page.locator('#console-caption')).toContainText('Today (existing)');
   await page.locator('.console [data-layout="4"]').click();
   await expect(page.locator('.console [data-layout="4"]')).toHaveAttribute('aria-pressed', 'true');
-  await expect(page.locator('#console-caption')).toContainText('Proposed (all turns allowed');
+  await expect(page.locator('#console-caption')).toContainText('Path A · protected left turns');
   await page.locator('[data-action=back]').click();
   await expect(page.locator('.rail [aria-current=step]')).toHaveText('04');
   await expect(page.locator('#plan button')).toHaveCount(7);
@@ -55,8 +55,8 @@ test('desktop comparison inspects a stopped vehicle and dispatches T3', async ({
   await page.goto('/demo');
   await page.locator('.campaign[data-loaded]').waitFor();
   await pauseDemo(page);
-  await expect(page.locator('#plan-name')).toHaveText('plan split · 75/24/32/14/16');
-  // At 5:00 under 3.0.1 (with KI-82), the longest uninterrupted stop is 54 s.
+  await expect(page.locator('#plan-name')).toHaveText('plan Path A · 62/30/12/18/16');
+  // At 5:00 under 3.1.5 (with KI-82), the longest uninterrupted stop is 54 s.
   await expect(page.locator('[data-stat="1-1"]')).toHaveText('0:54');
   await expect(page.locator('.maps canvas:visible')).toHaveCount(2);
   const canvas = page.locator('[data-map=Today] canvas');
@@ -77,7 +77,7 @@ test('desktop comparison inspects a stopped vehicle and dispatches T3', async ({
   await expect(inspector).toContainText('Total wait');
   await page.locator('[data-action=train]').click();
   await expect(page.locator('.status')).toContainText('T3');
-  await expect(page.locator('.published')).toContainText('69 s');
+  await expect(page.locator('.published')).toContainText('3.1.5');
   expect(problems).toEqual(clean);
 });
 
@@ -88,10 +88,10 @@ test('mobile switches layouts on the same paused evening clock', async ({ page, 
   await page.locator('.campaign[data-loaded]').waitFor();
   await page.locator('[data-profile="2023PM"]').click();
   await pauseDemo(page);
-  await expect(page.locator('#plan-name')).toHaveText('plan concurrent · 90/24/8/14/12');
+  await expect(page.locator('#plan-name')).toHaveText('plan Path A · 72/24/9/17/16');
   await expect(page.locator('#proposal-workspace')).toHaveAttribute(
     'href',
-    '/simulation?stage=4&profile=2023PM&plan=campaign2023PM',
+    '/simulation?stage=4&profile=2023PM&plan=pathPM',
   );
   const time = await page.locator('output').innerText();
   await page.locator('[data-layout="4"]').click();
@@ -100,7 +100,7 @@ test('mobile switches layouts on the same paused evening clock', async ({ page, 
   await expect(page.locator('output')).toHaveText(time);
   expect(await page.evaluate(() => document.body.scrollWidth)).toBe(mobile.width);
   await page.locator('#proposal-workspace').click();
-  await expect(page.locator('#plan')).toHaveValue('campaign2023PM');
+  await expect(page.locator('#plan')).toHaveValue('pathPM');
   await expect(page.locator('#profile')).toHaveValue('2023PM');
   expect(problems).toEqual(clean);
 });

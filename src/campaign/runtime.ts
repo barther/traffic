@@ -75,9 +75,8 @@ export function start(root: HTMLElement, page: 'home' | 'demo') {
       get('#chapters h2').textContent =
         mode === 'poster' ? 'What you are looking at is simulated.' : 'What you are looking at is running.';
       if (mode !== '2d') boxes[0].classList.remove('ready');
-      const desc =
-        layout === 1 ? 'Today (existing)' : 'Proposed (all turns allowed · split phasing in AM, concurrent in PM)';
-      get('#console-caption').textContent = `Simulated · 3.0.1 dev · ${desc}${showDriver ? ' · Driver’s view' : ''}`;
+      const desc = layout === 1 ? 'Today (existing)' : 'Path A · protected left turns and extended US 78 turn bays';
+      get('#console-caption').textContent = `Simulated · 3.1.5 · ${desc}${showDriver ? ' · Driver’s view' : ''}`;
     }
     for (const b of all('button[data-layout],button[data-mode],button[data-profile],button[data-speed]')) {
       const d = b.dataset;

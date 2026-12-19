@@ -44,7 +44,7 @@ for (const stage of [1, 4]) {
       };
     });
     expect(frame).toMatchObject({
-      version: '3.0.1',
+      version: '3.1.5',
       stage,
       profile: '2023AM',
       seed: 48,
@@ -52,7 +52,7 @@ for (const stage of [1, 4]) {
       signals: stage === 4 ? 15 : 11,
       gates: 2,
     });
-    await expect(page.locator('#plan')).toHaveValue('S2023AM');
+    await expect(page.locator('#plan')).toHaveValue(stage === 4 ? 'path-a' : 'S2023AM');
     const map = page.locator('#map');
     await map.click({ position: frame.target! });
     const info = page.locator('.sheet-inspector');

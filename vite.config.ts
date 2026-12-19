@@ -33,9 +33,8 @@ export function studyVersionLabel(): string {
   const named = versions.map((v) => `<a href="/?simulation=${v}">simulation ${v}</a>`).join(' and ');
   return (
     `<p class="study-version" id="study-version">The study results below are the published results of ${named}, ` +
-    'run on the schematic model of the intersection. They are not results of the reconstructed-site simulation ' +
-    '(3.0.x), which has no published results. Simulation 2.0.0 re-ran them as a separate corrected result set ' +
-    '(docs/findings/2.0.0-discrepancy-report.md in the repository).</p>'
+    'run on the schematic model of the intersection. They are not results of the reconstructed-site simulation. ' +
+    'See the <a href="/study/findings#s5-1">3.1.5 Path A comparison</a> and <a href="/data">2.0.0 corrected datasets</a>.</p>'
   );
 }
 

@@ -85,7 +85,8 @@ npm run study -- list           # the configurations
 npm run study:baseline          # existing vs. proposed, every design hour (190 runs)
 npm run study:plans             # the legacy plans command: three placeholder plans, unified signal, every hour
 npm run study:rail              # trains, stalls, blockages, detector failure
-npm run study:all               # everything
+npm run study:all               # historical schematic grid
+npm run study:path-a            # frozen 3.1.5, existing and Path A, both 2023 peaks
 ```
 
 Each batch writes a new directory under `study/results/runs/` with `results.json`, `results.csv`, `summary.json`, a
@@ -96,8 +97,9 @@ Datasets are promoted to `study/results/published/` (served by the site) only by
 
 The study runner and the API run simulation version 2.0.0 by default, the correctness release; 1.0.0, which
 reproduces the legacy engine, stays selectable (`--simulation 1.0.0`, `?simulation=1.0.0`). The interactive page opens
-simulation 3.0.1, the reconstructed site (in development), and links every other version. The published datasets were produced by 1.0.0
-and stay as published; the studies re-run on 2.0.0 are a separate corrected result set (`study/results/corrected/`).
+simulation 3.1.5 on the reconstructed site. Run `npm run study:path-a` to reproduce the matched AM/PM
+comparison of Stages 1 and 4 (20 runs, no train). The schematic `study:all` grid includes different timing
+and turn restrictions. Its 1.0.0 and 2.0.0 datasets remain available separately.
 See [known issues](docs/engineering/known-issues.md) for what each version changes.
 
 ## API
@@ -194,8 +196,7 @@ regression baseline and the engineering limits of the study, including:
 - [Known issues](docs/engineering/known-issues.md), [running studies](docs/engineering/studies.md)
 - [Site reconstruction](docs/engineering/site-reconstruction.md): simulation 3.0.0, in development: the real
   intersection rebuilt from public lidar and orthoimagery, with the engine running on that geometry. The page opens
-  it by default, as 3.0.1 (with the corrections of the physical-correctness review); every version is linked from the page (`?simulation=<version>`). Nothing run on it is validated or
-  published
+  it by default as 3.1.5. Every version remains selectable with `?simulation=<version>`.
 - [Signal equipment of the 3.0.1 scene](docs/engineering/site-3.0.1-signals.md): what the scene draws of the signals,
   their span wire and the Temple Street stop control, and what is established, reported, estimated and assumed.
 - [Reference geometry](docs/engineering/reference-geometry.md): interchangeable reference datasets and their overlay

@@ -1,7 +1,7 @@
 // GET /api/version: application and simulation versions, build time and git commit. The build writes
 // build-info.json into the static assets; the simulation version is also compiled into the Worker, so the two can be
 // checked against each other.
-import { LEGACY_CORE_SHA256, SIMULATION_VERSION } from '../../src/simulation/version.ts';
+import { LEGACY_CORE_SHA256, PAGE_SIMULATION_VERSION, SIMULATION_VERSION } from '../../src/simulation/version.ts';
 import { json } from '../middleware/headers.ts';
 import type { BuildInfo, Handler } from '../types.ts';
 
@@ -29,8 +29,10 @@ export const version: Handler = async ({ request, env, url }) => {
       app: build?.app ?? 'sweetwater',
       appVersion: build?.appVersion ?? null,
       simulationVersion: SIMULATION_VERSION,
+      pageSimulationVersion: PAGE_SIMULATION_VERSION,
       legacyCoreSha256: LEGACY_CORE_SHA256,
       buildSimulationVersion: build?.simulationVersion ?? null,
+      buildPageSimulationVersion: build?.pageSimulationVersion ?? null,
       buildTimestamp: build?.buildTimestamp ?? null,
       gitCommit: build?.gitCommit ?? null,
       gitDirty: build?.gitDirty ?? null,

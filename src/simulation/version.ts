@@ -234,13 +234,9 @@ export const VERSION_GEOMETRY: Readonly<Record<SimulationVersion, GeometrySetNam
  */
 export const SIMULATION_VERSION: SimulationVersion = '2.0.0';
 
-/**
- * The version the interactive page opens when its address names none: the simulation on the reconstructed site, with
- * the corrections of the physical-correctness review (3.0.1). It is still in development (IN_DEVELOPMENT): the page says so, and nothing run on it is published. Every other version
- * stays one click away (?simulation=<version>), and the study runner, the API and the published results are not
- * affected by this choice.
- */
-export const PAGE_SIMULATION_VERSION: SimulationVersion = '3.0.1';
+// The campaign and interactive site use the frozen Path A release. Keep
+// the schematic runner's compatibility default separate from this choice.
+export const PAGE_SIMULATION_VERSION: SimulationVersion = '3.1.5';
 
 /**
  * Versions still in development: their set of corrections can still change, so nothing run on them is published
@@ -254,7 +250,6 @@ export const IN_DEVELOPMENT: readonly SimulationVersion[] = [
   '3.1.2',
   '3.1.3',
   '3.1.4',
-  '3.1.5',
 ];
 
 /** The version that reproduces the legacy engine and the results published before the correctness release. */
