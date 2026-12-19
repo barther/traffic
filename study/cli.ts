@@ -81,7 +81,7 @@ Other commands:
                              promote a complete batch to study/results/published/ (served by the site); its
                              results.json must still hash to the manifest's resultsSha256. The id 'index' is reserved.
                              --corrected: into study/results/corrected/<version>/ instead, the batch's version's
-                             corrected result set (not served; refused for 1.0.0)
+                             corrected result set (separate from the legacy API, refused for 1.0.0)
 
 Options of the study commands and run --config (all takes them too, except --out, --resume and
 --allow-commit-change):

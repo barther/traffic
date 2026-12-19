@@ -8,10 +8,15 @@ import {
   type SimulationVersion,
 } from '../simulation/version.ts';
 
+export function siteVersionLabel(version: SimulationVersion) {
+  return version + (IN_DEVELOPMENT.includes(version) ? ', in development' : ', frozen');
+}
+
 /** What each version is, in a few words, for the reader choosing one. */
 export const VERSION_LABELS: Readonly<
-  Record<Exclude<SimulationVersion, '3.1.0' | '3.1.1' | '3.1.2' | '3.1.3' | '3.1.4' | '3.1.5'>, string>
+  Record<Exclude<SimulationVersion, '3.1.0' | '3.1.1' | '3.1.2' | '3.1.3' | '3.1.4'>, string>
 > = {
+  '3.1.5': 'Path A, extended US 78 turn bays',
   '3.0.1': 'reconstructed site, corrected',
   '3.0.0': 'reconstructed site, before the corrections',
   '2.0.0': 'schematic model, corrected',

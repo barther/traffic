@@ -15,7 +15,7 @@ export const PUBLISHED_DIR = resolve(REPO_ROOT, 'study/results/published');
 
 /**
  * Corrected result sets: the studies re-run on a later behaviour version, kept apart from the published results (which
- * stay as published, run on 1.0.0) under study/results/corrected/<version>/. Not served by the site.
+ * stay as published, run on 1.0.0) under study/results/corrected/<version>/. Separate from the legacy study API.
  */
 export const CORRECTED_DIR = resolve(REPO_ROOT, 'study/results/corrected');
 
@@ -293,7 +293,7 @@ export function writeIndex(dir: string = PUBLISHED_DIR, corrected = false): void
     JSON.stringify(
       {
         description: corrected
-          ? 'Corrected result set: the studies re-run on a later simulation version, kept apart from the published results (study/results/published, simulation version 1.0.0). Not served by the site. Each dataset records how it was produced and its comparison with the published dataset.'
+          ? 'Corrected result set: studies run on a later simulation version, kept apart from the published results (study/results/published, simulation version 1.0.0). Separate from the legacy study API. Each dataset records how it was produced and any requested comparisons.'
           : 'Curated study results served by the site (/api/study/*). Each dataset records how it was produced.',
         datasets,
       },

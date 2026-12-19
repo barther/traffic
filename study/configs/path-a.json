@@ -1,0 +1,28 @@
+{
+  "name": "path-a",
+  "description": "2023 design hours. Existing Stage 1 with placeholder timing and Stage 4 with the KI-90 layout and registered Path A timing. All turns retained. No train. Five one-hour replications per case after 300 s warm-up.",
+  "type": "sets",
+  "defaults": { "seeds": 5, "dur": 3600, "warm": 300 },
+  "groups": [
+    {
+      "profiles": ["2023AM"],
+      "alternatives": [
+        { "stage": 1, "plan": "placeholder" },
+        {
+          "stage": 4,
+          "plan": { "name": "Path A AM", "max": [62, 30, 12, 18, 16], "split": false, "twHold": true, "nlProt": true }
+        }
+      ]
+    },
+    {
+      "profiles": ["2023PM"],
+      "alternatives": [
+        { "stage": 1, "plan": "placeholder" },
+        {
+          "stage": 4,
+          "plan": { "name": "Path A PM", "max": [72, 24, 9, 17, 16], "split": false, "twHold": true, "nlProt": true }
+        }
+      ]
+    }
+  ]
+}

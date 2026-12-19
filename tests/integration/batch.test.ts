@@ -406,7 +406,7 @@ describe('publish provenance', () => {
       description: string;
       datasets: Record<string, unknown>[];
     };
-    expect(index.description).toMatch(/^Corrected result set.*Not served by the site/);
+    expect(index.description).toMatch(/^Corrected result set.*Separate from the legacy study API/);
     expect(index.datasets.map((d) => d.id)).toEqual(['tiny']);
     // Nothing is written beside the version's directory: the published results are not touched.
     expect(existsSync(join(pub, 'tiny.json'))).toBe(false);

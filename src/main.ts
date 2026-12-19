@@ -45,7 +45,7 @@ const version: SimulationVersion = isSimulationVersion(asked)
     : PAGE_SIMULATION_VERSION;
 mountVersionLinks(root, version);
 // The geographic versions (3.0.x) run on the reconstructed site, drawn in its own scene (docs/engineering/
-// site-reconstruction.md); the page says that the version is in development and that what moves on it is simulated.
+// site-reconstruction.md); the page labels simulated traffic and the selected release.
 // ?site=only shows the place alone and starts no simulation.
 if (VERSION_GEOMETRY[version] === 'site') {
   const site = version;

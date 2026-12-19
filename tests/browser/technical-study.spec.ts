@@ -17,7 +17,7 @@ test('study links all seven sections and keeps versioned downloads separate', as
   const links = await page
     .locator('#data [download]')
     .evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href')!));
-  expect(links).toHaveLength(26);
+  expect(links).toHaveLength(28);
   for (const path of links) expect((await request.get(path)).ok()).toBeTruthy();
   expect(problems).toEqual(clean);
 });
@@ -26,8 +26,10 @@ test('findings expose the pole conflict and reveal filtered issue permalinks', a
   const problems = await watch(page, baseURL!);
   await page.goto('/study/findings#ki-21');
   await expect(page.locator('#ki-21')).toHaveAttribute('open', '');
-  await expect(page.locator('#s5-1 table')).toHaveCount(2);
+  await expect(page.locator('#s5-1 table')).toHaveCount(3);
+  await expect(page.locator('#s5-1 table').first().locator('tbody tr')).toHaveCount(4);
   await expect(page.locator('#s5-2 figure')).toHaveCount(2);
+  await expect(page.locator('#s5-2 figure').last()).toContainText('1.83 m');
   await expect(page.locator('#s5-2 table')).toContainText('−0.92');
   await expect(page.locator('#s5-3')).toContainText('#846');
   const register = readFileSync(new URL('../../docs/engineering/known-issues.md', import.meta.url), 'utf8');
@@ -65,7 +67,9 @@ test('workspace restores the scenario, switches stages, inspects a vehicle and c
   for (const id of ['block', 'fault', 'abreast', 'preemptPermissive'])
     await expect(page.locator('#' + id)).toBeChecked();
   await expect(page.locator('#profile')).toHaveValue('2023PM');
-  await expect(page.locator('#plan')).toHaveValue('S2023PM');
+  await expect(page.locator('#plan')).toHaveValue('pathPM');
+  await expect(page.locator('#plan')).toBeDisabled();
+  expect(new URL(link).searchParams.get('simulation')).toBe('3.1.5');
   await expect(page.locator('#seed')).toHaveValue('48');
   await expect(page.locator('#message')).toContainText('T3');
   await expect(page.locator('[data-stage="4"]')).toHaveAttribute('aria-pressed', 'true');
