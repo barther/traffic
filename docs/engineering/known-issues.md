@@ -137,6 +137,9 @@ How the issues are tested:
 | KI-88 | Stagger Temple stop bars and relocate the proposed mast arms                                                                                                                       | Engineering assumption | `tests/unit/temple-stagger.test.ts`                                          |
 | KI-89 | Test a protected westbound left during the evening rail hold                                                                                                                       | Engineering assumption | `tests/unit/west-hold.test.ts`                                               |
 | KI-94 | Paired US 78 arrows can hold a clear through lane                                                                                                                                  | Engineering assumption | `tests/unit/highway-transition.test.ts`                                      |
+| KI-95 | A turning semi can trap the through truck beside it                                                                                                                                | Model defect           | `tests/unit/approach-clearance.test.ts`                                      |
+| KI-96 | Northbound right on red can interrupt a protected turn                                                                                                                             | Model defect           | `tests/unit/approach-clearance.test.ts`                                      |
+| KI-97 | Calls can leave too little time for clearance and sequential starts                                                                                                                | Engineering assumption | `tests/unit/approach-clearance.test.ts`                                      |
 | KI-93 | Opposing heavy vehicles can block the outer Temple bend                                                                                                                            | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
 | KI-92 | Excess delay and residual queues under short ordinary cycles                                                                                                                       | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
 | KI-91 | Long lead waits and protected-arrow clearance in Path A                                                                                                                            | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
@@ -1976,6 +1979,44 @@ and right-turn faces. Cabinet capabilities and timing have no field
 verification. No new directional starts during a detector fault, train
 hold or recovery. Run the KI-91 audits on 3.1.7 before any release.
 
+## KI-95: A turning semi can trap the through truck beside it
+
+In the 3.1.7 Stage 4 AM simulation with seed 123457, a right-turning semi
+pulled alongside a stopped single-unit truck on eastbound US 78. The semi
+needed room to finish entering the bay. Once its nose passed the truck,
+KI-34 made the truck follow the trailer behind it. Both remained stopped
+through successive greens. Of 304 unserved vehicles, 289 were eastbound.
+
+In 3.1.8 the longitudinal rule stops treating that trailer as a leader
+once the through front is past the full-width station and ahead of the
+trailer rear. Traffic behind the taper still queues. The swept-body
+checks remain active for both trucks.
+
+## KI-96: Northbound right on red can interrupt a protected turn
+
+In the 3.1.7 Stage 4 AM simulation with seed 777, two cars stopped inside
+US 78. A northbound left had to yield to an adjacent right-turning truck.
+Another northbound driver turned right on red into the path reserved for
+a southbound left. Each stop counted in both the box and the clear zone.
+
+In 3.1.8 a large right on red yields to the adjacent protected left.
+If the truck can no longer stop, the left waits at its bar. Right turns
+on red also yield to a southbound left released by the separate arrow
+or already committed beyond its bar. A turn into Temple uses a different
+exit. The ground checks, signal interlocks and stop counters are unchanged.
+
+## KI-97: Calls can leave too little time for clearance and sequential starts
+
+The 3.1.7 Stage 4 peak screen reached 95.5 seconds for a US 78 left in
+AM seed 777 and 91 seconds on Temple in PM seed 90210. In ordinary
+operation with healthy detectors, 3.1.8 reserves an additional change
+interval and passage when both Temple and a protected southbound turn
+are waiting ahead of a highway left. A Temple left beside a stopped
+single-unit truck or bus needs time for a second start, as it does beside
+a semi. These are uncalibrated assumptions using the existing intervals
+in `data/timing/path-a.json`. Minimum greens and clearance still take
+precedence. The 90-second target is a screening criterion, not a guarantee.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -2040,6 +2081,7 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.1.0 (in development) | Model Path A turn lanes and protected dual left turns in Stage 4 only.                                                                                                                                                                                                                      | KI-84, KI-85        |
 | 3.1.1 (in development) | Revise Stage 4 evening and post-train timing, preserving the original Path A comparison.                                                                                                                                                                                                    | KI-86               |
 | 3.1.7 (frozen)         | Freeze the behavior merged in #39 with independent US 78 arrow endings, actuated extensions, stopped calls and yielding on the Temple bend with KI-91 arrow interlocks in Stage 4.                                                                                                          | KI-92, KI-93, KI-94 |
+| 3.1.8 (in development) | Stage 4 eastbound taper following, northbound right-on-red yielding and ordinary peak service reservations.                                                                                                                                                                                 | KI-95, KI-96, KI-97 |
 | 3.1.6 (in development) | KI-91 tests cycle timing and protected-arrow occupancy in Stage 4.                                                                                                                                                                                                                          |
 | 3.1.5 (frozen)         | Frozen at the behavior merged in #36, including KI-87 storage, KI-88 geometry and KI-89 service. Further behavior changes require a new version.                                                                                                                                            |
 | 3.1.4 (in development) | KI-89 tests protected westbound left service during a PM rail hold.                                                                                                                                                                                                                         |

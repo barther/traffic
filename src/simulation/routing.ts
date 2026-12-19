@@ -150,6 +150,19 @@ export function leaderOf(sim: Sim, v: { path: string; x: number; turn?: string; 
       if (!sw || sw.from !== v.path) continue;
       if (o.path === 'TE' || o.path === 'TW') ox += sw.at;
       if (ox - o.len >= (taper && sw.full !== undefined ? sw.full : sw.at)) continue;
+      // KI-95. A long right turn can draw alongside a queue beyond
+      // the taper while its trailer still occupies the taper. Its nose
+      // passing a through vehicle cannot put its rear ahead of that
+      // vehicle. Keep the actual body and braking checks in groundLeader.
+      if (
+        o.path === 'ER' &&
+        pathA(sim) &&
+        sim.B.has('KI-95') &&
+        sw.full !== undefined &&
+        v.x >= sw.full &&
+        ox - o.len < v.x
+      )
+        continue;
       // A right turn that left from the flare's right-hand side does not stand in the way of the other file.
       if (flare && o.path === 'SR' && !mine && inFlareFile(sim, o)) continue;
     } else if (flare && v.path === 'SB' && ox - o.len >= flare.from && inFlareFile(sim, o) !== mine) continue;

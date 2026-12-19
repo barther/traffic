@@ -90,6 +90,16 @@ function queuedCall(sim: Sim, duringSide: boolean) {
       if (v.x < TURN[v.path]!.stop - approach) return false;
       // Creep on a permissive gap does not erase the lead vehicle's previous stop.
       if (duringSide) return Math.max(v.st, v.hw) >= leftDue + extra - margin;
+      // KI-97. When a protected southbound turn and Temple are
+      // both queued, allow for an extra change interval and passage
+      // before northbound through can start its minimum green.
+      if (
+        sim.B.has('KI-97') &&
+        temple &&
+        S.calls.sl &&
+        v.st >= leftCall - margin - K.yellow - K.allRed - timing.actuated.sidePassage
+      )
+        return true;
       if (v.st < leftCall - margin) return false;
       // Both protected lefts or a long northbound turn can delay through service.
       return (
@@ -112,7 +122,12 @@ function queuedCall(sim: Sim, duringSide: boolean) {
         v.type !== 'semi' &&
         v.st >= due - 2 * allowance &&
         S.veh.some(
-          (o) => o.path === 'TR' && !o.out && o.type === 'semi' && o.st > 0 && o.x >= (K.trStop ?? K.tStop) - approach,
+          (o) =>
+            o.path === 'TR' &&
+            !o.out &&
+            (o.type === 'semi' || (sim.B.has('KI-97') && o.len >= sim.TYPES.su.len && v.st >= due - allowance)) &&
+            o.st > 0 &&
+            o.x >= (K.trStop ?? K.tStop) - approach,
         )
       )
         return true;

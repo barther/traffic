@@ -3,13 +3,18 @@
 // the published table rounds waits to the nearest whole second.
 import config from '../../study/configs/path-a.json' with { type: 'json' };
 import { createSim, type Simulation } from '../../src/simulation/engine.ts';
+import { unaccounted } from '../../src/simulation/movements.ts';
 import { SEEDS } from '../../study/runner/plans.ts';
 import { runOne } from '../../study/runner/run.ts';
 
 const [simulation, profile, ...args] = process.argv.slice(2);
 const plan = config.groups.find((g) => g.profiles.includes(profile))?.alternatives.find((a) => a.stage === 4)?.plan;
-if ((simulation !== '3.1.5' && simulation !== '3.1.6' && simulation !== '3.1.7') || !plan || typeof plan === 'string')
-  throw Error('Expected 3.1.5, 3.1.6 or 3.1.7 and 2023AM or 2023PM');
+if (
+  (simulation !== '3.1.5' && simulation !== '3.1.6' && simulation !== '3.1.7' && simulation !== '3.1.8') ||
+  !plan ||
+  typeof plan === 'string'
+)
+  throw Error('Expected 3.1.5, 3.1.6, 3.1.7 or 3.1.8 and 2023AM or 2023PM');
 const seeds = args.length ? args.map(Number) : SEEDS.slice(0, config.defaults.seeds);
 for (const seed of seeds) {
   if (!Number.isSafeInteger(seed)) throw Error('Expected an integer seed');
@@ -37,6 +42,10 @@ for (const seed of seeds) {
       delay: r.delayAll,
       served: r.servedAll,
       unserved: r.left,
+      eastboundUnserved: r.leftBy.EB ?? 0,
+      eastboundDelay: r.delay.EB,
+      box: r.boxStops,
+      lost: unaccounted(sim.context).length,
       track: r.trackStops,
       zone: r.zoneStops,
       halt: r.halt,

@@ -105,6 +105,21 @@ export function nrOK(sim: Sim, v: Vehicle): boolean {
   for (i = 0; i < S.veh.length; i++) {
     o = S.veh[i];
     if (o.path === 'SL') return false;
+    // KI-96. The separate left arrow can release a southbound left
+    // well upstream of the US 78 gap check. Both turns need the same
+    // receiving lane. A large right also sweeps the adjacent left.
+    if (dual(sim) && sim.B.has('KI-96') && hold(sim, v, K.nbLine)) {
+      if (o.path === 'SB' && o.turn === 'SL' && (o.x > K.tLine + 0.3 || (H.TSL && H.TSL.s !== 'R' && o.x >= K.aN)))
+        return false;
+      if (
+        v.len >= sim.TYPES.su.len &&
+        H.NLA.s !== 'R' &&
+        o.path === 'NL' &&
+        o.x >= sim.G.nlLoop[0] &&
+        o.x - o.len <= sim.TURN.NL!.stop
+      )
+        return false;
+    }
     // KI-73: a westbound articulated left sweeps into the northbound right.
     // KI-87: a large northbound right also sweeps into an ordinary westbound left.
     // Yield at the red before either front enters, including driver reaction time.
@@ -621,7 +636,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
             ((o.path === 'NR' && o.x - o.len <= K.nbLine) ||
               (o.path === 'NB' &&
                 o.turn === 'NR' &&
-                H.XN.s === 'G' &&
+                (H.XN.s === 'G' || (sim.B.has('KI-96') && !hold(sim, o, K.nbLine))) &&
                 o.v > 0 &&
                 o.x >= K.nbLine - o.len &&
                 K.nbLine - o.x <= tc.stop - v.x)),
