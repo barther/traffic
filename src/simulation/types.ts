@@ -315,6 +315,8 @@ export interface Train {
 }
 
 export interface Preempt {
+  westRequest?: number;
+  westDone?: boolean;
   start: number;
   phase: 'xfer' | 'clear' | 'hold';
   clearAt: number;

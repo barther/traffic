@@ -135,6 +135,7 @@ How the issues are tested:
 | KI-86 | Revisit a protected left when the queue blocks US 78                                                                                                                               | Engineering failure    | `tests/unit/path-a.test.ts`                                                  |
 | KI-87 | Test additional US 78 left-turn storage and post-train service                                                                                                                     | Engineering failure    | `tests/unit/path-a.test.ts`                                                  |
 | KI-88 | Stagger Temple stop bars and relocate the proposed mast arms                                                                                                                       | Engineering assumption | `tests/unit/temple-stagger.test.ts`                                          |
+| KI-89 | Test a protected westbound left during the evening rail hold                                                                                                                       | Engineering assumption | `tests/unit/west-hold.test.ts`                                               |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1831,6 +1832,27 @@ roadway envelope and property rights require independent engineering and survey.
 An unnumbered parcel does not establish public ownership. The sweep checks mast
 points and queued vehicles, not foundations or compliance with design standards.
 
+## KI-89: Limited service during a train hold
+
+Stage 4 already permits a westbound left on a flashing yellow arrow during
+through green. The eastbound left and westbound right toward the crossing
+remain locked. Both through directions share one head in the model, so the
+trial stops both before serving a protected westbound left.
+
+3.1.4 adds one request during a 2023PM design-hour hold with a train on
+the crossing. After at least 30 seconds of through green, two vehicles below
+0.5 m/s in the left pocket trigger a request. Allow up to 20 seconds for
+clearance, then up to 10 seconds of green. Normal conflict, yellow and
+all-red checks still apply. Train clearance ends the request. The settings
+are assumptions for sensitivity analysis, not a field timing plan.
+
+Run `node scripts/site/hold-audit.ts 3.1.3` and repeat with 3.1.4. Compare
+identical seeds with T3 called at 300 seconds, demand continuing to recovery
+or 1800 seconds. Recovery is the first study sample after release within
+two vehicles of the active plus pending count at the call. A null result
+means no recovery observed within the window. This screen does not check
+swept footprints or replace engineering acceptance.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1894,6 +1916,7 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | Limit eastbound occupancy to the actual northbound right join.                                                                                                                                                                                                                              | KI-83               |
 | 3.1.0 (in development) | Model Path A turn lanes and protected dual left turns in Stage 4 only.                                                                                                                                                                                                                      | KI-84, KI-85        |
 | 3.1.1 (in development) | Revise Stage 4 evening and post-train timing, preserving the original Path A comparison.                                                                                                                                                                                                    | KI-86               |
+| 3.1.4 (in development) | KI-89 tests protected westbound left service during a PM rail hold.                                                                                                                                                                                                                         |
 | 3.1.3 (in development) | KI-88 tests staggered Temple bars and a truck apron without the KI-87 highway widening.                                                                                                                                                                                                     |
 | 3.1.2 (in development) | KI-87 extends three US 78 turn bays and changes evening recovery caps on Path A only.                                                                                                                                                                                                       |
 
