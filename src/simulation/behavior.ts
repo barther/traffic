@@ -2,6 +2,7 @@
 // hold, safeV, fullStop, nrOK, rtorOK, rtorTemple, templeBlocked, stopHold, courtesy, limitFor). Vehicles read the
 // authoritative head states and the movement permissions in signals/permissions.ts; they never read what a display
 // shows.
+import timing from '../../data/timing/path-a.json' with { type: 'json' };
 import { dual, leftFile } from './path-a.ts';
 import { articulated } from './bodies.ts';
 import { gateOn } from '../signals/crossing.ts';
@@ -279,6 +280,30 @@ function groundReach(sim: Sim, v: Vehicle, j: { line: number; clear: number } | 
   return reach;
 }
 
+// KI-93. Opposing heavy vehicles can block one another on the curved
+// outer end of Temple. Yield before either truck enters the narrow part.
+// A truck already inside must clear first. Keep all normal body checks.
+function templeBend(sim: Sim, v: Vehicle) {
+  const bend = timing.templeBend;
+  const heavyPair = (o: Vehicle) => o.len >= sim.TYPES.su.len && (articulated(v.type) || articulated(o.type));
+  if (v.path === 'TL' && v.x <= bend.inbound) {
+    if (
+      sim.S.veh.some(
+        (o) => (o.path === 'TE' || o.path === 'TW') && heavyPair(o) && o.x >= sim.G.pathEnd[o.path] - bend.approach,
+      )
+    )
+      return bend.inbound;
+  } else if (v.path === 'TE' || v.path === 'TW') {
+    const line = sim.G.pathEnd[v.path] - bend.outbound;
+    if (
+      v.x <= line &&
+      sim.S.veh.some((o) => o.path === 'TL' && heavyPair(o) && o.x > bend.inbound && o.x - o.len < bend.inboundClear)
+    )
+      return line;
+  }
+  return undefined;
+}
+
 /**
  * Returns the nearest fixed point the vehicle must not pass. The vehicle ahead is reported separately (v._ld, v._lv,
  * v._L) so that car-following can take its speed into account.
@@ -340,6 +365,15 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       v._L = o;
     }
   };
+  if (
+    st4 &&
+    sim.B.has('KI-93') &&
+    v.len >= sim.TYPES.su.len &&
+    (v.path === 'TL' || v.path === 'TE' || v.path === 'TW')
+  ) {
+    const line = templeBend(sim, v);
+    if (line !== undefined) cap(line);
+  }
   if (v.stall && S.t < v.stall.until && v.x <= v.stall.x + 0.2) cap(v.stall.x);
   const ex = sim.SWITCH[v.turn];
   const longV = K.xLine - T.len < K.trkS + 0.3; // longV: too long for the storage between the tracks and US 78

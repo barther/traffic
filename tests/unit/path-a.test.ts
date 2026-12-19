@@ -582,6 +582,33 @@ describe('KI-92: actuated calls and service order', () => {
     S.preEndT = 50;
     expect(mainDone(context)).toBe(false);
   });
+  it('reserves extra time only when a semi is close enough to delay a Temple start', () => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    const car = sim.add('TL', 'car')!;
+    Object.assign(car, { x: K.tStop, st: timing.actuated.templeMain - timing.actuated.startAllowance, v: 0 });
+    const semi = sim.add('TL', 'semi')!;
+    Object.assign(semi, { path: 'TR', x: K.tStop - timing.actuated.detector - 1 });
+    S.calls.d = true;
+    expect(mainDone(context)).toBe(false);
+    semi.x += 2;
+    expect(mainDone(context)).toBe(true);
+  });
+  it('reserves the slower start of a semi at a highway left', () => {
+    const sim = setup();
+    const { S, context } = sim;
+    S.calls.d = true;
+    const semi = sim.add('WL', 'semi')!;
+    Object.assign(semi, {
+      path: 'WL',
+      x: sim.TURN.WL!.stop,
+      st: timing.actuated.leftCall - timing.actuated.startAllowance - 1,
+      v: 0,
+    });
+    expect(mainDone(context)).toBe(false);
+    semi.st += 1;
+    expect(mainDone(context)).toBe(true);
+  });
   it('can discharge a northbound queue beyond the previous target', () => {
     const sim = setup();
     const { S, K, context } = sim;
@@ -674,5 +701,43 @@ describe('KI-92: actuated calls and service order', () => {
     expect(call.wl).toBe(true);
     ctl4(context, call);
     expect(S.st4).toBe('MAIN');
+  });
+});
+
+describe('KI-93: opposing heavy vehicles at the outer Temple bend', () => {
+  function pair(version: '3.1.6' | '3.1.7', outbound: number, inbound: number, speed: number) {
+    const sim = createSim({ version });
+    sim.setStage(4);
+    sim.S.flags.traffic = 0;
+    const tractor = sim.add('NB', 'semi')!;
+    Object.assign(tractor, { path: 'TE', x: outbound, v: speed, out: true, turn: '' });
+    const truck = sim.add('TL', 'su')!;
+    Object.assign(truck, { x: inbound, v: speed });
+    return { sim, tractor, truck };
+  }
+  it('reproduces the stopped pair from the AM trace on the previous version', () => {
+    const { sim, tractor, truck } = pair('3.1.6', 431.78125, 33.8125, 0);
+    sim.advance(3);
+    expect(tractor.x).toBeCloseTo(431.78125, 1);
+    expect(truck.x).toBeCloseTo(33.8125, 1);
+  });
+  it.each([
+    [385, 0],
+    [360, 30],
+  ])('clears the pair in arrival order from %i and %i metres without contact', (outbound, inbound) => {
+    const { sim, tractor, truck } = pair('3.1.7', outbound, inbound, 8);
+    const { context: c, S, G, K } = sim;
+    if (inbound === 0) expect(limitFor(c, truck)).toBe(timing.templeBend.inbound);
+    else expect(limitFor(c, tractor)).toBe(G.pathEnd.TE - timing.templeBend.outbound);
+    let contact = false;
+    for (let i = 0; i < 30 / K.dt; i++) {
+      sim.step();
+      if (!S.veh.includes(tractor)) continue;
+      const boxes = bodiesAt(c, truck, truck.x);
+      if (bodiesAt(c, tractor, tractor.x).some((a) => boxes.some((b) => touching(a, b)))) contact = true;
+    }
+    expect(contact).toBe(false);
+    expect(S.veh).not.toContain(tractor);
+    expect(truck.x).toBeGreaterThan(timing.templeBend.inboundClear);
   });
 });

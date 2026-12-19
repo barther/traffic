@@ -84,14 +84,26 @@ function queuedCall(sim: Sim, duringSide: boolean) {
   const extra = temple ? 0 : templeAllowance;
   return S.veh.some((v) => {
     if (v.out) return false;
+    // A slow start or an adjacent wide turn eats into the remaining green.
+    const margin = v.type === 'semi' ? timing.actuated.startAllowance : 0;
     if (v.path === 'EL' || v.path === 'WL')
-      return v.st >= (duringSide ? leftDue : leftCall) + extra && v.x >= TURN[v.path]!.stop - approach;
+      return v.st >= (duringSide ? leftDue : leftCall) + extra - margin && v.x >= TURN[v.path]!.stop - approach;
 
-    if (v.path === 'TL' || v.path === 'TR')
+    if (v.path === 'TL' || v.path === 'TR') {
+      const bar = v.path === 'TL' ? K.tStop : (K.trStop ?? K.tStop);
+      const due = duringSide ? templeCall : timing.actuated.templeMain;
+      if (v.x < bar - approach || v.st < due - timing.actuated.startAllowance) return false;
       return (
-        v.st >= (duringSide ? templeCall : timing.actuated.templeMain) &&
-        v.x >= (v.path === 'TL' ? K.tStop : (K.trStop ?? K.tStop)) - approach
+        v.st >= due ||
+        S.veh.some(
+          (o) =>
+            (o.path === 'TR' || o.path === 'TL') &&
+            !o.out &&
+            o.type === 'semi' &&
+            o.x >= K.tStop - timing.actuated.detector,
+        )
       );
+    }
     if (duringSide) return false;
     if (v.path !== 'SB' && v.path !== 'NB' && v.path !== 'NL') return false;
     const bar = v.path === 'NB' ? K.nbLine : v.path === 'NL' ? TURN.NL!.stop : K.tLine;
