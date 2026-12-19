@@ -6,6 +6,11 @@ export interface AssetsBinding {
 }
 
 export interface Env {
+  PETITION_DB?: PetitionDb;
+  PETITION_SECRET?: string;
+  PETITION_ORIGIN?: string;
+  PETITION_FROM_EMAIL?: string;
+  PETITION_MAIL?: { send(message: PetitionMail): Promise<unknown> };
   /** Workers Static Assets: the compiled page in dist/client. */
   ASSETS: AssetsBinding;
   /** development | preview | production (wrangler.jsonc vars). */
@@ -34,3 +39,19 @@ export interface RouteContext {
 }
 
 export type Handler = (c: RouteContext) => Promise<Response> | Response;
+
+// The subset used by the petition, also implemented by the in-memory SQLite tests.
+export interface PetitionStatement {
+  bind(...values: (string | number | null)[]): PetitionStatement;
+  first<T>(): Promise<T | null>;
+  run(): Promise<unknown>;
+}
+export interface PetitionDb {
+  prepare(query: string): PetitionStatement;
+}
+export interface PetitionMail {
+  from: string;
+  to: string;
+  subject: string;
+  text: string;
+}

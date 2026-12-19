@@ -1,0 +1,213 @@
+.campaign .signing {
+  padding-block: 56px 96px;
+  .letter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 32px 56px;
+    margin-bottom: 44px;
+  }
+  .letter > div {
+    flex: 1 1 420px;
+    min-width: 0;
+  }
+  h1 {
+    font-size: clamp(54px, 8vw, 104px);
+    line-height: 0.9;
+    margin-top: 16px;
+  }
+  .letter .request {
+    flex-basis: 520px;
+    border-block: var(--rule);
+    padding: 20px 0;
+    display: grid;
+    gap: 12px;
+    font-size: 18px;
+  }
+  [data-count] {
+    font-size: 16px;
+    color: var(--green);
+    font-weight: 600;
+  }
+  [data-count] strong {
+    font: 600 28px var(--mono);
+    margin-right: 8px;
+  }
+  .sign-steps {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(360px, 100%), 1fr));
+    gap: 24px;
+    align-items: start;
+  }
+  h2 {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 44px;
+    border: var(--rule);
+    padding: 0 14px;
+    font:
+      600 16px 'Barlow',
+      sans-serif;
+    text-transform: none;
+    margin-bottom: 10px;
+    scroll-margin-top: 20px;
+  }
+  h2 span {
+    font: 500 11px var(--mono);
+  }
+  .sheet {
+    border: var(--rule);
+    background: var(--paper);
+    padding: clamp(18px, 2.1vw, 28px);
+    overflow-wrap: anywhere;
+  }
+  .details,
+  form,
+  #inbox,
+  #verify {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  [aria-current] h2 {
+    background: var(--ink);
+    color: var(--paper);
+  }
+  [aria-current] .sheet {
+    outline: 3px solid var(--yellow);
+  }
+  h3 {
+    font: 700 clamp(44px, 4.5vw, 60px)/0.94 var(--cond);
+  }
+  .names,
+  .sharing {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  label {
+    display: grid;
+    gap: 6px;
+    font-size: 16px;
+    font-weight: 600;
+  }
+  input,
+  textarea {
+    min-width: 0;
+    width: 100%;
+    padding: 11px;
+    font:
+      400 17px/1.4 'Barlow',
+      sans-serif;
+    color: var(--ink);
+    background: white;
+    border: var(--rule);
+    border-radius: 0;
+  }
+  textarea {
+    resize: vertical;
+  }
+  input:focus,
+  textarea:focus {
+    outline: 3px solid var(--steel);
+    outline-offset: 2px;
+  }
+  .zip {
+    max-width: 170px;
+  }
+  .check {
+    grid-template-columns: 20px 1fr;
+    align-items: start;
+    font-weight: 400;
+    gap: 10px;
+  }
+  .check input {
+    margin: 2px 0;
+    width: 20px;
+    height: 20px;
+    accent-color: var(--green);
+  }
+  small {
+    font:
+      400 14px/1.4 'Barlow',
+      sans-serif;
+    color: #55595c;
+  }
+  .warning,
+  [role='alert'],
+  .invalid {
+    color: var(--red);
+    font-weight: 600;
+    font-size: 16px;
+    grid-column: 1/-1;
+  }
+  .warning {
+    border: 1px solid;
+    padding: 4px 9px;
+    font: 500 13px var(--mono);
+    text-transform: uppercase;
+    justify-self: start;
+  }
+  [aria-invalid] {
+    border-color: var(--red);
+  }
+  button:disabled {
+    opacity: 0.7;
+    cursor: wait;
+  }
+  [data-step='3'] .sheet {
+    background: var(--green);
+    color: var(--paper);
+  }
+  .k {
+    color: var(--green);
+  }
+  [data-step='3'] :is(.k, a) {
+    color: var(--paper);
+  }
+  .sharing {
+    gap: 8px;
+  }
+  .sharing :is(button, a) {
+    font:
+      600 15px/1.1 'Barlow',
+      sans-serif;
+    display: grid;
+    place-items: center;
+    min-height: 48px;
+    padding: 6px;
+    border: 1px solid var(--paper);
+    background: transparent;
+    color: var(--paper);
+    text-decoration: none;
+  }
+  .sharing #copy {
+    background: var(--paper);
+    color: var(--ink);
+  }
+  .more {
+    display: flex;
+    gap: 8px 24px;
+    flex-wrap: wrap;
+    border-top: 1px solid #6e907f;
+    padding-top: 16px;
+    font-size: 16px;
+  }
+  [data-step='3'] :focus-visible {
+    outline-color: var(--yellow);
+  }
+  @media (max-width: 800px) {
+    padding-block: 32px 56px;
+    .letter {
+      margin-bottom: 28px;
+    }
+    .sign-steps {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    [data-done] .sheet {
+      display: none;
+    }
+  }
+}

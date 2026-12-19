@@ -1,7 +1,7 @@
 # Hosting on Cloudflare
 
-One Cloudflare Worker with Workers Static Assets serves everything (`wrangler.jsonc`). No database, KV, R2, Durable
-Object, queue or paid feature is used, and no route or custom domain is configured.
+One Cloudflare Worker with Workers Static Assets serves everything (`wrangler.jsonc`). The campaign and study work without a database.
+[Petition signing](../deployment/petition.md) optionally uses D1 and Cloudflare Email Sending.
 
 ## What is served
 
@@ -10,7 +10,7 @@ Object, queue or paid feature is used, and no route or custom domain is configur
   them (`run_worker_first` is only `/api` and `/api/*`). The page's source maps are built but not uploaded as assets
   (`public/.assetsignore`); the Worker's own source maps go to Cloudflare for stack traces (`upload_source_maps`) and
   are not served.
-- **`/api` and `/api/*`** (`worker/index.ts`): read-only JSON. `/api/*` does not match `/api` itself, so both are
+- **`/api` and `/api/*`** (`worker/index.ts`): read-only study JSON and separate petition endpoints. `/api/*` does not match `/api` itself, so both are
   listed in `run_worker_first`, and `isApiPath()` in `worker/index.ts` treats the same paths as the API.
 
 | Endpoint                     | Returns                                                                                                                    |
@@ -87,7 +87,7 @@ ignored, `false` when it was clean, and `null` only when git could not be run (`
 
 ## Errors
 
-Every API error is `{"error": {"status", "code", "message", "requestId"}}` with the right status: 404 for unknown
+Outside the petition routes, every API error is `{"error": {"status", "code", "message", "requestId"}}` with the right status: 404 for unknown
 endpoints or datasets, 405 (with `Allow: GET, HEAD`) for anything but GET and HEAD, 500 without internal detail for
 unexpected failures (logged with the request id). This includes `/api` with no trailing slash, which has no endpoint:
 GET and HEAD get the JSON 404 and other methods the JSON 405. Unknown page paths get `404.html`.

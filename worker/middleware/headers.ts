@@ -12,6 +12,7 @@ export const CONTENT_SECURITY_POLICY = [
   "worker-src 'self' blob:",
   "object-src 'none'",
   "base-uri 'self'",
+  "frame-src 'none'",
   "form-action 'none'",
   "frame-ancestors 'self'",
 ].join('; ');
