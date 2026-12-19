@@ -2,7 +2,7 @@
 // not set indications: indications.ts turns the wants into head states, honouring yellow, all-red and occupancy
 // interlocks. (Legacy mainDone, setPh, ctl13, go, leaveMain, ctl4.)
 import timing from '../../data/timing/path-a.json' with { type: 'json' };
-import { dual, widenedUS78 } from '../simulation/path-a.ts';
+import { dual, leftFile, widenedUS78 } from '../simulation/path-a.ts';
 import { clearFor } from './clearance.ts';
 import { turnLocked } from './permissions.ts';
 import { gateOn } from './crossing.ts';
@@ -37,6 +37,36 @@ function spill(sim: Sim, path: 'EL' | 'WL') {
   );
 }
 
+// Measure an ordinary cycle from the previous departure from MAIN.
+// Reserve time for the next service even when the highway loops stay
+// occupied. Clearance, minimum green and rail recovery take precedence.
+function ordinaryPlan(sim: Sim, plan: ReturnType<typeof revisedPlan>) {
+  return dual(sim) && sim.B.has('KI-91') && plan !== timing.revised.recovery ? timing.ordinary : undefined;
+}
+
+// Count only a stopped call at its own bar. A queue far upstream
+// cannot tell the controller how long the first vehicle has waited.
+function serviceDue(sim: Sim, phase: 'mainCut' | 'sideCut') {
+  const { approach, templeAllowance } = timing.ordinary;
+  const limits = timing.ordinary[phase === 'sideCut' && sim.S.profile === '2023AM' ? 'sideCutAM' : phase];
+  const { S, K, TURN } = sim;
+  const temple = S.calls.d || S.calls.e;
+  for (const v of S.veh) {
+    if (v.out || v.st < Math.min(limits.left, limits.temple)) continue;
+    switch (v.path) {
+      case 'TL':
+      case 'TR':
+        if (v.st >= limits.temple && v.x >= (v.path === 'TL' ? K.tStop : (K.trStop ?? K.tStop)) - approach) return true;
+        break;
+      case 'EL':
+      case 'WL':
+        if (v.st >= limits.left + (temple ? 0 : templeAllowance) && v.x >= TURN[v.path]!.stop - approach) return true;
+        break;
+    }
+  }
+  return false;
+}
+
 /** US 78 keeps its green from the minimum up to the maximum for as long as vehicles keep arriving over its stop-line detectors. */
 export function mainDone(sim: Sim): boolean {
   const S = sim.S;
@@ -47,6 +77,11 @@ export function mainDone(sim: Sim): boolean {
   if (H.M.s !== 'G') return false;
   if (occ(sim, 'EB0', K.xEB - 20, K.xEB + 0.5) || occ(sim, 'WB0', K.xWB - 20, K.xWB + 0.5)) S.lastM = t;
   const plan = revisedPlan(sim);
+  const regular = ordinaryPlan(sim, plan);
+  if (regular && age >= K.mainMin) {
+    if (t - S.swStart >= regular.cycle) return true;
+    if (serviceDue(sim, 'mainCut')) return true;
+  }
   if (plan) {
     const max = (plan.mainMax ?? K.mainMax) - (S.cyc.interrupt ?? 0);
     return age >= K.mainMin && (t - S.lastM >= plan.mainPassage || age >= max);
@@ -177,11 +212,20 @@ export function ctl4(sim: Sim, c: Calls): Wants {
   const H = S.heads;
   const W: Wants = {};
   const plan = revisedPlan(sim);
+  const regular = ordinaryPlan(sim, plan);
   const gap = plan?.sidePassage ?? K.gap;
   // The longer pockets can hold more than a normal left phase discharges.
   // Keep the gap-outs and emergency interlocks, raising only the PM recovery caps.
   const caps =
-    plan === timing.revised.recovery && S.profile === '2023PM' && widenedUS78(sim.B) ? timing.storageRecovery : K;
+    plan === timing.revised.recovery && S.profile === '2023PM' && widenedUS78(sim.B)
+      ? timing.storageRecovery
+      : regular
+        ? {
+            entryMax: Math.min(K.entryMax, regular.entryMax),
+            leftMax: Math.min(K.leftMax, S.profile === '2023AM' ? regular.leftAM : regular.leftPM),
+            nlMax: Math.min(K.nlMax, regular.nlMax),
+          }
+        : K;
   const blk = S.flags.blocked;
   const el = t - S.stSince;
   let age: number;
@@ -196,7 +240,9 @@ export function ctl4(sim: Sim, c: Calls): Wants {
   else if (S.swSince == null) S.swSince = t;
   if (!tem) S.temSince = null;
   else if (S.temSince == null) S.temSince = t;
-  const temFirst = tem && (!sw || (S.temSince as number) < (S.swSince as number));
+  // Reversing the two side phases in consecutive busy cycles can
+  // leave one approach waiting through two services of the other.
+  const temFirst = tem && (!sw || (!regular && (S.temSince as number) < (S.swSince as number)));
   if (S.zoneHold && !zoneOcc(sim, false)) {
     S.zoneHold = null;
     S.zoneAlarm = false;
@@ -235,7 +281,7 @@ export function ctl4(sim: Sim, c: Calls): Wants {
       // A stationary left spilling into its taper can shut down the
       // through lane even with a green ball. Re-service it at most once
       // before the next side service and charge it to the US 78 budget.
-      if (plan && left && !S.cyc.interrupt && H.M.s === 'G' && !S.flags.fault && !gateOn(sim)) {
+      if (!regular && plan && left && !S.cyc.interrupt && H.M.s === 'G' && !S.flags.fault && !gateOn(sim)) {
         const age = t - H.M.since;
         const spent = age + caps.leftMax + K.yellow + K.allRed;
         if (
@@ -278,7 +324,20 @@ export function ctl4(sim: Sim, c: Calls): Wants {
         const done = (k: 'NLA' | 'TSL', last: number) => {
           const h = H[k]!,
             age = t - h.since;
-          return h.s === 'G' && age >= 4 && (age >= caps.nlMax || t - last >= gap);
+          if (h.s !== 'G' || age < 4) return false;
+          if (
+            regular &&
+            age < K.nlMax &&
+            S.veh.some(
+              (v) =>
+                v.v < regular.startSpeed &&
+                (k === 'NLA'
+                  ? v.path === 'NL' && Math.abs(v.x - sim.TURN.NL!.stop) < regular.barTolerance
+                  : v.path === 'SB' && leftFile(v.turn) && Math.abs(v.x - K.tLine) < regular.barTolerance),
+            )
+          )
+            return false;
+          return age >= caps.nlMax || t - last >= gap;
         };
         if (blk || done('TSL', r.lastSouth)) r.south = false;
         if (done('NLA', r.lastNorth)) r.north = false;
@@ -291,7 +350,13 @@ export function ctl4(sim: Sim, c: Calls): Wants {
         r.through ??= t;
         if (c.a || c.nb) S.lastA = t;
         age = t - r.through;
-        if (age >= (c.fb ? K.fbMin : K.entryMin) && (age >= caps.entryMax || t - S.lastA >= gap)) {
+        if (
+          age >= (c.fb ? K.fbMin : K.entryMin) &&
+          ((regular && serviceDue(sim, 'sideCut')) ||
+            (age >= caps.entryMax &&
+              (!regular || age >= K.entryMax || !c.nb || t - H.XN.since >= regular.northThrough)) ||
+            t - S.lastA >= gap)
+        ) {
           S.cyc.sw = 1;
           S.swSince = null;
           go(sim, 'CLR', tem && !S.cyc.tem ? 'TEMPLE' : 'MAIN');
@@ -400,7 +465,21 @@ export function ctl4(sim: Sim, c: Calls): Wants {
       if (g) {
         if (tem) S.lastD = t;
         age = t - g.since;
-        if (age >= 5 && (t - S.lastD >= gap || age >= K.templeMax)) {
+        // A large turn can hold its neighbour at the staggered bar.
+        // Give a slow starter the remainder of the existing green budget.
+        const templeCap = regular
+          ? Math.min(K.templeMax, S.profile === '2023AM' ? regular.templeAM : regular.templeMax)
+          : K.templeMax;
+        const held =
+          regular &&
+          age >= templeCap &&
+          S.veh.some(
+            (v) =>
+              (v.path === 'TR' || v.path === 'TL') &&
+              v.v < regular.startSpeed &&
+              Math.abs(v.x - (v.path === 'TR' ? (K.trStop ?? K.tStop) : K.tStop)) < regular.barTolerance,
+          );
+        if (age >= 5 && (t - S.lastD >= gap || age >= (held ? K.templeMax : templeCap))) {
           S.cyc.tem = 1;
           S.temSince = null;
           go(sim, 'CLR', sw && !S.cyc.sw ? 'SW' : 'MAIN');

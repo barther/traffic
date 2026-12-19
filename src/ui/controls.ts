@@ -6,6 +6,7 @@
 // These handlers are the user actions the legacy page performed on the engine (set the stage, add a vehicle or a
 // train, set a flag or a plan parameter); the simulation itself only advances in the frame loop (app.ts).
 import { pathATiming } from '../simulation/path-a.ts';
+import pathTiming from '../../data/timing/path-a.json' with { type: 'json' };
 import defaults from '../../data/timing/controller-defaults.json' with { type: 'json' };
 import pagePlans from '../../data/timing/page-plans.json' with { type: 'json' };
 import type { FixedStepDriver } from '../simulation/clock.ts';
@@ -146,6 +147,19 @@ export function createControls(o: ControlsOptions): Controls {
         (S.profile === '2023AM' ? 'AM' : 'PM') +
         ' · ' +
         [K.mainMax, K.entryMax, K.nlMax, K.templeMax, K.leftMax].join('/');
+      if (sim.behavior.has('KI-91')) {
+        const caps = pathTiming.ordinary;
+        option.text +=
+          ' · ' +
+          caps.cycle +
+          ' s target · ordinary side targets ' +
+          [
+            caps.entryMax,
+            caps.nlMax,
+            S.profile === '2023AM' ? caps.templeAM : caps.templeMax,
+            S.profile === '2023AM' ? caps.leftAM : caps.leftPM,
+          ].join('/');
+      }
       plan.value = option.value;
       plan.disabled = true;
     } else if (previousPlan !== undefined) {

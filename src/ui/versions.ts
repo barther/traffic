@@ -14,7 +14,7 @@ export function siteVersionLabel(version: SimulationVersion) {
 
 /** What each version is, in a few words, for the reader choosing one. */
 export const VERSION_LABELS: Readonly<
-  Record<Exclude<SimulationVersion, '3.1.0' | '3.1.1' | '3.1.2' | '3.1.3' | '3.1.4'>, string>
+  Record<Exclude<SimulationVersion, '3.1.0' | '3.1.1' | '3.1.2' | '3.1.3' | '3.1.4' | '3.1.6'>, string>
 > = {
   '3.1.5': 'Path A, extended US 78 turn bays',
   '3.0.1': 'reconstructed site, corrected',
