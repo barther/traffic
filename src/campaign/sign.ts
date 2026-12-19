@@ -1,22 +1,23 @@
 const find = <T extends HTMLElement = HTMLElement>(selector: string) => document.querySelector<T>(selector)!;
 
 async function count(refresh = false) {
-  const display = find('[data-count]');
+  const display = document.querySelector<HTMLElement>('[data-count]');
   try {
     const response = await fetch('/api/petition/count', { cache: refresh ? 'no-store' : 'default' });
     if (!response.ok) throw new Error();
     const { verified } = await response.json();
     if (verified === null) {
-      display.textContent = 'Signing hasn’t opened yet. Only confirmed signatures will count.';
+      if (display) display.textContent = 'Signing hasn’t opened yet. Only confirmed signatures will count.';
       return false;
     }
     if (!Number.isSafeInteger(verified) || verified < 0) throw new Error();
+    if (!display) return true;
     const total = document.createElement('strong');
     total.textContent = verified.toLocaleString('en-US');
     display.replaceChildren(total, verified === 1 ? ' verified signature' : ' verified signatures');
     return true;
   } catch {
-    display.textContent = 'The verified count is temporarily unavailable. Please try again later.';
+    if (display) display.textContent = 'The verified count is temporarily unavailable. Please try again later.';
     return false;
   }
 }
@@ -80,8 +81,8 @@ function valid(form: HTMLFormElement) {
 
 export async function startPetition(standalone: boolean) {
   if (!standalone) {
-    if (!(await count())) {
-      for (const link of document.querySelectorAll('a[href="/petition"]')) link.textContent = 'Read the petition';
+    if (await count()) {
+      for (const link of document.querySelectorAll('a[href="/petition"]')) link.textContent = 'Sign the petition';
     }
     return;
   }

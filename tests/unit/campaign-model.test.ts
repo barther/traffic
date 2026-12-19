@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import study from '../../study/results/corrected/3.1.7/path-a.json' with { type: 'json' };
 import config from '../../study/configs/path-a.json' with { type: 'json' };
 import { describe, expect, it } from 'vitest';
+import { PAGE_SIMULATION_VERSION } from '../../src/simulation/version.ts';
 import { demo, published } from '../../src/campaign/demo.ts';
 import { home } from '../../src/campaign/home.ts';
 import { scenario } from '../../src/campaign/model.ts';
@@ -36,6 +37,27 @@ describe('campaign Proposed view (all turns allowed) and copy', () => {
     expect([pm.sim.K.mainMax, pm.sim.K.entryMax, pm.sim.K.nlMax, pm.sim.K.templeMax, pm.sim.K.leftMax]).toEqual([
       72, 24, 9, 17, 16,
     ]);
+  });
+
+  it('keeps the reproduction command on the public simulation and published configuration', () => {
+    const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'));
+    const { simulationVersion, config } = study.provenance;
+    expect(simulationVersion).toBe(PAGE_SIMULATION_VERSION);
+    expect(scripts['study:path-a']).toBe(`node study/cli.ts run --config ${config} --simulation ${simulationVersion}`);
+  });
+
+  it('shows the northbound cost in both peaks and explains the uncertainty in the existing morning case', () => {
+    const limits = home.split('id="still-open"')[1].split('</aside>')[0];
+    for (const profile of ['2023AM', '2023PM']) {
+      const [before, after] = [1, 4].map(
+        (stage) => study.rows.find((r) => r.profile === profile && r.stage === stage)!.delay.NB.mean,
+      );
+      const change = `from ${before.toFixed(1)} to ${after.toFixed(1)} seconds`;
+      expect(limits).toContain(change);
+      expect(published).toContain(change);
+    }
+    const { Temple, SB } = study.rows.find((r) => r.profile === '2023AM' && r.stage === 1)!.delay;
+    for (const { mean, ci } of [Temple, SB]) expect(published).toContain(`${mean} ± ${ci} seconds`);
   });
 
   it('publishes all four matched cells from a clean release build', () => {

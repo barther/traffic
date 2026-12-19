@@ -107,7 +107,7 @@ export function start(root: HTMLElement, page: 'home' | 'demo') {
     if (loading || !runs.length || runs.some((r) => r.sim.S.pre)) return;
     for (const { sim } of runs) callObservedTrain(sim.context, 'T3');
     trainSent = true;
-    signal('T3 · Eastbound · 93 cars · 28 mph');
+    signal('T3 · Simulated eastbound freight');
     controls();
   }
   function setCamera() {
