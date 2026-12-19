@@ -1018,3 +1018,91 @@ export function shiftedPath(base: SitePath, id: string, from: number, to: number
   }
   return { ...base, id, points, dist };
 }
+
+// KI-84. Retain approach stationing so the two files share one detector
+// cross-section. Distances in the tapers are longitudinal stations, as in shiftedPath.
+export function pathAPaths(base: SitePaths, track: TrackSpec) {
+  const ease = (t: number) => {
+    const u = Math.min(1, Math.max(0, t));
+    return u * u * (3 - 2 * u);
+  };
+  const mix = (a: XY, b: XY, t: number): XY => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const at = (id: string, d: number): XY => along(base[id].points, base[id].dist, d).xy;
+  const start = at('SB', 310),
+    end = at('SB', 380);
+  const len = Math.hypot(end[0] - start[0], end[1] - start[1]);
+  const east: XY = [(start[1] - end[1]) / len, (end[0] - start[0]) / len];
+  const offset = (p: XY, v: XY, w: number): XY => [p[0] + v[0] * w, p[1] + v[1] * w];
+  const west = (d: number) =>
+    mix(at('SB', d), mix(start, end, (d - 310) / 70), ease((d - 270) / 40) * ease((410 - d) / 30));
+  const open = 224;
+  const full = open + 45;
+  const centre = (d: number) => offset(west(d), east, 3.35 * ease((d - open) / (full - open)));
+  const north = (d: number) =>
+    mix(at('NB', d), offset(west(686 - d), east, 6.775), ease((d - 274) / 32) * ease((466 - d) / 45));
+  const south: XY = [0.463, -0.88635];
+  const templeOpen = locateOn(base.TL, [130, 95]).at;
+  const templeFull = locateOn(base.TL, [80, 67]).at;
+  const temple = (d: number) => offset(at('TL', d), south, 3.35 * ease((d - templeOpen) / (templeFull - templeOpen)));
+  type Line = (d: number) => XY;
+  // Cubic Hermite connection with the tangent of each adjoining lane.
+  function bend(a: Line, from: number, b: Line, to: number, span: number): Line {
+    const p = a(from),
+      q = b(to),
+      before = a(from - 0.25),
+      after = b(to + 0.25);
+    return (d) => {
+      const t = (d - from) / span;
+      const k = span * 4;
+      const f = (i: number) =>
+        p[i] + (q[i] - p[i]) * ease(t) + k * t * (1 - t) * ((1 - t) * (p[i] - before[i]) - t * (after[i] - q[i]));
+      return [f(0), f(1)];
+    };
+  }
+  const line =
+    (id: string): Line =>
+    (d) =>
+      at(id, d);
+  const exit =
+    (id: string): Line =>
+    (d) =>
+      offset(at(id, d), south, 3.35 * ease((130 - at(id, d)[0]) / 50));
+  const lines: Record<string, Line> = { SB: west, SBL: centre, NB: north };
+  function turn(id: string, input: Line, from: number, output: Line, to: number) {
+    const curve = bend(input, from, output, to, base[id].length - from);
+    lines[id] = (d) => (d <= from ? input(d) : curve(d));
+  }
+  turn('TR', line('TL'), 434.56, north, 378.43);
+  turn('TL', temple, 434.56, west, 329.25);
+  turn('SL', centre, 352.71, line('EB0'), 341.33);
+  turn('SR', west, 352.71, line('WB0'), 406.3);
+  turn('WR', line('WR'), 381, north, 334.1);
+  turn('EL', line('EL'), 318, north, 334.1);
+  turn('NR', north, 305.87, line('EB0'), 341.33);
+  for (const [id, src, station] of [
+    ['TE', north, 351.96],
+    ['TW', centre, 314.93],
+  ] as const) {
+    const target = exit(id);
+    const curve = bend(src, station, target, 23, 23);
+    lines[id] = (d) => (d < 23 ? curve(station + d) : target(d));
+  }
+  const proposed: SitePaths = {};
+  for (const [id, fn] of Object.entries(lines)) {
+    const p = base[id === 'SBL' ? 'SB' : id];
+    const dist = Array.from({ length: Math.ceil(p.length * 2) }, (_, i) => i / 2);
+    dist.push(p.length);
+    proposed[id] = { ...p, id, dist, points: dist.map(fn) };
+  }
+  const rails = railsOf(track);
+  const trackZone = (p: SitePath) =>
+    [rails.left, rails.right].map((r) => crossingsOf(p.points, p.dist, r, cumulative(r))[0].a).sort((a, b) => a - b);
+  return {
+    proposed,
+    open,
+    full,
+    templeOpen,
+    templeFull,
+    rails: { SB: trackZone(proposed.SB), SBL: trackZone(proposed.SBL), NB: trackZone(proposed.NB) },
+  };
+}

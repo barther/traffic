@@ -1,0 +1,101 @@
+{
+  "id": "sweetwater-path-a-storage",
+  "version": "1.1.0",
+  "condition": "proposed",
+  "basis": "assumed",
+  "sources": ["site-model-assumption"],
+  "unit": "m",
+  "description": "Stage 4 concept only. Total bay lengths include existing tapers. Opposing departures shift right after turn joins and return to registered alignment. Stations in site metres, no survey or right-of-way determination.",
+  "WL": {
+    "value": 110,
+    "unit": "m",
+    "condition": "proposed",
+    "basis": "assumed",
+    "confidence": "low",
+    "sources": ["site-model-assumption"]
+  },
+  "EL": {
+    "value": 150,
+    "unit": "m",
+    "condition": "proposed",
+    "basis": "assumed",
+    "confidence": "low",
+    "sources": ["site-model-assumption"]
+  },
+  "WR": {
+    "value": 95,
+    "unit": "m",
+    "condition": "proposed",
+    "basis": "assumed",
+    "confidence": "low",
+    "sources": ["site-model-assumption"]
+  },
+  "offset": {
+    "value": 3.6,
+    "unit": "m",
+    "condition": "proposed",
+    "basis": "assumed",
+    "confidence": "low",
+    "sources": ["site-model-assumption"]
+  },
+  "EB0": {
+    "start": {
+      "value": 349,
+      "unit": "m",
+      "condition": "proposed",
+      "basis": "assumed",
+      "confidence": "low",
+      "sources": ["site-model-assumption"]
+    },
+    "rise": {
+      "value": 100,
+      "unit": "m",
+      "condition": "proposed",
+      "basis": "assumed",
+      "confidence": "low",
+      "sources": ["site-model-assumption"]
+    },
+    "end": {
+      "value": 549,
+      "unit": "m",
+      "condition": "proposed",
+      "basis": "assumed",
+      "confidence": "low",
+      "sources": ["site-model-assumption"]
+    }
+  },
+  "WB0": {
+    "start": {
+      "value": 409,
+      "unit": "m",
+      "condition": "proposed",
+      "basis": "assumed",
+      "confidence": "low",
+      "sources": ["site-model-assumption"]
+    },
+    "rise": {
+      "value": 96,
+      "unit": "m",
+      "condition": "proposed",
+      "basis": "assumed",
+      "confidence": "low",
+      "sources": ["site-model-assumption"]
+    },
+    "end": {
+      "value": 649,
+      "unit": "m",
+      "condition": "proposed",
+      "basis": "assumed",
+      "confidence": "low",
+      "sources": ["site-model-assumption"]
+    }
+  },
+  "return": {
+    "value": 70,
+    "unit": "m",
+    "condition": "proposed",
+    "basis": "assumed",
+    "confidence": "low",
+    "sources": ["site-model-assumption"]
+  }
+}

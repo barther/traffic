@@ -26,6 +26,7 @@ const kindOf = (id: string): string | undefined => registry.sources[id]?.kind;
 const FILE_LEVEL_ONLY = [
   'data/timing/best-plans.json',
   'data/timing/page-plans.json',
+  'data/timing/path-a.json',
   'data/timing/study-plans.json',
   'data/traffic/gdot-truck-percentages.json',
   'data/traffic/synthetic-streams.json',
@@ -98,6 +99,29 @@ describe('source provenance of data/', () => {
       .filter((e) => !e.unit || !e.condition || !e.confidence || e.sources.length === 0)
       .map((e) => `${e.file} ${e.path}`);
     expect(bad).toEqual([]);
+  });
+
+  it('records each Path A dimension, coordinate pair and lane line individually', () => {
+    for (const file of ['data/geometry/path-a.json', 'data/geometry/path-a-storage.json']) {
+      const data = files.find((f) => f.file === file)!.json;
+      const recorded = entries.filter((e) => e.file === file && e.path !== '(whole file)');
+      const check = (v: unknown, path: string) => {
+        if (typeof v === 'string') return;
+        const entry = recorded.find((e) => e.path === path);
+        if (entry) {
+          expect(entry).toMatchObject({ unit: 'm', condition: 'proposed', confidence: 'low' });
+          expect(entry.sources).toContain('site-model-assumption');
+          if (!path.startsWith('lines.')) expect(entry.value).toBeDefined();
+          return;
+        }
+        // Bare numbers or arrays would bypass the generic value-holder checks.
+        expect(v, path).toBeTypeOf('object');
+        expect(Array.isArray(v), path).toBe(false);
+        for (const [key, child] of Object.entries(v as Record<string, unknown>))
+          check(child, path ? path + '.' + key : key);
+      };
+      for (const [key, value] of Object.entries(data)) if (key !== 'sources') check(value, key);
+    }
   });
 
   it('every line of the ground file, and its flare file, records its provenance', () => {

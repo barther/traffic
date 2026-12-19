@@ -6,6 +6,8 @@
 // migrated page, study and tests drive it exactly as the original page drove the original engine. It runs one behaviour
 // version (src/simulation/version.ts): 1.0.0 reproduces the legacy engine, defects included; later versions apply the
 // corrections they list. The version is fixed when the engine is created.
+import { storageLayout } from './path-a-storage.ts';
+import { pathATimingController, proposedGeometry, selectLayout } from './path-a.ts';
 import { gateOn as gateOnFn, trainClearAt } from '../signals/crossing.ts';
 import { ctl13, ctl4 } from '../signals/controller.ts';
 import { updateArrows, updateHeads } from '../signals/indications.ts';
@@ -121,13 +123,22 @@ export function createWithBehavior(B: Behavior): Simulation {
     SWITCH: buildSwitches(B.geometry, B.has('KI-36')),
     rs: {},
   };
+  const site = sim.G;
+  const proposed = B.has('KI-84') ? proposedGeometry(site) : site;
+  const storage = B.has('KI-84') && B.has('KI-87') ? storageLayout(sim, proposed) : undefined;
+  const updateTiming = B.has('KI-85') ? pathATimingController(sim) : undefined;
+  const original = { ...K };
+  const tr = sim.SWITCH.TR;
+  const wl = sim.TURN.WL!.stop;
   resetFn(sim);
   return {
     version: B.version,
     behavior: B,
     S: sim.S,
     K: sim.K,
-    G: sim.G,
+    get G() {
+      return sim.G;
+    },
     TYPES: sim.TYPES,
     SWITCH: sim.SWITCH,
     TURN: sim.TURN,
@@ -135,7 +146,12 @@ export function createWithBehavior(B: Behavior): Simulation {
     step: () => step(sim),
     advance: (sec) => advance(sim, sec),
     reset: () => resetFn(sim),
-    setStage: (n) => setStageFn(sim, n),
+    setStage: (n) => {
+      setStageFn(sim, n);
+      if (proposed !== site) selectLayout(sim, site, proposed, original, tr, wl);
+      storage?.();
+      updateTiming?.();
+    },
     add: (path, type, o) => addFn(sim, path, type, o),
     addTrain: (dir) => addTrainFn(sim, dir),
     startTest: (id) => startTestFn(sim, id),

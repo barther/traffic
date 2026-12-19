@@ -4,13 +4,12 @@
 import {
   IN_DEVELOPMENT,
   PAGE_SIMULATION_VERSION,
-  SIMULATION_VERSIONS,
   VERSION_GEOMETRY,
   type SimulationVersion,
 } from '../simulation/version.ts';
 
 /** What each version is, in a few words, for the reader choosing one. */
-export const VERSION_LABELS: Readonly<Record<SimulationVersion, string>> = {
+export const VERSION_LABELS: Readonly<Record<Exclude<SimulationVersion, '3.1.0' | '3.1.1' | '3.1.2'>, string>> = {
   '3.0.1': 'reconstructed site, corrected',
   '3.0.0': 'reconstructed site, before the corrections',
   '2.0.0': 'schematic model, corrected',
@@ -18,7 +17,7 @@ export const VERSION_LABELS: Readonly<Record<SimulationVersion, string>> = {
 };
 
 /** The versions, newest first. */
-export const PAGE_VERSION_ORDER = (Object.keys(SIMULATION_VERSIONS) as SimulationVersion[]).slice().reverse();
+export const PAGE_VERSION_ORDER = Object.keys(VERSION_LABELS) as (keyof typeof VERSION_LABELS)[];
 
 /** The address of a version's page: all simulator pages use explicit versions. */
 export function versionHref(version: SimulationVersion): string {

@@ -2,6 +2,7 @@
 // hold, safeV, fullStop, nrOK, rtorOK, rtorTemple, templeBlocked, stopHold, courtesy, limitFor). Vehicles read the
 // authoritative head states and the movement permissions in signals/permissions.ts; they never read what a display
 // shows.
+import { dual, leftFile } from './path-a.ts';
 import { articulated } from './bodies.ts';
 import { gateOn } from '../signals/crossing.ts';
 import { arrowProtected, permissiveOnThroughGreen, turnLocked } from '../signals/permissions.ts';
@@ -104,11 +105,12 @@ export function nrOK(sim: Sim, v: Vehicle): boolean {
     o = S.veh[i];
     if (o.path === 'SL') return false;
     // KI-73: a westbound articulated left sweeps into the northbound right.
+    // KI-87: a large northbound right also sweeps into an ordinary westbound left.
     // Yield at the red before either front enters, including driver reaction time.
     if (
       o.path === 'WL' &&
       sim.B.has('KI-73') &&
-      articulated(o.type) &&
+      (articulated(o.type) || (dual(sim) && sim.B.has('KI-87') && v.len >= sim.TYPES.su.len)) &&
       (o.x > sim.TURN.WL!.stop + 0.3 ||
         (o.x >= sim.G.wlLoop[0] &&
           (H.ML.s === 'G' ||
@@ -349,14 +351,15 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     if (
       st4 &&
       v.x <= K.tLine + 0.2 &&
-      (sigStop(H.TS, K.tLine, v) || (hold(sim, v, K.tLine) && v.turn !== 'TW' && !exitRoom(sim, v, xl)))
+      (sigStop(dual(sim) && leftFile(v.turn) ? H.TSL! : H.TS, K.tLine, v) ||
+        (hold(sim, v, K.tLine) && v.turn !== 'TW' && !exitRoom(sim, v, xl)))
     )
       cap(K.tLine);
     // Left into Temple yields to northbound traffic. Normally the driver pulls forward to the turn and waits there,
     // which under the unified signal is inside the zone. With K.twHold the driver waits for the gap behind the stop
     // line instead. Starting from rest 12 ft further back takes about 3 s longer, so the gap needed is 7.5 s in place
     // of 4.5 s.
-    if (v.turn === 'TW' && v.x <= sim.G.twTurnPoint) {
+    if (!dual(sim) && v.turn === 'TW' && v.x <= sim.G.twTurnPoint) {
       if (st4 && K.twHold && v.x <= K.tLine + 0.2) {
         if (nbNearTemple(sim, 3, v) && hold(sim, v, K.tLine)) {
           cap(K.tLine);
@@ -389,7 +392,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       hold(sim, v, kc)
     )
       cap(kc);
-    if (v.x <= K.rrLine + 0.2) {
+    if (!dual(sim) && v.x <= K.rrLine + 0.2) {
       let stop = false;
       canStop = K.rrLine - v.x >= (v.v * v.v) / 13 - 0.05;
       room = lr - T.gap - T.len >= K.trkS;
@@ -426,7 +429,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       }
       if (stop) cap(K.rrLine);
     }
-    if (v.x <= K.xLine + 0.2) {
+    if (!dual(sim) && v.x <= K.xLine + 0.2) {
       room = st4 ? exitRoom(sim, v, xl) : xl !== 'S' || lr - T.gap - T.len >= K.boxS || lv > 3;
       const yl = v.turn === 'SL' && nbOncoming(sim) && hold(sim, v, K.xLine); // a southbound left waits here for a gap in northbound traffic
       if (yl && marking) v.yielding = true;
@@ -470,7 +473,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       )
         cap(K.nbLine);
     }
-    if (v.x <= K.nbRR + 0.2) {
+    if (!dual(sim) && v.x <= K.nbRR + 0.2) {
       canStop = K.nbRR - v.x >= (v.v * v.v) / 13 - 0.05;
       room = lr - T.gap - T.len >= K.nbTrkB || lv > 2;
       if (canStop && (gateOn(sim) || !room)) cap(K.nbRR);
@@ -488,6 +491,21 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     if (sb && !rt) follow(sr - T.gap + off, sb);
     if (v.x <= K.tStop + 0.2) {
       room = rt || !sb || sr - T.gap - T.len >= K.tlMerge + 1 || sb.v > 3;
+      // KI-87. Give an adjacent large right room to start before entering
+      // Temple together. An articulated left keeps priority under KI-86.
+      if (
+        dual(sim) &&
+        sim.B.has('KI-87') &&
+        !articulated(v.type) &&
+        H.TR.s === 'G' &&
+        hold(sim, v, K.tStop) &&
+        S.veh.some(
+          (o) => o.path === 'TR' && o.len >= sim.TYPES.su.len && o.x >= K.tStop - 0.05 && o.x - o.len <= K.tStop,
+        )
+      ) {
+        room = false;
+        v.yielding = true;
+      }
       // KI-41 (versions that correct it): under stop control, a vehicle too long to stand between the northbound lane
       // and the bar at the track starts the left only when it will not have to stop at that bar.
       if (room && !rt && !st4 && sim.B.has('KI-41') && !templeLeftFits(sim, v)) room = false;
@@ -502,6 +520,21 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     const nb = nearest(sim, 'NB', tm - 1);
     const off2 = K.trEnd - tm;
     if (nb) follow(nb.x - nb.len - T.gap + off2, nb);
+    // KI-86. A Temple right can reach the corner beside a semi that is
+    // only just leaving the adjacent bar. Its trailer sweeps the right
+    // turn before the ground look-ahead sees a committed left. Yield at
+    // the common bar while the combination is within one length of it.
+    if (
+      st4 &&
+      sim.B.has('KI-86') &&
+      H.TR.s === 'G' &&
+      v.x <= K.tStop &&
+      hold(sim, v, K.tStop) &&
+      S.veh.some((o) => o.path === 'TL' && articulated(o.type) && o.x >= K.tStop - o.len && o.x >= v.x)
+    ) {
+      v.yielding = true;
+      cap(K.tStop);
+    }
     if (st4 && v.x <= K.tStop + 0.2 && sigStop(H.TR, K.tStop, v) && !rtorTemple(sim, v)) cap(K.tStop);
   } else if (v.path === 'TE' || v.path === 'TW') {
     // leaving along Temple Street: nothing to obey but the vehicle ahead
@@ -520,7 +553,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       // A green arrow is protected only while it is displayed. Otherwise a left is a permissive turn that needs a gap.
       const prot = arrowProtected(sim, tc);
       const locked = turnLocked(sim, tc);
-      let red = sigStop(H[tc.head], tc.stop, v);
+      let red = sigStop(dual(sim) && tc.yieldSB ? H.NLA : H[tc.head], tc.stop, v);
       if (red && permissiveOnThroughGreen(sim, tc) && !oppBusy(sim, v)) red = false;
       if (red && tc.rtor && room && !locked && rtorOK(sim, v, tc)) red = false;
       // Whatever the signal shows, nobody turns across a vehicle that is physically in the way.
@@ -529,6 +562,27 @@ export function limitFor(sim: Sim, v: Vehicle): number {
           ? (prot ? inBoxStill(sim, true) : sbOncoming(sim, v)) || occ(sim, 'SR', K.xLine + 0.3, 1e9)
           : prot && oppInBox(sim, v)) && hold(sim, v, tc.stop);
       const tt = (tc.end - v.x) / Math.max(v.v, 3.5);
+      // KI-87. A large northbound right swings into the adjacent left's
+      // swept path before the ground predictor sees the turn commitment.
+      // Yield at the bar when it is already turning or arriving alongside.
+      if (
+        v.path === 'NL' &&
+        dual(sim) &&
+        sim.B.has('KI-87') &&
+        hold(sim, v, tc.stop) &&
+        S.veh.some(
+          (o) =>
+            o.len >= sim.TYPES.su.len &&
+            ((o.path === 'NR' && o.x - o.len <= K.nbLine) ||
+              (o.path === 'NB' &&
+                o.turn === 'NR' &&
+                H.XN.s === 'G' &&
+                o.v > 0 &&
+                o.x >= K.nbLine - o.len &&
+                K.nbLine - o.x <= tc.stop - v.x)),
+        )
+      )
+        yieldTo = true;
       const mate = v.path === 'WR' ? 'EL' : v.path === 'ER' ? 'WL' : '';
       if (
         ((tl && tr2 + tl.v * tt * 0.8 < tc.at + T.gap + 2) || (mate && occ(sim, mate, TURN[mate]!.stop + 0.3, 1e9))) &&

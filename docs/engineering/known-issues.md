@@ -130,6 +130,10 @@ How the issues are tested:
 | KI-81 | Adjust tractor paths on all four US 78 lefts and the northbound right                                                                                                              | Engineering failure | `tests/unit/semi-left-turns.test.ts`                                         |
 | KI-82 | Preserve committed claims inside side clearance, hold Temple stop departures for TE turns, and hold turning semis back for Temple departures                                       | Engineering failure | `tests/unit/temple-deadlock.test.ts`, `tests/unit/semi-left-turns.test.ts`   |
 | KI-83 | Exclude untravelled eastbound pavement behind a northbound right                                                                                                                   | Engineering failure | `tests/unit/yield-rules.test.ts`                                             |
+| KI-84 | Separate southbound and Temple turn lanes under Path A                                                                                                                             | Engineering failure | `tests/unit/path-a.test.ts`                                                  |
+| KI-85 | Interlock protected dual left turns and train clearance                                                                                                                            | Engineering failure | `tests/unit/path-a.test.ts`                                                  |
+| KI-86 | Revisit a protected left when the queue blocks US 78                                                                                                                               | Engineering failure | `tests/unit/path-a.test.ts`                                                  |
+| KI-87 | Test additional US 78 left-turn storage and post-train service                                                                                                                     | Engineering failure | `tests/unit/path-a.test.ts`                                                  |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -1738,6 +1742,78 @@ stood inside the clear zone. Semi #500 joined eastbound US 78 at 341.33 m, but t
 check projected its rear back over the crossing at 333.60 m. Limit the eastbound interval to
 the part actually travelled. The remaining trailer is still checked on NR and by body geometry.
 
+## KI-84: Separate the Path A queues
+
+Simulation 3.1.0 Stage 4 models a dedicated SL/TW lane and separate Temple approaches.
+The overlay is a design assumption. Pole, gate, cabinet and stop-line relocations must
+be field checked before using its swept clearances in design.
+
+## KI-85: Protect the southbound left
+
+Simulation 3.1.0 Stage 4 uses a separate protected arrow at Temple for SL and TW.
+Interlock each left against opposing through traffic and hold both approaches during
+rail preemption. Neither peak plan bans turns.
+Path A timing applies only in Stage 4. Each visit saves the selected timing on entry
+and restores it on exit. Restarting Stages 1–3 keeps the selected plan.
+
+## KI-86: US 78 left-turn queues can block the through lane
+
+In 3.1.0 a car waiting in the turn taper can hold an entire through approach even on green.
+This is especially costly after a train. Simulation 3.1.1 Stage 4 tests revised PM passage
+times and a time-limited recovery plan following preemption. If a stopped left occupies
+the taper with demand behind it, the controller can request one extra protected left
+interval within a US 78 service. The controller reserves time for the return to through
+green and keeps the normal clearance checks. Detector coverage and timing are design
+assumptions in `data/timing/path-a.json`. Recovery is measured independently of signal
+timing, with arrivals continuing. Clearing a run after closing demand is a separate check.
+
+In the revised 2023 PM T3 run (seed 20261212, call at 300 s), right-turning car #293
+stopped past the Temple bar beside turning semi #175. A Temple right now yields at
+the bar to an articulated left driver ahead within one vehicle length of the bar
+or already turning, if still able to stop. Ground conflict checks remain active.
+
+The extended PM run with seed 20261214 exposed a second conflict at 2410.7 s.
+The trailer turning into Temple reached the opposing queue after the original
+sweep ended. Extend the sweep by the setback approach length. KI-86 assumes
+a traversable outer apron and a 1.55 m tractor offset easing back to centre
+(`data/traffic/semi-left-turns.json`). Actual pavement, property and railroad
+clearance for this movement remain unverified.
+
+## KI-87: Evening queues after a train
+
+With 2023 PM arrivals continuing, four of six 3.1.1 Stage 4 runs did not return to the pre-train
+queue within the one-hour run (T3 called at 300 s, seeds 20261212–17). The departure lanes
+are too close to extend the existing turn pockets directly into the opposing roadway.
+3.1.2 tests a wider alternative in `data/geometry/path-a-storage.json`. The westbound pocket
+is 110 m and the eastbound pocket 150 m including their existing tapers. The eastbound
+pocket holds traffic unable to turn toward the crossing during preemption. A 95 m westbound
+right pocket keeps that same restriction from backing right turns into the through lane.
+The opposing
+departures shift outward by up to 3.6 m beyond the junction and return to their site alignments.
+These are assumed paths at existing model stations. Survey, right-of-way, utility clearance,
+tapers and design-speed suitability still require engineering review.
+
+During 2023 PM recovery only, the 3.1.2 maximum greens in `data/timing/path-a.json`
+allow 48 s for Sweetwater through, 14 s for each protected Sweetwater arrow and 32 s for US 78
+lefts. The longer left maximum is included in the controller's spillback budget.
+Passage gaps, gate locks, interlocks, demand and the recovery measurements remain unchanged.
+In a widened-layout T3 trial (20261213), northbound left #406 reached the box
+beside bus #430 turning right, then stopped there. When able to brake, the left
+driver now waits at the bar for a large right turn already sweeping past the bar
+or approaching at least as close to its own bar, moving on green within one
+vehicle length. This is an assumed driver rule for Stage 4 only.
+
+The separate 20261212 morning drain also exposed Temple car #419 stopping beside
+right-turning single-unit truck #379. A non-articulated left now waits at the bar
+for a large right starting alongside. The articulated left retains KI-86 priority.
+
+In seed 20261215 AM, northbound truck #91 turned right on red beside protected
+westbound left #44, stopping the car inside the box. KI-87 extends the KI-73
+yield rule to a large northbound right alongside any conflicting westbound left.
+For these yield rules, large means at least the length of a single-unit truck.
+
+Run `node scripts/site/recovery-check.ts storage 3 4 3600` for the six PM T3 diagnostics.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -1799,6 +1875,9 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.0.1 (in development) | Adjust tractor paths on all four US 78 lefts and the northbound right.                                                                                                                                                                                                                      | KI-81               |
 | 3.0.1 (in development) | Preserve committed claims inside side clearance, hold Temple stop departures for TE turns, and hold turning semis back for Temple departures.                                                                                                                                               | KI-82               |
 | 3.0.1 (in development) | Limit eastbound occupancy to the actual northbound right join.                                                                                                                                                                                                                              | KI-83               |
+| 3.1.0 (in development) | Model Path A turn lanes and protected dual left turns in Stage 4 only.                                                                                                                                                                                                                      | KI-84, KI-85        |
+| 3.1.1 (in development) | Revise Stage 4 evening and post-train timing, preserving the original Path A comparison.                                                                                                                                                                                                    | KI-86               |
+| 3.1.2 (in development) | KI-87 extends three US 78 turn bays and changes evening recovery caps on Path A only.                                                                                                                                                                                                       |
 
 ### Follow-up review of 3.0.1
 

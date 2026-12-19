@@ -45,13 +45,18 @@ interface Item {
 }
 
 /** The located objects of the site that stand on the ground (signal heads hang over the road and are left out). */
-function objects(): Item[] {
+import storage from '../../data/geometry/path-a-storage.json' with { type: 'json' };
+import design from '../../data/geometry/path-a.json' with { type: 'json' };
+function objects(proposed = false): Item[] {
   const file = fileURLToPath(new URL('../../data/site/equipment.json', import.meta.url));
   const data = JSON.parse(readFileSync(file, 'utf8')) as { digitizedOn: string; items: Item[] };
   const { dx, dy } = registrationOf(data.digitizedOn);
   return data.items
-    .filter((i) => i.type !== 'traffic-signal-heads')
-    .map((i) => ({ ...i, xy: [i.xy[0] + dx, i.xy[1] + dy] }));
+    .map((i, index): Item => {
+      const xy = proposed ? (design.proposedXY as Record<string, { value: number[] }>)[index]?.value : undefined;
+      return { ...i, xy: xy ? [xy[0], xy[1]] : [i.xy[0] + dx, i.xy[1] + dy] };
+    })
+    .filter((i) => i.type !== 'traffic-signal-heads');
 }
 
 /** How far inside a rectangle a point is (the distance to its nearest side); 0 when it is outside. */
@@ -77,16 +82,17 @@ function movements(sim: Simulation): [string, string, string, number, number][] 
   const K = sim.K;
   const T = sim.TURN;
   const st4 = sim.S.stage === 4;
+  const wide = st4 && sim.behavior.has('KI-84') && sim.behavior.has('KI-87');
   return [
     ['SB', 'SB', '', st4 ? K.tLine : K.xLine, K.boxS],
     ['NB', 'NB', '', K.nbLine, st4 ? K.nbClear : K.nbTrkB],
-    ['EB0', 'EB0', '', K.xEB, sim.G.ebBoxEnd],
-    ['WB0', 'WB0', '', K.xWB, sim.G.wbBoxEnd],
+    ['EB0', 'EB0', '', K.xEB, wide ? storage.EB0.end.value : sim.G.ebBoxEnd],
+    ['WB0', 'WB0', '', K.xWB, wide ? storage.WB0.end.value : sim.G.wbBoxEnd],
     ...['EL', 'WL', 'ER', 'WR', 'NL'].map((k): [string, string, string, number, number] => [
       k,
       k,
       '',
-      T[k]!.stop,
+      wide && ['WL', 'EL', 'WR'].includes(k) ? sim.SWITCH[k]!.at : T[k]!.stop,
       T[k]!.end,
     ]),
     ['NR', 'NB', 'NR', K.nbLine, T.NR!.end],
@@ -95,7 +101,16 @@ function movements(sim: Simulation): [string, string, string, number, number][] 
     ['TL', 'TL', st4 ? '' : 'L', K.tStop, K.tlEnd],
     ['TR', st4 ? 'TR' : 'TL', st4 ? '' : 'R', K.tStop, K.trEnd],
     ['TE', 'NB', 'TE', sim.SWITCH.TE!.at - 2, sim.SWITCH.TE!.at + (sim.G.teJunctionEnd ?? 14)],
-    ['TW', 'SB', 'TW', sim.SWITCH.TW!.at - 2, sim.SWITCH.TW!.at + (sim.G.twJunctionEnd ?? 18)],
+    // With the Path A setback a trailer can still cut across the
+    // opposing queue beyond the original junction limit.
+    [
+      'TW',
+      'SB',
+      'TW',
+      sim.SWITCH.TW!.at - 2,
+      sim.SWITCH.TW!.at +
+        (sim.S.heads.TSL ? K.tlEnd - K.tStop + (sim.G.twJunctionEnd ?? 18) : (sim.G.twJunctionEnd ?? 18)),
+    ],
   ];
 }
 
@@ -115,11 +130,20 @@ function standing(sim: Simulation): [string, Vehicle][] {
     ['WB0', car('WB0', K.xWB)],
     ...['EL', 'WL', 'ER', 'WR', 'NL'].map((k): [string, Vehicle] => [k, car(k, T[k]!.stop)]),
     ['Temple Street', car('TL', K.tStop)],
+    ...(sim.S.heads.TSL
+      ? ([
+          ['Centre lane', car('SB', K.tLine, 'SL')],
+          ['Right lane', car('TR', K.tStop)],
+        ] as [string, Vehicle][])
+      : []),
   ];
 }
 
 /** Movements that share a lane with a standing place, before or after the junction: following, not a conflict. */
 const SAME_LANE: [string, string][] = [
+  ['SL', 'Centre lane'],
+  ['TW', 'Centre lane'],
+  ['TR', 'Right lane'],
   ['SB', 'SB'],
   ['SR', 'SB'],
   ['SL', 'SB'],
@@ -142,7 +166,7 @@ export function sweptObjects(stage: number, version: Simulation['version'] = '3.
   const sim = createSim({ version });
   sim.setStage(stage);
   const out: SweptObject[] = [];
-  const items = objects();
+  const items = objects(stage === 4 && sim.behavior.has('KI-84'));
   for (const type of TYPES)
     for (const [name, path, turn, from, to] of movements(sim)) {
       const v = ghost(sim, path, type, from, turn);
@@ -182,8 +206,8 @@ export function sweptPathAudit(stage: number, version: Simulation['version'] = '
   return out;
 }
 
-export function report(stage: number): string {
-  const found = sweptPathAudit(stage);
+export function report(stage: number, version: Simulation['version'] = '3.0.1'): string {
+  const found = sweptPathAudit(stage, version);
   const lines = [
     `Swept-path audit (geometry of the model, not of the real intersection): stage ${stage}.`,
     `Each line: a movement by a vehicle type, a car standing at another stop line, and the smallest side clearance`,
@@ -198,7 +222,7 @@ export function report(stage: number): string {
         `  ${f.movement.padEnd(4)} against ${f.standing.padEnd(32)} ${f.clearance === 0 ? 'touches' : `within ${f.clearance} m`}`,
       );
   }
-  const over = sweptObjects(stage);
+  const over = sweptObjects(stage, version);
   lines.push('', 'Bodies that pass over the position of a located object of the site (data/site/equipment.json):');
   if (!over.length) lines.push('  none');
   for (const o of over)
@@ -210,5 +234,12 @@ export function report(stage: number): string {
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === process.argv[1]) {
   const i = process.argv.indexOf('--stage');
-  console.log(report(i >= 0 ? Number(process.argv[i + 1]) : 1));
+  const version = process.argv.includes('--storage')
+    ? '3.1.2'
+    : process.argv.includes('--revised')
+      ? '3.1.1'
+      : process.argv.includes('--path-a')
+        ? '3.1.0'
+        : '3.0.1';
+  console.log(report(i >= 0 ? Number(process.argv[i + 1]) : 1, version));
 }

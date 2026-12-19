@@ -313,6 +313,7 @@ export function createLiveView(
    */
   const poses = new WeakMap<Vehicle, { key: string; rects: Rect[] }>();
   function bodiesOf(v: Vehicle): Rect[] {
+    if (S.stage === 4 && sim.behavior.has('KI-84')) return bodiesAt(sim.context, v, v.x);
     if (rule === 'tangent') return [tangent(v)];
     if (articulated(v.type)) {
       // Several frames and the footprint observer can read one pose. A join,

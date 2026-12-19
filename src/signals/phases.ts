@@ -1,5 +1,5 @@
 // Signal heads, their conflicts and the heads each stage drives (legacy CONF, CONF4 and the key lists of updateHeads).
-import type { HeadKey } from '../simulation/types.ts';
+import type { HeadKey, DrivenHead } from '../simulation/types.ts';
 
 /**
  * Heads that conflict with each head at the existing signal (stages 1 to 3). A head turns green only when every
@@ -28,3 +28,17 @@ export const UNIFIED_HEADS: readonly HeadKey[] = ['M', 'ML', 'XN', 'TS', 'TL', '
 
 /** Every head, in the order the state lists them. */
 export const ALL_HEADS: readonly HeadKey[] = ['M', 'ML', 'XS', 'XN', 'TS', 'TN', 'TL', 'TR', 'NLA'];
+
+// Stage 4, KI-85. Both arrows are driven heads. Each ring interlocks
+// with the opposing through movement, including yellow and all-red.
+export const DUAL_HEADS: readonly DrivenHead[] = [...UNIFIED_HEADS, 'NLA', 'TSL'];
+export const DUAL_CONFLICTS: Partial<Record<DrivenHead, readonly DrivenHead[]>> = {
+  M: [...CONF4.M!, 'TSL', 'NLA'],
+  ML: [...CONF4.ML!, 'TSL', 'NLA'],
+  TL: [...CONF4.TL!, 'TSL', 'NLA'],
+  TR: [...CONF4.TR!, 'TSL', 'NLA'],
+  TS: [...CONF4.TS!, 'NLA'],
+  XN: [...CONF4.XN!, 'TSL'],
+  TSL: ['M', 'ML', 'XN', 'TL', 'TR'],
+  NLA: ['M', 'ML', 'TS', 'TL', 'TR'],
+};

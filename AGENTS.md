@@ -127,3 +127,8 @@ The repository builds, tests and runs locally without credentials. See `docs/arc
 
 Keep changes reviewable: one logical change per commit, engineering changes separate from refactors, and say in the
 message whether results can change.
+
+## Path A (3.1.0, in development)
+
+Keep KI-84 (lane overlay) and KI-85 (protected dual-left control) confined to Stage 4.
+Regenerate the overlay with `node scripts/geometry/site-geometry.ts`. Keep the page version and published results unchanged.

@@ -17,16 +17,17 @@ export type SignalState = 'G' | 'Y' | 'R' | 'F';
  * northbound-at-Temple head (always green). TL/TR: Temple left and right (unified signal). NLA: northbound left arrow.
  */
 export type HeadKey = 'M' | 'ML' | 'XS' | 'XN' | 'TS' | 'TN' | 'TL' | 'TR' | 'NLA';
+export type DrivenHead = HeadKey | 'TSL';
 
 export interface Head {
   s: SignalState;
   since: number;
 }
 
-export type Heads = Record<HeadKey, Head>;
+export type Heads = Record<HeadKey, Head> & { TSL?: Head };
 
 /** Greens the controller wants this step (a controller decision, not yet an indication). */
-export type Wants = Partial<Record<HeadKey, number>>;
+export type Wants = Partial<Record<DrivenHead, number>>;
 
 export type VehicleTypeName = 'car' | 'moto' | 'bus' | 'su' | 'semi';
 
@@ -324,6 +325,7 @@ export interface ZoneHold {
 }
 
 export interface Calls {
+  sl?: boolean;
   c: boolean;
   nb: boolean;
   b: boolean;
@@ -491,6 +493,7 @@ export interface SimState {
   nid: number;
   ph: string;
   st4: string;
+  rings?: { south: boolean; north: boolean; lastSouth: number; lastNorth: number; through?: number };
   next4: string;
   stSince: number;
   trains: Train[];
@@ -519,7 +522,7 @@ export interface SimState {
   zoneAlarm: boolean;
   zoneHold: ZoneHold | null;
   lastM: number;
-  cyc: { sw?: number; tem?: number };
+  cyc: { sw?: number; tem?: number; interrupt?: number };
   swSince: number | null;
   temSince: number | null;
   next: Record<string, number>;

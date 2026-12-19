@@ -257,8 +257,16 @@ describe('site geometry set: the order of things along each path', () => {
 
 describe('geometry is a property of the simulation', () => {
   it('1.0.0 and 2.0.0 run on the model set, 3.0.0 and 3.0.1 on the site set', () => {
-    expect(VERSION_GEOMETRY).toEqual({ '1.0.0': 'model', '2.0.0': 'model', '3.0.0': 'site', '3.0.1': 'site' });
-    for (const v of ['1.0.0', '2.0.0', '3.0.0', '3.0.1'] as const) {
+    expect(VERSION_GEOMETRY).toEqual({
+      '1.0.0': 'model',
+      '2.0.0': 'model',
+      '3.0.0': 'site',
+      '3.0.1': 'site',
+      '3.1.0': 'site',
+      '3.1.1': 'site',
+      '3.1.2': 'site',
+    });
+    for (const v of ['1.0.0', '2.0.0', '3.0.0', '3.0.1', '3.1.0', '3.1.1', '3.1.2'] as const) {
       const sim = createSim({ version: v });
       expect(sim.G.set).toBe(VERSION_GEOMETRY[v]);
       expect(sim.behavior.geometry).toBe(VERSION_GEOMETRY[v]);
