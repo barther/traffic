@@ -1,5 +1,5 @@
 // node scripts/site/recovery-check.ts revised [first index] [stride] [horizon in seconds]
-// proposed = 3.1.0, revised = 3.1.1, storage = 3.1.2. Keep the 900 s snapshot fixed. Optional
+// proposed = 3.1.0, revised = 3.1.1, storage = 3.1.2, stagger = 3.1.3, hold = 3.1.4. Keep the 900 s snapshot fixed. Optional
 // extended train runs retain full arrivals until both recovery measures are observed.
 // Each seed has AM, PM, AM+T3, PM+T3. Full demand for 900 s, then drain separately.
 import { callObservedTrain } from '../../src/signals/preemption.ts';
@@ -10,7 +10,7 @@ import { unaccounted } from '../../src/simulation/movements.ts';
 
 const [layout, first = '0', stride = '1', horizon = '900'] = process.argv.slice(2);
 if (
-  !['existing', 'current', 'proposed', 'revised', 'storage', 'stagger'].includes(layout) ||
+  !['existing', 'current', 'proposed', 'revised', 'storage', 'stagger', 'hold'].includes(layout) ||
   !Number.isSafeInteger(+first) ||
   +first < 0 ||
   +first >= 24 ||
@@ -20,7 +20,7 @@ if (
   +horizon < 900
 )
   throw Error(
-    'Expected existing, current, proposed, revised, storage or stagger, optional index 0–23, positive stride and horizon >=900',
+    'Expected existing, current, proposed, revised, storage, stagger or hold, optional index 0–23, positive stride and horizon >=900',
   );
 const stage = layout === 'existing' ? 1 : 4;
 for (let index = +first; index < 24; index += +stride) {
@@ -29,15 +29,17 @@ for (let index = +first; index < 24; index += +stride) {
     train = index % 4 >= 2;
   const { sim, live } = setUp({
     simulation:
-      layout === 'stagger'
-        ? '3.1.3'
-        : layout === 'storage'
-          ? '3.1.2'
-          : layout === 'current'
-            ? '3.0.1'
-            : layout === 'revised'
-              ? '3.1.1'
-              : '3.1.0',
+      layout === 'hold'
+        ? '3.1.4'
+        : layout === 'stagger'
+          ? '3.1.3'
+          : layout === 'storage'
+            ? '3.1.2'
+            : layout === 'current'
+              ? '3.0.1'
+              : layout === 'revised'
+                ? '3.1.1'
+                : '3.1.0',
     seed,
     profile,
     stage,

@@ -1,5 +1,6 @@
 // Railroad preemption (legacy addTrain, updatePreempt, wantPreempt). During preemption the controller's normal
 // decisions are replaced by wantPreempt.
+import timing from '../../data/timing/path-a.json' with { type: 'json' };
 import { gateOn, trainClearAt } from './crossing.ts';
 import { log } from '../simulation/state.ts';
 import { occ, onTrackZone, sbDirAny, zoneSouthBusy } from '../simulation/occupancy.ts';
@@ -163,10 +164,38 @@ function checkTracks(sim: Sim, tr: Train): void {
   log(sim, 'Vehicle on the tracks while the train was at the crossing. Simulation stopped.', 'bad');
 }
 
+// KI-89. M governs both through directions. Request ML alone, never
+// concurrently with M. The existing rail lock holds EL and WR, including
+// their displayed faces. updateHeads enforces yellow, all-red and occupancy.
+function westHold(sim: Sim): boolean {
+  const { S, TURN } = sim,
+    p = S.pre!,
+    { M, ML } = S.heads,
+    plan = timing.westHold;
+  if (p.westDone || S.zoneHold || !gateOn(sim)) return false;
+  if (p.westRequest === undefined) {
+    if (
+      M.s !== 'G' ||
+      S.t - M.since < plan.throughMin ||
+      !S.trains.some((tr) => S.t >= tr.arriveAt && S.t < trainClearAt(tr))
+    )
+      return false;
+    const line = TURN.WL!.stop;
+    if (S.veh.filter((v) => v.path === 'WL' && v.x <= line + 0.05 && v.v < plan.speed).length < plan.stopped)
+      return false;
+    p.westRequest = S.t;
+  }
+  if (ML.s === 'G' ? S.t - ML.since >= plan.green : S.t - p.westRequest >= plan.waitMax) {
+    p.westDone = true;
+    return false;
+  }
+  return true;
+}
+
 /**
  * Heads wanted during preemption. Stages 1 to 3: a track-clearance green for southbound, then US 78 holds. Stage 4:
  * US 78 gets its green only once the track area and everything south of it is actually empty, and nothing can still
- * roll onto the tracks.
+ * roll onto the tracks. KI-89 can interrupt through traffic for a protected westbound left.
  */
 export function wantPreempt(sim: Sim): Wants {
   const S = sim.S;
@@ -190,6 +219,11 @@ export function wantPreempt(sim: Sim): Wants {
     if (p.phase === 'xfer') return {};
     let gone = true;
     for (i = 0; i < S.trains.length; i++) if (t < trainClearAt(S.trains[i])) gone = false;
+    if (!gone && sim.B.has('KI-89') && S.flags.traffic === 3 && S.profile === '2023PM' && westHold(sim))
+      return { ML: 1 };
+    // An interrupted request cannot restart if the profile changes back
+    // or a zone hold ends before the train has cleared.
+    if (p.westRequest !== undefined) p.westDone = true;
     return gone && sbDirAny(sim, false) ? {} : { M: 1 };
   }
   if (p.phase === 'xfer' && H.XS.s === 'G') {

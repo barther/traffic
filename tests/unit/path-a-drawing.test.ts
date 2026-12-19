@@ -6,7 +6,7 @@ import { mastArms, pathADrawing, pathAEquipment, crossingEdges } from '../../src
 
 describe('Path A render geometry', () => {
   const site = loadSite2D();
-  it.each(['3.1.0', '3.1.1', '3.1.2', '3.1.3'] as const)('follows the active stations in %s', (version) => {
+  it.each(['3.1.0', '3.1.1', '3.1.2', '3.1.3', '3.1.4'] as const)('follows the active stations in %s', (version) => {
     const sim = createSim({ version });
     sim.setStage(4);
     const drawing = pathADrawing(sim);
