@@ -1,4 +1,5 @@
-import study from '../../study/results/corrected/3.1.5/path-a.json' with { type: 'json' };
+import { readFileSync } from 'node:fs';
+import study from '../../study/results/corrected/3.1.7/path-a.json' with { type: 'json' };
 import config from '../../study/configs/path-a.json' with { type: 'json' };
 import { describe, expect, it } from 'vitest';
 import { demo, published } from '../../src/campaign/demo.ts';
@@ -14,8 +15,8 @@ function restrictedMovements(run: ReturnType<typeof scenario>) {
 describe('campaign Proposed view (all turns allowed) and copy', () => {
   it('uses the frozen Path A maxima and protection for each peak', () => {
     const am = scenario(4, '2023AM');
-    expect(am.sim.version).toBe('3.1.5');
-    expect(am.plan).toBe('Path A · 62/30/12/18/16');
+    expect(am.sim.version).toBe('3.1.7');
+    expect(am.plan).toBe('Proposed · 62/30/12/18/16');
     expect(am.sim.K.split).toBe(false);
     expect(am.sim.K.noSBL).toBe(false);
     expect(am.sim.K.noSL).toBe(false);
@@ -25,7 +26,7 @@ describe('campaign Proposed view (all turns allowed) and copy', () => {
     ]);
 
     const pm = scenario(4, '2023PM');
-    expect(pm.plan).toBe('Path A · 72/24/9/17/16');
+    expect(pm.plan).toBe('Proposed · 72/24/9/17/16');
     expect(pm.sim.K.split).toBe(false);
     expect(pm.sim.K.noSBL).toBe(false);
     expect(pm.sim.K.noSL).toBe(false);
@@ -39,7 +40,7 @@ describe('campaign Proposed view (all turns allowed) and copy', () => {
 
   it('publishes all four matched cells from a clean release build', () => {
     expect(study.provenance).toMatchObject({
-      simulationVersion: '3.1.5',
+      simulationVersion: '3.1.7',
       gitDirty: false,
       allowDirty: false,
       config: 'study/configs/path-a.json',
@@ -54,6 +55,50 @@ describe('campaign Proposed view (all turns allowed) and copy', () => {
       expect(row).toMatchObject({ load: 1, reps: 5, dur: 3600, delayAll: { n: 5 }, left: { n: 5 } });
       expect(published).toContain(row.delayAll.mean + ' ± ' + row.delayAll.ci);
     }
+  });
+  it('shows the measured lead waits and both throughput differences against 3.1.5', () => {
+    const [header, ...lines] = readFileSync('study/results/corrected/3.1.7/peak-audit.csv', 'utf8')
+      .trim()
+      .split(/\r?\n/);
+    const keys = header.split(',');
+    const audit = lines.map((line) => Object.fromEntries(line.split(',').map((v, i) => [keys[i], v])));
+    expect(audit).toHaveLength(10);
+    for (const row of study.rows.filter((r) => r.stage === 4)) {
+      const runs = audit.filter((r) => r.profile === row.profile);
+      expect(new Set(runs.map((r) => Number(r.seed)))).toEqual(new Set([20261212, 71, 815, 2137, 4099]));
+      const wait = Math.max(...runs.map((r) => Number(r.leadSeconds)));
+      expect(wait).toBeLessThan(90);
+      expect(Math.round(wait)).toBe(row.lead);
+      expect(published).toContain('>' + wait + '</td>');
+      for (const [key, mean] of [
+        ['served', row.servedAll.mean],
+        ['unserved', row.left.mean],
+        ['delay', row.delayAll.mean],
+      ] as const) {
+        expect(+(runs.reduce((sum, r) => sum + Number(r[key]), 0) / runs.length).toFixed(1)).toBe(mean);
+      }
+    }
+    expect(published).toContain('0.30% fewer');
+    expect(published).toContain('0.12% fewer');
+    for (const page of [demo, home]) expect(page).not.toContain('Path A');
+  });
+  it('keeps all six T3 recoveries and their safety counters in the downloadable audit', () => {
+    const runs = readFileSync('study/results/corrected/3.1.7/t3.jsonl', 'utf8')
+      .trim()
+      .split(/\r?\n/)
+      .map((line) => JSON.parse(line));
+    expect(runs.map((r) => r.studyRecovery)).toEqual([214.4, 484.4, 299.4, 184.4, 944.4, 539.4]);
+    runs.forEach((run, i) =>
+      expect(run).toMatchObject({
+        version: study.provenance.simulationVersion,
+        seed: 20261212 + i,
+        lost: 0,
+        track: 0,
+        zone: 0,
+        arrowSeconds: 0,
+        halt: null,
+      }),
+    );
   });
   it('matches the headless study plans to both live peaks', () => {
     for (const profile of ['2023AM', '2023PM'] as const) {
@@ -78,10 +123,10 @@ describe('campaign Proposed view (all turns allowed) and copy', () => {
     for (const profile of ['2023AM', '2023PM'] as const) {
       const run = scenario(4, profile);
       run.sim.advance(300);
-      // 3.1.5, seed 20261212, with the campaign's tracked starter car.
+      // 3.1.7, seed 20261212, with the campaign's tracked starter car.
       const { veh, counters } = run.sim.S;
       expect({ active: veh.length, stopped: veh.filter((v) => v.v < 0.5).length, turns: counters.turns }).toEqual(
-        profile === '2023AM' ? { active: 53, stopped: 17, turns: 51 } : { active: 69, stopped: 35, turns: 48 },
+        profile === '2023AM' ? { active: 55, stopped: 27, turns: 50 } : { active: 69, stopped: 28, turns: 45 },
       );
       expect(run.sim.S.halt).toBeNull();
       expect(run.sim.S.counters.blockages).toBe(0);
@@ -112,7 +157,7 @@ describe('campaign Proposed view (all turns allowed) and copy', () => {
     expect(demo).toContain('3-lane cross-section');
     expect(demo).toContain('southbound left-turn pocket');
 
-    expect(published).toContain('3.1.5');
+    expect(published).toContain('3.1.7');
     expect(demo).toContain('150 m');
     expect(home).toContain('3.6 metres');
   });

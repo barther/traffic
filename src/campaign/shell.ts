@@ -1,3 +1,4 @@
+import { PAGE_SIMULATION_VERSION } from '../simulation/version.ts';
 export const brand = 'Temple’s Turn';
 export type Page = 'home' | 'demo' | 'study' | 'petition';
 type Evidence = 'Documented' | 'Reported' | 'Simulated' | 'Still open';
@@ -17,7 +18,7 @@ export function badge(mark: Evidence) {
 export function studyMark(mark: StudyMark) {
   return `<span class="tag" data-mark="${mark}">${mark}</span>`;
 }
-export function versionBadge(version: '1.0.0' | '3.0.1 dev' | '3.1.5') {
+export function versionBadge(version: '1.0.0' | '3.0.1 dev' | typeof PAGE_SIMULATION_VERSION) {
   return `<span class="version" data-version="${version}">${version}</span>`;
 }
 export const sign = '<a href="/petition" class="action green">Sign the petition</a>';
@@ -44,7 +45,7 @@ export function masthead(page: Page) {
 ${page === 'home' || page === 'demo' ? pause : ''}
 <button class="menu" aria-controls="context" aria-label="Open menu" aria-expanded="false">☰</button>${sign}</header>`;
 }
-export const footer = `<footer><div class="inner"><div><b>Place</b>Temple St · Sweetwater Rd · US 78<br>Lithia Springs, Douglas County, GA</div><div><b>What runs here</b>Simulation 3.1.5 · Path A<br>Earlier studies kept by version</div><div><b>Sources</b>USGS lidar 2020 · USDA NAIP 2025<br>GDOT P.I. 0013563 · OpenStreetMap</div><div><b>Status</b>Independent resident project. No agency or railroad has reviewed or endorsed this work.</div></div></footer>`;
+export const footer = `<footer><div class="inner"><div><b>Place</b>Temple St · Sweetwater Rd · US 78<br>Lithia Springs, Douglas County, GA</div><div><b>What runs here</b>Simulation ${PAGE_SIMULATION_VERSION} · Proposed redesign<br>Earlier studies kept by version</div><div><b>Sources</b>USGS lidar 2020 · USDA NAIP 2025<br>GDOT P.I. 0013563 · OpenStreetMap</div><div><b>Status</b>Independent resident project. No agency or railroad has reviewed or endorsed this work.</div></div></footer>`;
 export const layouts =
   '<div class="group"><button data-layout="1" aria-pressed="true">Today</button><button data-layout="4" aria-pressed="false">Proposed redesign</button></div>';
 export const times =

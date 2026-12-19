@@ -17,7 +17,16 @@ test('study links all seven sections and keeps versioned downloads separate', as
   const links = await page
     .locator('#data [download]')
     .evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href')!));
-  expect(links).toHaveLength(28);
+  expect(links).toHaveLength(33);
+  expect(links).toEqual(
+    expect.arrayContaining([
+      '/downloads/3.1.5/path-a.json',
+      '/downloads/3.1.7/path-a.json',
+      '/downloads/3.1.7/t3.json',
+      '/downloads/3.1.7/t3.csv',
+      '/downloads/3.1.7/peak-audit.csv',
+    ]),
+  );
   for (const path of links) expect((await request.get(path)).ok()).toBeTruthy();
   expect(problems).toEqual(clean);
 });
@@ -25,6 +34,9 @@ test('study links all seven sections and keeps versioned downloads separate', as
 test('findings expose the pole conflict and reveal filtered issue permalinks', async ({ page, baseURL }) => {
   const problems = await watch(page, baseURL!);
   await page.goto('/study/findings#ki-21');
+  await expect(page.locator('#train-recovery')).toContainText('391.9 s');
+  await expect(page.locator('#train-recovery tbody tr')).toHaveCount(6);
+  await expect(page.locator('body')).not.toContainText('Path A');
   await expect(page.locator('#ki-21')).toHaveAttribute('open', '');
   await expect(page.locator('#s5-1 table')).toHaveCount(3);
   await expect(page.locator('#s5-1 table').first().locator('tbody tr')).toHaveCount(4);
@@ -69,7 +81,7 @@ test('workspace restores the scenario, switches stages, inspects a vehicle and c
   await expect(page.locator('#profile')).toHaveValue('2023PM');
   await expect(page.locator('#plan')).toHaveValue('pathPM');
   await expect(page.locator('#plan')).toBeDisabled();
-  expect(new URL(link).searchParams.get('simulation')).toBe('3.1.5');
+  expect(new URL(link).searchParams.get('simulation')).toBe('3.1.7');
   await expect(page.locator('#seed')).toHaveValue('48');
   await expect(page.locator('#message')).toContainText('T3');
   await expect(page.locator('[data-stage="4"]')).toHaveAttribute('aria-pressed', 'true');
@@ -121,4 +133,19 @@ test('None suppresses automatic arrivals and still allows manual vehicles', asyn
   await expect(page.locator('#active-count')).toHaveText('Vehicles in model · 1.');
   await page.locator('#restart').click();
   await expect(page.locator('#active-count')).toHaveText('Vehicles in model · 0.');
+});
+
+test('mobile readers can see all T3 results without scripts or horizontal scrolling', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  try {
+    await page.goto('/');
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    await page.goto('/study/findings');
+    await page.evaluate(() => document.fonts.ready.then(() => true));
+    const recovery = page.locator('#train-recovery .scrolltable');
+    await expect(recovery).toContainText('944.4');
+    expect(await recovery.evaluate((table) => table.scrollWidth <= table.clientWidth)).toBe(true);
+  } finally {
+    await page.close();
+  }
 });

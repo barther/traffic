@@ -1,5 +1,5 @@
 // The reconstructed simulator page: it opens the simulation on the reconstructed site (PAGE_SIMULATION_VERSION,
-// 3.1.5), draws it, offers every other version, and labels the published study results with the version that
+// 3.1.7), draws it, offers every other version, and labels the published study results with the version that
 // produced them. Runs in Chromium with the rest of the suite; with PW_WEBKIT=1 it also runs in WebKit as desktop
 // Safari and as an iPhone (playwright.config.ts), which is where the site scene once stalled on its first frame.
 import { expect, test, type Page } from '@playwright/test';
@@ -11,16 +11,16 @@ const SLOW = 180_000;
 const siteFrames = (page: Page): Promise<number> =>
   page.evaluate(() => (globalThis.sweetwaterSite?.state().frames as number | undefined) ?? 0);
 
-test('the simulation address opens simulation 3.1.5 on the reconstructed site and draws it', async ({
+test('the simulation address opens simulation 3.1.7 on the reconstructed site and draws it', async ({
   page,
   baseURL,
 }) => {
   test.setTimeout(300_000);
   const problems = await watch(page, baseURL!);
-  const response = await page.goto('/?simulation=3.1.5');
+  const response = await page.goto('/?simulation=3.1.7');
   expect(response?.status()).toBe(200);
   expect(response?.headers()['content-security-policy'] ?? '').toContain("script-src 'self'");
-  await page.waitForFunction(() => globalThis.sweetwater?.sim.version === '3.1.5', null, { timeout: SLOW });
+  await page.waitForFunction(() => globalThis.sweetwater?.sim.version === '3.1.7', null, { timeout: SLOW });
   // The scene draws frame after frame: the first frame does not stall (it took minutes in WebKit before the roadway
   // was painted in one image), and the simulation is drawn.
   await page.waitForFunction(() => (globalThis.sweetwaterSite?.state().frames ?? 0) >= 3, null, { timeout: SLOW });
@@ -29,11 +29,12 @@ test('the simulation address opens simulation 3.1.5 on the reconstructed site an
   const state = await page.evaluate(() => globalThis.sweetwaterSite!.state());
   expect(state.error).toBeUndefined();
   expect(state.source).toBe('connected');
-  await expect(page.locator('#site-notice')).toContainText('Simulation 3.1.5, frozen');
+  await expect(page.locator('#site-notice')).toContainText('Simulation 3.1.7, frozen');
   // Every version is offered; the one shown is marked, and each has an explicit link.
   const links = page.locator('#versions a');
-  await expect(links).toHaveCount(5);
-  await expect(page.locator('#versions a[aria-current="page"]')).toHaveAttribute('data-version', '3.1.5');
+  await expect(links).toHaveCount(6);
+  await expect(page.locator('#versions a[aria-current="page"]')).toHaveAttribute('data-version', '3.1.7');
+  await expect(page.locator('#versions a[data-version="3.1.7"]')).toHaveAttribute('href', '/?simulation=3.1.7');
   await expect(page.locator('#versions a[data-version="3.1.5"]')).toHaveAttribute('href', '/?simulation=3.1.5');
   await expect(page.locator('#versions a[data-version="3.0.0"]')).toHaveAttribute('href', '/?simulation=3.0.0');
   await expect(page.locator('#versions a[data-version="2.0.0"]')).toHaveAttribute('href', '/?simulation=2.0.0');

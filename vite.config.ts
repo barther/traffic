@@ -34,7 +34,7 @@ export function studyVersionLabel(): string {
   return (
     `<p class="study-version" id="study-version">The study results below are the published results of ${named}, ` +
     'run on the schematic model of the intersection. They are not results of the reconstructed-site simulation. ' +
-    'See the <a href="/study/findings#s5-1">3.1.5 Path A comparison</a> and <a href="/data">2.0.0 corrected datasets</a>.</p>'
+    'See the <a href="/study/findings#s5-1">3.1.7 design-hour comparison</a> and <a href="/data">2.0.0 corrected datasets</a>.</p>'
   );
 }
 

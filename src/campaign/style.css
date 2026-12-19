@@ -15,6 +15,12 @@ body:has(.campaign) {
 body:has(.campaign.manual) {
   overflow: hidden;
 }
+/* Without the simulator bundle, keep historical tables scrollable in their own panels. */
+@media (scripting: none) {
+  .campaign ~ .wrap .scroll {
+    overflow-x: auto;
+  }
+}
 @media (scripting: enabled) {
   .campaign ~ .wrap {
     display: none;

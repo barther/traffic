@@ -1,5 +1,5 @@
 import { pathStudy, peakSummary } from '../../src/campaign/path-study.ts';
-import { acceptance, issues, results, sets, sweep, validation as v, read } from './study-data.ts';
+import { acceptance, holds, issues, results, sets, sweep, validation as v, read } from './study-data.ts';
 import { studyMark, versionBadge } from '../../src/campaign/shell.ts';
 import delay from '../../data/reference/gdot-no-build-delay.json' with { type: 'json' };
 import trains from '../../data/scenarios/train-observations.json' with { type: 'json' };
@@ -37,12 +37,15 @@ const urls = [
 const nav = (current: number) =>
   `<nav aria-label="Study sections">${toc.map((title, i) => `<a href="${urls[i]}" ${i + 1 === current ? 'aria-current="page"' : ''}><b>§${i + 1}</b> ${title}</a>`).join('')}</nav>`;
 const link = (id: string) => `<a href="/study/findings#${id.toLowerCase()}">${id}</a>`;
-const versions = ['1.0.0', '2.0.0', '3.0.0', '3.0.1', '3.1.5'];
+const versions = ['1.0.0', '2.0.0', '3.0.0', '3.0.1', '3.1.5', '3.1.7'];
 const source = (path: string) =>
   `<a href="https://github.com/barther/traffic/blob/main/${path}">${path.split('/').pop()}</a>`;
 const data = `<section id="data"><div class="k">§7 · /data</div><h2>Data, sources and reproducibility</h2>
 <p>Each dataset records its simulation version, commit, seeds and configuration. JSON retains the full provenance. CSV contains one row per case, with nested statistics in JSON cells.</p>
-<h3>Path A · 3.1.5</h3><p>2023 AM and PM, five seeds per layout · <a download href="/downloads/3.1.5/path-a.json">JSON</a> · <a download href="/downloads/3.1.5/path-a.csv">CSV</a></p>
+<h3>Proposed redesign · 3.1.7</h3><p>2023 AM and PM, five seeds per layout · <a download href="/downloads/3.1.7/path-a.json">JSON</a> · <a download href="/downloads/3.1.7/path-a.csv">CSV</a></p>
+<p>Peak audit · <a download href="/downloads/3.1.7/peak-audit.csv">Individual runs (CSV)</a> · <a href="https://github.com/barther/traffic/pull/39">Release checks</a></p>
+<p>Evening train recovery · six T3 calls · <a download href="/downloads/3.1.7/t3.json">JSON</a> · <a download href="/downloads/3.1.7/t3.csv">CSV</a></p>
+<h3>Earlier signal timing · 3.1.5</h3><p>2023 AM and PM · <a download href="/downloads/3.1.5/path-a.json">JSON</a> · <a download href="/downloads/3.1.5/path-a.csv">CSV</a></p>
 <h3>Earlier schematic studies</h3>
 ${table(
   ['Dataset', '1.0.0 · published', '2.0.0 · corrected'],
@@ -60,8 +63,10 @@ ${table(
 <p>${dev} <a download href="/downloads/site-validation-301.json">Site validation JSON</a> · <a download href="/downloads/known-issues.json">Known issues JSON</a></p>
 <h3>Reproduce the runs</h3><p>The model advances in seeded 0.05 s steps. Study commands default to 2.0.0. Use the recorded configuration and version for a historical comparison.</p>
 <pre>npm ci
-node study/cli.ts run --config study/configs/path-a.json --simulation 3.1.5
-node scripts/site/hold-audit.ts 3.1.5 0 18
+node study/cli.ts run --config study/configs/path-a.json --simulation 3.1.7
+node scripts/site/peak-audit.ts 3.1.7 2023AM
+node scripts/site/peak-audit.ts 3.1.7 2023PM
+node scripts/site/hold-audit.ts 3.1.7 0 6
 node scripts/site/temple-clearance.ts --combined
 
 # Earlier schematic studies
@@ -84,8 +89,8 @@ const intro = `<div class="k">Living technical study · draft for independent re
 <h1>Temple Street, Sweetwater Road, US 78 and Norfolk Southern crossing 726570V: a unified-signal feasibility study</h1>
 <p class="leadtext">A microscopic traffic simulation of the intersection complex in Lithia Springs, Georgia, comparing the existing signals with a proposed unified signal, first on a schematic model and now on a geographic reconstruction of the site.</p>
 <dl>${[
-  ['Site model', 'Simulation 3.1.5 · frozen'],
-  ['Studies', '3.1.5 · Path A and existing signal · earlier studies archived'],
+  ['Site model', 'Simulation 3.1.7 · frozen'],
+  ['Studies', '3.1.7 · Proposed and existing signals · earlier studies archived'],
   ['Ground', 'USGS 3DEP lidar, 26 Jan 2020 · USDA NAIP, 15 Oct 2025'],
   ['Demand', 'GDOT P.I. 0013563 design hours, 2023 to 2053'],
   ['Trains', trains.observations.length + ' observations, T1 to T8, as reported'],
@@ -97,8 +102,8 @@ const intro = `<div class="k">Living technical study · draft for independent re
 <p class="notice"><strong>This is a model, not field data.</strong> The site is rebuilt from public remote sensing and has not been checked on the ground. Signal timing and railroad warning times are assumed. Nothing has been validated against observed traffic. Read the <a href="/study/findings#s5-5">known issues</a> before quoting any figure.</p>
 <section><h2>§1 Executive summary and version map</h2>
 <p>Open the current design or compare it with an earlier model.</p>
-<div class="versions">${['Published · schematic', 'Corrected · schematic', 'Site model · development', 'Corrected site · development', 'Path A · frozen'].map((s, i) => `<a href="/?simulation=${versions[i]}"><b>${versions[i]}</b>${s}</a>`).join('')}</div>
-<h3>What changes at Temple Street?</h3><p>Path A keeps every turn legal. It combines a signal on Temple Street, protected left turns and wider turn bays on US 78. The study compares that design with the existing signal under the same requested demand. The geometry and railroad coordination still need field review.</p>
+<div class="versions">${['Published · schematic', 'Corrected · schematic', 'Site model · development', 'Corrected site · development', 'Earlier timing · frozen', 'Proposed redesign · frozen'].map((s, i) => `<a href="/?simulation=${versions[i]}"><b>${versions[i]}</b>${s}</a>`).join('')}</div>
+<h3>What changes at Temple Street?</h3><p>The proposed redesign keeps every turn legal. It combines a signal on Temple Street, protected left turns and wider turn bays on US 78. The study compares that design with the existing signal under the same requested demand. The geometry and railroad coordination still need field review.</p>
 ${peakSummary}<p><a href="/study/findings#s5-1">Read the comparison →</a> · <a href="/demo">Try both layouts →</a></p></section>
 <section id="contents"><h2>Seven sections</h2>${nav(0)}</section>
 <section><h2>How to read the evidence</h2><div class="marks">${(['Measured', 'Agency data', 'Public source', 'Field observation', 'Derived', 'Assumed', 'Simulated', 'Unverified', 'Unresolved'] as const).map((m, i) => `<div>${studyMark(m)} ${['Read from survey or drawing', 'Supplied by an agency', 'Public imagery or records', 'Observed on site', 'Calculated from inputs', 'Modeling choice', 'Versioned model output', 'Awaiting verification', 'Open question or failed test'][i]}</div>`).join('')}</div></section>${data}`;
@@ -108,10 +113,21 @@ function register() {
  ${issues.map(({ id, title, body, labels }) => `<details id="${id.toLowerCase()}" data-labels="${labels.join('|')}"><summary><b>${id}</b> ${esc(title)} <small>${labels.join(' · ')}</small></summary><p>${link(id)} · <button data-copy>Copy link</button></p><div class="notes">${text(body).replace(/\n([^\n])/g, ' $1')}</div></details>`).join('')}`;
 }
 type Section = [string, string];
+function recoveryTable() {
+  const times = holds.flatMap((r) => (r.studyRecovery === null ? [] : [r.studyRecovery])).sort((a, b) => a - b);
+  const mid = Math.floor(times.length / 2);
+  const median = times.length % 2 ? times[mid] : (times[mid - 1] + times[mid]) / 2;
+  return `<div id="train-recovery"><p>In the evening simulation, demand returned to within two vehicles of its pre-train count in <strong>${times.length} of ${holds.length} runs</strong> by 30 minutes from the start. ${times.length ? `After release, the median recovery time among those runs was <strong>${median.toFixed(1)} s</strong>. The longest was ${times.at(-1)} s.` : ''}</p>
+  ${table(
+    ['Seed', 'Vehicles at call', 'At release', 'Recovery after release (s)'],
+    holds.map((r) => [r.seed, r.base, r.atRelease, r.studyRecovery ?? 'Still waiting']),
+  )}
+  <p>The model calls train T3 at five minutes. Counts include moving vehicles, stopped vehicles and arrivals waiting outside the model. The controller audit checks the count at release and every five seconds on the simulation clock. <a href="/data#data">Download the six runs →</a></p></div>`;
+}
 const findings = (): Section[] => [
   [
-    'Existing signal and Path A under 2023 demand',
-    `${pathStudy}<p><a href="/data#data">Download results and reproduce this study →</a></p><h3>Archived schematic comparisons</h3><p>Average delay over the entire trip, with the reported confidence interval. Unserved vehicles remain in the results. Stop counts cover all five hours. The earlier restricted alternative removed southbound left turns without rerouting them. Path A keeps those turns.</p>${results
+    'Existing signal and proposed redesign under 2023 demand',
+    `${pathStudy}<p><a href="/data#data">Download results and reproduce this study →</a></p><h3>Archived schematic comparisons</h3><p>Average delay over the entire trip, with the reported confidence interval. Unserved vehicles remain in the results. Stop counts cover all five hours. The earlier restricted alternative removed southbound left turns without rerouting them. The proposed redesign keeps those turns.</p>${results
       .map(
         (rows, i) =>
           `<h3>Table 5-1${i ? 'b' : 'a'} · ${versions[i]} · ${i ? 'Corrected' : 'Published'} ${sim}</h3>${table(
@@ -141,15 +157,15 @@ const findings = (): Section[] => [
   ],
   [
     'WB-67 swept-path audit',
-    `${versionBadge('3.1.5')} ${sim}<p>Path A assumes relocation of the northeast utility pole. The available clearance depends on that move. Temple Street right turn, sampled every 0.05 s. Green traces the tractor and blue the trailer. The red point marks the utility pole, with a 0.5 m uncertainty ring. Both plans use the same scale.</p><div class="pair">${sweep()}</div><h3>Table 5-2 · Archived 3.0.1 minimum signed gap, metres</h3>${table(
+    `${versionBadge('3.1.7')} ${sim}<p>The proposed redesign assumes relocation of the northeast utility pole. The available clearance depends on that move. Temple Street right turn, sampled every 0.05 s. Green traces the tractor and blue the trailer. The red point marks the utility pole, with a 0.5 m uncertainty ring. Both plans use the same scale.</p><div class="pair">${sweep()}</div><h3>Table 5-2 · Archived 3.0.1 minimum signed gap, metres</h3>${table(
       ['Vehicle body', 'Stage 1', 'Stage 4'],
       v.clearance.map(([a, b, c]) => [a, b, bad(c, c.startsWith('−'))]),
     )}<p class="notice">${studyMark('Unverified')} The 3.0.1 comparison above uses the former pole position. The pole was digitized from a shadow in the 2025 aerial photo. Negative clearance places the pole point inside the modeled vehicle. Survey the pole before designing this lane.</p>`,
   ],
   [
     'Full-demand train recovery',
-    `${versionBadge('3.1.5')} ${sim}<p>In a separate <a href="https://github.com/barther/traffic/pull/36">paired Stage 4 evening test</a>, 12 of 12 runs recovered with the revised turn bays, up from 3 of 12 in 3.1.4. Median recovery was 499.4 s after release and the longest was 944.4 s. Six additional seeds also recovered.</p>
-<p>The T3 train call came at 300 s. Recovery meant active and pending demand fell to within two vehicles of its count at the call by 1,800 s. This diagnostic uses a different measure from the historical queue test below. The design-hour comparison above has no train.</p>
+    `${versionBadge('3.1.7')} ${sim}${recoveryTable()}
+<h3>Earlier test of US 78 turn lanes</h3><p>The <a href="https://github.com/barther/traffic/pull/36">earlier paired test</a> used different timing and more seeds. The proposed redesign with US 78 turn-bay storage (3.1.5) recovered in 12 of 12 evening runs. The Sweetwater/Temple-only alternative with the existing US 78 footprint (3.1.4) recovered in 3 of 12. The historical queue test below uses a different measure.</p>
 <h3>Archived recovery test</h3>${dev} ${sim}<p>Stage 1 · 2023 PM · seed 20261212 · 300 s warm-up · 3,600 s measurement. Standstill uses the site suite’s half-metre criterion.</p><h3>Table 5-3 · Paired recovery runs</h3>${table(
       ['Case', 'Cycles', 'Longest standstill (s)', 'Unserved', 'Drain after demand ends (s)'],
       v.recovery.map(([a, b, c, d, e]) => [a, b, bad(c, c.includes(',')), d, bad(e, e.startsWith('Still'))]),
@@ -235,12 +251,13 @@ const chapters: Record<string, () => Section[]> = {
   ],
   proposal: () => [
     [
-      'Path A · all turns retained',
-      versionBadge('3.1.5') +
+      'Proposed redesign · all turns retained',
+      versionBadge('3.1.7') +
         ' ' +
         sim +
         `<p>Stage 4 puts the southbound stop line north of Temple Street. A separate left-turn lane carries across the crossing. Two independently clearing protected left arrows give way to the opposing through movements. Temple’s left and right stop bars move back 11 m and 6 m respectively.</p>
 <p>Extended US 78 turn lanes include 150 m for eastbound lefts, 110 m for westbound lefts and 95 m for westbound rights, tapers included. Opposing lanes shift by up to 3.6 m. The truck apron, two mast arms, relocated equipment and land availability are assumptions.</p>
+<p>The proposed controller can release westbound US 78 traffic in the evening and eastbound traffic in the morning once the opposing left arrow ends and the intersection clears. Through traffic and right turns need independent signal control. An engineer would need to verify the equipment, detection and clearance times. See ${link('KI-91')} through ${link('KI-94')}.</p>
 <p>During a train hold both turns toward the crossing stay locked. The evening controller can stop both through directions for one protected westbound left interval. After release it can extend service while queues clear. See ${link('KI-87')}, ${link('KI-88')}, ${link('KI-89')} and ${link('KI-90')}.</p><a href="/simulation?stage=4&amp;profile=2023PM">Open the evening design →</a>`,
     ],
     ['Earlier schematic proposal', published + ' ' + sim + para(proposalFile, 'Finding', 2) + source(proposalFile)],
@@ -255,7 +272,7 @@ const chapters: Record<string, () => Section[]> = {
 export const routes = ['study', 'site', 'demand', 'proposal', 'findings', 'simulation', 'data'];
 export function technical(route: string) {
   const n = routes.indexOf(route) + 1;
-  const toolbar = `<div class="docbar"><a href="/study#contents">Contents</a><a href="/study/findings#s5-5">Search issues</a><span>Site model 3.1.5 · Path A</span><button data-copy>Copy link</button><button data-print>Print</button></div>`;
+  const toolbar = `<div class="docbar"><a href="/study#contents">Contents</a><a href="/study/findings#s5-5">Search issues</a><span>Site model 3.1.7 · Proposed redesign</span><button data-copy>Copy link</button><button data-print>Print</button></div>`;
   if (n === 1 || n === 7) return `<main class="doc overview">${toolbar}${n === 1 ? intro : data}</main>`;
   const sections = chapters[route]();
   return `<main class="doc">${toolbar}<div class="folio"><aside><div class="k">Technical study</div>${nav(n)}</aside><article><div class="k">§${n} of 7 · Lithia Springs, Georgia</div><h1>${n === 5 ? 'Findings, swept-path audits and limitations' : toc[n - 1]}</h1>
@@ -266,7 +283,7 @@ export function technical(route: string) {
 
 export function workspaceShell() {
   return (
-    '<main class="campaign workspace" data-page="simulation"><aside id="criteria"><p>Historical results below apply to the 3.0.1 layout. <a href="/study/findings">View 3.1.5 results</a>.</p>' +
+    '<main class="campaign workspace" data-page="simulation"><aside id="criteria"><p>Historical results below apply to the 3.0.1 layout. <a href="/study/findings">View 3.1.7 results</a>.</p>' +
     acceptance
       .map(
         ([id, pass, label]) =>

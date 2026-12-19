@@ -1,5 +1,6 @@
 // Model diagnostic only. Positive clearance is a gap to the pole point, negative is penetration.
 // node scripts/site/temple-clearance.ts
+import { PAGE_SIMULATION_VERSION } from '../../src/simulation/version.ts';
 import equipment from '../../data/site/equipment.json' with { type: 'json' };
 import { createSim } from '../../src/simulation/engine.ts';
 import { bodiesAt, type Box } from '../../src/simulation/ground.ts';
@@ -9,7 +10,11 @@ const pole = equipment.items.find((i) => i.type === 'utility-pole' && i.xy[0] ==
 if (!pole) throw new Error('Review Temple corner pole selection against the equipment inventory');
 const { dx, dy } = registrationOf(equipment.digitizedOn);
 import design from '../../data/geometry/path-a.json' with { type: 'json' };
-const version = process.argv.includes('--combined') ? '3.1.5' : process.argv.includes('--path-a') ? '3.1.0' : '3.0.1';
+const version = process.argv.includes('--combined')
+  ? PAGE_SIMULATION_VERSION
+  : process.argv.includes('--path-a')
+    ? '3.1.0'
+    : '3.0.1';
 
 function clearance(b: Box, px: number, py: number): number {
   const x = px - b.x;

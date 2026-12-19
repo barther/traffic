@@ -143,7 +143,7 @@ export function createControls(o: ControlsOptions): Controls {
         plan.add(option);
       }
       option.text =
-        'Path A ' +
+        'Proposed ' +
         (S.profile === '2023AM' ? 'AM' : 'PM') +
         ' · ' +
         [K.mainMax, K.entryMax, K.nlMax, K.templeMax, K.leftMax].join('/');

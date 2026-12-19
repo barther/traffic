@@ -636,9 +636,7 @@ export class Equipment {
           p.proposedXY = [p.xy[0] + lane.shift[0], p.xy[1] + lane.shift[1]];
         }
       }
-    this.source = pathA
-      ? 'Path A conceptual mast arms and relocated crossing equipment. Positions are assumed'
-      : found.source;
+    this.source = pathA ? 'Proposed mast arms and relocated crossing equipment. Positions are assumed' : found.source;
     this.located = found.placements.some(
       (p) => p.rule.startsWith('data/site/equipment.json') || p.basis === 'measured',
     );
