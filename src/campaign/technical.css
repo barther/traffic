@@ -302,7 +302,7 @@
     .docbar span {
       display: none;
     }
-    #s5-1 .scrolltable[role="region"] {
+    #s5-1 .scrolltable[role='region'] {
       white-space: nowrap;
     }
     table {
