@@ -270,6 +270,7 @@ describe('geometry is a property of the simulation', () => {
       '3.1.5': 'site',
       '3.1.6': 'site',
       '3.1.7': 'site',
+      '3.1.8': 'site',
     });
     for (const v of [
       '1.0.0',
@@ -284,6 +285,7 @@ describe('geometry is a property of the simulation', () => {
       '3.1.5',
       '3.1.6',
       '3.1.7',
+      '3.1.8',
     ] as const) {
       const sim = createSim({ version: v });
       expect(sim.G.set).toBe(VERSION_GEOMETRY[v]);

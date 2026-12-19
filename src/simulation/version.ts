@@ -126,6 +126,9 @@ export const CORRECTIONS = {
   'KI-92': 'Reserve green for queued approaches while retaining protected-arrow clearance.',
   'KI-93': 'Yield before opposing heavy vehicles meet on the outer Temple bend.',
   'KI-94': 'End one US 78 left independently before releasing the peak through lane.',
+  'KI-95': 'Keep the eastbound US 78 approach moving at the turn bay.',
+  'KI-96': 'Check the northbound turn path before entering US 78.',
+  'KI-97': 'Reserve clearance time before a waiting movement is due.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -195,6 +198,21 @@ const previousVersions = {
   ] as CorrectionId[],
 } as const;
 
+const frozen317 = [
+  ...previousVersions['3.0.1'],
+  'KI-84',
+  'KI-85',
+  'KI-86',
+  'KI-87',
+  'KI-88',
+  'KI-89',
+  'KI-90',
+  'KI-91',
+  'KI-92',
+  'KI-93',
+  'KI-94',
+] as CorrectionId[];
+
 export const SIMULATION_VERSIONS = {
   ...previousVersions,
   '3.1.0': [...previousVersions['3.0.1'], 'KI-84', 'KI-85'] as CorrectionId[],
@@ -223,20 +241,8 @@ export const SIMULATION_VERSIONS = {
     'KI-90',
     'KI-91',
   ] as CorrectionId[],
-  '3.1.7': [
-    ...previousVersions['3.0.1'],
-    'KI-84',
-    'KI-85',
-    'KI-86',
-    'KI-87',
-    'KI-88',
-    'KI-89',
-    'KI-90',
-    'KI-91',
-    'KI-92',
-    'KI-93',
-    'KI-94',
-  ] as CorrectionId[],
+  '3.1.7': frozen317,
+  '3.1.8': [...frozen317, 'KI-95', 'KI-96', 'KI-97'] as CorrectionId[],
 };
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;
 
@@ -257,6 +263,7 @@ export const VERSION_GEOMETRY: Readonly<Record<SimulationVersion, GeometrySetNam
   '3.1.5': 'site',
   '3.1.6': 'site',
   '3.1.7': 'site',
+  '3.1.8': 'site',
 };
 
 /**
@@ -282,6 +289,7 @@ export const IN_DEVELOPMENT: readonly SimulationVersion[] = [
   '3.1.3',
   '3.1.4',
   '3.1.6',
+  '3.1.8',
 ];
 
 /** The version that reproduces the legacy engine and the results published before the correctness release. */
