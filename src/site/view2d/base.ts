@@ -139,7 +139,7 @@ export function base(
     c.translate(mid.x, mid.y);
     c.rotate(Math.atan2(mid.ty, mid.tx));
     c.beginPath();
-    c.rect(-5.7, -h, drawing ? crossingEdges[1] - crossingEdges[0] : 11.4, 2 * h);
+    c.rect(drawing ? crossingEdges[0] : -5.7, -h, drawing ? crossingEdges[1] - crossingEdges[0] : 11.4, 2 * h);
     c.clip();
     for (let x = -12; x < (drawing ? 10 : 6); x += 1.4)
       line(

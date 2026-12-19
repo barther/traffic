@@ -1,4 +1,5 @@
 // Plan graphics only. Stationing, setbacks and actual vehicle poses belong to the engine.
+import equipment from '../../data/geometry/path-a-equipment.json' with { type: 'json' };
 import type { Simulation } from '../simulation/engine.ts';
 import { onLine } from '../simulation/ground.ts';
 import { bay } from '../simulation/path-a.ts';
@@ -7,7 +8,7 @@ import { SECTION, BACKPLATE_MARGIN, type Placement } from './actors/placements.t
 
 // Distances along the rail from the registered track / road crossing, in metres.
 // The northbound lane moves east by one lane. The west edge stays in place.
-export const crossingEdges = [-5.7, 8.25] as const;
+export const crossingEdges = equipment.crossingEdges.value;
 
 export type PlanSource = Pick<Simulation, 'G' | 'K' | 'TURN' | 'SWITCH' | 'behavior'>;
 
@@ -36,7 +37,7 @@ export function pathADrawing(sim: PlanSource) {
     for (const off of [1.57, 1.82]) stripe(id, a, b, off, true);
   }
   function stop(id: string, d: number, turn: number) {
-    bars.push([point(id, d, -1.67), point(id, d, 1.67)]);
+    bars.push([point(id, d, -equipment.stopBarHalf.value), point(id, d, equipment.stopBarHalf.value)]);
     arrows.push({ id, d: d - 10, turn });
   }
   lane('SB', 213, 386);
@@ -105,14 +106,14 @@ export function pathADrawing(sim: PlanSource) {
       c.stroke();
     };
     c.setLineDash([]);
-    for (const path of paving) line(path, sheet ? '#3b3e41' : '#69696a', 3.94);
+    for (const path of paving) line(path, sheet ? '#3b3e41' : '#69696a', equipment.pavingWidth.value);
     c.lineCap = 'butt';
     for (const s of stripes) {
       c.setLineDash(s.dash ? [1.3, 1.3] : []);
       line(s.points, s.yellow ? '#deb638' : white, sheet ? 0.19 : 0.13);
     }
     c.setLineDash([]);
-    for (const path of bars) line(path, white, 0.51);
+    for (const path of bars) line(path, white, equipment.stopBarDepth.value);
     for (const { id, d, turn } of arrows) {
       const p = onLine(lines[id], d);
       c.save();
@@ -171,7 +172,8 @@ export function pathAEquipment(
   return placements
     .map((p): Placement => {
       const move = moves[p.id];
-      if (p.type === 'gate' && p.id === 'crossing-gate-mast-1') return { ...p, armLength: 10.0 };
+      if (p.type === 'gate' && p.id === 'crossing-gate-mast-1')
+        return { ...p, armLength: equipment.southboundGate.value };
       if (move && (p.type === 'gate' || p.type === 'cabinet' || p.type === 'pole')) {
         const xy: XY = [move[0], move[1]];
         return {
@@ -179,7 +181,7 @@ export function pathAEquipment(
           xy,
           basis: 'assumed',
           rule: 'Path A proposed relocation',
-          ...(p.type === 'gate' ? { armLength: 9.35 } : {}),
+          ...(p.type === 'gate' ? { armLength: equipment.northboundGate.value } : {}),
         };
       }
       if (p.condition !== 'proposed') return p;
@@ -188,19 +190,21 @@ export function pathAEquipment(
       if (p.type === 'signal-head') {
         const left = p.id === 'head-sww-n-sb-2-SB';
         const arm = p.face === 'TL' || p.face === 'TR' ? 'temple' : 'sweetwater';
-        const u = left ? 0.6 : p.face === 'SB' ? 0.32 : p.face === 'XN' ? 0.88 : p.face === 'TL' ? 0.69 : 0.32;
+        const face = left ? 'SBL' : p.face;
+        if (!(face in equipment.headAt)) throw new Error('Missing Path A mounting position for ' + face);
+        const u = equipment.headAt[face as keyof typeof equipment.headAt].value;
         const [from, to] = mastArms[arm];
         const xy: XY = [from[0] + u * (to[0] - from[0]), from[1] + u * (to[1] - from[1])];
-        const zWire = height(from[0], from[1]) + 7.6;
+        const zWire = height(from[0], from[1]) + equipment.armHeight.value;
         return {
           ...p,
           xy,
           span: arm,
           u,
           zWire,
-          z: zWire - 1.12,
-          zTether: zWire - 1.12 - 1.5 * SECTION,
-          clearance: zWire - 1.12 - 1.5 * SECTION - BACKPLATE_MARGIN - height(xy[0], xy[1]),
+          z: zWire - equipment.drop.value,
+          zTether: zWire - equipment.drop.value - 1.5 * SECTION,
+          clearance: zWire - equipment.drop.value - 1.5 * SECTION - BACKPLATE_MARGIN - height(xy[0], xy[1]),
           basis: 'assumed',
           rule: 'Path A conceptual mast arm',
           ...(left ? { kind: 'protected-left', face: 'SBL', lane: 'SBL', id: 'head-sww-n-sbl-TSL' } : {}),
@@ -211,12 +215,6 @@ export function pathAEquipment(
     .filter((p) => p.condition !== 'proposed' || p.type === 'signal-head');
 }
 export const mastArms: Record<string, [XY, XY]> = {
-  sweetwater: [
-    [-14, 12.4],
-    [-2, 17.2],
-  ],
-  temple: [
-    [4, 28.6],
-    [9, 18.8],
-  ],
+  sweetwater: [equipment.sweetwaterFoot.value, equipment.sweetwaterTip.value],
+  temple: [equipment.templeFoot.value, equipment.templeTip.value],
 };

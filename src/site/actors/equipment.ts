@@ -1,4 +1,3 @@
-import { mastArms, pathAEquipment } from '../path-a-drawing.ts';
 // Roadside equipment of the site scene: the crossing gates with their flashers and crossbucks, the traffic signal
 // heads with the span wire and poles they hang from, the stop sign. Where each stands comes from placements.ts (which
 // says what is located, reported, estimated and assumed); what each SHOWS comes from the view and from nowhere else:
@@ -13,6 +12,8 @@ import { mastArms, pathAEquipment } from '../path-a-drawing.ts';
 // is drawn as it is placed: the messenger and the tether as wires in their sag between the poles, each head on a
 // hanger clamped to the messenger with its foot clamped to the tether. Wires are drawn 25 and 15 mm thick, about
 // two and a half times their real size, so that they show at all.
+import mounts from '../../../data/geometry/path-a-equipment.json' with { type: 'json' };
+import { mastArms, pathAEquipment } from '../path-a-drawing.ts';
 import * as THREE from 'three';
 import type { TempleLane } from '../temple-lane.ts';
 import { registrationOf, type SiteData } from '../data.ts';
@@ -353,19 +354,33 @@ class SignalSet {
     if (mast)
       for (const [from, to] of Object.values(mastArms)) {
         const foot = ground.place(from[0], from[1]);
-        const top = foot.clone().add(new THREE.Vector3(0, 7.6, 0));
+        const top = foot.clone().add(new THREE.Vector3(0, mounts.armHeight.value, 0));
         const tip = new THREE.Vector3(to[0], top.y, -to[1]);
         poles.push(
           new THREE.Matrix4().compose(
             foot.clone().lerp(top, 0.5),
             new THREE.Quaternion(),
-            new THREE.Vector3(1.35, 7.6, 1.35),
+            new THREE.Vector3(mounts.poleScale.value, mounts.armHeight.value, mounts.poleScale.value),
           ),
         );
-        block(foot.clone().add(new THREE.Vector3(0, 0.19, 0)), [0.64, 0.38, 0.64], steel);
-        bar(top, tip, 0.22, steel);
-        bar(top.clone().add(new THREE.Vector3(0, -0.92, 0)), top.clone().lerp(tip, 0.22), 0.12, steel);
-        for (const u of [0.02, 0.23, 0.52, 0.82]) block(top.clone().lerp(tip, u), [0.27, 0.27, 0.27], steel);
+        block(
+          foot.clone().add(new THREE.Vector3(0, mounts.pedestalHeight.value / 2, 0)),
+          [mounts.pedestalWidth.value, mounts.pedestalHeight.value, mounts.pedestalWidth.value],
+          steel,
+        );
+        bar(top, tip, mounts.armWidth.value, steel);
+        bar(
+          top.clone().add(new THREE.Vector3(0, -mounts.braceDrop.value, 0)),
+          top.clone().lerp(tip, mounts.braceAt.value),
+          mounts.braceWidth.value,
+          steel,
+        );
+        for (const u of mounts.collars.value)
+          block(
+            top.clone().lerp(tip, u),
+            [mounts.collarWidth.value, mounts.collarWidth.value, mounts.collarWidth.value],
+            steel,
+          );
       }
     const lensMatrices: THREE.Matrix4[] = [];
     const arrowMatrices: THREE.Matrix4[] = [];
