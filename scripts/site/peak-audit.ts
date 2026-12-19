@@ -8,8 +8,8 @@ import { runOne } from '../../study/runner/run.ts';
 
 const [simulation, profile, ...args] = process.argv.slice(2);
 const plan = config.groups.find((g) => g.profiles.includes(profile))?.alternatives.find((a) => a.stage === 4)?.plan;
-if ((simulation !== '3.1.5' && simulation !== '3.1.6') || !plan || typeof plan === 'string')
-  throw Error('Expected 3.1.5 or 3.1.6 and 2023AM or 2023PM');
+if ((simulation !== '3.1.5' && simulation !== '3.1.6' && simulation !== '3.1.7') || !plan || typeof plan === 'string')
+  throw Error('Expected 3.1.5, 3.1.6 or 3.1.7 and 2023AM or 2023PM');
 const seeds = args.length ? args.map(Number) : SEEDS.slice(0, config.defaults.seeds);
 for (const seed of seeds) {
   if (!Number.isSafeInteger(seed)) throw Error('Expected an integer seed');

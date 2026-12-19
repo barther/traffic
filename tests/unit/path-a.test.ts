@@ -22,7 +22,7 @@ function proposed(profile = '2023AM') {
   return sim;
 }
 describe('Path A', () => {
-  it.each(['3.1.0', '3.1.1', '3.1.2', '3.1.6'] as const)(
+  it.each(['3.1.0', '3.1.1', '3.1.2', '3.1.6', '3.1.7'] as const)(
     'preserves selected plans outside Stage 4 in %s',
     (version) => {
       const sim = createSim({ version });
@@ -404,7 +404,7 @@ describe('KI-90: combined Temple and highway layout', () => {
 });
 
 describe('KI-91: ordinary service and clearance at the remote bar', () => {
-  function setup(version: '3.1.5' | '3.1.6' = '3.1.6') {
+  function setup(version: '3.1.5' | '3.1.6' | '3.1.7' = '3.1.6') {
     const sim = createSim({ version });
     sim.S.profile = '2023PM';
     sim.setStage(4);
@@ -412,19 +412,22 @@ describe('KI-91: ordinary service and clearance at the remote bar', () => {
     Object.assign(sim.S.heads.M, { s: 'R', since: 80 });
     return sim;
   }
-  it('checks the path from Temple through the far edge of the US 78 box before granting NLA', () => {
-    const { S, K, context, add } = setup();
-    const car = add('SB', 'car')!;
-    car.x = (K.tLine + K.boxN) / 2;
-    updateHeads(context, { NLA: 1 }, false);
-    expect(S.heads.NLA.s).toBe('R');
-    car.x = K.boxS + car.len - 0.1;
-    updateHeads(context, { NLA: 1 }, false);
-    expect(S.heads.NLA.s).toBe('R');
-    car.x += 0.2;
-    updateHeads(context, { NLA: 1 }, false);
-    expect(S.heads.NLA.s).toBe('G');
-  });
+  it.each(['3.1.6', '3.1.7'] as const)(
+    'checks the path from Temple through the far edge of the US 78 box before granting NLA in %s',
+    (version) => {
+      const { S, K, context, add } = setup(version);
+      const car = add('SB', 'car')!;
+      car.x = (K.tLine + K.boxN) / 2;
+      updateHeads(context, { NLA: 1 }, false);
+      expect(S.heads.NLA.s).toBe('R');
+      car.x = K.boxS + car.len - 0.1;
+      updateHeads(context, { NLA: 1 }, false);
+      expect(S.heads.NLA.s).toBe('R');
+      car.x += 0.2;
+      updateHeads(context, { NLA: 1 }, false);
+      expect(S.heads.NLA.s).toBe('G');
+    },
+  );
   it('keeps the old grant reproducible and the new opposing left compatible', () => {
     const old = setup('3.1.5');
     old.add('SB', 'car')!.x = old.K.boxN + 2;
@@ -522,7 +525,7 @@ describe('KI-91: service order and late starts', () => {
 });
 
 it('KI-91 lets a northbound bus start its protected left before the adjacent queue closes the turning gap', () => {
-  function trial(version: '3.1.5' | '3.1.6') {
+  function trial(version: '3.1.5' | '3.1.6' | '3.1.7') {
     const sim = createSim({ version });
     sim.setStage(4);
     const { S, K, context: c } = sim;
@@ -547,5 +550,96 @@ it('KI-91 lets a northbound bus start its protected left before the adjacent que
     return { contact, departed: bus.out, through: cars[0].out, overlap: S.counters.protBad };
   }
   expect(trial('3.1.5').departed).toBe(false);
+  expect(trial('3.1.7')).toEqual({ contact: false, departed: true, through: true, overlap: 0 });
   expect(trial('3.1.6')).toEqual({ contact: false, departed: true, through: true, overlap: 0 });
+});
+
+describe('KI-92: actuated calls and service order', () => {
+  function setup() {
+    const sim = createSim({ version: '3.1.7' });
+    sim.S.profile = '2023PM';
+    sim.setStage(4);
+    const { S, K } = sim;
+    S.t = S.lastM = S.swStart = 100;
+    S.heads.M = { s: 'G', since: S.t - K.mainMin };
+    return sim;
+  }
+  it('reserves time for a requested arrow without cutting minimum green or train recovery', () => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    const car = sim.add('NB', 'car')!;
+    car.x = K.nbLine;
+    car.st = timing.actuated.sweetwaterWithArrow;
+    expect(mainDone(context)).toBe(false);
+    S.calls.sl = true;
+    expect(mainDone(context)).toBe(true);
+    car.x -= 5;
+    expect(mainDone(context)).toBe(false);
+    car.x = K.nbLine;
+    S.heads.M.since += 1;
+    expect(mainDone(context)).toBe(false);
+    S.heads.M.since -= 1;
+    S.preEndT = 50;
+    expect(mainDone(context)).toBe(false);
+  });
+  it('can discharge a northbound queue beyond the previous target', () => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    go(context, 'SW');
+    S.heads.M = { s: 'R', since: 80 };
+    S.heads.XN = { s: 'G', since: 100 };
+    S.heads.TS = { s: 'G', since: 100 };
+    Object.assign(sim.add('NB', 'car')!, { x: K.nbLine - 3, v: 0 });
+    ctl4(context, readCalls(context));
+    S.t += timing.ordinary.northThrough + 1;
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('SW');
+    S.t = 100 + K.entryMax + K.dt;
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('CLR');
+  });
+  it('reserves time for an approaching Temple call before it reaches its stop loop', () => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    go(context, 'SW');
+    S.heads.M = { s: 'R', since: 80 };
+    S.heads.XN = { s: 'G', since: 100 };
+    S.heads.TS = { s: 'G', since: 100 };
+    Object.assign(sim.add('NB', 'car')!, { x: K.nbLine - 5, v: 0 });
+    const turn = sim.add('WL', 'car')!;
+    turn.path = 'WL';
+    turn.x = sim.TURN.WL!.stop;
+    turn.st = timing.actuated.leftDue;
+    const temple = sim.add('TL', 'car')!;
+    temple.x = K.tStop - timing.actuated.templeAdvance - 1;
+    ctl4(context, readCalls(context));
+    S.t += K.entryMin + K.dt;
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('SW');
+    temple.x += 2;
+    const calls = readCalls(context);
+    expect(calls.d).toBe(false);
+    ctl4(context, calls);
+    expect(S.st4).toBe('CLR');
+  });
+  it('ends the extension once a left has cleared the detector even with its rear still over the loop', () => {
+    const sim = setup();
+    const { S, K, context } = sim;
+    go(context, 'ML');
+    S.heads.M = { s: 'R', since: 80 };
+    S.heads.ML = { s: 'G', since: 96 };
+    const v = sim.add('WL', 'car')!;
+    v.path = 'WL';
+    v.x = sim.TURN.WL!.stop;
+    v.v = 0;
+    ctl4(context, readCalls(context));
+    expect(S.st4).toBe('ML');
+    v.x += 1;
+    v.out = true;
+    S.t += timing.actuated.sidePassage + K.dt;
+    const call = readCalls(context);
+    expect(call.wl).toBe(true);
+    ctl4(context, call);
+    expect(S.st4).toBe('MAIN');
+  });
 });
