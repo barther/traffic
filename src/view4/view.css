@@ -99,6 +99,10 @@ body.in-cinema {
   .cinema aside {
     display: none;
   }
+  .cinema nav {
+    max-width: 92%;
+    overflow-x: auto;
+  }
   .cinema nav button {
     font-size: 12px;
     padding: 10px;

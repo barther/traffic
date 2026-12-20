@@ -19,12 +19,13 @@ export function landscape(
   site: SiteScene,
   finish?: (material: T.MeshStandardMaterial, layer: string) => void,
   plants?: typeof piedmont,
+  streetLayer = streets,
 ) {
   const { ground: g, track } = actors;
   const r = randomStream();
   const grove = new T.Group(),
     bed = new T.Group();
-  const { buildings, lines, existing, proposed } = streets(g, actors.equipment.placements);
+  const { buildings, lines, existing, proposed } = streetLayer(g, actors.equipment.placements);
   scene.add(grove, bed, buildings, lines);
   const updateTrees = plants?.(actors, site, grove, randomStream()) ?? woodland(g, grove, randomStream(), finish);
 

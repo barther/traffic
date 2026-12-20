@@ -65,9 +65,15 @@ if (VERSION_GEOMETRY[version] === 'site') {
       const app = m.createSheetApp(root, site);
       Object.assign(globalThis, { sweetwater: { sim: app.sim, app } });
     });
-  } else if ((view === '4' || view === '5' || view === '5.1') && params.get('site') !== 'only') {
+  } else if ((view === '4' || view === '5' || view === '5.1' || view === '5.2') && params.get('site') !== 'only') {
     const finish =
-      view === '5.1' ? import('./view5/piedmont.ts') : view === '5' ? import('./view5/daylight.ts') : undefined;
+      view === '5.2'
+        ? import('./view5/district.ts')
+        : view === '5.1'
+          ? import('./view5/piedmont.ts')
+          : view === '5'
+            ? import('./view5/daylight.ts')
+            : undefined;
     if (params.get('embed') === '1') {
       void Promise.all([import('./view4/embed.ts'), finish]).then(([m, look]) => m.embedPage(root, site, look));
     } else {

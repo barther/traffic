@@ -1,3 +1,4 @@
+import type { streets } from './streets.ts';
 import type { woodland } from '../view5/piedmont.ts';
 import type * as View5 from '../view5/daylight.ts';
 import { resolutionControl } from './resolution.ts';
@@ -11,7 +12,7 @@ import { storyCamera, type StoryCamera } from './story.ts';
 import { cinema } from './cinema.ts';
 
 export interface RendererOptions {
-  look?: typeof View5 & { woodland?: typeof woodland };
+  look?: typeof View5 & { woodland?: typeof woodland; streets?: typeof streets };
   embed?: boolean;
   fixedResolution?: boolean;
   onReady?: (camera: StoryCamera) => void;
@@ -83,7 +84,7 @@ export function createRenderer(options: RendererOptions = {}): SiteRenderer {
       const wear = tread(actors.ground);
       const finish = options.look?.materials(actors, wear);
       sync = bridge(site, scene, wear, finish);
-      update = landscape(scene, actors, site, finish, options.look?.woodland);
+      update = landscape(scene, actors, site, finish, options.look?.woodland, options.look?.streets);
       if (options.embed) {
         const motion = matchMedia('(prefers-reduced-motion: reduce)');
         story = storyCamera(
@@ -93,7 +94,13 @@ export function createRenderer(options: RendererOptions = {}): SiteRenderer {
           () => motion.matches,
         );
         options.onReady?.(story);
-      } else cinema(gpu.domElement, cam, debug, options.look?.woodland ? '5.1' : options.look ? '5.0' : '4.0');
+      } else
+        cinema(
+          gpu.domElement,
+          cam,
+          debug,
+          options.look?.streets ? '5.2' : options.look?.woodland ? '5.1' : options.look ? '5.0' : '4.0',
+        );
     },
     beforeCamera(dt) {
       story?.frame(dt);
