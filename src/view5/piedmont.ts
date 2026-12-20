@@ -129,7 +129,7 @@ function exclusion({ ground, track }: Actors) {
       : data[4 * (Math.floor(640 + 4 * y) * 1280 + Math.floor(640 + 4 * x))];
 }
 
-export function woodland(actors: Actors, site: SiteScene, group: T.Group, r: Random) {
+export function woodland(actors: Actors, site: SiteScene, group: T.Group, r: Random, lots: number[][][] = []) {
   const { ground: g } = actors;
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   const clock = new T.Uniform(0);
@@ -178,6 +178,9 @@ export function woodland(actors: Actors, site: SiteScene, group: T.Group, r: Ran
     );
   const hedge = models.oak[0].crown;
   type Plant = { x: number; y: number; matrix: T.Matrix4; tint: T.Color };
+  // Apply the new paving after each plant's random draws. Changing a lot
+  // must not move all the grass on the other side of the intersection.
+  const paved = (x: number, y: number) => lots.length && lots.some((ring) => insideRing(ring, x, y));
   const shrubs: Plant[] = [];
   for (const { x, y, radius } of trees) {
     if (Math.hypot(x, y) > 150) continue;
@@ -188,7 +191,8 @@ export function woodland(actors: Actors, site: SiteScene, group: T.Group, r: Ran
         v = y + Math.sin(a) * d;
       if (blocked(u, v)) continue;
       const matrix = pose(u, v, 0.6 + r() * 0.87, 0.65 + r() ** 2 * 2.55);
-      shrubs.push({ x: u, y: v, matrix, tint: new T.Color(0xdadeab).multiplyScalar(0.65 + r() * 0.62) });
+      const tint = new T.Color(0xdadeab).multiplyScalar(0.65 + r() * 0.62);
+      if (!paved(u, v)) shrubs.push({ x: u, y: v, matrix, tint });
     }
   }
   const thicket = batch(group, brush.geometry(), hedge.material, shrubs.length, true, hedge.customDepthMaterial);
@@ -202,12 +206,9 @@ export function woodland(actors: Actors, site: SiteScene, group: T.Group, r: Ran
     const patch = 0.5 + 0.25 * Math.sin(0.27 * x + 0.49 * y) + 0.25 * Math.cos(0.8 * x - 0.17 * y);
     if (r() > 0.32 + patch) return;
     const h = 0.106 + (0.16 + r() ** 4 * 0.32) * patch;
-    tufts.push({
-      x,
-      y,
-      matrix: pose(x, y, 0.22 + r() * 0.35, h),
-      tint: new T.Color(r() < 0.22 ? 0xf2dbbd : 0xd0e2db).multiplyScalar(0.82 + r() * 0.53),
-    });
+    const matrix = pose(x, y, 0.22 + r() * 0.35, h);
+    const tint = new T.Color(r() < 0.22 ? 0xf2dbbd : 0xd0e2db).multiplyScalar(0.82 + r() * 0.53);
+    if (!paved(x, y)) tufts.push({ x, y, matrix, tint });
   }
   for (let i = 0; i < 117000; i++) tuft((r() - 0.5) * 208, (r() - 0.5) * 208);
   // Less frequent mowing along both outer toes of the ballast bed.
