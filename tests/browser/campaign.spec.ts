@@ -25,6 +25,8 @@ test('reduced motion keeps the poster until the chapter four handoff', async ({ 
   await page.locator('#plan [data-point="2"]').click();
   await expect(page.locator('[data-point="2"][aria-pressed=true]')).toHaveCount(2);
   await expect(page.locator('#still-open a[href="/study/findings#ki-43"]')).toHaveText('block the crossing');
+  await expect(page.locator('#still-open')).toContainText('under 90 seconds');
+  await expect(page.locator('#still-open')).toContainText('58.27 seconds');
   await expect(page.locator('#still-open')).not.toContainText(/KI-\d+/);
   expect(problems).toEqual(clean);
 });
@@ -57,7 +59,7 @@ test('desktop comparison inspects a stopped vehicle and dispatches T3', async ({
   await page.locator('.campaign[data-loaded]').waitFor();
   await pauseDemo(page);
   await expect(page.locator('#plan-name')).toHaveText('plan Proposed · 62/30/12/18/16');
-  // At 5:00 under 3.1.7 (with KI-82), the longest uninterrupted stop is 54 s.
+  // At 5:00 under 3.1.8 (with KI-82), the longest uninterrupted stop is 54 s.
   await expect(page.locator('[data-stat="1-1"]')).toHaveText('0:54');
   await expect(page.locator('.maps canvas:visible')).toHaveCount(2);
   const canvas = page.locator('[data-map=Today] canvas');
@@ -78,7 +80,7 @@ test('desktop comparison inspects a stopped vehicle and dispatches T3', async ({
   await expect(inspector).toContainText('Total wait');
   await page.locator('[data-action=train]').click();
   await expect(page.locator('.status')).toContainText('T3');
-  await expect(page.locator('.published')).toContainText('3.1.7');
+  await expect(page.locator('.published')).toContainText('3.1.8');
   expect(problems).toEqual(clean);
 });
 

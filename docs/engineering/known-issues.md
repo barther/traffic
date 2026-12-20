@@ -2027,7 +2027,7 @@ five seconds of green before Temple was due. The queue extended past
 the left bay entrance and left turns could no longer reach the bay
 freely. Northbound delay averaged 119.4 s, with 29 unserved at the end.
 
-In development 3.1.8, try an advance detector over the 35 m immediately
+Simulation 3.1.8 models an advance detector over the 35 m immediately
 upstream of the northbound left bay entrance. A vehicle stopped there
 for at least three seconds with the northbound bar occupied requests
 the normal phase change once US 78 has had its minimum green. This
@@ -2102,8 +2102,8 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.1.0 (in development) | Model Path A turn lanes and protected dual left turns in Stage 4 only.                                                                                                                                                                                                                      | KI-84, KI-85        |
 | 3.1.1 (in development) | Revise Stage 4 evening and post-train timing, preserving the original Path A comparison.                                                                                                                                                                                                    | KI-86               |
 | 3.1.7 (frozen)         | Freeze the behavior merged in #39 with independent US 78 arrow endings, actuated extensions, stopped calls and yielding on the Temple bend with KI-91 arrow interlocks in Stage 4.                                                                                                          | KI-92, KI-93, KI-94 |
-| 3.1.8 (in development) | Stage 4 eastbound taper following, northbound right-on-red yielding and ordinary peak service reservations.                                                                                                                                                                                 | KI-95, KI-96, KI-97 |
-| 3.1.8 (in development) | Stage 4 advance detection for the northbound queue in the 2023 evening plan.                                                                                                                                                                                                                | KI-98               |
+| 3.1.8 (frozen)         | Stage 4 eastbound taper following, northbound right-on-red yielding and ordinary peak service reservations.                                                                                                                                                                                 | KI-95, KI-96, KI-97 |
+| 3.1.8 (frozen)         | Stage 4 advance detection for the northbound queue in the 2023 evening plan.                                                                                                                                                                                                                | KI-98               |
 | 3.1.6 (in development) | KI-91 tests cycle timing and protected-arrow occupancy in Stage 4.                                                                                                                                                                                                                          |
 | 3.1.5 (frozen)         | Frozen at the behavior merged in #36, including KI-87 storage, KI-88 geometry and KI-89 service. Further behavior changes require a new version.                                                                                                                                            |
 | 3.1.4 (in development) | KI-89 tests protected westbound left service during a PM rail hold.                                                                                                                                                                                                                         |

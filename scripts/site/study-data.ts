@@ -117,12 +117,17 @@ interface HoldRow {
   atRelease: number;
   studyRecovery: number | null;
 }
-export const holds: HoldRow[] = read('study/results/corrected/3.1.7/t3.jsonl')
-  .trim()
-  .split('\n')
-  .map((line) => JSON.parse(line));
-if (holds.length !== 6 || holds.some((r, i) => r.version !== '3.1.7' || r.seed !== 20261212 + i))
-  throw Error('Expected the six 3.1.7 T3 study seeds in order');
+function readHolds(version: string): HoldRow[] {
+  const rows: HoldRow[] = read(`study/results/corrected/${version}/t3.jsonl`)
+    .trim()
+    .split('\n')
+    .map((line) => JSON.parse(line));
+  if (rows.length !== 6 || rows.some((r, i) => r.version !== version || r.seed !== 20261212 + i))
+    throw Error(`Expected the six ${version} T3 study seeds in order`);
+  return rows;
+}
+
+export const holds = readHolds('3.1.8');
 
 export function downloads() {
   const files = new Map<string, string>();
@@ -131,8 +136,11 @@ export function downloads() {
     ['2.0.0', 'corrected/2.0.0'],
     ['3.1.5', 'corrected/3.1.5'],
     ['3.1.7', 'corrected/3.1.7'],
+    ['3.1.8', 'corrected/3.1.8'],
   ]) {
-    for (const name of version === '3.1.7' ? ['path-a', 't3'] : version === '3.1.5' ? ['path-a'] : sets) {
+    const audited = version === '3.1.7' || version === '3.1.8';
+    if (audited) files.set(`downloads/${version}/peak-audit.csv`, read(`study/results/${folder}/peak-audit.csv`));
+    for (const name of audited ? ['path-a', 't3'] : version === '3.1.5' ? ['path-a'] : sets) {
       const json =
         name === 't3'
           ? JSON.stringify(
@@ -142,7 +150,7 @@ export function downloads() {
                 provenance: {
                   simulationVersion: version,
                   gitCommit: JSON.parse(read(`study/results/${folder}/path-a.json`)).provenance.gitCommit,
-                  command: 'node scripts/site/hold-audit.ts 3.1.7 0 6',
+                  command: `node scripts/site/hold-audit.ts ${version} 0 6`,
                   stage: 4,
                   profile: '2023PM',
                   train: 'T3',
@@ -151,7 +159,7 @@ export function downloads() {
                   measure:
                     'Seconds from release to the first check with active and pending demand at most two above the count at the call. Check at release and every five seconds on the simulation clock. Null means no recovery by the end.',
                 },
-                rows: holds,
+                rows: readHolds(version),
               },
               null,
               2,
@@ -166,7 +174,6 @@ export function downloads() {
       files.set(path + '.csv', [keys.join(','), ...rows.map((r) => keys.map((k) => csv(r[k])).join(','))].join('\r\n'));
     }
   }
-  files.set('downloads/3.1.7/peak-audit.csv', read('study/results/corrected/3.1.7/peak-audit.csv'));
   files.set('downloads/site-validation-301.json', JSON.stringify(validation, null, 2));
   files.set('downloads/known-issues.json', JSON.stringify(issues, null, 2));
   return files;

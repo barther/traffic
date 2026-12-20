@@ -14,33 +14,59 @@ test('study links all seven sections and keeps versioned downloads separate', as
     expect(response.ok()).toBe(true);
     expect(await response.text()).toContain('class="doc');
   }
-  await expect(page.locator('#sensitivity + p + pre')).toContainText(
-    'node scripts/site/peak-audit.ts 3.1.7 2023AM 777 123457',
-  );
-  await expect(page.locator('#sensitivity + p + pre')).toContainText(
-    'node scripts/site/peak-audit.ts 3.1.7 2023PM 90210',
-  );
+  for (const peak of ['2023AM', '2023PM'])
+    await expect(page.locator('#sensitivity + p + pre')).toContainText(
+      `node scripts/site/peak-audit.ts 3.1.8 ${peak} 20261212 71 815 2137 4099 90210 31337 5150 777 123457`,
+    );
+  await expect(page.locator('.versions a')).toHaveCount(7);
+  await expect(page.locator('.versions a').last()).toHaveAttribute('href', '/?simulation=3.1.8');
   const links = await page
     .locator('#data [download]')
     .evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href')!));
-  expect(links).toHaveLength(33);
-  expect(links).toEqual(
-    expect.arrayContaining([
-      '/downloads/3.1.5/path-a.json',
-      '/downloads/3.1.7/path-a.json',
-      '/downloads/3.1.7/t3.json',
-      '/downloads/3.1.7/t3.csv',
-      '/downloads/3.1.7/peak-audit.csv',
-    ]),
-  );
-  for (const path of links) expect((await request.get(path)).ok()).toBeTruthy();
+  expect(new Set(links).size).toBe(38);
+  for (const version of ['3.1.5', '3.1.7', '3.1.8']) {
+    const names = ['path-a.json', 'path-a.csv'];
+    if (version !== '3.1.5') names.push('t3.json', 't3.csv', 'peak-audit.csv');
+    for (const name of names) expect(links).toContain(`/downloads/${version}/${name}`);
+  }
+  for (const path of links) {
+    const response = await request.get(path);
+    expect(response.ok()).toBeTruthy();
+    const [, version, file] = path.match(/^\/downloads\/([123]\.\d+\.\d+)\/(.+)$/) ?? [];
+    if (!version) continue;
+    if (file.endsWith('.csv')) {
+      expect((await response.text()).split(/\r?\n/)[0]).toContain(',');
+      continue;
+    }
+    const dataset = await response.json();
+    expect(dataset.provenance.simulationVersion).toBe(version);
+    if (file === 't3.json') {
+      const source = `study/results/corrected/${version}/t3.jsonl`;
+      const rows = readFileSync(source, 'utf8')
+        .trim()
+        .split('\n')
+        .map((line) => JSON.parse(line));
+      expect(dataset.rows).toEqual(rows);
+      expect(dataset.provenance.command).toBe(`node scripts/site/hold-audit.ts ${version} 0 6`);
+    }
+  }
   expect(problems).toEqual(clean);
 });
 
 test('findings expose the pole conflict and reveal filtered issue permalinks', async ({ page, baseURL }) => {
   const problems = await watch(page, baseURL!);
   await page.goto('/study/findings#ki-21');
-  for (const detail of ['95.5 seconds', '289 eastbound', '91 seconds'])
+  for (const detail of [
+    '89.80 seconds',
+    '88.65',
+    'zero protected-arrow overlap',
+    '81.50 to 58.27',
+    '23.23 ± 24.68',
+    '62.02 to 43.61',
+    '18.41 ± 12.68',
+    '21 eastbound',
+    '50.9 seconds',
+  ])
     await expect(page.locator('#wait-sensitivity')).toContainText(detail);
   await expect(page.locator('#wait-sensitivity a')).toHaveAttribute('href', '/data#sensitivity');
   await expect(page.locator('#train-recovery')).toContainText('391.9 s');
@@ -90,7 +116,7 @@ test('workspace restores the scenario, switches stages, inspects a vehicle and c
   await expect(page.locator('#profile')).toHaveValue('2023PM');
   await expect(page.locator('#plan')).toHaveValue('pathPM');
   await expect(page.locator('#plan')).toBeDisabled();
-  expect(new URL(link).searchParams.get('simulation')).toBe('3.1.7');
+  expect(new URL(link).searchParams.get('simulation')).toBe('3.1.8');
   await expect(page.locator('#seed')).toHaveValue('48');
   await expect(page.locator('#message')).toContainText('T3');
   await expect(page.locator('[data-stage="4"]')).toHaveAttribute('aria-pressed', 'true');

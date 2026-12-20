@@ -44,7 +44,7 @@ for (const stage of [1, 4]) {
       };
     });
     expect(frame).toMatchObject({
-      version: '3.1.7',
+      version: '3.1.8',
       stage,
       profile: '2023AM',
       seed: 48,
