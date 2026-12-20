@@ -33,3 +33,16 @@
 .study-version {
   margin-top: 20px;
 }
+.versions-return {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  border-bottom: 1px solid var(--line);
+  padding: 4px 0 10px;
+  margin-bottom: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.versions-return a {
+  color: var(--accent);
+}

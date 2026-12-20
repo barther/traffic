@@ -24,15 +24,22 @@ export function versionBadge(version: '1.0.0' | '3.0.1 dev' | typeof PAGE_SIMULA
 export const sign = '<a href="/petition" class="action green">Read the petition</a>';
 export const pause =
   '<button data-action="pause" aria-label="Pause simulation"><span aria-hidden="true">❚❚</span> <span class="pause-label">Pause</span></button>';
-export function masthead(page: Page) {
+const studyLinks = [
+  ['Brief', '/study'],
+  ['Findings', '/study/findings'],
+  ['Workspace', '/simulation'],
+  ['Data', '/data'],
+];
+function linksFor(links: string[][], path: string) {
+  return links
+    .map(([name, url]) => `<a href="${url}" ${url === path ? 'aria-current="page"' : ''}>${name}</a>`)
+    .join('');
+}
+export const workspaceNav = `<nav aria-label="Sections" id="context">${linksFor(studyLinks, '/simulation')}</nav><a href="/">The campaign</a>`;
+export function masthead(page: Page, pathname = '/' + page) {
   const study = page === 'study';
   const links = study
-    ? [
-        ['Summary', '/study'],
-        ['Findings', '/study/findings'],
-        ['Workspace', '/simulation'],
-        ['Data', '/study#data'],
-      ]
+    ? studyLinks
     : [
         ['The problem', '/#chapters'],
         ['Try it', '/demo'],
@@ -41,7 +48,7 @@ export function masthead(page: Page) {
   return `<header class="mast">
 <a class="brand" href="/"><svg viewBox="0 0 36 36" aria-hidden="true" width="36" height="36"><rect width="36" height="36" fill="#1F2224"/><path d="M14 0V36M14 10H36" stroke="#F4F2ED" stroke-width="6"/><path d="M0 23H36M0 28H36" stroke="#E2B93B" stroke-width="2"/></svg><span>${brand}<small>Sweetwater Rd · Lithia Springs, GA</small></span></a>
 <nav class="switch" aria-label="Switch between campaign and study"><a href="/" ${study ? '' : 'aria-current="true"'}>The campaign</a><a href="/study" ${study ? 'aria-current="true"' : ''}>The technical study</a></nav>
-<nav id="context" aria-label="Sections">${links.map(([name, url]) => `<a href="${url}" ${url === '/' + page ? 'aria-current="page"' : ''}>${name}</a>`).join('')}${sign}</nav>
+<nav id="context" aria-label="Sections">${linksFor(links, pathname)}${study ? '' : sign}</nav>
 ${page === 'home' || page === 'demo' ? pause : ''}
 <button class="menu" aria-controls="context" aria-label="Open menu" aria-expanded="false">☰</button>${sign}</header>`;
 }

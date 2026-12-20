@@ -9,10 +9,10 @@ import { callObservedTrain } from '../signals/preemption.ts';
 import { menuPlan, PLAN_LIST } from '../ui/controls.ts';
 import type { mountStory } from '../view4/embed.ts';
 import { applyWorkspacePlan, proposedId, proposedPlan, connectMap, clock, mapPanel, warm } from './model.ts';
+import { safetyRows } from './safety.ts';
 import { map, studyMark } from './shell.ts';
 
 const root = document.querySelector<HTMLElement>('.workspace')!;
-const criteria = root.querySelector('#criteria')!;
 const query = new URLSearchParams(location.search);
 const get = (id: string) => document.getElementById(id)!;
 const control = (id: string) => get(id) as HTMLInputElement;
@@ -35,8 +35,17 @@ const vehicles = [
 const filters = ['All', 'Signals', 'Rail', 'Detectors', 'Safety'];
 const engine = () => createSim({ version: PAGE_SIMULATION_VERSION });
 let sim = engine();
-root.innerHTML = `<header><a href="/study">← Technical study</a><div><h1>§6 Engineering workspace</h1><div id="scenario"></div></div><strong>Simulation ${sim.version} · Live run</strong><button id="full">Full screen</button></header>
-<div class="desk"><details id="setup"><summary>Scenario setup</summary>
+let baseCounters = { ...sim.S.counters };
+root.insertAdjacentHTML(
+  'beforeend',
+  `<div class="desk"><details id="setup"><summary>Scenario setup</summary>
+<h2>Presets</h2>
+<div class="presets" role="group" aria-label="Presets">
+<button data-preset="am">Proposed · AM</button>
+<button data-preset="train">Proposed · PM + T3</button>
+<button data-preset="existing">Existing · AM</button>
+<button data-preset="fault">Proposed · Detector fault</button>
+</div>
 <h2>Signal arrangement</h2><div class="stages">${names.map((label, i) => `<button data-stage="${i + 1}">0${i + 1} · ${label}</button>`).join('')}</div>
 <label>Traffic demand<select id="profile">${PROFILE_KEYS.map((p) => option(p, p + ' · GDOT design hour')).join('')}${option('light', 'Light · synthetic')}${option('heavy', 'Heavy · synthetic')}${option('none', 'None')}</select></label>
 <label>Timing plan · max green, s<select id="plan">${PLAN_LIST.map((p) => option(p.id, menuPlan(p, sim.behavior).name)).join('')}${['2023AM', '2023PM'].map((p) => option(proposedId(p), proposedPlan(p))).join('')}</select></label>
@@ -45,18 +54,21 @@ root.innerHTML = `<header><a href="/study">← Technical study</a><div><h1>§6 E
 <div class="inject"><button id="send">Send this train</button><button id="next">Next from seed</button></div>
 <h2>Faults and behaviour</h2>${check('fault', 'Fail upstream detection (3–4)')}${check('block', 'Block exit past US 78')}${check('abreast', 'Two abreast at the flare')}${check('preemptPermissive', 'Permissive turns during preemption')}
 <h2>Send a vehicle</h2><div class="inject">${group(
-  'vehicle',
-  vehicles.map((v) => v[0]),
-)}</div></details>
+    'vehicle',
+    vehicles.map((v) => v[0]),
+  )}</div></details>
 <section class="center"><div class="tools"><button data-view="4">3D · View 4.0</button><button data-view="2d">2D overhead</button><div id="layers">${check('detection', 'Detection', true)}${check('zone', 'Clear zone', true)}${check('aerial', 'Aerial photo')}</div></div>
 <div class="tools"><button id="pause">Pause</button><button id="restart">Restart stage</button>${[1, 4, 12].map((s) => `<button data-speed="${s}">${s}×</button>`).join('')}<time id="clock">0:00</time></div>
 <div class="viewport">${map('Workspace')}<div id="world" hidden></div><div id="message" role="status"></div></div>
 <div id="faces"></div><p id="controller"></p></section>
 <aside><h2>Stopped right now ${studyMark('Simulated')}</h2><div id="counts"></div><small><span id="active-count"></span>Stopped below 0.05 m/s. Standstill is continuous. Total wait includes earlier stops.</small>
-<h2>Archived tests · 3.0.1</h2><div id="checks"></div>
+<h2>Safety counters · since warm-up</h2><div id="checks"></div>
+<p class="bad" id="halt" role="alert"></p>
+<small>“Vehicles served” counts southbound traffic only. The study reports all approaches.</small>
+<a href="/study/findings">Read ${sim.version} findings &amp; archived audits →</a>
 <h2>Scenario link</h2><input aria-label="Scenario URL" id="url" readonly><button id="copy">Copy scenario link</button><small>Restores setup and warm-up. Live vehicle injections and elapsed playback are excluded.</small></aside></div>
-<section class="events"><div class="tools"><h2>Event log · this run</h2>${group('category', filters)}</div><ol id="events"></ol></section>`;
-get('checks').append(criteria);
+<section class="events"><div class="tools"><h2>Event log · this run</h2>${group('category', filters)}</div><ol id="events"></ol></section>`,
+);
 (get('setup') as HTMLDetailsElement).open = innerWidth >= 850;
 const field = (id: string, initial: string) => {
   control(id).value = query.get(id) ?? initial;
@@ -239,19 +251,34 @@ async function restart() {
   samples.length = 0;
   faces = '';
   calls = '';
+  get('checks').textContent = 'Warming up…';
+  get('halt').textContent = '';
   get('active-count').textContent = '';
   get('counts').textContent = get('events').textContent = get('faces').textContent = get('controller').textContent = '';
   void renderView();
   draw();
   if (!(await warm([run], () => generation !== id, draw, Number(value('t')))) || id !== generation) return;
+  // Sample only this generation, before a preset train or the first playback step.
+  baseCounters = { ...sim.S.counters };
   loading = false;
   last = -Infinity;
   lastStats = -Infinity;
   get('message').textContent = '';
   if (dispatch === 'selected' || dispatch === 'random') dispatchTrain(dispatch === 'random');
   void renderView();
+  draw();
+  stats();
+}
+function safety() {
+  const { counters, halt } = sim.S;
+  get('checks').innerHTML = safetyRows(stage, counters, baseCounters)
+    .map(({ label, value, warning }) => `<div${warning ? ' class="bad"' : ''}>${label}<b>${value}</b></div>`)
+    .join('');
+  get('halt').textContent = halt ? 'Run halted · ' + halt : '';
 }
 function stats() {
+  if (loading) return;
+  safety();
   const S = sim.S;
   const stopped = S.veh.filter((v) => v.v < 0.05);
   const groups = [
@@ -315,6 +342,19 @@ root.addEventListener('click', async (e) => {
   const b = (e.target as HTMLElement).closest('button');
   if (!b || b.disabled) return;
   const d = b.dataset;
+  if (d.preset) {
+    stage = d.preset === 'existing' ? 1 : 4;
+    const train = d.preset === 'train';
+    control('profile').value = train ? '2023PM' : '2023AM';
+    control('plan').value = 'placeholder';
+    control('seed').value = '20261212';
+    control('t').value = '300';
+    control('train').value = 'T3';
+    dispatch = train ? 'selected' : 'none';
+    for (const key of flags) control(key).checked = key === 'fault' && d.preset === 'fault';
+    void restart();
+    return;
+  }
   if (d.stage) {
     stage = Number(d.stage);
     dispatch = 'none';

@@ -33,6 +33,9 @@ test('the simulation address opens simulation 3.1.8 on the reconstructed site an
   // Every version is offered; the one shown is marked, and each has an explicit link.
   const links = page.locator('#versions a');
   await expect(links).toHaveCount(7);
+  await expect(page.locator('#study-return + #versions')).toHaveCount(1);
+  for (const href of ['/study', '/simulation', '/'])
+    await expect(page.locator(`#study-return a[href="${href}"]`)).toBeVisible();
   await expect(page.locator('#versions a[aria-current="page"]')).toHaveAttribute('data-version', '3.1.8');
   await expect(page.locator('#versions a[data-version="3.1.8"]')).toHaveAttribute('href', '/?simulation=3.1.8');
   await expect(page.locator('#versions a[data-version="3.1.7"]')).toHaveAttribute('href', '/?simulation=3.1.7');
