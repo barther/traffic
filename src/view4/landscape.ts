@@ -12,14 +12,19 @@ function randomStream() {
   return () => (s = (Math.imul(s, 1664525) + 1013904223) >>> 0) / 4294967296;
 }
 
-export function landscape(scene: T.Scene, actors: Actors, site: SiteScene) {
+export function landscape(
+  scene: T.Scene,
+  actors: Actors,
+  site: SiteScene,
+  finish?: (material: T.MeshStandardMaterial, layer: string) => void,
+) {
   const { ground: g, track } = actors;
   const r = randomStream();
   const grove = new T.Group(),
     bed = new T.Group();
   const { buildings, lines, existing, proposed } = streets(g, actors.equipment.placements);
   scene.add(grove, bed, buildings, lines);
-  const updateTrees = woodland(g, grove, randomStream());
+  const updateTrees = woodland(g, grove, randomStream(), finish);
 
   // Follow the survey at sub-metre intervals, including each edge of the bed.
   const gravel = tile('gravel_stones');
@@ -30,6 +35,9 @@ export function landscape(scene: T.Scene, actors: Actors, site: SiteScene) {
   concrete.wrapS = concrete.wrapT = T.RepeatWrapping;
   concrete.colorSpace = T.SRGBColorSpace;
   const panel = new T.MeshStandardMaterial({ map: concrete, color: 0xb7aba2, roughness: 0.92 });
+  finish?.(ballast, 'ballast');
+  finish?.(panel, 'panel');
+  finish?.(rubber, 'rubber');
   const profile = g.railProfile(track);
   const rows = Array.from({ length: Math.floor(track.length * 4) + 1 }, (_, i) => {
     const p = track.at(i / 4);

@@ -2,12 +2,12 @@ import type { SiteCamera } from '../site/camera.ts';
 import type { SiteDebug } from '../site/viewer.ts';
 import './view.css';
 
-export function cinema(canvas: HTMLCanvasElement, cam: SiteCamera, debug: SiteDebug) {
+export function cinema(canvas: HTMLCanvasElement, cam: SiteCamera, debug: SiteDebug, version: string) {
   const box = canvas.parentElement!;
   const hud = document.createElement('div');
   hud.className = 'cinema';
   hud.innerHTML = `<header><b>SW</b><span>Sweetwater Road<small>Douglas County, Georgia</small></span></header>
- <aside>VIEW 4.0 &nbsp; / &nbsp; SIMULATED</aside>
+ <aside>VIEW ${version} &nbsp; / &nbsp; SIMULATED</aside>
  <nav aria-label="Cinematic views"></nav><button class="exit">Study controls ›</button>`;
   box.append(hud);
   const nav = hud.querySelector('nav')!;

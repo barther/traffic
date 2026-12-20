@@ -5,7 +5,7 @@ import * as T from 'three4';
 import type { SiteScene } from '../site/scene.ts';
 import { surface } from './materials.ts';
 
-export function bridge(site: SiteScene, scene: T.Scene, tracks: T.Texture) {
+export function bridge(site: SiteScene, scene: T.Scene, tracks: T.Texture, finish = surface) {
   const buffers = new WeakMap<Old.BufferGeometry, T.BufferGeometry>();
   const materials = new WeakMap<Old.Material, T.Material>();
   const textures = new WeakMap<Old.Texture, T.Texture>();
@@ -76,7 +76,7 @@ export function bridge(site: SiteScene, scene: T.Scene, tracks: T.Texture) {
         roughness: m.roughness,
         metalness: m.metalness,
       });
-      surface(standard, layer, tracks);
+      finish(standard, layer, tracks);
       target = standard;
     } else target = new T.MeshBasicMaterial(props);
     materials.set(m, target);
