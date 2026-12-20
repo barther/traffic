@@ -1,4 +1,5 @@
 import { crossingEdges } from '../site/path-a-drawing.ts';
+import type { woodland as piedmont } from '../view5/piedmont.ts';
 import { woodland } from './trees.ts';
 import { ballastHeight, fasteners, roadsides, verge } from './detail.ts';
 import { streets } from './streets.ts';
@@ -17,6 +18,7 @@ export function landscape(
   actors: Actors,
   site: SiteScene,
   finish?: (material: T.MeshStandardMaterial, layer: string) => void,
+  plants?: typeof piedmont,
 ) {
   const { ground: g, track } = actors;
   const r = randomStream();
@@ -24,7 +26,7 @@ export function landscape(
     bed = new T.Group();
   const { buildings, lines, existing, proposed } = streets(g, actors.equipment.placements);
   scene.add(grove, bed, buildings, lines);
-  const updateTrees = woodland(g, grove, randomStream(), finish);
+  const updateTrees = plants?.(actors, site, grove, randomStream()) ?? woodland(g, grove, randomStream(), finish);
 
   // Follow the survey at sub-metre intervals, including each edge of the bed.
   const gravel = tile('gravel_stones');
@@ -92,11 +94,11 @@ export function landscape(
     ballast,
   );
   fasteners(site, bed);
-  verge(g, track, r, grove);
+  verge(g, track, r, grove, !plants);
   const vergeBefore = new T.Group(),
     vergeAfter = new T.Group();
   grove.add(vergeBefore, vergeAfter);
-  const existingGrass = roadsides(g, track, vergeBefore, r, site.proposedLane);
+  const existingGrass = roadsides(g, track, vergeBefore, r, site.proposedLane, undefined, !plants);
   ribbon([-1.47, 1.47], true, rubber);
   ribbon([-1.45, -0.84, -0.59, 0.59, 0.84, 1.45], true, panel);
   if (actors.pathA) {
@@ -106,7 +108,7 @@ export function landscape(
   return (visible: boolean, camera: T.Vector3) => {
     const wide = actors.pathA && actors.equipment.unified;
     if (wide && !vergeAfter.children.length)
-      roadsides(g, track, vergeAfter, randomStream(), null, site.widenedAt).visible = false;
+      roadsides(g, track, vergeAfter, randomStream(), null, site.widenedAt, !plants).visible = false;
     vergeBefore.visible = !wide;
     vergeAfter.visible = wide;
     widened.visible = wide;

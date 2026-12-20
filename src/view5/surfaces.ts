@@ -70,6 +70,35 @@ const verge = `
   finish.a*=1.-.45*shade*nearby;
 `;
 
+// Longer patches follow the rail alignment. The wear bands pick out
+// clay at road edges and darker drainage margins. Keep the survey normal.
+const field = `
+  vec2 uvStone = st*.26;
+  vec4 finish=texture2D(relief,uvStone);
+  vec3 baseMask=texture2D(contact,st/204.8+.5).rgb*nearby;
+  float blade=texture2D(grain,uvStone).r;
+  float loose=pow(texture2D(gravel,st*.56).r,.4545);
+  vec2 along=mat2(.92,.39,-.39,.92)*st;
+  float tuft=texture2D(grain,along*vec2(.054,.115)).r;
+  float field=texture2D(grain,along*vec2(.009,.018)).r;
+  float dry=clamp(.37+(field-.43)*7.5+(weather-.52)*4.3+(tuft-.43)*1.6,0.,1.);
+  float scatter=(loose-.31)*1.36+(blade-.43)*1.1+(tuft-.43)*1.7;
+  float margin=masks.g*nearby;
+  float ditch=smoothstep(.12,.36,margin)*(1.-smoothstep(.47,.71,margin));
+  vec3 green=mix(vec3(.038,.079,.023),vec3(.213,.175,.071),dry);
+  green*=clamp(1.+(blade-.43)*4.4+(tuft-.43)*1.7,.36,1.66);
+  green*=1.-ditch*.43;
+  vec3 clay=vec3(.215,.107,.057)*(.42+loose*1.85);
+  float bare=smoothstep(.7,1.05,margin+scatter*.91+.116*dry);
+  vec3 ground=mix(green,clay,bare);
+  float litter=smoothstep(.057,.20,baseMask.b+scatter*.11);
+  ground=mix(ground,vec3(.113,.066,.026)*clamp(.28+loose*2.+scatter,.28,2.),litter*.73);
+  float stones=smoothstep(.12,.91,baseMask.r+scatter*.5)*smoothstep(0.,.1,baseMask.r);
+  ground=mix(ground,vec3(.131,.123,.111)*max(.23,1.+(loose-.31)*5.4),stones);
+  diffuseColor.rgb=mix(diffuseColor.rgb*vec3(.53,.61,.4),ground,.34+.59*nearby)*(1.-1.15*baseMask.b);
+  finish.a*=1.-.64*baseMask.b;
+`;
+
 // All tiles share the survey XZ basis. Add the micro-slopes in world
 // coordinates, retaining the LiDAR normal underneath.
 export function groundFinish(
@@ -77,13 +106,14 @@ export function groundFinish(
   layer: 'roadway' | 'ortho',
   wear: T.Texture,
   contact: T.Texture,
+  natural = false,
 ) {
   const road = layer === 'roadway';
   const name = road ? 'asphalt_02' : 'grass_ground';
   const relief = detail(name),
     grain = tile(name),
     dust = tile('asphalt_04');
-  m.customProgramCacheKey = () => 'v5-' + layer;
+  m.customProgramCacheKey = () => (natural ? 'v51-' : 'v5-') + layer;
   m.onBeforeCompile = (s) => {
     Object.assign(s.uniforms, {
       wear: { value: wear },
@@ -105,7 +135,7 @@ export function groundFinish(
       vec3 masks=texture2D(wear,st/204.8+.5).rgb;
       float nearby=1.-smoothstep(72.,102.,max(abs(st.x),abs(st.y)));
       float weather=texture2D(dust,st*.041).r;
-      ${road ? pavement : verge}
+      ${road ? pavement : natural ? field : verge}
       float roughnessFactor=finish.b;
     `,
         )

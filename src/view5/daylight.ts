@@ -142,11 +142,11 @@ function rail(m: T.MeshStandardMaterial) {
   };
 }
 
-export function materials(actors: Actors, tracks: T.Texture) {
+export function materials(actors: Actors, tracks: T.Texture, natural = false) {
   const contact = contacts(actors);
   return (m: T.MeshStandardMaterial, layer: string) => {
     if (layer === 'roadway' || layer === 'ortho') {
-      groundFinish(m, layer, tracks, contact);
+      groundFinish(m, layer, tracks, contact, natural);
     } else if (layer === 'ballast' || layer === 'panel') {
       stoneFinish(m, layer);
     } else if (layer === 'rubber') {
