@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import study from '../../study/results/corrected/3.1.7/path-a.json' with { type: 'json' };
+import study from '../../study/results/corrected/3.1.8/path-a.json' with { type: 'json' };
 import config from '../../study/configs/path-a.json' with { type: 'json' };
 import { describe, expect, it } from 'vitest';
 import { PAGE_SIMULATION_VERSION } from '../../src/simulation/version.ts';
@@ -39,10 +39,10 @@ describe('campaign Proposed view (all turns allowed) and copy', () => {
     ]);
   });
 
-  it('keeps the reproduction command on the published dataset until the new study is promoted', () => {
+  it('keeps the reproduction command, published dataset and interactive version together', () => {
     const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'));
     const { simulationVersion, config } = study.provenance;
-    expect(simulationVersion).toBe('3.1.7');
+    expect(simulationVersion).toBe(PAGE_SIMULATION_VERSION);
     expect(scripts['study:path-a']).toBe(`node study/cli.ts run --config ${config} --simulation ${simulationVersion}`);
   });
 
@@ -62,7 +62,7 @@ describe('campaign Proposed view (all turns allowed) and copy', () => {
 
   it('publishes all four matched cells from a clean release build', () => {
     expect(study.provenance).toMatchObject({
-      simulationVersion: '3.1.7',
+      simulationVersion: '3.1.8',
       gitDirty: false,
       allowDirty: false,
       config: 'study/configs/path-a.json',
@@ -79,7 +79,7 @@ describe('campaign Proposed view (all turns allowed) and copy', () => {
     }
   });
   it('shows the measured lead waits and both throughput differences against 3.1.5', () => {
-    const [header, ...lines] = readFileSync('study/results/corrected/3.1.7/peak-audit.csv', 'utf8')
+    const [header, ...lines] = readFileSync('study/results/corrected/3.1.8/peak-audit.csv', 'utf8')
       .trim()
       .split(/\r?\n/);
     const keys = header.split(',');
@@ -89,8 +89,22 @@ describe('campaign Proposed view (all turns allowed) and copy', () => {
       const runs = audit.filter((r) => r.profile === row.profile);
       expect(new Set(runs.map((r) => Number(r.seed)))).toEqual(new Set([20261212, 71, 815, 2137, 4099]));
       const wait = Math.max(...runs.map((r) => Number(r.leadSeconds)));
+      expect(wait).toBe(row.profile === '2023AM' ? 89.05 : 87.5);
       expect(wait).toBeLessThan(90);
-      expect(Math.round(wait)).toBe(row.lead);
+      for (const run of runs) {
+        expect(run).toMatchObject({
+          simulation: PAGE_SIMULATION_VERSION,
+          under90: 'True',
+          arrowSeconds: '0',
+          track: '0',
+          zone: '0',
+          halt: 'False',
+          conflict: 'False',
+        });
+      }
+      // The study rounds the raw clock directly. A floating-point value just below
+      // a half-second can round down there and to exactly .50 in the CSV.
+      expect(Math.abs(wait - row.lead)).toBeLessThanOrEqual(0.5);
       expect(published).toContain('>' + wait + '</td>');
       for (const [key, mean] of [
         ['served', row.servedAll.mean],
@@ -100,12 +114,12 @@ describe('campaign Proposed view (all turns allowed) and copy', () => {
         expect(+(runs.reduce((sum, r) => sum + Number(r[key]), 0) / runs.length).toFixed(1)).toBe(mean);
       }
     }
-    expect(published).toContain('0.30% fewer');
-    expect(published).toContain('0.12% fewer');
-    for (const page of [demo, home]) expect(page).not.toContain('Path A');
+    expect(published).toContain('0.41% fewer');
+    expect(published).toContain('0.15% fewer');
+    for (const page of [demo, home]) expect(page).not.toMatch(/Path A|KI-\d+/);
   });
   it('keeps all six T3 recoveries and their safety counters in the downloadable audit', () => {
-    const runs = readFileSync('study/results/corrected/3.1.7/t3.jsonl', 'utf8')
+    const runs = readFileSync('study/results/corrected/3.1.8/t3.jsonl', 'utf8')
       .trim()
       .split(/\r?\n/)
       .map((line) => JSON.parse(line));
@@ -179,7 +193,7 @@ describe('campaign Proposed view (all turns allowed) and copy', () => {
     expect(demo).toContain('3-lane cross-section');
     expect(demo).toContain('southbound left-turn pocket');
 
-    expect(published).toContain('3.1.7');
+    expect(published).toContain('3.1.8');
     expect(demo).toContain('150 m');
     expect(home).toContain('3.6 metres');
   });

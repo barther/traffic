@@ -86,7 +86,7 @@ npm run study:baseline          # existing vs. proposed, every design hour (190 
 npm run study:plans             # the legacy plans command: three placeholder plans, unified signal, every hour
 npm run study:rail              # trains, stalls, blockages, detector failure
 npm run study:all               # historical schematic grid
-npm run study:path-a            # frozen 3.1.7, existing and proposed layouts, both 2023 peaks
+npm run study:path-a            # frozen 3.1.8, existing and proposed layouts, both 2023 peaks
 ```
 
 Each batch writes a new directory under `study/results/runs/` with `results.json`, `results.csv`, `summary.json`, a
@@ -97,10 +97,11 @@ Datasets are promoted to `study/results/published/` (served by the site) only by
 
 The study runner and the API run simulation version 2.0.0 by default, the correctness release; 1.0.0, which
 reproduces the legacy engine, stays selectable (`--simulation 1.0.0`, `?simulation=1.0.0`). The interactive page opens
-simulation 3.1.7 on the reconstructed site. Run `npm run study:path-a` to reproduce the matched AM/PM
+simulation 3.1.8 on the reconstructed site. Run `npm run study:path-a` to reproduce the matched AM/PM
 comparison of Stages 1 and 4 (20 runs, no train). Compare the rows in `results.json` with
-[`3.1.7/path-a.json`](study/results/corrected/3.1.7/path-a.json). For a separate sensitivity check,
+[`3.1.8/path-a.json`](study/results/corrected/3.1.8/path-a.json). For a separate sensitivity check,
 `npm run study:path-a -- --seeds 10` uses all ten registered seeds, including the five in the published study.
+The [3.1.7](study/results/corrected/3.1.7/) and [3.1.5](study/results/corrected/3.1.5/) results remain archived.
 The schematic `study:all` grid includes different timing
 and turn restrictions. Its 1.0.0 and 2.0.0 datasets remain available separately.
 See [known issues](docs/engineering/known-issues.md) for what each version changes.
@@ -198,7 +199,7 @@ regression baseline and the engineering limits of the study, including:
   [regression parity](docs/architecture/regression-parity.md), [legacy inventory](docs/architecture/legacy-inventory.md)
 - [Known issues](docs/engineering/known-issues.md), [running studies](docs/engineering/studies.md)
 - [Site reconstruction](docs/engineering/site-reconstruction.md) describes how the model uses public lidar and
-  orthoimagery. The page opens the frozen 3.1.7 release. The first site model, 3.0.0, remains selectable as a
+  orthoimagery. The page opens the frozen 3.1.8 release. The first site model, 3.0.0, remains selectable as a
   development version with `?simulation=3.0.0`.
 - [Signal equipment of the 3.0.1 scene](docs/engineering/site-3.0.1-signals.md): what the scene draws of the signals,
   their span wire and the Temple Street stop control, and what is established, reported, estimated and assumed.
