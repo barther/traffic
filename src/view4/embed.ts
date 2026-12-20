@@ -4,7 +4,7 @@ import type { SimulationVersion } from '../simulation/version.ts';
 import { createLiveView, sitePaths } from '../site/live.ts';
 import { createSession } from '../site/session.ts';
 import { mountSiteViewer } from '../site/viewer.ts';
-import { createRenderer } from './renderer.ts';
+import { createRenderer, type RendererOptions } from './renderer.ts';
 import type { StoryCamera } from './story.ts';
 
 /** The host owns layout, simulation time and HTML overlays. This viewer persists across chapters. */
@@ -14,6 +14,7 @@ export function mountStory(
   alpha: () => number = () => 1,
   onFrame?: (camera: StoryCamera) => void,
   fixedResolution = false,
+  look?: RendererOptions['look'],
 ) {
   let camera: StoryCamera | undefined;
   host.classList.add('story-host');
@@ -27,6 +28,7 @@ export function mountStory(
         embed: true,
         onFrame,
         fixedResolution,
+        look,
         onReady: (controller) => {
           camera = controller;
         },
@@ -50,7 +52,7 @@ export function mountStory(
 }
 
 /** Full-viewport entry for inspection and deterministic poster capture. */
-export function embedPage(root: HTMLElement, version: SimulationVersion) {
+export function embedPage(root: HTMLElement, version: SimulationVersion, look?: RendererOptions['look']) {
   const { sim, driver, setPaused, start } = createSession(root, version);
   root.hidden = true;
   const host = document.createElement('div');
@@ -58,7 +60,7 @@ export function embedPage(root: HTMLElement, version: SimulationVersion) {
   root.after(host);
   let alpha = 1;
   if (new URLSearchParams(location.search).get('paused') === '1') setPaused(true);
-  const { viewer, ready } = mountStory(host, sim, () => alpha, undefined, driver.paused);
+  const { viewer, ready } = mountStory(host, sim, () => alpha, undefined, driver.paused, look);
   start((a) => {
     alpha = a;
   });

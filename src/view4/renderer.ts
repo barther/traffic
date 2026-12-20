@@ -1,3 +1,4 @@
+import type * as View5 from '../view5/daylight.ts';
 import { resolutionControl } from './resolution.ts';
 import { cabin } from './cabin.ts';
 import { tread } from './detail.ts';
@@ -9,6 +10,7 @@ import { storyCamera, type StoryCamera } from './story.ts';
 import { cinema } from './cinema.ts';
 
 export interface RendererOptions {
+  look?: typeof View5;
   embed?: boolean;
   fixedResolution?: boolean;
   onReady?: (camera: StoryCamera) => void;
@@ -36,13 +38,16 @@ export function createRenderer(options: RendererOptions = {}): SiteRenderer {
   sc.updateProjectionMatrix();
   sun.shadow.normalBias = 0.034;
   sun.shadow.bias = -0.00018;
-  scene.add(sun, sun.target, new T.HemisphereLight(0xdcebff, 0xd9bf99, 0.63));
+  const fill = new T.HemisphereLight(0xdcebff, 0xd9bf99, 0.63);
+  scene.add(sun, sun.target, fill);
+  scene.backgroundRotation.y = scene.environmentRotation.y = -2.2;
+  scene.backgroundIntensity = 0.93;
+  options.look?.daylight(scene, sun, fill, haze, gpu);
   new T.TextureLoader().load('/view4/sky.jpg', (t) => {
     t.colorSpace = T.SRGBColorSpace;
     t.mapping = T.EquirectangularReflectionMapping;
-    scene.background = scene.environment = t;
-    scene.backgroundRotation.y = scene.environmentRotation.y = -2.2;
-    scene.backgroundIntensity = 0.93;
+    scene.background = t;
+    if (!scene.environment) scene.environment = t;
   });
   const lens = new T.PerspectiveCamera(),
     plan = new T.OrthographicCamera();
@@ -74,8 +79,10 @@ export function createRenderer(options: RendererOptions = {}): SiteRenderer {
     },
     setup(site, actors, cam, debug) {
       driver = cabin(scene, actors);
-      sync = bridge(site, scene, tread(actors.ground));
-      update = landscape(scene, actors, site);
+      const wear = tread(actors.ground);
+      const finish = options.look?.materials(actors, wear);
+      sync = bridge(site, scene, wear, finish);
+      update = landscape(scene, actors, site, finish);
       if (options.embed) {
         const motion = matchMedia('(prefers-reduced-motion: reduce)');
         story = storyCamera(
@@ -85,7 +92,7 @@ export function createRenderer(options: RendererOptions = {}): SiteRenderer {
           () => motion.matches,
         );
         options.onReady?.(story);
-      } else cinema(gpu.domElement, cam, debug);
+      } else cinema(gpu.domElement, cam, debug, options.look ? '5.0' : '4.0');
     },
     beforeCamera(dt) {
       story?.frame(dt);

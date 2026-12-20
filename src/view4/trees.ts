@@ -75,7 +75,12 @@ function crown(pine: boolean, near: boolean, random: () => number) {
   return result;
 }
 
-export function woodland(g: Ground, group: T.Group, r: () => number) {
+export function woodland(
+  g: Ground,
+  group: T.Group,
+  r: () => number,
+  finish?: (material: T.MeshStandardMaterial, layer: string) => void,
+) {
   const { pavement, concrete, shoulders } = g.data.roadway;
   const roads = [...pavement, ...concrete, ...shoulders];
   const trees = g.data.trees.filter(({ x, y }) => !roads.some(([ring]) => insideRing(ring, x, y)));
@@ -91,6 +96,8 @@ export function woodland(g: Ground, group: T.Group, r: () => number) {
     roughness: 1,
     envMapIntensity: 0.28,
   });
+  finish?.(leaves, 'canopy');
+  finish?.(bark.material, 'bark');
   const dummy = new T.Object3D();
   const models = [false, true].flatMap((pine) =>
     [false, true].map((near) => {

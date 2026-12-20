@@ -64,14 +64,17 @@ if (VERSION_GEOMETRY[version] === 'site') {
       const app = m.createSheetApp(root, site);
       Object.assign(globalThis, { sweetwater: { sim: app.sim, app } });
     });
-  } else if (params.get('view') === '4' && params.get('embed') === '1' && params.get('site') !== 'only') {
-    void import('./view4/embed.ts').then((m) => m.embedPage(root, site));
-  } else if (params.get('view') === '4' && params.get('site') !== 'only')
-    void Promise.all([import('./site/app.ts'), import('./view4/renderer.ts')]).then(([m, view]) => {
-      const app = m.createSiteApp(root, site, view.createRenderer);
-      Object.assign(globalThis, { sweetwater: { sim: app.sim, app }, sweetwaterSite: app.viewer });
-    });
-  else if (params.get('site') === 'only')
+  } else if ((params.get('view') === '4' || params.get('view') === '5') && params.get('site') !== 'only') {
+    const finish = params.get('view') === '5' ? import('./view5/daylight.ts') : undefined;
+    if (params.get('embed') === '1') {
+      void Promise.all([import('./view4/embed.ts'), finish]).then(([m, look]) => m.embedPage(root, site, look));
+    } else {
+      void Promise.all([import('./site/app.ts'), import('./view4/renderer.ts'), finish]).then(([m, view, look]) => {
+        const app = m.createSiteApp(root, site, () => view.createRenderer({ look }));
+        Object.assign(globalThis, { sweetwater: { sim: app.sim, app }, sweetwaterSite: app.viewer });
+      });
+    }
+  } else if (params.get('site') === 'only')
     void import('./site/viewer.ts').then((m) => {
       Object.assign(globalThis, { sweetwaterSite: m.mountSiteViewer(root, { version: site }) });
     });
