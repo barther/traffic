@@ -26,6 +26,10 @@ test('the engineering brief consolidates the five sections and directs reviewers
   await expect(page.locator('#proposal')).toContainText('3 s');
   for (const path of ['/simulation', '/demo', '/study/findings', '/data'])
     await expect(page.locator(`.workflows a[href="${path}"]`)).toHaveCount(1);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('.menu').click();
+  await expect(page.locator('#study-menu a[href="/petition"]')).toBeVisible();
+  await expect(page.locator('#context a')).toHaveCount(4);
   for (const section of ['site', 'demand', 'proposal']) {
     for (const suffix of ['', '/']) {
       const response = await request.get('/study/' + section + suffix, { maxRedirects: 0 });

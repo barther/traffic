@@ -1,5 +1,33 @@
 .campaign[data-page='study'] {
   background: var(--paper);
+  #study-menu {
+    display: contents;
+  }
+  #study-menu .action {
+    display: none;
+  }
+  @media (max-width: 1000px) and (scripting: enabled) {
+    &.menu-open #study-menu {
+      display: grid;
+      position: absolute;
+      right: 0;
+      top: 100%;
+      padding: 14px;
+      background: var(--paper);
+      border: var(--rule);
+      min-width: 240px;
+    }
+    &.menu-open #context {
+      position: static;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      min-width: 0;
+    }
+    &.menu-open #study-menu .action {
+      display: flex;
+    }
+  }
 }
 .campaign .bad {
   color: var(--red);
