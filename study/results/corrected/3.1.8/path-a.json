@@ -1,0 +1,843 @@
+{
+ "id": "path-a",
+ "title": "Proposed redesign and existing signal under 2023 design-hour demand",
+ "description": "2023 design hours. Existing Stage 1 with placeholder timing and Stage 4 with the KI-90 layout and registered Path A timing. All turns retained. No train. Five one-hour replications per case after 300 s warm-up.",
+ "provenance": {
+  "executed": true,
+  "engine": "migrated TypeScript engine (src/simulation)",
+  "simulationVersion": "3.1.8",
+  "corrections": [
+   "KI-19",
+   "KI-27",
+   "KI-28",
+   "KI-29",
+   "KI-30",
+   "KI-31",
+   "KI-32",
+   "KI-33",
+   "KI-34",
+   "KI-35",
+   "KI-36",
+   "KI-37",
+   "KI-38",
+   "KI-39",
+   "KI-40",
+   "KI-41",
+   "KI-42",
+   "KI-44",
+   "KI-48",
+   "KI-49",
+   "KI-50",
+   "KI-51",
+   "KI-55",
+   "KI-56",
+   "KI-57",
+   "KI-58",
+   "KI-59",
+   "KI-60",
+   "KI-61",
+   "KI-62",
+   "KI-63",
+   "KI-64",
+   "KI-65",
+   "KI-66",
+   "KI-67",
+   "KI-68",
+   "KI-69",
+   "KI-70",
+   "KI-71",
+   "KI-72",
+   "KI-73",
+   "KI-74",
+   "KI-75",
+   "KI-76",
+   "KI-77",
+   "KI-78",
+   "KI-79",
+   "KI-80",
+   "KI-81",
+   "KI-82",
+   "KI-83",
+   "KI-84",
+   "KI-85",
+   "KI-86",
+   "KI-87",
+   "KI-88",
+   "KI-89",
+   "KI-90",
+   "KI-91",
+   "KI-92",
+   "KI-93",
+   "KI-94",
+   "KI-95",
+   "KI-96",
+   "KI-97",
+   "KI-98"
+  ],
+  "legacyCoreSha256": "bf0256c6f6c14cebd80fbbe71c5ae06596a5b2092a202eacbadc6c08fa82775d",
+  "gitCommit": "35371f948a9d040e346f847ea8cac949800c0c48",
+  "gitDirty": false,
+  "allowDirty": false,
+  "configHash": "b57c365a83108d4232d58a9461e896b058165ba39e7ca1764232f61438fb3c7c",
+  "config": "study/configs/path-a.json",
+  "overrides": {
+   "simulation": "3.1.8"
+  },
+  "dataVersions": {
+   "geometry": "sweetwater-model-geometry@1.0.1#c1d0958d654a1fd2",
+   "controller": "controller-defaults@1.0.1",
+   "railroad": "railroad@1.1.0",
+   "driver": "driver-behavior@1.0.1",
+   "vehicleTypes": "vehicle-types@1.0.0",
+   "demandMix": "demand-mix@1.0.0#cd482b52d13516aa",
+   "demand": "gdot-design-hour-volumes@1.1.0#22fcd8a6c73df82f",
+   "syntheticStreams": "synthetic-streams@1.0.0",
+   "truckPercentages": "gdot-truck-percentages@1.0.0",
+   "studyPlans": "study-plans@1.0.0",
+   "bestPlans": "best-plans@1.0.0",
+   "railScenarios": "12ac6e0746817da3",
+   "siteGeometry": "sweetwater-site-geometry@1.3.0#9c61476b6f2c7fe8",
+   "siteGround": "4c4bfbb64832a05a",
+   "vehicleBodies": "6685ec7f83434f2a",
+   "semiLeftTurns": "988bd3a2c158cdaa",
+   "syntheticMovements": "4e4a777c79b21348",
+   "railEquipment": "fd23405efb5aa472",
+   "trainObservations": "train-observations@1.0.0#cda9c8d7d107df1d"
+  },
+  "seeds": [
+   20261212,
+   71,
+   815,
+   2137,
+   4099
+  ],
+  "createdAt": "2026-12-20T00:06:53.061Z",
+  "completedAt": "2026-12-20T00:36:26.146Z",
+  "resultsSha256": "84fce63a4c11308a5c78032246abb4b1a9f26768030542a17e5ce0bbccfb7e6c",
+  "node": "v24.22.3",
+  "comparisons": [],
+  "note": "Simulated results from a model. They are not field measurements; see docs/engineering/known-issues.md for the limitations that apply."
+ },
+ "rows": [
+  {
+   "tag": null,
+   "wlBay": null,
+   "trackShift": null,
+   "stage": 1,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "placeholder",
+   "reps": 5,
+   "dur": 3600,
+   "variant": null,
+   "delay": {
+    "EB": {
+     "mean": 44.6,
+     "ci": 23.1,
+     "n": 5
+    },
+    "WB": {
+     "mean": 27.1,
+     "ci": 4.2,
+     "n": 5
+    },
+    "NB": {
+     "mean": 26,
+     "ci": 6.9,
+     "n": 5
+    },
+    "SB": {
+     "mean": 379.1,
+     "ci": 224.1,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 228.9,
+     "ci": 271.8,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 740.6,
+    "WB": 285.4,
+    "NB": 309,
+    "SB": 148.4,
+    "Temple": 51
+   },
+   "qMax": {
+    "EB": 37,
+    "WB": 324,
+    "NB": 15,
+    "SB": 87,
+    "Temple": 28
+   },
+   "trip": {
+    "EB": {
+     "mean": 112.6,
+     "ci": 23.5,
+     "n": 5
+    },
+    "WB": {
+     "mean": 95.8,
+     "ci": 4.4,
+     "n": 5
+    },
+    "NB": {
+     "mean": 94.7,
+     "ci": 7.3,
+     "n": 5
+    },
+    "SB": {
+     "mean": 438.6,
+     "ci": 225.8,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 305.7,
+     "ci": 264.6,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 141.7,
+    "ci": 35.5,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 69.3,
+    "ci": 31.2,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 74,
+    "ci": 35.5,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 1534.4,
+    "ci": 196.6,
+    "n": 5
+   },
+   "left": {
+    "mean": 151.6,
+    "ci": 199.3,
+    "n": 5
+   },
+   "p95": {
+    "mean": 950.4,
+    "ci": 1205.8,
+    "n": 5
+   },
+   "lead": 1375,
+   "longest": 3458,
+   "leadGrp": "Southbound",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 3,
+   "trackStops": 25,
+   "protBad": 0.4,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 7,
+   "trackMargin": 0,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    54,
+    75,
+    125
+   ],
+   "trains": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "episodes": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "trainCalls": [
+    {
+     "asked": 0,
+     "called": 0,
+     "deferred": 0,
+     "deferredSec": 0,
+     "waitingAtEnd": 0
+    },
+    {
+     "asked": 0,
+     "called": 0,
+     "deferred": 0,
+     "deferredSec": 0,
+     "waitingAtEnd": 0
+    },
+    {
+     "asked": 0,
+     "called": 0,
+     "deferred": 0,
+     "deferredSec": 0,
+     "waitingAtEnd": 0
+    },
+    {
+     "asked": 0,
+     "called": 0,
+     "deferred": 0,
+     "deferredSec": 0,
+     "waitingAtEnd": 0
+    },
+    {
+     "asked": 0,
+     "called": 0,
+     "deferred": 0,
+     "deferredSec": 0,
+     "waitingAtEnd": 0
+    }
+   ]
+  },
+  {
+   "tag": null,
+   "wlBay": null,
+   "trackShift": null,
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "Path A AM",
+   "reps": 5,
+   "dur": 3600,
+   "variant": "P",
+   "delay": {
+    "EB": {
+     "mean": 58.6,
+     "ci": 20.6,
+     "n": 5
+    },
+    "WB": {
+     "mean": 31.9,
+     "ci": 3.1,
+     "n": 5
+    },
+    "NB": {
+     "mean": 63.1,
+     "ci": 17.8,
+     "n": 5
+    },
+    "SB": {
+     "mean": 47.8,
+     "ci": 9.6,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 49.7,
+     "ci": 7.7,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 731.6,
+    "WB": 350.6,
+    "NB": 308,
+    "SB": 188.6,
+    "Temple": 57.4
+   },
+   "qMax": {
+    "EB": 53,
+    "WB": 15,
+    "NB": 25,
+    "SB": 16,
+    "Temple": 6
+   },
+   "trip": {
+    "EB": {
+     "mean": 126.3,
+     "ci": 21.4,
+     "n": 5
+    },
+    "WB": {
+     "mean": 100.7,
+     "ci": 3.1,
+     "n": 5
+    },
+    "NB": {
+     "mean": 132.2,
+     "ci": 18.5,
+     "n": 5
+    },
+    "SB": {
+     "mean": 114.7,
+     "ci": 10,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 126.7,
+     "ci": 7.3,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 120.6,
+    "ci": 14.1,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 52.2,
+    "ci": 13.7,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 52.2,
+    "ci": 13.5,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 1636.2,
+    "ci": 17.9,
+    "n": 5
+   },
+   "left": {
+    "mean": 42.6,
+    "ci": 13.6,
+    "n": 5
+   },
+   "p95": {
+    "mean": 112.8,
+    "ci": 32.8,
+    "n": 5
+   },
+   "lead": 89,
+   "longest": 238,
+   "leadGrp": "Southbound",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 5,
+   "trackMargin": 0,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    37,
+    38,
+    39
+   ],
+   "trains": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "episodes": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "trainCalls": [
+    {
+     "asked": 0,
+     "called": 0,
+     "deferred": 0,
+     "deferredSec": 0,
+     "waitingAtEnd": 0
+    },
+    {
+     "asked": 0,
+     "called": 0,
+     "deferred": 0,
+     "deferredSec": 0,
+     "waitingAtEnd": 0
+    },
+    {
+     "asked": 0,
+     "called": 0,
+     "deferred": 0,
+     "deferredSec": 0,
+     "waitingAtEnd": 0
+    },
+    {
+     "asked": 0,
+     "called": 0,
+     "deferred": 0,
+     "deferredSec": 0,
+     "waitingAtEnd": 0
+    },
+    {
+     "asked": 0,
+     "called": 0,
+     "deferred": 0,
+     "deferredSec": 0,
+     "waitingAtEnd": 0
+    }
+   ]
+  },
+  {
+   "tag": null,
+   "wlBay": null,
+   "trackShift": null,
+   "stage": 1,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "placeholder",
+   "reps": 5,
+   "dur": 3600,
+   "variant": null,
+   "delay": {
+    "EB": {
+     "mean": 30.7,
+     "ci": 5,
+     "n": 5
+    },
+    "WB": {
+     "mean": 65.1,
+     "ci": 22.4,
+     "n": 5
+    },
+    "NB": {
+     "mean": 26.6,
+     "ci": 1.5,
+     "n": 5
+    },
+    "SB": {
+     "mean": 51.4,
+     "ci": 6.7,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 159.4,
+     "ci": 70.3,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 572,
+    "WB": 709.2,
+    "NB": 338.2,
+    "SB": 165.6,
+    "Temple": 81
+   },
+   "qMax": {
+    "EB": 30,
+    "WB": 52,
+    "NB": 14,
+    "SB": 15,
+    "Temple": 15
+   },
+   "trip": {
+    "EB": {
+     "mean": 97.8,
+     "ci": 4.6,
+     "n": 5
+    },
+    "WB": {
+     "mean": 132.9,
+     "ci": 21.6,
+     "n": 5
+    },
+    "NB": {
+     "mean": 93.9,
+     "ci": 1.5,
+     "n": 5
+    },
+    "SB": {
+     "mean": 115.4,
+     "ci": 7,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 246,
+     "ci": 68.1,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 118.5,
+    "ci": 10.8,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 45.6,
+    "ci": 8.6,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 50.6,
+    "ci": 10.9,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 1866,
+    "ci": 26.4,
+    "n": 5
+   },
+   "left": {
+    "mean": 54.8,
+    "ci": 21.4,
+    "n": 5
+   },
+   "p95": {
+    "mean": 115.8,
+    "ci": 29.3,
+    "n": 5
+   },
+   "lead": 211,
+   "longest": 515,
+   "leadGrp": "Southbound",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 3,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 10,
+   "trackMargin": 0,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    36,
+    42,
+    42
+   ],
+   "trains": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "episodes": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "trainCalls": [
+    {
+     "asked": 0,
+     "called": 0,
+     "deferred": 0,
+     "deferredSec": 0,
+     "waitingAtEnd": 0
+    },
+    {
+     "asked": 0,
+     "called": 0,
+     "deferred": 0,
+     "deferredSec": 0,
+     "waitingAtEnd": 0
+    },
+    {
+     "asked": 0,
+     "called": 0,
+     "deferred": 0,
+     "deferredSec": 0,
+     "waitingAtEnd": 0
+    },
+    {
+     "asked": 0,
+     "called": 0,
+     "deferred": 0,
+     "deferredSec": 0,
+     "waitingAtEnd": 0
+    },
+    {
+     "asked": 0,
+     "called": 0,
+     "deferred": 0,
+     "deferredSec": 0,
+     "waitingAtEnd": 0
+    }
+   ]
+  },
+  {
+   "tag": null,
+   "wlBay": null,
+   "trackShift": null,
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "Path A PM",
+   "reps": 5,
+   "dur": 3600,
+   "variant": "P",
+   "delay": {
+    "EB": {
+     "mean": 34,
+     "ci": 3.8,
+     "n": 5
+    },
+    "WB": {
+     "mean": 40.6,
+     "ci": 6.9,
+     "n": 5
+    },
+    "NB": {
+     "mean": 46,
+     "ci": 4.7,
+     "n": 5
+    },
+    "SB": {
+     "mean": 46.9,
+     "ci": 5.9,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 52.5,
+     "ci": 4.2,
+     "n": 5
+    }
+   },
+   "served": {
+    "EB": 571,
+    "WB": 722.2,
+    "NB": 337.6,
+    "SB": 166.8,
+    "Temple": 85.8
+   },
+   "qMax": {
+    "EB": 24,
+    "WB": 37,
+    "NB": 19,
+    "SB": 12,
+    "Temple": 8
+   },
+   "trip": {
+    "EB": {
+     "mean": 101.1,
+     "ci": 3.7,
+     "n": 5
+    },
+    "WB": {
+     "mean": 109.3,
+     "ci": 6.8,
+     "n": 5
+    },
+    "NB": {
+     "mean": 114.1,
+     "ci": 4.4,
+     "n": 5
+    },
+    "SB": {
+     "mean": 112.5,
+     "ci": 6.4,
+     "n": 5
+    },
+    "Temple": {
+     "mean": 127.4,
+     "ci": 4.8,
+     "n": 5
+    }
+   },
+   "tripAll": {
+    "mean": 108.7,
+    "ci": 3.4,
+    "n": 5
+   },
+   "delayInt": {
+    "mean": 40.1,
+    "ci": 3.6,
+    "n": 5
+   },
+   "delayAll": {
+    "mean": 40.7,
+    "ci": 3.5,
+    "n": 5
+   },
+   "servedAll": {
+    "mean": 1883.4,
+    "ci": 24.7,
+    "n": 5
+   },
+   "left": {
+    "mean": 41.4,
+    "ci": 8.6,
+    "n": 5
+   },
+   "p95": {
+    "mean": 84,
+    "ci": 4.7,
+    "n": 5
+   },
+   "lead": 87,
+   "longest": 240,
+   "leadGrp": "Southbound",
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "hard": 4,
+   "trackMargin": 0,
+   "halts": 0,
+   "conflicts": 0,
+   "growth": [
+    35,
+    34,
+    36
+   ],
+   "trains": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "episodes": [
+    [],
+    [],
+    [],
+    [],
+    []
+   ],
+   "trainCalls": [
+    {
+     "asked": 0,
+     "called": 0,
+     "deferred": 0,
+     "deferredSec": 0,
+     "waitingAtEnd": 0
+    },
+    {
+     "asked": 0,
+     "called": 0,
+     "deferred": 0,
+     "deferredSec": 0,
+     "waitingAtEnd": 0
+    },
+    {
+     "asked": 0,
+     "called": 0,
+     "deferred": 0,
+     "deferredSec": 0,
+     "waitingAtEnd": 0
+    },
+    {
+     "asked": 0,
+     "called": 0,
+     "deferred": 0,
+     "deferredSec": 0,
+     "waitingAtEnd": 0
+    },
+    {
+     "asked": 0,
+     "called": 0,
+     "deferred": 0,
+     "deferredSec": 0,
+     "waitingAtEnd": 0
+    }
+   ]
+  }
+ ]
+}
