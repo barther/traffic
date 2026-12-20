@@ -49,7 +49,8 @@ mountVersionLinks(root, version);
 // ?site=only shows the place alone and starts no simulation.
 if (VERSION_GEOMETRY[version] === 'site') {
   const site = version;
-  const sheet = params.get('view') === '2d';
+  const view = params.get('view');
+  const sheet = view === '2d';
   const fallback =
     !sheet && (site === '3.0.1' || site.startsWith('3.1.')) && params.get('site') !== 'only' && !webglAvailable();
   if ((sheet || fallback) && params.get('site') !== 'only') {
@@ -64,8 +65,9 @@ if (VERSION_GEOMETRY[version] === 'site') {
       const app = m.createSheetApp(root, site);
       Object.assign(globalThis, { sweetwater: { sim: app.sim, app } });
     });
-  } else if ((params.get('view') === '4' || params.get('view') === '5') && params.get('site') !== 'only') {
-    const finish = params.get('view') === '5' ? import('./view5/daylight.ts') : undefined;
+  } else if ((view === '4' || view === '5' || view === '5.1') && params.get('site') !== 'only') {
+    const finish =
+      view === '5.1' ? import('./view5/piedmont.ts') : view === '5' ? import('./view5/daylight.ts') : undefined;
     if (params.get('embed') === '1') {
       void Promise.all([import('./view4/embed.ts'), finish]).then(([m, look]) => m.embedPage(root, site, look));
     } else {

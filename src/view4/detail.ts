@@ -89,7 +89,7 @@ export function ballastHeight(g: Ground, w: number, x: number, y: number, railY:
   return top + shoulder * (g.y(x, y, 0.027) - top);
 }
 
-export function verge(g: Ground, track: Track, r: () => number, group: T.Group) {
+export function verge(g: Ground, track: Track, r: () => number, group: T.Group, blades = true) {
   const pos: number[] = [],
     colors: number[] = [];
   const stone = new T.InstancedMesh(
@@ -124,6 +124,7 @@ export function verge(g: Ground, track: Track, r: () => number, group: T.Group) 
       stone.setMatrixAt(stone.count, dummy.matrix);
       stone.setColorAt(stone.count++, new T.Color().setHSL(0.07, 0.1, 0.08 + r() * 0.2));
     }
+    if (!blades) continue;
     const h = 0.063 + r() ** 3 * 0.22;
     const tint = new T.Color().setHSL(0.16 + r() * 0.095, 0.29 + r() * 0.34, 0.095 + r() * 0.14);
     for (let k = 0; k < 7; k++) {
@@ -176,6 +177,7 @@ export function roadsides(
   r: () => number,
   lane: SiteScene['proposedLane'],
   widenedAt?: SiteScene['widenedAt'],
+  blades = true,
 ) {
   const existing: number[] = [],
     existingColors: number[] = [];
@@ -218,6 +220,7 @@ export function roadsides(
           curb.setMatrixAt(curb.count, obj.matrix);
           curb.setColorAt(curb.count++, new T.Color(0xaba18e).multiplyScalar(0.78 + r() * 0.32));
         }
+        if (!blades) continue;
         for (let k = 0; k < 4; k++) {
           const d = 0.33 + r() * 1.6,
             t = (r() - 0.5) * step;
