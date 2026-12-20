@@ -3,23 +3,59 @@ import { test, expect } from '@playwright/test';
 import { watch } from './support.ts';
 const clean = { errors: [], outside: [], failed: [] };
 
-test('study links all seven sections and keeps versioned downloads separate', async ({ page, baseURL, request }) => {
+test('the engineering brief consolidates the five sections and directs reviewers to current tools', async ({
+  page,
+  baseURL,
+  request,
+}) => {
   const problems = await watch(page, baseURL!);
   await page.goto('/study');
   await expect(page.locator('.notice').first()).toContainText('not field data');
-  await expect(page.locator('#contents a')).toHaveCount(7);
-  await expect(page.locator('.marks .tag')).toHaveCount(9);
-  for (const route of ['/study/site', '/study/demand', '/study/proposal', '/data']) {
-    const response = await request.get(route);
-    expect(response.ok()).toBe(true);
-    expect(await response.text()).toContain('class="doc');
+  await expect(page.locator('#context a')).toHaveText(['Brief', 'Findings', 'Workspace', 'Data']);
+  await expect(page.locator('#context [aria-current="page"]')).toHaveAttribute('href', '/study');
+  await expect(page.locator('#context a').last()).toHaveAttribute('href', '/data');
+  const ids = ['summary', 'site', 'demand', 'proposal', 'open-questions'];
+  await expect(page.locator('#contents a')).toHaveCount(ids.length);
+  for (const id of ids) {
+    await expect(page.locator(`#contents a[href="#${id}"]`)).toHaveCount(1);
+    await expect(page.locator('section#' + id)).toBeVisible();
   }
+  await expect(page.locator('.marks .tag')).toHaveCount(9);
+  await expect(page.locator('#data, [download], a[href^="/?simulation="]')).toHaveCount(0);
+  await expect(page.locator('#proposal')).toContainText('35 m');
+  await expect(page.locator('#proposal')).toContainText('3 s');
+  for (const path of ['/simulation', '/demo', '/study/findings', '/data'])
+    await expect(page.locator(`.workflows a[href="${path}"]`)).toHaveCount(1);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.locator('.menu').click();
+  await expect(page.locator('#study-menu a[href="/petition"]')).toBeVisible();
+  await expect(page.locator('#context a')).toHaveCount(4);
+  for (const section of ['site', 'demand', 'proposal']) {
+    for (const suffix of ['', '/']) {
+      const response = await request.get('/study/' + section + suffix, { maxRedirects: 0 });
+      expect(response.status()).toBe(301);
+      expect(response.headers().location).toBe('/study#' + section);
+    }
+    await page.goto('/study/' + section);
+    await expect(page).toHaveURL('/study#' + section);
+  }
+  expect(problems).toEqual(clean);
+});
+
+test('data preserves all downloads, reproduction commands and simulator builds', async ({ page, baseURL, request }) => {
+  const problems = await watch(page, baseURL!);
+  await page.goto('/data');
+  await expect(page.locator('#context [aria-current="page"]')).toHaveAttribute('href', '/data');
+  await expect(page.locator('#data > details.archive')).not.toHaveAttribute('open', '');
+  await expect(page.locator('#data .archive [download]')).toHaveCount(32);
+  await expect(page.locator('#data a[download][href^="/downloads/3.1.8/"]')).toHaveCount(5);
   for (const peak of ['2023AM', '2023PM'])
     await expect(page.locator('#sensitivity + p + pre')).toContainText(
       `node scripts/site/peak-audit.ts 3.1.8 ${peak} 20261212 71 815 2137 4099 90210 31337 5150 777 123457`,
     );
   await expect(page.locator('.versions a')).toHaveCount(7);
-  await expect(page.locator('.versions a').last()).toHaveAttribute('href', '/?simulation=3.1.8');
+  for (const version of ['1.0.0', '2.0.0', '3.0.0', '3.0.1', '3.1.5', '3.1.7', '3.1.8'])
+    await expect(page.locator(`.versions a[href="/?simulation=${version}"]`)).toHaveCount(1);
   const links = await page
     .locator('#data [download]')
     .evaluateAll((nodes) => nodes.map((a) => a.getAttribute('href')!));
@@ -55,6 +91,21 @@ test('study links all seven sections and keeps versioned downloads separate', as
 
 test('findings expose the pole conflict and reveal filtered issue permalinks', async ({ page, baseURL }) => {
   const problems = await watch(page, baseURL!);
+  await page.goto('/study/findings');
+  await expect(page.locator('#context [aria-current="page"]')).toHaveAttribute('href', '/study/findings');
+  await expect(page.locator('#s5-1 > p').first()).toContainText('Simulation 3.1.8');
+  await expect(page.locator('.filters button[aria-pressed=true]')).toHaveText('Open');
+  await expect(page.locator('.filters output')).toContainText('of 98');
+  await expect(page.locator('#s5-5 details:visible')).toHaveCount(
+    await page.locator('#s5-5 details[data-labels*="Open"]').count(),
+  );
+  await expect(page.locator('#ki-83')).toBeHidden();
+  await expect(page.locator('details.archive')).toHaveCount(4);
+  await expect(page.locator('details.archive[open]')).toHaveCount(0);
+  for (const [index, count] of [2, 1, 1, 1].entries())
+    await expect(page.locator(`#s5-${index + 1} details.archive table`)).toHaveCount(count);
+  await expect(page.locator('#s5-1 table:visible')).toHaveCount(1);
+  await expect(page.locator('#train-recovery')).toBeVisible();
   await page.goto('/study/findings#ki-21');
   for (const detail of [
     '89.80 seconds',
@@ -84,11 +135,13 @@ test('findings expose the pole conflict and reveal filtered issue permalinks', a
   expect(await page.locator('#s5-5 details').evaluateAll((items) => items.map((item) => item.id))).toEqual(ids);
   await page.getByRole('button', { name: 'Engineering failure' }).click();
   await page.getByRole('searchbox').fill('KI-21');
-  await expect(page.locator('details:visible')).toHaveCount(1);
+  await expect(page.locator('#s5-5 details:visible')).toHaveCount(1);
   await page.getByRole('button', { name: 'Corrected' }).click();
   await expect(page.locator('#ki-21')).toBeHidden();
   await page.goto('/study/findings#ki-83');
   await expect(page.locator('#ki-83')).toHaveAttribute('open', '');
+  await expect(page.getByRole('searchbox')).toHaveValue('');
+  await expect(page.locator('.filters [aria-pressed=true]')).toHaveText('All 98');
   expect(problems).toEqual(clean);
 });
 
@@ -144,6 +197,7 @@ test('mobile starts with a folded setup and can return from View 4 to the survey
 test('five-minute morning snapshot agrees with the campaign and accounts for every approach', async ({ page }) => {
   await page.goto('/simulation?stage=1&profile=2023AM&seed=20261212&t=300&pause=1');
   await expect(page.locator('#clock')).toHaveText('5:00', { timeout: 60000 });
+  await expect(page.locator('#checks b')).toHaveText(['0', 'n/a', '0', '0.0 s', '0']);
   await expect(page.locator('#counts b')).toHaveText([
     '20',
     '0',
@@ -180,6 +234,64 @@ test('mobile readers can see all T3 results without scripts or horizontal scroll
     const recovery = page.locator('#train-recovery .scrolltable');
     await expect(recovery).toContainText('944.4');
     expect(await recovery.evaluate((table) => table.scrollWidth <= table.clientWidth)).toBe(true);
+  } finally {
+    await page.close();
+  }
+});
+
+test('presets reset live counters after warming up, including the T3 and fault cases', async ({ page, baseURL }) => {
+  test.setTimeout(240000);
+  const problems = await watch(page, baseURL!);
+  await page.setViewportSize({ width: 1366, height: 860 });
+  await page.goto('/simulation?pause=1&t=0&block=1&seed=71');
+  await expect(page.locator('#context [aria-current="page"]')).toHaveAttribute('href', '/simulation');
+  await expect(page.locator('#context a')).toHaveText(['Brief', 'Findings', 'Workspace', 'Data']);
+  await expect(page.locator('header a[href="/"]')).toHaveText('The campaign');
+  await expect(page.locator('header strong')).toContainText('Simulation 3.1.8 · Live run');
+  await expect(page.locator('#checks b')).toHaveCount(5);
+  for (const [preset, stage, profile, plan] of [
+    ['train', '4', '2023PM', 'pathPM'],
+    ['existing', '1', '2023AM', 'placeholder'],
+    ['fault', '4', '2023AM', 'pathAM'],
+    ['am', '4', '2023AM', 'pathAM'],
+  ]) {
+    await page.locator(`[data-preset="${preset}"]`).click();
+    await expect(page.locator('#checks b')).toHaveText(['0', stage === '4' ? '0' : 'n/a', '0', '0.0 s', '0'], {
+      timeout: 60000,
+    });
+    await expect(page.locator('#clock')).toHaveText('5:00');
+    await expect(page.locator('#counts b')).toHaveCount(11);
+    await expect(page.locator('#scenario')).toContainText('Stage ' + stage);
+    await expect(page.locator('#profile')).toHaveValue(profile);
+    await expect(page.locator('#plan')).toHaveValue(plan);
+    await expect(page.locator('#block')).not.toBeChecked();
+    await expect(page.locator('#fault')).toBeChecked({ checked: preset === 'fault' });
+    if (preset === 'train') await expect(page.locator('#message')).toContainText('T3');
+    else await expect(page.locator('#message')).toBeEmpty();
+    const query = new URL(await page.locator('#url').inputValue()).searchParams;
+    expect(query.get('dispatch')).toBe(preset === 'train' ? 'selected' : 'none');
+  }
+  await page.locator('[data-speed="12"]').click();
+  await page.locator('#pause').click();
+  await expect(page.locator('#checks b').last()).not.toHaveText('0', { timeout: 60000 });
+  expect(problems).toEqual(clean);
+});
+
+test('archives, issue links and all downloads are available without JavaScript', async ({ browser, baseURL }) => {
+  const page = await browser.newPage({ baseURL, javaScriptEnabled: false, viewport: { width: 390, height: 844 } });
+  try {
+    for (const route of ['/study', '/study/findings', '/data']) {
+      await page.goto(route);
+      await expect(page.locator('#context [aria-current="page"]')).toBeVisible();
+      if (route === '/study/findings') await expect(page.locator('#s5-5 details:visible')).toHaveCount(98);
+      for (const archive of await page.locator('details.archive').all()) {
+        await archive.locator('summary').click();
+        await expect(archive).toHaveAttribute('open', '');
+      }
+      if (route === '/data') await expect(page.locator('#data [download]:visible')).toHaveCount(38);
+      await page.evaluate(() => document.fonts.ready.then(() => true));
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(390);
+    }
   } finally {
     await page.close();
   }

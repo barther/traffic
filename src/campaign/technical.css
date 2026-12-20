@@ -1,12 +1,40 @@
 .campaign[data-page='study'] {
   background: var(--paper);
+  #study-menu {
+    display: contents;
+  }
+  #study-menu .action {
+    display: none;
+  }
+  @media (max-width: 1000px) and (scripting: enabled) {
+    &.menu-open #study-menu {
+      display: grid;
+      position: absolute;
+      right: 0;
+      top: 100%;
+      padding: 14px;
+      background: var(--paper);
+      border: var(--rule);
+      min-width: 240px;
+    }
+    &.menu-open #context {
+      position: static;
+      margin: 0;
+      padding: 0;
+      border: 0;
+      min-width: 0;
+    }
+    &.menu-open #study-menu .action {
+      display: flex;
+    }
+  }
 }
 .campaign .bad {
   color: var(--red);
   font-weight: 600;
 }
 .campaign .doc {
-  max-width: 1520px;
+  max-width: 1360px;
   margin: auto;
   padding: 0 3% 80px;
   overflow-wrap: anywhere;
@@ -113,6 +141,65 @@
     font: 600 24px var(--mono);
     color: var(--ink);
   }
+  .workflows {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    background: var(--ink);
+    border: var(--rule);
+    gap: 1px;
+    margin: 28px 0;
+  }
+  .workflows a {
+    display: grid;
+    align-content: start;
+    gap: 6px;
+    color: var(--ink);
+    text-decoration: none;
+    background: white;
+    padding: 20px;
+    font-size: 16px;
+  }
+  .workflows strong {
+    color: var(--green);
+    font: 600 24px/1.1 var(--cond);
+  }
+  .workflows strong::after {
+    content: ' →';
+  }
+  .workflows a:is(:hover, :focus-visible) {
+    background: #fff8de;
+    box-shadow: inset 4px 0 var(--yellow);
+  }
+  .marks {
+    margin: 12px 0;
+    gap: 0 18px;
+  }
+  .marks > div {
+    font-size: 15px;
+    padding: 7px 0;
+  }
+  #data {
+    margin-top: 0;
+    padding-top: 0;
+    border: none;
+  }
+  li + li {
+    margin-top: 10px;
+  }
+  .archive {
+    border-block: var(--fine);
+    margin: 24px 0;
+    padding: 0 16px;
+    background: var(--concrete);
+  }
+  .archive > summary {
+    font-weight: 600;
+    padding: 14px 0;
+    color: var(--steel);
+  }
+  .archive[open] {
+    padding-bottom: 14px;
+  }
   .pair {
     gap: 18px;
   }
@@ -160,8 +247,8 @@
   }
   .folio {
     display: grid;
-    grid-template-columns: 200px minmax(0, 1fr) 176px;
-    gap: 3vw;
+    grid-template-columns: clamp(200px, 18vw, 248px) minmax(0, 1fr);
+    gap: 4vw;
   }
   aside {
     position: sticky;
@@ -184,6 +271,9 @@
     background: var(--concrete);
     box-shadow: inset 4px 0 var(--yellow);
     padding-left: 12px;
+  }
+  nav b {
+    flex-shrink: 0;
   }
   nav b,
   summary b {
@@ -220,7 +310,8 @@
     color: white;
     background: var(--ink);
   }
-  #s5-1 tbody tr:nth-child(4n) {
+  #s5-1 > .scrolltable tbody tr:nth-child(even),
+  #s5-1 .archive tbody tr:nth-child(4n) {
     background: #e5eee7;
   }
   pre {
@@ -266,9 +357,6 @@
     .folio {
       grid-template-columns: 180px minmax(0, 1fr);
     }
-    aside:last-child {
-      display: none;
-    }
   }
   @media (max-width: 850px) {
     .folio,
@@ -286,11 +374,17 @@
     }
     aside nav {
       display: flex;
-      overflow: auto;
+      flex-wrap: wrap;
+      gap: 0 8px;
     }
     aside nav a {
-      white-space: nowrap;
-      padding-inline: 10px;
+      font-size: 14px;
+    }
+    .workflows {
+      grid-template-columns: 1fr;
+    }
+    .workflows a {
+      padding: 14px;
     }
     .versions {
       grid-template-columns: 1fr 1fr;
@@ -360,8 +454,15 @@
   .campaign .doc details[hidden] {
     display: block !important;
   }
-  .campaign .doc details:not([open]) .notes {
-    display: none;
+  .campaign .doc details::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+  .campaign .doc pre {
+    white-space: pre-wrap;
+  }
+  .campaign .doc .archive {
+    padding: 0;
   }
 }
 .campaign.workspace {
@@ -470,6 +571,7 @@
   .desk > aside {
     border-left: var(--rule);
   }
+  .presets,
   .stages,
   .inject,
   .seed {
@@ -576,8 +678,7 @@
     background: var(--red);
     color: white;
   }
-  [data-face='G'],
-  .pass {
+  [data-face='G'] {
     background: var(--green);
     color: white;
   }
@@ -585,12 +686,14 @@
     padding: 10px 16px;
     min-height: 62px;
   }
+  #checks div,
   #counts div {
     display: flex;
     justify-content: space-between;
     padding: 7px 0;
     border-top: var(--fine);
   }
+  #checks b,
   #counts b {
     font: 600 15px var(--mono);
   }
@@ -599,14 +702,36 @@
     color: #55595c;
     font-weight: 400;
   }
-  #criteria p {
-    font-size: 14px;
-    padding: 6px 0;
+  #checks .bad::before {
+    content: '!';
+    margin-right: 6px;
   }
-  #criteria b {
-    padding: 2px 4px;
-    font: 600 12px var(--mono);
-    text-transform: uppercase;
+  #checks b {
+    margin-left: auto;
+  }
+  .desk aside a {
+    display: inline-block;
+    margin-top: 10px;
+  }
+  .presets button {
+    background: #e5eee7;
+    color: var(--green);
+    min-height: 44px;
+    padding-inline: 5px;
+  }
+  .presets button:hover {
+    background: var(--green);
+    color: white;
+  }
+  header #context {
+    display: flex;
+    margin: 0;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  header #context a {
+    color: white;
+    font-size: 15px;
   }
   .events {
     background: var(--paper);
@@ -640,11 +765,19 @@
       gap: 10px;
       padding: 10px 14px;
     }
+    header #context {
+      gap: 0 12px;
+    }
+    header > a,
+    header #context a {
+      font-size: 14px;
+    }
     header div {
       order: 3;
       width: 100%;
     }
     header button {
+      order: 5;
       margin-left: auto;
     }
     header strong {
@@ -686,6 +819,26 @@
     [data-face] {
       width: 26px;
       height: 26px;
+    }
+  }
+}
+
+@media (scripting: none) {
+  .campaign[data-page='study'] {
+    .menu,
+    .docbar,
+    .filters,
+    [data-copy],
+    [data-print] {
+      display: none;
+    }
+    .mast {
+      flex-wrap: wrap;
+    }
+    #context {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0 14px;
     }
   }
 }

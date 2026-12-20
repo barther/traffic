@@ -3,7 +3,7 @@ if (filter) {
   const input = filter.querySelector('input')!;
   const chips = filter.querySelectorAll('button');
   const items = [...document.querySelectorAll<HTMLDetailsElement>('details[data-labels]')];
-  let label = '';
+  let label = 'Open';
   function apply() {
     const query = input.value.trim().toLowerCase();
     let count = 0;

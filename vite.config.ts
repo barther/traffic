@@ -1,12 +1,12 @@
 // Vite builds the interactive page into dist/client, which the Cloudflare Worker serves as static assets.
 // During development `npm run dev` serves the page with hot reload and proxies /api to `wrangler dev` (port 8787)
 // when it is running. Test signing directly on the local Worker origin.
-import { technical, routes, workspaceShell } from './scripts/site/technical.ts';
+import { technical, workspaceShell } from './scripts/site/technical.ts';
 import { downloads } from './scripts/site/study-data.ts';
 import { pageHTML, title } from './src/campaign/pages.ts';
 import type { Page } from './src/campaign/shell.ts';
 import { readFileSync } from 'node:fs';
-import { defineConfig, type Plugin } from 'vite';
+import { defineConfig, type Connect, type Plugin } from 'vite';
 import { SECURITY_HEADERS } from './worker/middleware/headers.ts';
 
 /**
@@ -38,6 +38,13 @@ export function studyVersionLabel(): string {
   );
 }
 
+const redirectStudySection: Connect.NextHandleFunction = (req, res, next) => {
+  const section = req.url?.split('?')[0].match(/^\/study\/(site|demand|proposal)\/?$/)?.[1];
+  if (!section) return next();
+  res.writeHead(301, { Location: `/study#${section}` });
+  res.end();
+};
+
 function studyContent(): Plugin {
   const files = downloads();
   return {
@@ -46,6 +53,7 @@ function studyContent(): Plugin {
       for (const [fileName, source] of files) this.emitFile({ type: 'asset', fileName, source });
     },
     configurePreviewServer(server) {
+      server.middlewares.use(redirectStudySection);
       // Static preview has no Worker or database. Never proxy signers to another process.
       server.middlewares.use('/api/petition/count', (_req, res) => {
         res.setHeader('Content-Type', 'application/json');
@@ -53,6 +61,7 @@ function studyContent(): Plugin {
       });
     },
     configureServer(server) {
+      server.middlewares.use(redirectStudySection);
       server.middlewares.use((req, res, next) => {
         const path = req.url?.slice(1) ?? '';
         const asset = files.get(path);
@@ -67,12 +76,13 @@ function studyContent(): Plugin {
         const route = html.match(/data-study="([a-z]+)"/)?.[1];
         if (route === 'simulation') return html.replace('<template id="campaign"></template>', workspaceShell);
         const page = (html.match(/data-route="(demo|study|petition)"/)?.[1] ?? 'home') as Page;
+        const studyPage = route === 'findings' ? 'Findings' : route === 'study' ? 'Engineering brief' : 'Data';
+        const pathname = route === 'findings' ? '/study/findings' : '/' + (route ?? page);
         html = html
-          .replace(
-            '<title>Campaign</title>',
-            () => '<title>' + title(page) + (route && route !== 'study' ? ' · ' + route : '') + '</title>',
-          )
-          .replace('<template id="campaign"></template>', () => pageHTML(page, route ? technical(route) : undefined));
+          .replace('<title>Campaign</title>', () => `<title>${title(page)}${route ? ' · ' + studyPage : ''}</title>`)
+          .replace('<template id="campaign"></template>', () =>
+            pageHTML(page, route ? technical(route) : undefined, pathname),
+          );
         if (page !== 'home') return html;
         for (const { mount, file } of STUDY_CONTENT) {
           if (html.split(mount).length !== 2) throw new Error(`index.html must contain ${mount} exactly once`);
@@ -107,7 +117,10 @@ export default defineConfig({
         'index.html',
         'demo.html',
         'petition.html',
-        ...routes.map((name, i) => (i > 0 && i < 5 ? 'study/' : '') + name + '.html'),
+        'study.html',
+        'study/findings.html',
+        'simulation.html',
+        'data.html',
       ],
       output: {
         manualChunks(id) {

@@ -3,9 +3,9 @@ import { demo } from './demo.ts';
 import { home } from './home.ts';
 import { brand, masthead, footer, type Page } from './shell.ts';
 
-export function pageHTML(page: Page, study = '') {
+export function pageHTML(page: Page, study = '', pathname?: string) {
   const content = { home, demo, study, petition };
-  return `<div class="campaign" data-page="${page}">${masthead(page)}${content[page]}${footer}</div>`;
+  return `<div class="campaign" data-page="${page}">${masthead(page, pathname)}${content[page]}${footer}</div>`;
 }
 export const title = (page: Page) =>
   brand +

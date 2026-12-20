@@ -37,6 +37,21 @@ export function versionHref(version: SimulationVersion): string {
 export function mountVersionLinks(root: HTMLElement, current: SimulationVersion): HTMLElement {
   const doc = root.ownerDocument;
   root.querySelector('#versions')?.remove();
+  root.querySelector('#study-return')?.remove();
+  const back = doc.createElement('nav');
+  back.id = 'study-return';
+  back.className = 'versions-return';
+  back.setAttribute('aria-label', 'Return to Temple’s Turn');
+  for (const [href, label] of [
+    ['/study', '← Technical study'],
+    ['/simulation', 'Engineering workspace'],
+    ['/', 'The campaign'],
+  ]) {
+    const a = doc.createElement('a');
+    a.href = href;
+    a.textContent = label;
+    back.append(a);
+  }
   const nav = doc.createElement('nav');
   nav.id = 'versions';
   nav.className = 'versions';
@@ -61,7 +76,7 @@ export function mountVersionLinks(root: HTMLElement, current: SimulationVersion)
     nav.append(a);
   }
   const header = root.querySelector('header');
-  if (header) header.after(nav);
-  else root.prepend(nav);
+  if (header) header.after(back, nav);
+  else root.prepend(back, nav);
   return nav;
 }
