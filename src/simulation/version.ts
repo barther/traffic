@@ -275,7 +275,7 @@ export const SIMULATION_VERSION: SimulationVersion = '2.0.0';
 
 // The campaign and interactive site use the frozen site model. Keep
 // the schematic runner's compatibility default separate from this choice.
-export const PAGE_SIMULATION_VERSION: SimulationVersion = '3.1.7';
+export const PAGE_SIMULATION_VERSION: SimulationVersion = '3.1.8';
 
 /**
  * Versions still in development: their set of corrections can still change, so nothing run on them is published
@@ -290,7 +290,6 @@ export const IN_DEVELOPMENT: readonly SimulationVersion[] = [
   '3.1.3',
   '3.1.4',
   '3.1.6',
-  '3.1.8',
 ];
 
 /** The version that reproduces the legacy engine and the results published before the correctness release. */

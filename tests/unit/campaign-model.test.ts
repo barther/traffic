@@ -16,7 +16,7 @@ function restrictedMovements(run: ReturnType<typeof scenario>) {
 describe('campaign Proposed view (all turns allowed) and copy', () => {
   it('uses the frozen Path A maxima and protection for each peak', () => {
     const am = scenario(4, '2023AM');
-    expect(am.sim.version).toBe('3.1.7');
+    expect(am.sim.version).toBe(PAGE_SIMULATION_VERSION);
     expect(am.plan).toBe('Proposed · 62/30/12/18/16');
     expect(am.sim.K.split).toBe(false);
     expect(am.sim.K.noSBL).toBe(false);
@@ -39,10 +39,10 @@ describe('campaign Proposed view (all turns allowed) and copy', () => {
     ]);
   });
 
-  it('keeps the reproduction command on the public simulation and published configuration', () => {
+  it('keeps the reproduction command on the published dataset until the new study is promoted', () => {
     const { scripts } = JSON.parse(readFileSync('package.json', 'utf8'));
     const { simulationVersion, config } = study.provenance;
-    expect(simulationVersion).toBe(PAGE_SIMULATION_VERSION);
+    expect(simulationVersion).toBe('3.1.7');
     expect(scripts['study:path-a']).toBe(`node study/cli.ts run --config ${config} --simulation ${simulationVersion}`);
   });
 
@@ -145,7 +145,7 @@ describe('campaign Proposed view (all turns allowed) and copy', () => {
     for (const profile of ['2023AM', '2023PM'] as const) {
       const run = scenario(4, profile);
       run.sim.advance(300);
-      // 3.1.7, seed 20261212, with the campaign's tracked starter car.
+      // 3.1.8, seed 20261212, with the campaign's tracked starter car.
       const { veh, counters } = run.sim.S;
       expect({ active: veh.length, stopped: veh.filter((v) => v.v < 0.5).length, turns: counters.turns }).toEqual(
         profile === '2023AM' ? { active: 55, stopped: 27, turns: 50 } : { active: 69, stopped: 28, turns: 45 },
