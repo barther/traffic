@@ -1,0 +1,11 @@
+partdown 2
+part "Gate foundation" {
+  material "Concrete" (density: 0.0024 g/mm3)
+  color "#bcb8ad"
+  made by cast
+  // Precast foundation, mostly buried.
+  sketch plan on xy(-600) { block = rect(900, 760, corner: 40) }
+  base = extrude(plan, 660)
+  worn_edge = chamfer(edges(base.top, base.sides), 20)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

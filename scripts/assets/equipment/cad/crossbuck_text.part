@@ -1,0 +1,16 @@
+partdown 2
+part "Crossbuck lettering" {
+  material "Reflective sheeting" (density: 0.0013 g/mm3)
+  color "#141414"
+  made by cut
+  // RAIL and ROAD on the blade that rises to the right, CROSSING on the other.
+  sketch word_plan on xz(71) {
+    rail = move(turn(text("RAIL", height: 125, font: bold, at: [-345, -62], align: center), 45 deg), by: [0, 4150])
+    road = move(turn(text("ROAD", height: 125, font: bold, at: [345, -62], align: center), 45 deg), by: [0, 4150])
+    cross_left = move(turn(text("CRO", height: 125, font: bold, at: [-345, -62], align: center), -45 deg), by: [0, 4150])
+    cross_right = move(turn(text("ING", height: 125, font: bold, at: [345, -62], align: center), -45 deg), by: [0, 4150])
+    cross_mid = move(turn(text("SS", height: 110, font: bold, at: [0, -55], align: center), -45 deg), by: [0, 4150])
+  }
+  words = extrude(word_plan, 2)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

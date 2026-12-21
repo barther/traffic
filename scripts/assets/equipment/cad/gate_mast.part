@@ -1,0 +1,34 @@
+partdown 2
+part "Gate mast" {
+  material "Galvanized steel" (density: 0.00785 g/mm3)
+  color "#c9cdcc"
+  made by "fabrication"
+  // rough: a typical mass, since the inside is not modeled.
+  mass 260000 g
+  param mast_height: length = 4900 in 4000..6000 "Mast height"
+  param tube_d: length = 127 in 100..170 "Mast diameter"
+  // Cast base flange on four anchor bolts.
+  sketch flange_plan on xy(60) { flange = rect(420, 420, corner: 30) }
+  flange = extrude(flange_plan, 30)
+  sketch hub_plan on flange.top { hub = circle(d: 230) }
+  hub = extrude(hub_plan, 260, draft: 8 deg)
+  sketch mast_plan on xy(90) { tube = circle(d: tube_d) }
+  mast = extrude(mast_plan, mast_height - 90)
+  sketch nut_plan on flange.top { nuts = repeat(ngon(6, across: 46), at: grid(center: [0, 0], count: [2, 2], step: [310, 310])) }
+  nuts = extrude(nut_plan, 40)
+  sketch stud_plan on flange.top { studs = repeat(circle(d: 30), at: grid(center: [0, 0], count: [2, 2], step: [310, 310])) }
+  studs = extrude(stud_plan, 85)
+  // Junction box for the flasher wiring.
+  sketch box_plan on xz(-60) { box = rect(230, 300, center: [0, 2150], corner: 18) }
+  junction = extrude(box_plan, 130, down: true)
+  // Crossarm that carries the four flashers.
+  crossarm = tube(along: [[-640, 0, 2800], [640, 0, 2800]], d: 60)
+  sketch clamp_plan on xy(2730) { clamp = rect(200, 180, corner: 20) }
+  clamp = extrude(clamp_plan, 140)
+  // Bell on top of the mast.
+  sketch bell_stem_plan on xy(mast_height) { stem = circle(d: 60) }
+  bell_stem = extrude(bell_stem_plan, 70)
+  sketch bell_section on xz { bell = path([0, mast_height + 60], line([165, mast_height + 60]), arc([110, mast_height + 150], radius: 110, way: ccw), line([0, mast_height + 165])) }
+  bell = revolve(bell_section, axis: y)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

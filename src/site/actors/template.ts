@@ -470,26 +470,6 @@ export class Template {
 
     for (const group of groups.values()) {
       const geometry = merge(group.pieces, group.role === 'textured', group.role === 'flat');
-      // Keep the casting and normal detail, replace the imported chevrons with galvanized
-      // steel and dark flasher housings. Coordinates are metres in the gate's root frame.
-      if (/^level-crossing-gate_body[12]$/.test(group.material.name)) {
-        const steel = group.material as THREE.MeshStandardMaterial;
-        steel.map = null;
-        steel.metalnessMap = null;
-        steel.roughnessMap = null;
-        steel.color.set(0xffffff);
-        steel.metalness = 0.35;
-        steel.roughness = 0.53;
-        steel.vertexColors = true;
-        const pos = geometry.getAttribute('position');
-        const colours = new Float32Array(pos.count * 3);
-        for (let i = 0; i < pos.count; i++) {
-          const hood = Math.abs(pos.getY(i) - 2.7) < 0.33 && Math.abs(pos.getX(i)) > 0.12;
-          const shade = hood ? 0.022 : 0.54;
-          colours.set([shade * 0.95, shade, shade * 1.04], i * 3);
-        }
-        geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
-      }
       const lit = group.role === 'flat' || group.role === 'paint' || group.role === 'textured';
       const part: Part = {
         node: group.node,

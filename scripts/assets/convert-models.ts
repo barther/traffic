@@ -536,14 +536,14 @@ async function main(): Promise<void> {
   const sources = readSources();
 
   // Every input is checked before anything is written.
-  // The supplied North American fleet is already plain glTF. Keep those checked-in
-  // binaries (including the repaired bus wheels) when rebuilding the converted set.
+  // The supplied North American fleet and the equipment models (build-equipment-models.ts) are already plain glTF.
+  // Keep those checked-in binaries (including the repaired bus wheels) when rebuilding the converted set.
   const curated = join(ROOT, 'public/models');
   const catalog = JSON.parse(readFileSync(join(curated, 'manifest.json'), 'utf8')) as {
     models: { file: string; source: { archive?: string; bytes: number }; output: { sha256: string } }[];
   };
   const supplied = catalog.models
-    .filter((m) => m.source.archive === 'sweetwater-new-models.zip')
+    .filter((m) => m.source.archive !== undefined)
     .map((model) => {
       const bytes = readFileSync(join(curated, model.file));
       if (sha256(bytes) !== model.output.sha256) fail(model.file + ': supplied model hash mismatch');

@@ -1,0 +1,10 @@
+partdown 2
+part "Crossbuck" {
+  material "6061-T6"
+  color "#f4f3ee"
+  made by laser
+  // Two 1219 by 229 blades at 90 degrees, on the face toward traffic.
+  sketch blade_plan on xz(66) { cross = move(turn(rect(1219, 229), 45 deg) + turn(rect(1219, 229), -45 deg), by: [0, 4150]) }
+  blades = extrude(blade_plan, 5)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

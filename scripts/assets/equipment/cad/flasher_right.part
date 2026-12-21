@@ -1,0 +1,11 @@
+partdown 2
+part "Right flasher lenses" {
+  material "Polycarbonate" (density: 0.0012 g/mm3)
+  color "#a3140e"
+  made by injection_mold
+  // The 305 red lenses on one side, front and back. The two sides are separate so that they can flash in turn.
+  sketch lens_plan on xz(76) { lens = circle(d: 305, center: [470, 2800]) }
+  lens = extrude(lens_plan, 14)
+  rear = mirror(lens, across: xz)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
