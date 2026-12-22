@@ -130,6 +130,16 @@ export const CORRECTIONS = {
   'KI-96': 'Check the northbound turn path before entering US 78.',
   'KI-97': 'Reserve clearance time before a waiting movement is due.',
   'KI-98': 'Request northbound service when the evening queue reaches the left-turn bay entrance.',
+  'KI-99':
+    'KI-95 for every turn bay at every stage: a trailer still in the taper is not the vehicle ahead of a through vehicle whose front is past the full-width point and ahead of the trailer rear. KI-95 made this for the eastbound right of the proposed layout only, so the same two trucks stood beside each other for good at the existing signal.',
+  'KI-100':
+    'KI-93 at every stage: heavy vehicles meeting on the outer Temple Street bend yield before it at the existing signal as they do on the proposed layout. The bend is the same road in both.',
+  'KI-101':
+    'At the existing signal the first driver turning left from Sweetwater Road goes into the intersection on the green and waits there for a gap, or for the oncoming traffic to stop when its green ends. It used to wait behind the bar, so in steady oncoming traffic no left was made at all, and the southbound one held the only southbound lane. Its delay is counted until it leaves the place where it waits.',
+  'KI-102':
+    'At the existing signal a southbound vehicle too long to stand between the track and the bar at US 78 leaves the railroad stop line only when its way through US 78 is free (for a left, as far as where it waits inside, KI-101), and holds that way from there. It used to look only for room beyond the track, so a bus turning right met a tractor-trailer waiting to turn left, was kept at the bar with its rear on the tracks, and neither could move.',
+  'KI-104':
+    'At the existing signal a combination truck turning left from Sweetwater Road starts from the railroad stop line behind the last of the oncoming traffic, when its way will be free by the time it gets there. Its trailer would stand on the track if it waited inside the intersection (KI-101), and it used to start only once the way was already free. By then the green, which nothing it stands on extends, was ending, so it could wait there for the rest of the hour.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -244,6 +254,18 @@ export const SIMULATION_VERSIONS = {
   ] as CorrectionId[],
   '3.1.7': frozen317,
   '3.1.8': [...frozen317, 'KI-95', 'KI-96', 'KI-97', 'KI-98'] as CorrectionId[],
+  '3.1.9': [
+    ...frozen317,
+    'KI-95',
+    'KI-96',
+    'KI-97',
+    'KI-98',
+    'KI-99',
+    'KI-100',
+    'KI-101',
+    'KI-102',
+    'KI-104',
+  ] as CorrectionId[],
 };
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;
 
@@ -265,6 +287,7 @@ export const VERSION_GEOMETRY: Readonly<Record<SimulationVersion, GeometrySetNam
   '3.1.6': 'site',
   '3.1.7': 'site',
   '3.1.8': 'site',
+  '3.1.9': 'site',
 };
 
 /**
@@ -290,6 +313,7 @@ export const IN_DEVELOPMENT: readonly SimulationVersion[] = [
   '3.1.3',
   '3.1.4',
   '3.1.6',
+  '3.1.9',
 ];
 
 /** The version that reproduces the legacy engine and the results published before the correctness release. */

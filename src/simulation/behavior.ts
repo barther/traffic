@@ -9,6 +9,8 @@ import { gateOn } from '../signals/crossing.ts';
 import { highwayHead, arrowProtected, permissiveOnThroughGreen, turnLocked } from '../signals/permissions.ts';
 import {
   acrossAhead,
+  freeOnArrival,
+  leftMustWait,
   nbNearTemple,
   nbOncoming,
   oppBusy,
@@ -17,9 +19,10 @@ import {
   stillCrossing,
   templeInTheWay,
   templeLeftFits,
+  waitingPlace,
 } from './conflicts.ts';
-import { groundLeader, junctionOf } from './ground.ts';
-import { crossing, exitRoom, occ, oppInBox, turningLeft } from './occupancy.ts';
+import { entersAtTrack, groundLeader, junctionOf, overTrack } from './ground.ts';
+import { crossing, exitRoom, occ, oppInBox, southboundLeftTurning, turningLeft } from './occupancy.ts';
 import { leaderOf, nearest, trMergeU } from './routing.ts';
 import { log } from './state.ts';
 import type { Head, Leader, LeaderStub, Sim, TurnDef, Vehicle, VehicleType } from './types.ts';
@@ -284,20 +287,82 @@ function groundReach(sim: Sim, v: Vehicle, j: { line: number; clear: number } | 
   const to = (line: number, beyond: number): number =>
     v.x <= line + 0.2 && line - v.x < NEAR ? beyond + own - v.x : 0;
   let reach = j && v.x <= j.line + 0.2 && j.line - v.x < NEAR ? Math.min(90, j.clear + own - v.x) : 0;
-  if (v.path === 'SB')
+  if (v.path === 'SB') {
     reach = Math.max(
       reach,
       sim.S.stage < 4 ? to(sim.G.twReach, sim.G.keepClearTemple) : 0,
       to(K.rrLine, K.trkS),
       to(K.xLine, K.boxS),
     );
-  else if (v.path === 'NB') reach = Math.max(reach, to(K.nbRR, K.nbTrkB));
+    // KI-102: past the railroad stop line it still looks through the junction from the bar.
+    if (j && entersAtTrack(sim, v)) reach = Math.max(reach, Math.min(90, to(K.xLine, j.clear)));
+  } else if (v.path === 'NB') reach = Math.max(reach, to(K.nbRR, K.nbTrkB));
+  // KI-101: from where it waits inside the intersection a left looks through the rest of the junction, as at the bar.
+  else if (j && v.waiting) reach = Math.max(reach, Math.min(90, j.clear + own - v.x));
   return reach;
+}
+
+/**
+ * KI-101. A left from Sweetwater Road at the existing signal turns in a gap in the traffic coming the other way: the
+ * southbound one never has an arrow, the northbound one only at the start of its green. The driver used to wait for
+ * that gap behind the bar, so in a steady stream none turned at all, and the southbound one held the only southbound
+ * lane for as long. Here the first driver in line pulls into the intersection on the green and waits there, short of
+ * the oncoming lane, for a gap or for the oncoming traffic to stop when its green ends. The cross street's green waits
+ * for it to clear, as for any turning vehicle. One driver at a time in each direction (two in a cycle is common in the
+ * field), only with room in the lane turned into, and never where its rear would stand on the track. A long
+ * southbound vehicle already over the track when the green ends does the same rather than stop on it (KI-80).
+ */
+function pullsIn(sim: Sim, v: Vehicle, left: 'SL' | 'NL'): boolean {
+  const { S, K } = sim;
+  if (!sim.B.has('KI-101') || S.stage === 4) return false;
+  const at = waitingPlace(sim, left);
+  if (at === undefined) return false;
+  const south = left === 'SL';
+  const head = south ? S.heads.XS : S.heads.XN;
+  if (head.s !== 'G' && !(south && head.s === 'Y' && overTrack(sim, v) && v.x > K.rrLine + 0.2)) return false;
+  if (south && at - v.len < K.trkS + 0.3) return false;
+  const bar = sim.TURN[left]!.stop;
+  if (S.veh.some((o) => o !== v && o.path === left && o.x > bar + 0.3 && o.x - o.len < at)) return false;
+  return exitRoom(sim, v, sim.TURN[left]!.lane);
+}
+
+/**
+ * KI-102: where a southbound vehicle that is not free to go through US 78 is kept once it has left the railroad stop
+ * line: one too long to stand beyond the track, short of the rails for as long as it can still stop there; any other,
+ * at the bar.
+ */
+function keptAt(sim: Sim, v: Vehicle): number {
+  const { K } = sim;
+  const short = K.trkN - 0.3;
+  return entersAtTrack(sim, v) && v.x > K.rrLine + 0.2 && hold(sim, v, short) ? short : K.xLine;
+}
+
+/**
+ * KI-104: a combination truck turning left at the existing signal, which cannot wait inside the intersection because
+ * its trailer would stand on the track, and whose way through will be free by the time it gets there.
+ */
+function goesBehind(sim: Sim, v: Vehicle): boolean {
+  const { K } = sim;
+  if (!sim.B.has('KI-104') || v.turn !== 'SL' || !entersAtTrack(sim, v)) return false;
+  if (v.x > K.xLine + 0.2 || v.x < K.rrLine - 1) return false;
+  const at = waitingPlace(sim, 'SL');
+  return at !== undefined && at - v.len < K.trkS + 0.3 && freeOnArrival(sim, v);
+}
+
+/** Northbound traffic on its way through US 78 or turning right there, which such a truck starts behind. */
+const northbound = (o: Vehicle): boolean => !o.from && (o.path === 'NB' || o.path === 'NR');
+
+/** KI-101: notes whether a left goes into the intersection to wait, and where, while it can still stop at the bar. */
+function goesIn(sim: Sim, v: Vehicle, left: 'SL' | 'NL', yes: boolean): void {
+  if (!hold(sim, v, sim.TURN[left]!.stop)) return;
+  v.waiting = yes;
+  v.waitAt = yes ? waitingPlace(sim, left) : undefined;
 }
 
 // KI-93. Opposing heavy vehicles can block one another on the curved
 // outer end of Temple. Yield before either truck enters the narrow part.
 // A truck already inside must clear first. Keep all normal body checks.
+// KI-100: at every stage. The bend is the same road in both layouts.
 function templeBend(sim: Sim, v: Vehicle) {
   const bend = timing.templeBend;
   const heavyPair = (o: Vehicle) => o.len >= sim.TYPES.su.len && (articulated(v.type) || articulated(o.type));
@@ -340,10 +405,13 @@ export function limitFor(sim: Sim, v: Vehicle): number {
   // ground is a vehicle ahead like any other, for car following and for every rule below that asks for room ahead.
   let entry: { line: number; clear: number } | null = null;
   let ground: LeaderStub | null = null;
+  let ahead: Leader | null = null;
+  let behind = false;
   // KI-37: whether the vehicle waits this step to give way to traffic with priority (set below where it does). A
   // vehicle waiting to give way does not hold its way through the junction against that traffic (ground.ts).
   const marking = sim.B.has('KI-37');
   if (marking) v.yielding = false;
+  if (v.kept) v.kept = false;
   if (sim.B.has('KI-37') && sim.G.ground) {
     // Standing behind a vehicle that is kept at its stop line (below) is being kept there too.
     if (L && 'id' in L && L._held !== undefined && S.t - L._held < 0.3 && L.v < 0.05 && v.v < 0.05) v._held = S.t;
@@ -355,7 +423,9 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       const wait = K.tLine - T.gap;
       if (v.x <= wait && hold(sim, v, wait)) entry.line = wait;
     }
-    ground = groundLeader(sim, v, groundReach(sim, v, entry));
+    behind = goesBehind(sim, v);
+    ground = groundLeader(sim, v, groundReach(sim, v, entry), behind ? northbound : undefined);
+    ahead = L;
     if (ground && ground.x < lr) {
       L = ground;
       lr = ground.x;
@@ -381,7 +451,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     }
   };
   if (
-    st4 &&
+    (st4 || sim.B.has('KI-100')) &&
     sim.B.has('KI-93') &&
     v.len >= sim.TYPES.su.len &&
     (v.path === 'TL' || v.path === 'TE' || v.path === 'TW')
@@ -391,7 +461,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
   }
   if (v.stall && S.t < v.stall.until && v.x <= v.stall.x + 0.2) cap(v.stall.x);
   const ex = sim.SWITCH[v.turn];
-  const longV = K.xLine - T.len < K.trkS + 0.3; // longV: too long for the storage between the tracks and US 78
+  const longV = overTrack(sim, v); // longV: too long for the storage between the tracks and US 78
   // KI-36: the northbound left leaves the through path where its lane opens, which is not a turn to slow for.
   if (ex && ex.from === v.path && (v.path === 'SB' || v.path === 'NB') && v.x <= ex.at && v.turn !== 'NL')
     cap(ex.at + 3.2); // slow to turning speed
@@ -446,7 +516,12 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       canStop = K.rrLine - v.x >= (v.v * v.v) / 13 - 0.05;
       room = lr - T.gap - T.len >= K.trkS;
       if (v.mustStop) stop = true;
-      else if (canStop && longV && !st4 && (H.XS.s !== 'G' || (v.turn === 'SL' && nbOncoming(sim))))
+      else if (
+        canStop &&
+        longV &&
+        !st4 &&
+        (H.XS.s !== 'G' || (v.turn === 'SL' && !behind && nbOncoming(sim) && !pullsIn(sim, v, 'SL')))
+      )
         stop = true; // a truck that cannot fit past the tracks does not cross on red
       else if (canStop) {
         if (gateOn(sim)) stop = true;
@@ -480,8 +555,13 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     }
     if (!dual(sim) && v.x <= K.xLine + 0.2) {
       room = st4 ? exitRoom(sim, v, xl) : xl !== 'S' || lr - T.gap - T.len >= K.boxS || lv > 3;
-      const yl = v.turn === 'SL' && nbOncoming(sim) && hold(sim, v, K.xLine); // a southbound left waits here for a gap in northbound traffic
-      if (yl && marking) v.yielding = true;
+      const coming = v.turn === 'SL' && nbOncoming(sim) && hold(sim, v, K.xLine);
+      const gap = coming && !behind;
+      // KI-102: one kept before the track holds no way through US 78 either (below), but still its way out of Temple.
+      if (gap && marking && !entersAtTrack(sim, v)) v.yielding = true;
+      // KI-101: the first one goes in to wait for it.
+      const inside = gap && pullsIn(sim, v, 'SL');
+      const yl = gap && !inside; // a southbound left waits here for a gap in northbound traffic
       // KI-80: stopping at the inner bar would leave the rear on the tracks. Only a
       // moving vehicle already committed beyond the railroad stop may continue on yellow.
       let clearTracks = false;
@@ -504,7 +584,15 @@ export function limitFor(sim: Sim, v: Vehicle): number {
         }
       }
       const signalStop = st4 ? H.M.s !== 'R' : !clearTracks && sigStop(H.XS, K.xLine, v);
-      if (signalStop || yl || (!room && (!st4 || !longV))) cap(K.xLine);
+      // KI-102: on its way from the railroad stop line, it holds its way through only while it is free to take it, and
+      // not against the last of the oncoming traffic, which it starts behind (KI-104).
+      if (
+        (signalStop || !room || coming || (L && 'id' in L && L.path === 'SB' && L.x - L.len < K.xLine)) &&
+        entersAtTrack(sim, v)
+      )
+        v.kept = true;
+      if (signalStop || yl || (!room && (!st4 || !longV))) cap(keptAt(sim, v));
+      if (sim.B.has('KI-101')) goesIn(sim, v, 'SL', inside && !signalStop);
     }
   } else if (v.path === 'NB') {
     // KI-36: heading for the left-turn lane, line up behind the last vehicle in it, as on US 78.
@@ -517,8 +605,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       if (rd && v.turn === 'NR' && nrOK(sim, v)) rd = false;
       if (
         rd ||
-        (hold(sim, v, K.nbLine) &&
-          (!exitRoom(sim, v, v.turn === 'NR' ? 'E' : 'N') || occ(sim, 'SL', K.xLine + 0.3, 1e9)))
+        (hold(sim, v, K.nbLine) && (!exitRoom(sim, v, v.turn === 'NR' ? 'E' : 'N') || southboundLeftTurning(sim)))
       )
         cap(K.nbLine);
     }
@@ -621,6 +708,12 @@ export function limitFor(sim: Sim, v: Vehicle): number {
         (tc.yieldSB
           ? (prot ? inBoxStill(sim, true) : sbOncoming(sim, v)) || occ(sim, 'SR', K.xLine + 0.3, 1e9)
           : prot && oppInBox(sim, v)) && hold(sim, v, tc.stop);
+      // KI-101: the first northbound left goes in to wait for its gap.
+      const inside = v.path === 'NL' && yieldTo && !prot && pullsIn(sim, v, 'NL');
+      if (inside) {
+        yieldTo = false;
+        v.yielding = true;
+      }
       const tt = (tc.end - v.x) / Math.max(v.v, 3.5);
       // KI-87. A large northbound right swings into the adjacent left's
       // swept path before the ground predictor sees the turn commitment.
@@ -659,7 +752,9 @@ export function limitFor(sim: Sim, v: Vehicle): number {
         S.counters.held++;
       }
       if (yieldTo && marking) v.yielding = true;
-      if (red || noRoom || locked || yieldTo) cap(tc.stop);
+      const stop = red || noRoom || locked || yieldTo;
+      if (stop) cap(tc.stop);
+      if (v.path === 'NL' && sim.B.has('KI-101')) goesIn(sim, v, 'NL', inside && !stop);
     }
   } else {
     const line = v.path.charAt(0) === 'E' ? K.xEB : K.xWB;
@@ -676,6 +771,31 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     )
       cap(line);
   }
+  // KI-101: past the bar it stops where it waits for its gap, and may still stop there until it has left that place. It
+  // leaves when the gap is there and, as at a bar, when nothing stands or is committed to pass in the rest of its way.
+  if (v.waiting) {
+    const at = v.waitAt!;
+    const left = v.path === 'NL' ? 'NL' : 'SL';
+    let stops = v.x <= TURN[left]!.stop + 0.2;
+    if (v.x > at + 0.2) v.waiting = false;
+    else if (
+      !stops &&
+      hold(sim, v, at) &&
+      (leftMustWait(sim, v, left) ||
+        !exitRoom(sim, v, TURN[left]!.lane) ||
+        (ground?.block !== undefined && !!entry && ground.block < entry.clear + T.gap + 0.5))
+    ) {
+      cap(at);
+      v.yielding = true;
+      stops = true;
+    }
+    // What passes beyond that place is what it waits for there, not a vehicle to keep a gap behind.
+    if (stops && ground && v._L === ground && ground.x >= at) {
+      v._L = ahead;
+      v._ld = ahead ? ahead.x - ahead.len - T.gap : 1e9;
+      v._lv = ahead ? ahead.v : 0;
+    }
+  }
   // KI-41 (versions that correct it): nobody drives into a vehicle that is across its path, whatever the signal shows.
   if (sim.B.has('KI-41')) {
     const hp = acrossAhead(sim, v);
@@ -688,14 +808,19 @@ export function limitFor(sim: Sim, v: Vehicle): number {
   // KI-37: a vehicle does not enter a junction while something stands, or is committed to pass, in the way it would
   // have to take through it: it waits at its stop line for the way to be free, as far as its rear leaving the
   // junction. A vehicle ahead that is moving the same way is followed in, as before.
+  // KI-102: one that finds its way taken after it has left the railroad stop line is kept short of the rails, or, when
+  // it can no longer stop there, at the bar, as before.
+  // KI-101: a left going in to wait needs its way free only as far as the place where it waits.
+  const line = entry && v.x > entry.line + 0.2 && entersAtTrack(sim, v) ? keptAt(sim, v) : entry?.line;
   if (
     ground?.block !== undefined &&
     entry &&
-    v.x <= entry.line + 0.2 &&
-    ground.block < entry.clear + T.gap + 0.5 &&
-    hold(sim, v, entry.line)
+    line !== undefined &&
+    v.x <= line + 0.2 &&
+    ground.block < (v.waiting ? v.waitAt! : entry.clear + T.gap + 0.5) &&
+    hold(sim, v, line)
   ) {
-    cap(entry.line);
+    cap(line);
     // Said so that a driver who would otherwise wait for this vehicle to go first does not (conflicts.ts).
     v._held = S.t;
   }

@@ -39,7 +39,7 @@ describe('behaviour versions', () => {
     expect(PAGE_SIMULATION_VERSION).toBe('3.1.8');
     expect(IN_DEVELOPMENT).not.toContain(PAGE_SIMULATION_VERSION);
     // 3.0.0, the geographic reconstruction, is in development: selectable, never the default, never published.
-    expect(IN_DEVELOPMENT).toEqual(['3.0.0', '3.0.1', '3.1.0', '3.1.1', '3.1.2', '3.1.3', '3.1.4', '3.1.6']);
+    expect(IN_DEVELOPMENT).toEqual(['3.0.0', '3.0.1', '3.1.0', '3.1.1', '3.1.2', '3.1.3', '3.1.4', '3.1.6', '3.1.9']);
     // It keeps every correction of 2.0.0 and adds its own (KI-34: the taper of a turn lane; KI-35: observed trains).
     expect([...behaviorOf('3.0.0').corrections]).toEqual([...behaviorOf('2.0.0').corrections, 'KI-34', 'KI-35']);
     // 3.0.1, the physical-correctness release in development, keeps every correction of 3.0.0 and adds its own.
@@ -67,7 +67,7 @@ describe('behaviour versions', () => {
       for (const id of ids) expect(Object.hasOwn(CORRECTIONS, id), `${v}: ${id}`).toBe(true);
     }
     for (const [id, what] of Object.entries(CORRECTIONS) as [string, string][]) {
-      expect(id).toMatch(/^KI-\d\d$/);
+      expect(id).toMatch(/^KI-\d{2,3}$/);
       expect(what.length).toBeGreaterThan(20);
       expect(KNOWN_ISSUES).toContain(`\n## ${id}:`);
     }

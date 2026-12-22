@@ -763,3 +763,8 @@ it('hashes the occupancy, synthetic movement and rail inputs before resume', () 
     expect(versions[key]).toMatch(/^[a-f0-9]{16}$/);
   expect(dataVersions(['3.0.0']).siteGround).toBeUndefined();
 });
+
+it('hashes the file of the lefts at the existing signal for the versions that read it', () => {
+  expect(dataVersions(['3.1.9']).sweetwaterLefts).toMatch(/^[a-f0-9]{16}$/);
+  expect(dataVersions(['3.1.8']).sweetwaterLefts).toBeUndefined();
+});

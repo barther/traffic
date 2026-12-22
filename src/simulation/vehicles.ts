@@ -141,7 +141,8 @@ export function moveVehicles(sim: Sim): void {
         served(sim, v);
       }
     }
-    if (still && inBox(sim, v)) {
+    // KI-101: a left waiting inside for its gap is not a vehicle left standing in the intersection.
+    if (still && !v.waiting && inBox(sim, v)) {
       C.boxSec += dt;
       v.bs = (v.bs || 0) + dt;
       if (v.bs >= 1 && !v.bflag) {

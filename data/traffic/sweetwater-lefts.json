@@ -1,0 +1,34 @@
+{
+  "id": "sweetwater-lefts",
+  "version": "1.0.0",
+  "description": "KI-101 and KI-104. How drivers turning left from Sweetwater Road at the existing signal, with no arrow, are assumed to find a gap in the oncoming traffic. Not observed at this intersection and not calibrated. The gap itself is the driver's (driver-behavior.json, gapLeft).",
+  "sources": ["site-model-assumption"],
+  "waitShort": {
+    "value": 0.3,
+    "unit": "m",
+    "basis": "assumed",
+    "sources": ["site-model-assumption"],
+    "description": "KI-101. How far short of the point where it would be in the oncoming traffic's way a vehicle waits inside the intersection."
+  },
+  "spare": {
+    "value": 1,
+    "unit": "s",
+    "basis": "assumed",
+    "sources": ["site-model-assumption"],
+    "description": "KI-104. Time a tractor-trailer driver leaves, on starting before the track, between the last oncoming vehicle passing and the truck reaching its lane. Under way the driver no longer asks for it."
+  },
+  "entering": {
+    "value": 2,
+    "unit": "s",
+    "basis": "assumed",
+    "sources": ["site-model-assumption"],
+    "description": "KI-104. A tractor-trailer starts behind an oncoming vehicle only once that vehicle is in the intersection or can enter it within this time."
+  },
+  "passing": {
+    "value": 3,
+    "unit": "m/s",
+    "basis": "assumed",
+    "sources": ["site-model-assumption"],
+    "description": "KI-104. The slowest another vehicle may be moving for a tractor-trailer driver to count on it being gone."
+  }
+}

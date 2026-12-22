@@ -154,9 +154,9 @@ export function leaderOf(sim: Sim, v: { path: string; x: number; turn?: string; 
       // the taper while its trailer still occupies the taper. Its nose
       // passing a through vehicle cannot put its rear ahead of that
       // vehicle. Keep the actual body and braking checks in groundLeader.
+      // KI-99: the same holds for every turn bay, at every stage.
       if (
-        o.path === 'ER' &&
-        pathA(sim) &&
+        (sim.B.has('KI-99') || (o.path === 'ER' && pathA(sim))) &&
         sim.B.has('KI-95') &&
         sw.full !== undefined &&
         v.x >= sw.full &&
@@ -236,11 +236,15 @@ export function nearest(sim: Sim, path: string, minX: number): Vehicle | null {
   return best;
 }
 
-/** The stop line a vehicle is served at, -1 on a Temple exit path, or null when it has none on this path. */
+/**
+ * The stop line a vehicle is served at, -1 on a Temple exit path, or null when it has none on this path. KI-101: a left
+ * that went into the intersection to wait for a gap is served when it leaves that place, so its wait there counts.
+ */
 export function lineOf(sim: Sim, v: Vehicle): number | null {
   const S = sim.S;
   const K = sim.K;
   const p = v.path;
+  if (v.waitAt !== undefined && (p === 'SL' || p === 'NL' || (p === 'SB' && v.origin === 'SB'))) return v.waitAt;
   const tc = sim.TURN[p];
   if (tc) return tc.stop;
   if (p === 'TE' || p === 'TW') return -1;

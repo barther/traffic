@@ -494,7 +494,7 @@ export function junctionOf(sim: Sim, v: Vehicle): { line: number; clear: number 
       const sw = sim.SWITCH.TW!;
       return { line: st4 ? K.tLine : G.twWaitPoint, clear: sw.at + (G.twJunctionEnd ?? 0) + len };
     }
-    return { line, clear: (turn ? turn.end : K.boxS) + len };
+    return { line: entersAtTrack(sim, v) ? K.rrLine : line, clear: (turn ? turn.end : K.boxS) + len };
   }
   if (p === 'NB') {
     if (turn) return { line: K.nbLine, clear: turn.end + len };
@@ -512,10 +512,27 @@ export function junctionOf(sim: Sim, v: Vehicle): { line: number; clear: number 
   return null;
 }
 
+/** Too long to stand between the track and the bar at US 78: stopped at that bar, its rear is on the track. */
+export function overTrack(sim: Sim, v: Vehicle): boolean {
+  return sim.K.xLine - v.T.len < sim.K.trkS + 0.3;
+}
+
+/**
+ * KI-102. At the existing signal a southbound vehicle too long to stand between the track and the bar can wait for US
+ * 78 only before the track, so its junction begins there: it leaves the railroad stop line when its whole way through
+ * is free, and holds that way from then on.
+ */
+export function entersAtTrack(sim: Sim, v: Vehicle): boolean {
+  return v.path === 'SB' && v.turn !== 'TW' && sim.S.stage < 4 && sim.B.has('KI-102') && overTrack(sim, v);
+}
+
 /** How far ahead of its front bumper a vehicle that has entered a junction still has to go to leave it; 0 otherwise. */
 export function committed(sim: Sim, v: Vehicle): number {
   const j = junctionOf(sim, v);
-  const own = j && v.x > j.line + 0.3 && v.x < j.clear ? j.clear - v.x : 0;
+  // KI-102: kept short of the bar by the signal, by oncoming traffic or by a queue, it holds no way through US 78. Its
+  // way out of Temple Street (KI-66) it keeps.
+  const kept = v.kept && v.x <= sim.K.xLine + 0.3 && entersAtTrack(sim, v);
+  const own = j && !kept && v.x > j.line + 0.3 && v.x < j.clear ? j.clear - v.x : 0;
   if (own > 0 || v.cT === undefined || !sim.B.has('KI-66')) return own;
   // KI-66: a vehicle that was committed when it passed onto its present path is still leaving the junction of the path
   // it came along until its rear has passed the join, though it is short of the next junction's line. Without this a
@@ -781,7 +798,9 @@ function otherFile(sim: Sim, a: Vehicle, b: Vehicle): boolean {
  * the same place for the first thing that is not a vehicle to follow, which may lie beyond a vehicle that is. null:
  * the way is clear as far as the vehicle looks.
  */
-export function groundLeader(sim: Sim, a: Vehicle, reach = 0): LeaderStub | null {
+export function groundLeader(sim: Sim, a: Vehicle, reach = 0, passing?: (b: Vehicle) => boolean): LeaderStub | null {
+  // KI-104: a driver who has judged that some vehicles will have passed when it gets there looks past those.
+  if (passing) return lookAhead(sim, a, reach, passing);
   // A standing vehicle looks again every LOOK seconds, not at every step: nothing it has not seen can reach it while
   // it stands, and when it starts it looks at every step again. A moving vehicle looks at every step.
   const seen = a._look;
@@ -806,7 +825,7 @@ function alone(sim: Sim, a: Vehicle, horizon: number): boolean {
   return quiet(busy, from, to);
 }
 
-function lookAhead(sim: Sim, a: Vehicle, reach: number): LeaderStub | null {
+function lookAhead(sim: Sim, a: Vehicle, reach: number, passing?: (b: Vehicle) => boolean): LeaderStub | null {
   const K = sim.K;
   const moving = sim.G.sideClearance ?? 0;
   const standing = sim.G.standingClearance ?? moving;
@@ -818,7 +837,7 @@ function lookAhead(sim: Sim, a: Vehicle, reach: number): LeaderStub | null {
   let cands: { b: Vehicle; g: Shape; clear: number; sweep: boolean; whole: boolean }[] | null = null;
   for (let i = 0; i < veh.length; i++) {
     const b = veh[i];
-    if (b === a || (b.path === a.path && !otherFile(sim, a, b))) continue;
+    if (b === a || (b.path === a.path && !otherFile(sim, a, b)) || passing?.(b)) continue;
     const was = b._g;
     if (was && !currentBodies) {
       if ((was.cx - front.x) ** 2 + (was.cy - front.y) ** 2 > (horizon + was.r + HOLD_MAX + 5) ** 2) continue;

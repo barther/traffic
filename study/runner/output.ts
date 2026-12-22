@@ -71,6 +71,7 @@ export function dataVersions(versions: readonly SimulationVersion[] = [SIMULATIO
         }
       : {}),
     ...(used.some((b) => b.has('KI-81')) ? { semiLeftTurns: fileHash('data/traffic/semi-left-turns.json') } : {}),
+    ...(used.some((b) => b.has('KI-101')) ? { sweetwaterLefts: fileHash('data/traffic/sweetwater-lefts.json') } : {}),
     ...(used.some((b) => b.has('KI-38'))
       ? { syntheticMovements: fileHash('data/traffic/synthetic-movements.json') }
       : {}),
