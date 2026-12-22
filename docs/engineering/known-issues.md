@@ -12,7 +12,7 @@ runner's `--simulation`, the page's `?simulation=`):
 - **1.0.0** is the migrated legacy engine, defects included. It stays selectable for good: it reproduces the legacy
   engine and every result published under it, and the regression suite runs on it whatever the default is.
 - **2.0.0** is the correctness release and the default of the study runner, the API and the scorecard (the page opens
-  3.0.1 when its address names no version): 1.0.0 plus a correction for each issue it lists in the
+  3.1.8 when its address names no version): 1.0.0 plus a correction for each issue it lists in the
   [change log](#change-log) (KI-19, KI-27 to KI-33). Each correction is a separate switch (`CORRECTIONS` in
   `src/simulation/version.ts`), so its effect can be measured on its own, and the issue's entry says what changed.
 - **3.0.0** is in development and is not released: 2.0.0's rules on the geometry of the reconstructed site
@@ -22,6 +22,10 @@ runner's `--simulation`, the page's `?simulation=`):
 - **3.0.1** is in development and is not released: 3.0.0 plus the corrections of the physical-correctness review
   (the corrections through KI-83), each a switch of its own. 3.0.0 stays selectable beside it, so that what each correction
   changes can be measured. The same limits apply: no study, nothing published.
+- **3.1.5**, **3.1.7** and **3.1.8** are frozen: 3.0.1 plus the lanes, protected lefts and timing of the redesign, at
+  stage 4 only (KI-84 to KI-98). The studies run on them are published in `study/results/corrected/`, and short recorded
+  runs guard what they compute (`tests/regression/frozen-versions.test.ts`). 3.1.0 to 3.1.4 and 3.1.6 were steps on
+  the way to them and stay in development.
 - **3.1.9** is in development and is not released: 3.1.8 plus KI-99 to KI-104, which correct ways in which traffic at the
   existing signal got stuck. The published redesign study was run on 3.1.8, which does not change.
 
