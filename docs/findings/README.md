@@ -23,6 +23,9 @@ these reports.
 
 The limits that apply to every figure are listed in [known issues](../engineering/known-issues.md).
 
+[2026-12-repository-review.md](2026-12-repository-review.md) is a review of the whole repository at simulation 3.1.8:
+what its study shows, what the comparison with the existing signal depends on, and what is not tested.
+
 ## Simulation 2.0.0
 
 The studies re-run on simulation 2.0.0, which corrects KI-19 and KI-27 to KI-33, are a separate corrected result set
