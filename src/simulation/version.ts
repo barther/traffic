@@ -138,6 +138,8 @@ export const CORRECTIONS = {
     'At the existing signal the first driver turning left from Sweetwater Road goes into the intersection on the green and waits there for a gap, or for the oncoming traffic to stop when its green ends. It used to wait behind the bar, so in steady oncoming traffic no left was made at all, and the southbound one held the only southbound lane. Its delay is counted until it leaves the place where it waits.',
   'KI-102':
     'At the existing signal a southbound vehicle too long to stand between the track and the bar at US 78 leaves the railroad stop line only when its way through US 78 is free (for a left, as far as where it waits inside, KI-101), and holds that way from there. It used to look only for room beyond the track, so a bus turning right met a tractor-trailer waiting to turn left, was kept at the bar with its rear on the tracks, and neither could move.',
+  'KI-103':
+    'Every study run reports the longest time a vehicle stood still, and publishing refuses a batch in which one stood for ten minutes or more unless told to record it. A run in which a vehicle is stuck measures the stuck vehicle, not the layout.',
   'KI-104':
     'At the existing signal a combination truck turning left from Sweetwater Road starts from the railroad stop line behind the last of the oncoming traffic, when its way will be free by the time it gets there. Its trailer would stand on the track if it waited inside the intersection (KI-101), and it used to start only once the way was already free. By then the green, which nothing it stands on extends, was ending, so it could wait there for the rest of the hour.',
 } as const satisfies Record<string, string>;
@@ -264,6 +266,7 @@ export const SIMULATION_VERSIONS = {
     'KI-100',
     'KI-101',
     'KI-102',
+    'KI-103',
     'KI-104',
   ] as CorrectionId[],
 };

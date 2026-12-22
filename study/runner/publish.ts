@@ -2,13 +2,14 @@
 // API serve. Publishing is deliberate (never automatic) and refuses to replace a published dataset unless told to;
 // git history keeps every earlier version. It refuses rows that are not the batch's output (results.json must hash to
 // the manifest's resultsSha256). It also refuses, unless told to, a batch whose code is not identified by a clean commit
-// or whose runs are not all accounted for by the invocations its manifest records, and then records that in the
-// dataset's provenance.
+// or whose runs are not all accounted for by the invocations its manifest records, and a batch with a run in which a
+// vehicle was stuck (KI-103), and then records that in the dataset's provenance.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { compareRows, readRows } from '../analysis/compare.ts';
 import { canonical } from './config.ts';
 import { readCheckpointLines, REPO_ROOT, resultsHash, sha256, type CheckpointLine } from './output.ts';
+import { describeStandstill, isStuck, STANDSTILL_LIMIT, type Standstill } from './standstill.ts';
 import { IN_DEVELOPMENT, LEGACY_SIMULATION_VERSION } from '../../src/simulation/version.ts';
 
 export const PUBLISHED_DIR = resolve(REPO_ROOT, 'study/results/published');
@@ -44,6 +45,11 @@ export interface PublishOptions {
    * resumed with --allow-commit-change. Recorded in the provenance (allowDirty, provenanceIssues).
    */
   allowDirty?: boolean;
+  /**
+   * Publish a batch with a run in which a vehicle stood still for STANDSTILL_LIMIT seconds or more (KI-103). Recorded
+   * in the provenance (standstills).
+   */
+  allowStandstill?: boolean;
   /** Directory to publish into (default study/results/published; tests use a temporary one). */
   publishedDir?: string;
   /**
@@ -141,6 +147,21 @@ export function checkpointIssues(
   return issues;
 }
 
+/**
+ * The runs of a batch in which a vehicle was stuck: stood still for STANDSTILL_LIMIT seconds or more (KI-103). Such a
+ * run measures the stuck vehicle, not the layout. Only versions that correct KI-103 report standstills, so rows of an
+ * earlier version never appear here: that says nothing about whether a vehicle was stuck in them.
+ */
+export function stuckRuns(rows: readonly unknown[]): string[] {
+  return (rows as Record<string, unknown>[]).flatMap((row, i) => {
+    const runs = [row.standstill ?? []].flat() as (Standstill | null)[];
+    const name = [row.profile, row.stage == null ? null : `stage ${String(row.stage)}`, row.tag].filter(Boolean);
+    return runs.flatMap((s, k) =>
+      isStuck(s) ? [`row ${i + 1} (${name.join(', ')}), run ${k + 1}: ${describeStandstill(s)}`] : [],
+    );
+  });
+}
+
 /** What produced a dataset, by configuration type: a Webster batch is a calculation and runs no simulation. */
 function engineOf(type: unknown): { engine: string; note: string } {
   if (type === 'webster')
@@ -211,6 +232,11 @@ export function publish(runDir: string, o: PublishOptions = {}): string {
     throw new Error(
       `${dir} is not identified by one clean commit, with every run accounted for: ${issues.join('; ')}. Re-run it from a clean checkout, or pass --allow-dirty to publish it with these issues recorded in its provenance.`,
     );
+  const stuck = stuckRuns(rows);
+  if (stuck.length && !o.allowStandstill)
+    throw new Error(
+      `${dir} has ${stuck.length} run(s) in which a vehicle stood still for ${STANDSTILL_LIMIT} s or more while the signals went on: ${stuck.join('; ')}. Such a run measures the stuck vehicle, not the layout (KI-103). Correct the model, or pass --allow-standstill to publish the batch with these runs listed in its provenance.`,
+    );
   mkdirSync(target, { recursive: true });
   const file = resolve(target, `${id}.json`);
   if (existsSync(file) && !o.replace)
@@ -244,6 +270,7 @@ export function publish(runDir: string, o: PublishOptions = {}): string {
       gitDirty: manifest.gitDirty,
       allowDirty: !!o.allowDirty,
       ...(issues.length ? { provenanceIssues: issues } : {}),
+      ...(stuck.length ? { standstills: stuck } : {}),
       configHash: manifest.configHash,
       config: manifest.configFile,
       overrides: manifest.overrides,

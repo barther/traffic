@@ -56,6 +56,7 @@ A one-hour run takes roughly 10 to 15 s of one CPU core; batches use worker thre
 | `--expect-identical`             | `compare`: exit 1 unless every matched row is exactly identical and no row is only in A                                                                                      |
 | `--allow-added-fields`           | `compare --expect-identical`: also accept rows identical except fields A has and B lacks                                                                                     |
 | `--allow-dirty`                  | `publish`: publish a batch whose code is not one clean commit (recorded in its provenance)                                                                                   |
+| `--allow-standstill`             | `publish`: publish a batch with a run in which a vehicle stood still for 600 s or more (the runs are listed in its provenance)                                               |
 | `--corrected`                    | `publish`: into the corrected result set of the batch's version, `study/results/corrected/<version>/`, not `study/results/published/` (refused for 1.0.0)                    |
 
 Every option is declared. An unknown option, an option the command does not use, a missing value, a value given to
@@ -198,6 +199,15 @@ recorded it, and nobody can say which commit its runs came from. `--allow-dirty`
 `allowDirty` for every dataset (`null` for datasets published before the flag existed). The provenance names what
 produced the rows: the simulation engine, or for a Webster batch the Webster formula (`study/analysis/stats.ts`), with a
 note that it is a calculation from the documented GDOT volumes and not a simulation.
+
+From simulation 3.1.9 every run also reports the longest time a vehicle stood still (`standstill`: how long, from when,
+which vehicle and where; `study/runner/standstill.ts`). A vehicle that has not moved for 600 s while the signals go on
+is stuck: two vehicles are in each other's way, or one is waiting for something that never comes, and everything queued
+behind it waits too. The delays of such a run describe the stuck vehicle, not the layout. Publishing refuses a batch
+with such a run. `--allow-standstill` publishes it anyway and lists the runs (`standstills`) in its provenance (KI-103).
+Rows of an earlier version carry no `standstill`, which does not mean that no vehicle was stuck in them.
+`node scripts/site/standstill.ts <version> <stage> <profile> [seed ...]` measures the hours of the redesign study on
+any version from 3.0.0.
 
 ### Corrected result sets
 

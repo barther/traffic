@@ -22,7 +22,7 @@ runner's `--simulation`, the page's `?simulation=`):
 - **3.0.1** is in development and is not released: 3.0.0 plus the corrections of the physical-correctness review
   (the corrections through KI-83), each a switch of its own. 3.0.0 stays selectable beside it, so that what each correction
   changes can be measured. The same limits apply: no study, nothing published.
-- **3.1.9** is in development and is not released: 3.1.8 plus KI-99 to KI-102 and KI-104, which correct ways in which traffic at the
+- **3.1.9** is in development and is not released: 3.1.8 plus KI-99 to KI-104, which correct ways in which traffic at the
   existing signal got stuck. The published redesign study was run on 3.1.8, which does not change.
 
 The results published under 1.0.0 (`study/results/published/`, served by the site) stay as published. The studies
@@ -147,6 +147,7 @@ How the issues are tested:
 | KI-100 | Heavy vehicles can block the outer Temple bend at the existing signal                                                                                                              | Model defect           | `tests/unit/existing-layout.test.ts`                                         |
 | KI-101 | A left from Sweetwater Road is never made as the light changes                                                                                                                     | Engineering assumption | `tests/unit/existing-layout.test.ts`                                         |
 | KI-102 | A long southbound vehicle crosses the track before its way through US 78 is free                                                                                                   | Model defect           | `tests/unit/existing-layout.test.ts`                                         |
+| KI-103 | A run with a stuck vehicle could be published                                                                                                                                      | Validation gap         | `tests/integration/batch.test.ts`, `tests/site/standstill.test.ts`           |
 | KI-104 | A tractor-trailer turning left never leaves the railroad stop line                                                                                                                 | Engineering assumption | `tests/unit/existing-layout.test.ts`                                         |
 | KI-105 | Long vehicles can lock in the mouth of Temple Street at the existing signal                                                                                                        | Model defect           | `tests/unit/existing-layout.test.ts`                                         |
 | KI-93  | Opposing heavy vehicles can block the outer Temple bend                                                                                                                            | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
@@ -2101,6 +2102,19 @@ place where it waits inside the intersection (KI-101). It then holds that way ag
 light changes or its way is taken before it reaches the bar, it holds nothing, and it stops short of the rails for as
 long as it still can.
 
+## KI-103: A run with a stuck vehicle could be published
+
+A vehicle that has not moved for ten minutes while the signals go on is stuck, and the delays of that run describe the
+stuck vehicle rather than the layout. `tests/site/standstill.test.ts` checked this on 3.0.1 only. The 3.1.8 study was
+published with two such hours among its five Stage 1 mornings (KI-99, KI-104), and nothing reported them.
+
+From 3.1.9 every run reports the longest time a vehicle stood still, when it began, and which vehicle it was
+(`study/runner/standstill.ts`). `publish` refuses a batch with a standstill of 600 s or more. `--allow-standstill`
+publishes it anyway and lists the runs in its provenance ([running studies](studies.md)). Rows of earlier versions are
+unchanged and carry no such figure. No vehicle moves differently.
+
+`node scripts/site/standstill.ts 3.1.8 1 2023AM 4099` measures an hour of any version on the site geometry.
+
 ## KI-104: A tractor-trailer turning left never leaves the railroad stop line
 
 A tractor-trailer turning left from southbound Sweetwater Road cannot wait inside the intersection, because its trailer
@@ -2128,7 +2142,8 @@ a tractor-trailer waits to come out, and with a tractor-trailer turning left int
 waits. Neither backs up or gives way, so both stay. Every pair of vehicle types was placed at the lines where the model
 makes vehicles wait: 7 of 2,209 pairs locked, the same seven on 3.0.1, 3.1.8 and 3.1.9.
 
-The expected failures in `tests/unit/existing-layout.test.ts` record it.
+The expected failures in `tests/unit/existing-layout.test.ts` record it. A run in which it happens reports a standstill
+(KI-103).
 
 ## Change log
 
@@ -2201,6 +2216,7 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.1.9 (in development) | At the existing signal the first driver turning left from Sweetwater Road waits inside the intersection for a gap or for the oncoming traffic to stop.                                                                                                                                      | KI-101              |
 | 3.1.9 (in development) | At the existing signal a southbound vehicle too long to stand beyond the track leaves the railroad stop line only when its way through US 78 is free, and holds it.                                                                                                                         | KI-102              |
 | 3.1.9 (in development) | At the existing signal a tractor-trailer turning left starts behind the last of the northbound traffic.                                                                                                                                                                                     | KI-104              |
+| 3.1.9 (in development) | Every run reports the longest time a vehicle stood still, and publishing refuses a batch with a stuck vehicle. No vehicle moves differently.                                                                                                                                                | KI-103              |
 | 3.1.6 (in development) | KI-91 tests cycle timing and protected-arrow occupancy in Stage 4.                                                                                                                                                                                                                          |
 | 3.1.5 (frozen)         | Frozen at the behavior merged in #36, including KI-87 storage, KI-88 geometry and KI-89 service. Further behavior changes require a new version.                                                                                                                                            |
 | 3.1.4 (in development) | KI-89 tests protected westbound left service during a PM rail hold.                                                                                                                                                                                                                         |

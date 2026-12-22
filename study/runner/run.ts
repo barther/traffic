@@ -9,6 +9,7 @@ import { behaviorOf } from '../../src/simulation/version.ts';
 import { stat } from '../analysis/stats.ts';
 import { canonical } from './config.ts';
 import { PLANS, SEEDS } from './plans.ts';
+import { watchStandstill } from './standstill.ts';
 import type { CongestionEpisode, Plan, RunOptions, RunResult, SetResult, StudyEvent, TrainRecovery } from './types.ts';
 
 /** Approaches reported by the study. */
@@ -179,6 +180,8 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
   // KI-51 (versions that correct it): the cycles and the zone-hold time count from the end of the warm-up.
   const fromWarm = !!sim.behavior?.has('KI-51');
   const episodeClears = !!sim.behavior?.has('KI-63');
+  // KI-103 (versions that correct it): the longest any vehicle stood still, over the whole run.
+  const standing = sim.behavior?.has('KI-103') ? watchStandstill(S) : null;
   let cyclesAtWarm = 0;
   const stalled: { v: Vehicle; for: number; at: number | null; end?: boolean }[] = [];
   const unserved = (): Record<string, number> => {
@@ -230,6 +233,7 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
       }
     }
     sim.step();
+    standing?.look();
     if (S.halt) break;
     if (S.zoneHold && (!fromWarm || base !== null)) holdSec += dt;
     for (const q of stalled) {
@@ -424,6 +428,7 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
   }
   r.stalls = stalls;
   r.holdSec = +holdSec.toFixed(1);
+  if (standing) r.standstill = standing.longest();
   return r;
 }
 
@@ -526,5 +531,7 @@ export function aggregateSet(o: RunOptions, rs: RunResult[]): SetResult {
   } else out.recovery = rs.map((r) => r.recovery as number[]);
   // Versions that correct KI-50: each run's train calls, so that a train that waited, or was still waiting, is seen.
   if (rs.some((r) => r.trainCalls)) out.trainCalls = rs.map((r) => r.trainCalls ?? null);
+  // Versions that correct KI-103: each run's longest standstill, so that a run with a stuck vehicle is seen.
+  if (rs.some((r) => r.standstill)) out.standstill = rs.map((r) => r.standstill ?? null);
   return out;
 }

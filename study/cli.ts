@@ -77,7 +77,8 @@ Other commands:
                              against the archived December 2026 final.jsonl. A result set is a result
                              directory, a JSON array or JSON-lines file of rows, or a published dataset
   list                       configurations with their row and run counts
-  publish <dir> [--as <id>] [--title <t>] [--compare <file,...>] [--replace] [--allow-dirty] [--corrected]
+  publish <dir> [--as <id>] [--title <t>] [--compare <file,...>] [--replace] [--allow-dirty] [--allow-standstill]
+                [--corrected]
                              promote a complete batch to study/results/published/ (served by the site); its
                              results.json must still hash to the manifest's resultsSha256. The id 'index' is reserved.
                              --corrected: into study/results/corrected/<version>/ instead, the batch's version's
@@ -120,6 +121,8 @@ Options of compare and publish:
   --allow-dirty        publish a batch whose code is not one clean commit (uncommitted or untracked changes, or a
                        resume with --allow-commit-change), or whose runs are not all accounted for by the invocations
                        its manifest records; recorded in the dataset's provenance
+  --allow-standstill   publish a batch with a run in which a vehicle stood still for 600 s or more (simulation 3.1.9
+                       on reports it); the runs are listed in the dataset's provenance
 
 Unknown options, options a command does not use, missing values and invalid values are errors (exit code 2).
 
@@ -378,6 +381,7 @@ async function main(): Promise<number> {
       compareWith: typeof flags.compare === 'string' ? flags.compare.split(',') : [],
       replace: !!flags.replace,
       allowDirty: !!flags['allow-dirty'],
+      allowStandstill: !!flags['allow-standstill'],
       corrected: !!flags.corrected,
     });
     console.error(`published -> ${file.replace(REPO_ROOT + '/', '')}`);

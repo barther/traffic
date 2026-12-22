@@ -1,5 +1,6 @@
 // Types of the headless study runner.
 import type { SimulationVersion } from '../../src/simulation/version.ts';
+import type { Standstill } from './standstill.ts';
 
 /** A timing plan: maximum greens [US 78 through, Sweetwater/southbound, NB-left arrow/northbound, Temple, US 78 lefts]. */
 export interface Plan {
@@ -121,6 +122,8 @@ export interface RunResult {
   trainCalls?: { asked: number; called: number; deferred: number; deferredSec: number; waitingAtEnd: number };
   stalls: number;
   holdSec: number;
+  /** Versions that correct KI-103: the longest any vehicle stood still in the run, the warm-up included. */
+  standstill?: Standstill;
 }
 
 /**
@@ -219,4 +222,6 @@ export interface SetResult {
   episodes?: CongestionEpisode[][];
   /** Per run (versions that correct KI-50; see RunResult.trainCalls). */
   trainCalls?: (RunResult['trainCalls'] | null)[];
+  /** Per run (versions that correct KI-103; see RunResult.standstill). */
+  standstill?: (Standstill | null)[];
 }
