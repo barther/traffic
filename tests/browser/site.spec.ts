@@ -394,6 +394,7 @@ test('a scripted view is drawn as given, with models, level of detail and releas
     'centerbeam',
     'coal-gondola',
     'covered-hopper',
+    'hopper-short',
     'locomotive',
     'tank-car',
     'well-3',

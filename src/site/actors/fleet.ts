@@ -393,6 +393,7 @@ export interface RailModel {
     | 'rail-tank-wagon'
     | 'rail-boxcar'
     | 'rail-covered-hopper'
+    | 'rail-covered-hopper-2'
     | 'rail-gondola'
     | 'rail-centerbeam'
     | 'rail-autorack'
@@ -406,13 +407,13 @@ export interface RailModel {
   needed?: string;
 }
 
-/** North American freight fleet. The short hopper and mill gondola use related body styles. */
+/** North American freight fleet. The mill gondola uses a related body style. */
 export const RAIL_MODELS: Readonly<Record<string, RailModel>> = {
   locomotive: { model: 'diesel-locomotive', standIn: false, bodies: 1 },
   'boxcar-50': { model: 'rail-boxcar', standIn: false, bodies: 1 },
   'boxcar-60': { model: 'rail-boxcar', standIn: false, bodies: 1 },
   'tank-car': { model: 'rail-tank-wagon', standIn: false, bodies: 1 },
-  'hopper-short': { model: 'rail-covered-hopper', standIn: true, bodies: 1, needed: 'two-bay hopper' },
+  'hopper-short': { model: 'rail-covered-hopper-2', standIn: false, bodies: 1 },
   'covered-hopper': { model: 'rail-covered-hopper', standIn: false, bodies: 1 },
   'coal-gondola': { model: 'rail-gondola', standIn: false, bodies: 1 },
   gondola: { model: 'rail-gondola', standIn: true, bodies: 1, needed: 'mill gondola' },

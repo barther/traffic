@@ -147,6 +147,12 @@ export class TrainLayer {
         const shade = railShade(body.type, index);
         const age = randomUnit(index, service);
         if (diesel) _tint.setRGB(1, 1, 1);
+        // Covered hoppers are painted light grey or cream, more or less dirty.
+        else if (body.model.model.startsWith('rail-covered-hopper'))
+          _tint
+            .setRGB(shade, shade * (0.94 + 0.06 * age), shade * (0.84 + 0.17 * age))
+            .convertSRGBToLinear()
+            .multiplyScalar(0.72 + 0.3 * age);
         else
           _tint
             .setRGB(shade, shade * (0.85 + 0.19 * age), shade * (0.69 + 0.41 * age))
