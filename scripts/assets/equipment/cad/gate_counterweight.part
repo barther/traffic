@@ -1,0 +1,18 @@
+partdown 2
+part "Arm bracket and counterweight" {
+  material "Galvanized steel" (density: 0.00785 g/mm3)
+  color "#8d9496"
+  made by plasma then weld
+  // A plate on the shaft carries the arm in front of it and the weights behind.
+  sketch plate_plan on xz(-420) { plate = polygon([[-620, -70], [-620, 70], [-120, 130], [900, 95], [900, -95], [-120, -130]], corner: 40) - circle(d: 92) }
+  plate = extrude(plate_plan, 40, down: true)
+  // Bolted cast weights.
+  sketch weight_plan on plate.back { weights = rect(300, 330, center: [-720, 0], corner: 20) }
+  weights = extrude(weight_plan, 130)
+  sketch weight_bolts on weights.back { heads = repeat(ngon(6, across: 55), at: grid(center: [-720, 0], count: [2, 2], step: [170, 200])) }
+  weight_heads = extrude(weight_bolts, 28)
+  // Bolt heads that clamp the arm root.
+  sketch root_plan on plate.front { roots = repeat(ngon(6, across: 36), at: [[-575, 0], [-475, 35], [-475, -35]]) }
+  root_heads = extrude(root_plan, 16)
+  frame pivot = place(origin: [0, 0, 0], z: [0, 1, 0], x: [1, 0, 0])
+}

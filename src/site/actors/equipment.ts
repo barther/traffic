@@ -7,8 +7,11 @@
 // (src/site/stage.ts): the proposed Temple Street signal at stage 4, the Temple Street stop sign at stages 1 to 3.
 // There is no signal logic in this file, and the gates have no motion of their own: no easing, no clock.
 //
-// Heads are built here at the sizes of real hardware (300 mm lenses, sections 356 mm apart, backplates), because the
-// supplied signal models have fixed round faces and a 6 m arm; the gates are the supplied crossing-gate model. A span
+// The gates and the housings of the heads are models made for this scene (public/models, built by
+// scripts/assets/build-equipment-models.ts). They are drawn where the placements say; their details are typical, not
+// surveyed. Until its model has loaded, a head is drawn in a plain form built here, at the sizes of real hardware
+// (300 mm lenses, sections 356 mm apart, backplates). The lenses are always drawn here, and so are the gate arms
+// (gate-arm.ts), because an arm is as long as its approach needs. A span
 // is drawn as it is placed: the messenger and the tether as wires in their sag between the poles, each head on a
 // hanger clamped to the messenger with its foot clamped to the tether. Wires are drawn 25 and 15 mm thick, about
 // two and a half times their real size, so that they show at all.
@@ -18,6 +21,8 @@ import * as THREE from 'three';
 import type { TempleLane } from '../temple-lane.ts';
 import { registrationOf, type SiteData } from '../data.ts';
 import { stageArrangement } from '../stage.ts';
+import type { Lod } from './fleet.ts';
+import { gateArmGeometry } from './gate-arm.ts';
 import { insideRing, type Ground, type Line } from './ground.ts';
 import { ModelLibrary, type LibraryStats } from './library.ts';
 import {
@@ -108,46 +113,6 @@ function stopTexture(): THREE.CanvasTexture {
   return t;
 }
 
-/** A gate arm's stripes: red and white, sixteen along its length. */
-function armTexture(): THREE.CanvasTexture {
-  const [cv, ctx] = canvas(1024, 24);
-  ctx.fillStyle = '#f4f4ee';
-  ctx.fillRect(0, 0, 1024, 24);
-  ctx.fillStyle = '#bd2117';
-  ctx.transform(1, 0, -1, 1, 12, 0);
-  for (let i = 0; i <= 16; i += 2) ctx.fillRect(i * 64, 0, 64, 24);
-  const t = new THREE.CanvasTexture(cv);
-  t.encoding = THREE.sRGBEncoding;
-  return t;
-}
-
-/** A crossbuck: two white blades crossed, RAILROAD on one and CROSSING on the other. */
-function crossbuckTexture(): THREE.CanvasTexture {
-  const [cv, ctx] = canvas(256, 256);
-  ctx.translate(128, 128);
-  for (const [angle, word] of [
-    [-Math.PI / 4, 'RAILROAD'],
-    [Math.PI / 4, 'CROSSING'],
-  ] as const) {
-    ctx.save();
-    ctx.rotate(angle);
-    ctx.fillStyle = '#f2f2ee';
-    ctx.fillRect(-124, -23, 248, 46);
-    ctx.fillStyle = '#111';
-    ctx.font = '700 30px Overpass, Arial, sans-serif';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    if (word === 'RAILROAD') {
-      ctx.fillText('RAIL', -72, 2, 85);
-      ctx.fillText('ROAD', 72, 2, 85);
-    } else ctx.fillText(word, 0, 2, 228);
-    ctx.restore();
-  }
-  const t = new THREE.CanvasTexture(cv);
-  t.encoding = THREE.sRGBEncoding;
-  return t;
-}
-
 /** Geometry with one colour baked into its vertices. */
 function tinted(g: THREE.BufferGeometry, colour: THREE.Color): THREE.BufferGeometry {
   const out = g.index ? g.toNonIndexed() : g;
@@ -205,6 +170,20 @@ function headGeometry(n: number): THREE.BufferGeometry {
   return mergeAll(parts);
 }
 
+/** Things drawn with a model of the library, and the plain form that stands in for it until it has loaded. */
+interface Modelled {
+  model: string;
+  plain: THREE.InstancedMesh;
+  worlds: THREE.Matrix4[];
+  /** Whether each is near enough for the detailed model (with hysteresis). */
+  near: boolean[];
+}
+
+/** Whether something is near enough to be drawn in detail, given whether it was in the last frame. */
+function inDetail(at: THREE.Vector3, was: boolean, ctx: DrawContext): boolean {
+  return at.distanceTo(ctx.eye) * ctx.lodScale < (was ? 75 : 60);
+}
+
 interface HeadState {
   placement: HeadPlacement;
   /** Index of each section's lens instance, and of its arrow instance (-1 for a round section). */
@@ -242,6 +221,7 @@ class SignalSet {
     }
   }
   private readonly heads: HeadState[] = [];
+  private readonly modelled: Modelled[] = [];
   private readonly lenses: THREE.InstancedMesh;
   private readonly arrows: THREE.InstancedMesh | null;
   private readonly owned: { geometry: THREE.BufferGeometry; mesh: THREE.InstancedMesh }[] = [];
@@ -390,12 +370,15 @@ class SignalSet {
       if (!set.length) continue;
       const mesh = instanced(headGeometry(n), materials.hardware, set.length);
       mesh.castShadow = true;
+      const worlds: THREE.Matrix4[] = [];
+      this.modelled.push({ model: `signal-head-${n}`, plain: mesh, worlds, near: [] });
       set.forEach((h, i) => {
         const centre = scenePoint(h.xy, h.z);
         // The face looks back along the direction of travel: local +Z toward the driver.
         _q.setFromAxisAngle(UP, Math.atan2(-Math.cos(h.heading), Math.sin(h.heading)));
         _m.compose(centre, _q, _s.set(1, 1, 1));
         mesh.setMatrixAt(i, _m);
+        worlds.push(_m.clone());
         const state: HeadState = { placement: h, lens: [], arrow: [] };
         for (let k = 0; k < n; k++) {
           _p.set(0, ((n - 1) / 2 - k) * SECTION, 0.092)
@@ -481,6 +464,26 @@ class SignalSet {
 
   get count(): number {
     return this.heads.length;
+  }
+
+  /** The models this set is drawn with. */
+  get models(): string[] {
+    return this.modelled.map((m) => m.model);
+  }
+
+  /** Adds this set's housings to the library's frame; one whose model has not loaded stays plain. */
+  draw(library: ModelLibrary, ctx: DrawContext): void {
+    for (const m of this.modelled) {
+      let drawn = true;
+      m.worlds.forEach((world, i) => {
+        m.near[i] = inDetail(_p.setFromMatrixPosition(world), m.near[i], ctx);
+        const lod: Lod = m.near[i] ? 'lod1' : 'lod2';
+        const template = library.get(m.model, lod, ctx.now);
+        if (template) template.add(world, _pose, _colours);
+        else drawn = false;
+      });
+      m.plain.visible = !drawn;
+    }
   }
 
   /** Lights each head as the displayed indications say. `signals` null: every lens dark. */
@@ -600,7 +603,8 @@ export class Equipment {
   private readonly materials: { hardware: THREE.Material; lens: THREE.Material; arrow: THREE.Material };
   private readonly textures: THREE.Texture[] = [];
   private readonly extra: { mesh: THREE.Mesh | THREE.InstancedMesh; when: PlacementCondition | 'always' }[] = [];
-  private arms: THREE.InstancedMesh | null = null;
+  /** The gate arms, one for each gate: each is as long as its placement says. */
+  private readonly arms: THREE.Mesh[] = [];
   /** Whether each gate is near enough for the detailed model (with hysteresis). */
   private readonly detail: boolean[] = [];
   private flasher = -1;
@@ -620,7 +624,7 @@ export class Equipment {
     this.ground = ground;
     this.group.name = 'equipment';
     parent.add(this.group);
-    // The detailed gate model is one small file: it is released soon after the camera has left the crossing.
+    // The detailed models are small files: they are released soon after the camera has left the crossing.
     this.library = new ModelLibrary(this.group, 2);
     const file = equipmentFile();
     const found = placementsFor(data.roadway, track, file, registrationOf(file?.digitizedOn), (x, y) =>
@@ -667,10 +671,13 @@ export class Equipment {
     this.sets.proposed.group.visible = false;
     this.gates = this.placements.filter((p): p is GatePlacement => p.type === 'gate');
     this.signs();
-    this.library.preload(this.gates.length ? ['level-crossing-gate'] : []);
+    this.library.preload([
+      ...(this.gates.length ? ['crossing-gate', 'crossing-gate-bracket'] : []),
+      ...this.sets.existing.models,
+    ]);
   }
 
-  /** The stop signs and the crossbucks: a few textured faces on posts. */
+  /** The stop signs, a textured face on a post, and the gate arms. */
   private signs(): void {
     const stops = this.placements.filter((p) => p.type === 'stop-sign');
     if (stops.length) {
@@ -707,38 +714,15 @@ export class Equipment {
         this.extra.push({ mesh, when: 'existing' });
       }
     }
-    if (this.gates.length) {
-      const texture = crossbuckTexture();
-      this.textures.push(texture);
-      // Each crossbuck is two faces back to back, so that its words read from both sides.
-      const mesh = new THREE.InstancedMesh(
-        new THREE.PlaneGeometry(1.25, 1.25),
-        new THREE.MeshStandardMaterial({ map: texture, alphaTest: 0.5, roughness: 0.6 }),
-        this.gates.length * 2,
-      );
-      this.gates.forEach((p, i) => {
-        for (const side of [0, 1]) {
-          const centre = this.ground.place(p.xy[0], p.xy[1], 3.85);
-          _q.setFromAxisAngle(UP, Math.atan2(-Math.cos(p.heading), Math.sin(p.heading)) + side * Math.PI);
-          centre.add(_p.set(0, 0, 0.23).applyQuaternion(_q));
-          mesh.setMatrixAt(i * 2 + side, _m.compose(centre, _q, _s.set(1, 1, 1)));
-        }
-      });
-      mesh.frustumCulled = false;
-      this.group.add(mesh);
-      this.extra.push({ mesh, when: 'always' });
-      // The gate arms: red and white, one unit long from the pivot, placed and raised every frame.
-      const stripes = armTexture();
-      this.textures.push(stripes);
-      this.arms = new THREE.InstancedMesh(
-        new THREE.BoxGeometry(1, 0.11, 0.06).translate(0.5, 0, 0),
-        new THREE.MeshStandardMaterial({ map: stripes, roughness: 0.6 }),
-        this.gates.length,
-      );
-      this.arms.frustumCulled = false;
-      this.arms.castShadow = true;
-      this.group.add(this.arms);
-      this.extra.push({ mesh: this.arms, when: 'always' });
+    // One arm for each gate, in the gate's own frame; placed and raised every frame. The crossbuck is part of the model.
+    for (const p of this.gates) {
+      const arm = new THREE.Mesh(gateArmGeometry(p.armLength), this.materials.hardware);
+      arm.matrixAutoUpdate = false;
+      arm.frustumCulled = false;
+      arm.castShadow = true;
+      this.group.add(arm);
+      this.arms.push(arm);
+      this.extra.push({ mesh: arm, when: 'always' });
     }
   }
 
@@ -747,7 +731,7 @@ export class Equipment {
   }
   /** Whether the gate model has loaded (the heads and signs are built at once). */
   get ready(): boolean {
-    return !this.gates.length || this.library.ready('level-crossing-gate', 'lod2');
+    return !this.gates.length || this.library.ready('crossing-gate', 'lod2');
   }
 
   set visible(on: boolean) {
@@ -776,10 +760,9 @@ export class Equipment {
     const raised = (1 - this.arm) * ARM_UP;
     this.gates.forEach((g, i) => {
       const foot = this.ground.place(g.xy[0], g.xy[1]);
-      const distance = foot.distanceTo(ctx.eye) * ctx.lodScale;
-      this.detail[i] = distance < (this.detail[i] ? 75 : 60);
-      const detail = this.detail[i];
-      const template = this.library.get('level-crossing-gate', detail ? 'lod1' : 'lod2', ctx.now);
+      this.detail[i] = inDetail(foot, this.detail[i], ctx);
+      const lod: Lod = this.detail[i] ? 'lod1' : 'lod2';
+      const template = this.library.get('crossing-gate', lod, ctx.now);
       // The mast stands with its +X toward the driver's left, across the lane, and +Z along the direction of travel.
       _f.set(Math.cos(g.heading), 0, -Math.sin(g.heading));
       _l.set(-Math.sin(g.heading), 0, -Math.cos(g.heading));
@@ -790,20 +773,17 @@ export class Equipment {
         template.add(_world, _pose, _colours);
         this.gateDrawn++;
       }
-      // The arm, from where the model has its pivot: along the mast's +X when down, turned up about its +Z.
-      const pivot = template?.omitted.get('barrier_arm') ?? ARM_PIVOT;
-      _p.copy(foot).addScaledVector(_l, pivot.x).addScaledVector(UP, pivot.y).addScaledVector(_f, pivot.z);
+      // The arm and the bracket that carries it, about the shaft of the mechanism: along the mast's +X when down,
+      // turned up about its +Z.
       _a.copy(_l).multiplyScalar(Math.cos(raised)).addScaledVector(UP, Math.sin(raised));
       _b.copy(UP).multiplyScalar(Math.cos(raised)).addScaledVector(_l, -Math.sin(raised));
-      this.arms?.setMatrixAt(
-        i,
-        _world
-          .makeBasis(_a, _b, _f)
-          .scale(_s.set(g.armLength, 1, 1))
-          .setPosition(_p),
-      );
+      _world.makeBasis(_a, _b, _f).setPosition(_p.copy(foot).addScaledVector(UP, SHAFT));
+      this.arms[i].matrix.copy(_world);
+      this.arms[i].matrixWorldNeedsUpdate = true;
+      this.library.get('crossing-gate-bracket', lod, ctx.now)?.add(_world, _pose, _colours);
     });
-    if (this.arms) this.arms.instanceMatrix.needsUpdate = true;
+    this.sets.existing.draw(this.library, ctx);
+    if (unified) this.sets.proposed.draw(this.library, ctx);
     this.library.end(ctx.now);
   }
 
@@ -868,8 +848,8 @@ export class Equipment {
   }
 }
 
-/** Where the gate model has its arm's pivot, metres from the foot of the mast (used until the model has loaded). */
-const ARM_PIVOT = new THREE.Vector3(0.55, 1.02, 0.27);
+/** Height of the shaft the arm turns about in the crossing-gate model, metres above the foot of the mast. */
+const SHAFT = 1.12;
 
 /**
  * data/site/equipment.json, when the repository has it: surveyed or digitized positions that replace the estimates.

@@ -1,0 +1,24 @@
+partdown 2
+part "Gate mechanism" {
+  material "6061-T6"
+  color "#aeb4b5"
+  made by cast then machine
+  // rough: a typical mass, since the inside is not modeled.
+  mass 210000 g
+  // Cast housing for the motor and gears, on the side of the mast away from traffic.
+  sketch case_plan on xz(-90) { case = rect(520, 620, center: [0, 1060], corner: 45) }
+  case = extrude(case_plan, 310, down: true)
+  soft_case = fillet(edges(case.back), 22)
+  // Hinged cover with a raised panel and hasp.
+  sketch cover_plan on case.right { cover = rect(230, 520, center: [245, 1060], corner: 30) }
+  cover = extrude(cover_plan, 22)
+  sketch hasp_plan on cover.right { hasp = rect(40, 110, center: [345, 1060], corner: 8) }
+  hasp = extrude(hasp_plan, 26)
+  // Main shaft, out of the back to the arm bracket.
+  shaft = tube(along: [[0, 300, 1120], [0, 480, 1120]], d: 90)
+  // U clamps to the mast.
+  sketch strap_plan on xy(870) { strap = rect(240, 170, center: [0, 5], corner: 25) - circle(d: 127) }
+  strap = extrude(strap_plan, 60)
+  upper_strap = repeat(strap, count: 2, by: [0, 0, 330])
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

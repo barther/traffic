@@ -98,8 +98,6 @@ export class ModelLibrary {
       forward: f.front.direction === '+x' ? '+x' : '+z',
       centre: vehicle,
       castShadow: true,
-      // The gate's arm is drawn by the scene (equipment.ts): red and white, and as long as the approach needs.
-      omit: model === 'level-crossing-gate' ? /^(barrier_arm|arrows)$/ : undefined,
       // A road vehicle's model is made as long and as wide as the simulated vehicle it draws (fleet.ts, fit.ts).
       fit: f.category === 'road' ? (box) => fitOf(model, box) : undefined,
     };

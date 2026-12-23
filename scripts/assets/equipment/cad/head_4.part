@@ -1,0 +1,23 @@
+partdown 2
+part "Signal housing" {
+  material "6061-T6"
+  color "#1d1f1e"
+  made by cast
+  // rough: a typical mass, since the inside is not modeled.
+  mass 33000 g
+  // 4 sections for 305 lenses, on 356 centers.
+  sketch case_plan on xz(-100) { case = rect(345, 348, center: [0, 534], corner: 28) + rect(345, 348, center: [0, 178], corner: 28) + rect(345, 348, center: [0, -178], corner: 28) + rect(345, 348, center: [0, -534], corner: 28) }
+  case = extrude(case_plan, 170)
+  sketch spine_plan on xz(-100) { spine = rect(250, 1400, center: [0, 0]) }
+  spine = extrude(spine_plan, 150)
+  // Door latches on the right of each section.
+  sketch latch_plan on xz(-10) { latches = rect(26, 60, center: [180, 534], corner: 6) + rect(26, 60, center: [180, 178], corner: 6) + rect(26, 60, center: [180, -178], corner: 6) + rect(26, 60, center: [180, -534], corner: 6) }
+  latches = extrude(latch_plan, 40)
+  // Louvered backplate, 130 wide all round.
+  sketch plate_plan on xz(0) { plate = rect(620, 1684, corner: 60) }
+  plate = extrude(plate_plan, 4)
+  // Tunnel visors, open below so that water and snow drop out.
+  sketch visor_plan on xz(70) { visors = circle(d: 338, center: [0, 534]) + circle(d: 338, center: [0, 178]) + circle(d: 338, center: [0, -178]) + circle(d: 338, center: [0, -534]) - circle(d: 322, center: [0, 534]) - circle(d: 322, center: [0, 178]) - circle(d: 322, center: [0, -178]) - circle(d: 322, center: [0, -534]) - rect(230, 60, center: [0, 374]) - rect(230, 60, center: [0, 18]) - rect(230, 60, center: [0, -338]) - rect(230, 60, center: [0, -694]) }
+  visors = extrude(visor_plan, 260)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}

@@ -1,0 +1,17 @@
+partdown 2
+part "Flasher housings" {
+  material "6061-T6"
+  color "#17191a"
+  made by spin
+  // rough: a typical mass, since the inside is not modeled.
+  mass 32000 g
+  // A 508 round background and a hood for each 305 lens, two toward traffic and two behind.
+  sketch disc_plan on xz(70) { discs = circle(d: 508, center: [-470, 2800]) + circle(d: 508, center: [470, 2800]) }
+  discs = extrude(disc_plan, 6)
+  sketch back_plan on xz(70) { cans = circle(d: 330, center: [-470, 2800]) + circle(d: 330, center: [470, 2800]) }
+  cans = extrude(back_plan, 38, down: true)
+  sketch hood_plan on discs.front { hoods = circle(d: 340, center: [-470, 2800]) + circle(d: 340, center: [470, 2800]) - circle(d: 322, center: [-470, 2800]) - circle(d: 322, center: [470, 2800]) - rect(400, 90, center: [-470, 2640]) - rect(400, 90, center: [470, 2640]) }
+  hoods = extrude(hood_plan, 280)
+  rear = mirror(discs + cans + hoods, across: xz)
+  frame seat = place(origin: [0, 0, 0], z: [0, 0, 1], x: [1, 0, 0])
+}
