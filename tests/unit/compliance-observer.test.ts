@@ -197,3 +197,70 @@ describe('it tells an unauthorized entry from a lawful one', () => {
     expect(o.counts().unauthorized).toBe(0);
   });
 });
+
+describe('independent Sweetwater arrows at Stage 4', () => {
+  // Force a crossing even on red. A real controller run alone cannot test that the observer rejects it.
+  function cross(turn: 'SL' | 'TW' | 'NL' | 'through', arrow: 'G' | 'R' | 'Y', through: 'G' | 'R', speed = 5) {
+    const sim = createSim({ version: '3.1.8' });
+    sim.setStage(4);
+    const north = turn === 'NL';
+    const v = sim.add(north ? 'NL' : 'SB', 'car', { turn: turn === 'through' ? '' : turn })!;
+    if (north) v.path = 'NL'; // Past the switch from the shared northbound approach.
+    const line = north ? sim.TURN.NL!.stop : sim.K.tLine;
+    v.x = line - 1;
+    v.v = speed;
+    sim.S.heads[north ? 'NLA' : 'TSL']!.s = arrow;
+    sim.S.heads[north ? 'XN' : 'TS'].s = through;
+    const o = observeCompliance({
+      ...sim,
+      step: () => {
+        v.x = line + 0.1;
+      },
+    });
+    o.step();
+    expect(o.records).toHaveLength(1);
+    return o.records[0];
+  }
+
+  for (const [turn, head, face] of [
+    ['SL', 'TSL', 'SBL'],
+    ['TW', 'TSL', 'SBL'],
+    ['NL', 'NLA', 'NLA'],
+  ] as const) {
+    it(`${turn} follows its green arrow with the through signal red`, () => {
+      expect(cross(turn, 'G', 'R')).toMatchObject({
+        head,
+        face,
+        headState: 'G',
+        displayed: 'G',
+        permission: 'protected',
+        cls: 'protected',
+      });
+    });
+
+    it(`${turn} cannot borrow the through green when its arrow is red`, () => {
+      expect(cross(turn, 'R', 'G')).toMatchObject({ head, face, headState: 'R', displayed: 'R', cls: 'unauthorized' });
+    });
+
+    it(`${turn} checks stopping distance when the arrow turns yellow`, () => {
+      expect(cross(turn, 'Y', 'R', 5)).toMatchObject({ head, displayed: 'Y', cls: 'committed' });
+      expect(cross(turn, 'Y', 'G', 1)).toMatchObject({ head, displayed: 'Y', cls: 'unauthorized' });
+    });
+  }
+
+  it('a green arrow does not release southbound through traffic', () => {
+    expect(cross('through', 'G', 'R')).toMatchObject({ head: 'TS', face: 'SB', displayed: 'R', cls: 'unauthorized' });
+  });
+
+  it('keeps the original stop-line heads outside dual-left control', () => {
+    for (const [version, stage, south] of [
+      ['3.0.1', 4, 'TS'],
+      ['3.1.8', 1, 'XS'],
+    ] as const) {
+      const sim = createSim({ version });
+      sim.setStage(stage);
+      expect(linesOn(sim.context, 'SB', 'SL').find((line) => line.control === 'signal')?.head).toBe(south);
+      expect(linesOn(sim.context, 'NL')[0].head).toBe('XN');
+    }
+  });
+});

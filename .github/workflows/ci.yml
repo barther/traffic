@@ -91,6 +91,10 @@ jobs:
           - group: Other signal permissions
             file: tests/unit/face-permission.test.ts
             pattern: '^(?!KI-64:)'
+          # tests/site is outside npm test. Replay the two Stage 4 audits on every PR.
+          - group: Sweetwater arrow compliance
+            file: tests/site/dual-arrow-compliance.test.ts
+            pattern: '.*'
           - group: Remaining suites 1/2
             shard: 1/2
           - group: Remaining suites 2/2
