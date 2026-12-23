@@ -32,7 +32,7 @@ import type {
   TrainRecovery,
 } from '../../study/runner/types.ts';
 import { dataVersions } from '../../study/runner/output.ts';
-import { stuckRuns } from '../../study/runner/publish.ts';
+import { silentRows, stuckRuns } from '../../study/runner/publish.ts';
 import { railAggregate } from '../../study/runner/scenarios.ts';
 import { table } from '../../study/analysis/report.ts';
 import geometry from '../../data/geometry/model-geometry.json' with { type: 'json' };
@@ -758,10 +758,44 @@ describe('recovery reporting (KI-31)', () => {
     expect(railAggregate('two trains', 1, '2023PM', 'existing', runs)).not.toHaveProperty('gaveUp');
   });
 
+  it('KI-103: every replication needs a complete, finite standstill report', () => {
+    const stopped = { seconds: 621.8, from: 33.5, vehicle: '#2 car on SB at 332.5 m' };
+    const none = { seconds: 0, from: 0, vehicle: '' };
+    const complete = { reps: 2, standstill: [none, stopped] };
+    const malformed = [
+      null,
+      {},
+      { ...stopped, seconds: '621.8' },
+      { ...stopped, seconds: NaN },
+      { ...stopped, seconds: -1 },
+      { ...stopped, from: Infinity },
+      { ...stopped, from: -1 },
+      { ...stopped, vehicle: '' },
+      { ...stopped, vehicle: ' ' },
+      { ...stopped, vehicle: 2 },
+    ];
+    const invalid = [[], [none], [none, stopped, none], ...malformed.map((s) => [none, s])];
+    const rows = invalid.map((standstill) => ({ reps: 2, standstill }));
+    expect(silentRows([complete, ...rows])).toEqual(rows.map((_, i) => i + 2));
+    expect(
+      silentRows([
+        { reps: 1, standstill: [none] },
+        { reps: 1, standstill: none },
+      ]),
+    ).toEqual([2]);
+    const options = { stage: 1, profile: '2023PM', seeds: 2 };
+    const jobs = [{ units: [{ id: 'scripted', type: 'set' as const, options }] }];
+    expect(silentRows([complete], jobs)).toEqual([]);
+    expect(silentRows([{ reps: 1, standstill: [none] }], jobs)).toEqual([1]);
+  });
+
   it('KI-103: a rail row gives the longest standstill of each run, and a stuck vehicle in it is seen', () => {
     const standstill = { seconds: 621.8, from: 310, vehicle: '#112 semi on SB, turning SL, at 337.3 m' };
     const row = railAggregate('two trains', 1, '2023PM', 'existing', [{ ...runs[0], standstill }, runs[1]]);
     expect(row.standstill).toEqual([standstill, null]);
+    expect(silentRows([row])).toEqual([1]);
+    const complete = runs.map((r) => ({ ...r, standstill }));
+    expect(silentRows([railAggregate('two trains', 1, '2023PM', 'existing', complete)])).toEqual([]);
     expect(stuckRuns([row])).toEqual([
       'row 1 (two trains, 2023PM, stage 1), run 1: #112 semi on SB, turning SL, at 337.3 m stood 622 s from 310 s',
     ]);

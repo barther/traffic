@@ -2140,8 +2140,8 @@ publishes it anyway and lists the runs in its provenance ([running studies](stud
 unchanged and carry no such figure. No vehicle moves differently.
 
 Up to `96f08e4` the railroad studies dropped the figure when they summed their runs, so `publish` saw nothing in them.
-They now carry it, and `publish` refuses, whatever the options, a batch of a version that reports standstills if any run
-of it does not.
+They now carry it. For versions that report standstills, `publish` checks the number of reports against both the row
+and the saved job. Missing, extra or malformed reports prevent publication even with `--allow-standstill`.
 
 `node scripts/site/standstill.ts 3.1.8 1 2023AM 4099` measures an hour of any version on the site geometry.
 

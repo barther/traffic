@@ -513,9 +513,10 @@ describe('publish refuses rows that are not the batch output, and reserved ids',
   it('KI-103: a batch whose rows should report standstills and do not is refused, whatever the flags', () => {
     const dir = copyOfA('silent');
     const o = { publishedDir: join(tmp, 'pub-silent'), allowDirty: true, allowStandstill: true, replace: true };
-    const write = (standstill: (i: number) => unknown): void => {
+    const write = (standstill: (i: number) => unknown, secondReps = 2): void => {
       const rows: Record<string, unknown>[] = rowsOf(dir);
       rows.forEach((row, i) => (row.standstill = standstill(i)));
+      rows[1].reps = secondReps;
       writeRows(dir, rows);
       editManifest(dir, (m) => (m.resultsSha256 = resultsHash(rows)));
     };
@@ -524,7 +525,12 @@ describe('publish refuses rows that are not the batch output, and reserved ids',
     expect(existsSync(publish(dir, o))).toBe(true);
     editManifest(dir, (m) => (m.corrections = [...(m.corrections as string[]), 'KI-103']));
     expect(() => publish(dir, o)).toThrow(/row\(s\) 1, 2 of its results do not give it for every run/);
-    write((i) => (i ? [stood, null] : [stood, stood]));
+    for (const invalid of [[stood, null], [stood], [stood, {}], [stood, { ...stood, seconds: '620' }]]) {
+      write((i) => (i ? invalid : [stood, stood]));
+      expect(() => publish(dir, o)).toThrow(/row\(s\) 2 of its results do not give it for every run/);
+    }
+    // A truncated row cannot pass by shrinking its own count below the saved job's two replications.
+    write((i) => (i ? [stood] : [stood, stood]), 1);
     expect(() => publish(dir, o)).toThrow(/row\(s\) 2 of its results do not give it for every run/);
     write(() => [stood, stood]);
     expect(existsSync(publish(dir, o))).toBe(true);

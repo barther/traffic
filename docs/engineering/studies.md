@@ -205,8 +205,9 @@ which vehicle and where; `study/runner/standstill.ts`). A vehicle that has not m
 is stuck: two vehicles are in each other's way, or one is waiting for something that never comes, and everything queued
 behind it waits too. The delays of such a run describe the stuck vehicle, not the layout. Publishing refuses a batch
 with such a run. `--allow-standstill` publishes it anyway and lists the runs (`standstills`) in its provenance (KI-103).
-A batch of such a version whose rows do not give the figure for every run is refused, whatever the options. Rows of an
-earlier version carry no `standstill`, which does not mean that no vehicle was stuck in them.
+Each row must have one report per replication, matching both `reps` and the saved job. Times must be finite and
+nonnegative. The vehicle description can be empty only when both times are zero. No flag waives these checks.
+Earlier versions omit `standstill`, so their rows cannot establish whether a vehicle was stuck.
 `node scripts/site/standstill.ts <version> <stage> <profile> [seed ...]` measures the hours of the redesign study on
 any version from 3.0.0.
 
