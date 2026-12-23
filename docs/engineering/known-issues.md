@@ -154,6 +154,7 @@ How the issues are tested:
 | KI-103 | A run with a stuck vehicle could be published                                                                                                                                      | Validation gap         | `tests/integration/batch.test.ts`, `tests/site/standstill.test.ts`           |
 | KI-104 | A tractor-trailer turning left never leaves the railroad stop line                                                                                                                 | Engineering assumption | `tests/unit/existing-layout.test.ts`                                         |
 | KI-105 | Long vehicles can lock in the mouth of Temple Street at the existing signal                                                                                                        | Model defect           | `tests/unit/existing-layout.test.ts`                                         |
+| KI-106 | A bus turning right onto US 78 waits for the front of the westbound left bay to be empty                                                                                           | Model defect           | `tests/unit/existing-layout.test.ts`                                         |
 | KI-93  | Opposing heavy vehicles can block the outer Temple bend                                                                                                                            | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
 | KI-92  | Excess delay and residual queues under short ordinary cycles                                                                                                                       | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
 | KI-91  | Long lead waits and protected-arrow clearance in Path A                                                                                                                            | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
@@ -2148,6 +2149,20 @@ makes vehicles wait: 7 of 2,209 pairs locked, the same seven on 3.0.1, 3.1.8 and
 
 The expected failures in `tests/unit/existing-layout.test.ts` record it. A run in which it happens reports a standstill
 (KI-103).
+
+## KI-106: A bus turning right onto US 78 waits for the front of the westbound left bay to be empty
+
+Not corrected. At the existing signal, the path the model gives a bus turning right from northbound Sweetwater Road
+passes over the place where the first vehicle in the westbound left bay stands: by 0.65 m with a car there, by up to
+1.30 m with a longer vehicle. A car, a single-unit truck or a tractor-trailer turning right gets past a car there. The
+bus waits at the bar until nothing stands there while it may go, and one car after another can keep it waiting. It is
+the same on 3.1.8. Whether a real bus has to wait there has not been checked. In the redesign's lanes the bus fits.
+
+In the 20 Stage 1 hours of the redesign study on 3.1.9 no vehicle stood longer than 383 s. With the signal timing
+calculated by Webster's method, which gives the westbound left less time, a bus stood at the northbound bar for 294 s
+and 824 s in two of ten 2023 evening hours (seeds 5150 and 123457).
+
+The expected failure in `tests/unit/existing-layout.test.ts` records it, and a run reports the standstill (KI-103).
 
 ## Change log
 

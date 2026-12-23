@@ -350,3 +350,26 @@ describe('KI-105 (not corrected): long vehicles in the mouth of Temple Street at
     expect([from.v > 0.05 || !S.veh.includes(from), into.v > 0.05 || !S.veh.includes(into)]).toEqual([true, true]);
   });
 });
+
+describe('KI-106 (not corrected): a bus turning right onto US 78 past the westbound left bay at the existing signal', () => {
+  /** A vehicle at the northbound bar turning right, while a car stands first in the westbound left bay throughout. */
+  const turnsRight = (version: Version, type: 'su' | 'bus' | 'semi') => {
+    const sim = empty(version, 1, '2023PM');
+    const { S, K } = sim;
+    const v = sim.add('NB', type, { turn: 'NR' })!;
+    Object.assign(v, { x: K.nbLine, v: 0 });
+    const car = sim.add('WB0', 'car')!;
+    const stand = () => Object.assign(car, { path: 'WL', turn: '', x: sim.TURN.WL!.stop, v: 0 });
+    stand();
+    run(sim, 240, [v, car], () => !S.veh.includes(v) || v.path === 'EB0', stand);
+    return v.path === 'EB0' || !S.veh.includes(v);
+  };
+
+  it.each(['su', 'semi'] as const)('a %s turns past the first car in the bay', (type) => {
+    expect(turnsRight('3.1.9', type)).toBe(true);
+  });
+
+  it.fails.each(VERSIONS)('%s: a bus does too', (version) => {
+    expect(turnsRight(version, 'bus')).toBe(true);
+  });
+});
