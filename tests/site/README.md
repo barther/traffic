@@ -8,4 +8,7 @@ This is acceptance, not parity. `tests/regression` proves that 1.0.0 and 2.0.0 r
 here says anything about them. A criterion that fails is kept failing (`it.fails`, tied to its known issue): it is
 never relaxed to pass, and an engineering failure of the proposed design is reported as one.
 
+`standstill-study.test.ts` is the exception to the version: it runs the hours of the redesign study in which 3.1.8 had a
+stuck vehicle at the existing signal, on 3.1.9 (KI-99 to KI-104).
+
 They are not part of `npm test` because they are long.
