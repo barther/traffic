@@ -34,7 +34,11 @@ const COLUMNS: readonly [keyof MovementStats, string, string][] = [
     'Generated and not restricted, waiting at the edge of the model for room to enter',
   ],
   ['admitted', 'Admitted', 'Entered the model'],
-  ['diverted', 'Diverted', 'Admitted, then took another route (a Temple Street left that gave up and turned right)'],
+  [
+    'diverted',
+    'Diverted',
+    'Admitted, then gave up a left and took another route (from Temple Street to the right; from 3.1.9, a tractor-trailer from Sweetwater Road straight ahead)',
+  ],
   ['completed', 'Completed', 'Admitted and finished the movement'],
   ['inProgress', 'In progress', 'Admitted, on the way to the movement or making it'],
   ['unserved', 'Unserved', 'Waiting at the edge or in progress: asked for the movement and has not made it'],

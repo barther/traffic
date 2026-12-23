@@ -3,13 +3,13 @@
 // authoritative head states and the movement permissions in signals/permissions.ts; they never read what a display
 // shows.
 import timing from '../../data/timing/path-a.json' with { type: 'json' };
+import lefts from '../../data/traffic/sweetwater-lefts.json' with { type: 'json' };
 import { dual, leftFile } from './path-a.ts';
 import { articulated } from './bodies.ts';
 import { gateOn } from '../signals/crossing.ts';
 import { highwayHead, arrowProtected, permissiveOnThroughGreen, turnLocked } from '../signals/permissions.ts';
 import {
   acrossAhead,
-  freeOnArrival,
   leftMustWait,
   nbNearTemple,
   nbOncoming,
@@ -22,6 +22,7 @@ import {
   waitingPlace,
 } from './conflicts.ts';
 import { entersAtTrack, groundLeader, junctionOf, overTrack } from './ground.ts';
+import { giveUp } from './movements.ts';
 import { crossing, exitRoom, occ, oppInBox, southboundLeftTurning, turningLeft } from './occupancy.ts';
 import { leaderOf, nearest, trMergeU } from './routing.ts';
 import { log } from './state.ts';
@@ -338,19 +339,28 @@ function keptAt(sim: Sim, v: Vehicle): number {
 }
 
 /**
- * KI-104: a combination truck turning left at the existing signal, which cannot wait inside the intersection because
- * its trailer would stand on the track, and whose way through will be free by the time it gets there.
+ * KI-104: a southbound vehicle turning left at the existing signal whose rear would stand on the track where it waits
+ * inside the intersection (KI-101): a tractor-trailer. It can wait for its gap only before the track, and in a peak
+ * hour one may never come during its green. Its driver gives up the left after a while first in line there with the
+ * crossing open and goes straight ahead, as a Temple Street driver gives up the left at the stop sign (stopHold). The
+ * account of movements counts it as diverted.
  */
-function goesBehind(sim: Sim, v: Vehicle): boolean {
+function givesUpLeft(sim: Sim, v: Vehicle): void {
   const { K } = sim;
-  if (!sim.B.has('KI-104') || v.turn !== 'SL' || !entersAtTrack(sim, v)) return false;
-  if (v.x > K.xLine + 0.2 || v.x < K.rrLine - 1) return false;
+  if (!sim.B.has('KI-104') || v.turn !== 'SL' || !entersAtTrack(sim, v)) return;
+  if (v.v >= 0.05 || v.x < K.rrLine - 0.8 || v.x > K.trkN || gateOn(sim)) return;
   const at = waitingPlace(sim, 'SL');
-  return at !== undefined && at - v.len < K.trkS + 0.3 && freeOnArrival(sim, v);
+  if (at === undefined || at - v.len >= K.trkS + 0.3) return;
+  v.leftT = (v.leftT || 0) + K.dt;
+  if (v.leftT < lefts.giveUp.value) return;
+  v.turn = '';
+  giveUp(sim, v, 'SB');
+  log(
+    sim,
+    'A tractor-trailer driver found no gap to turn left, gave up before the tracks and went straight ahead.',
+    'warn',
+  );
 }
-
-/** Northbound traffic on its way through US 78 or turning right there, which such a truck starts behind. */
-const northbound = (o: Vehicle): boolean => !o.from && (o.path === 'NB' || o.path === 'NR');
 
 /** KI-101: notes whether a left goes into the intersection to wait, and where, while it can still stop at the bar. */
 function goesIn(sim: Sim, v: Vehicle, left: 'SL' | 'NL', yes: boolean): void {
@@ -389,6 +399,7 @@ function templeBend(sim: Sim, v: Vehicle) {
  * v._L) so that car-following can take its speed into account.
  */
 export function limitFor(sim: Sim, v: Vehicle): number {
+  if (v.path === 'SB') givesUpLeft(sim, v);
   const S = sim.S;
   const K = sim.K;
   const TURN = sim.TURN;
@@ -406,7 +417,6 @@ export function limitFor(sim: Sim, v: Vehicle): number {
   let entry: { line: number; clear: number } | null = null;
   let ground: LeaderStub | null = null;
   let ahead: Leader | null = null;
-  let behind = false;
   // KI-37: whether the vehicle waits this step to give way to traffic with priority (set below where it does). A
   // vehicle waiting to give way does not hold its way through the junction against that traffic (ground.ts).
   const marking = sim.B.has('KI-37');
@@ -423,8 +433,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       const wait = K.tLine - T.gap;
       if (v.x <= wait && hold(sim, v, wait)) entry.line = wait;
     }
-    behind = goesBehind(sim, v);
-    ground = groundLeader(sim, v, groundReach(sim, v, entry), behind ? northbound : undefined);
+    ground = groundLeader(sim, v, groundReach(sim, v, entry));
     ahead = L;
     if (ground && ground.x < lr) {
       L = ground;
@@ -520,7 +529,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
         canStop &&
         longV &&
         !st4 &&
-        (H.XS.s !== 'G' || (v.turn === 'SL' && !behind && nbOncoming(sim) && !pullsIn(sim, v, 'SL')))
+        (H.XS.s !== 'G' || (v.turn === 'SL' && nbOncoming(sim) && !pullsIn(sim, v, 'SL')))
       )
         stop = true; // a truck that cannot fit past the tracks does not cross on red
       else if (canStop) {
@@ -555,8 +564,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     }
     if (!dual(sim) && v.x <= K.xLine + 0.2) {
       room = st4 ? exitRoom(sim, v, xl) : xl !== 'S' || lr - T.gap - T.len >= K.boxS || lv > 3;
-      const coming = v.turn === 'SL' && nbOncoming(sim) && hold(sim, v, K.xLine);
-      const gap = coming && !behind;
+      const gap = v.turn === 'SL' && nbOncoming(sim) && hold(sim, v, K.xLine);
       // KI-102: one kept before the track holds no way through US 78 either (below), but still its way out of Temple.
       if (gap && marking && !entersAtTrack(sim, v)) v.yielding = true;
       // KI-101: the first one goes in to wait for it.
@@ -584,10 +592,9 @@ export function limitFor(sim: Sim, v: Vehicle): number {
         }
       }
       const signalStop = st4 ? H.M.s !== 'R' : !clearTracks && sigStop(H.XS, K.xLine, v);
-      // KI-102: on its way from the railroad stop line, it holds its way through only while it is free to take it, and
-      // not against the last of the oncoming traffic, which it starts behind (KI-104).
+      // KI-102: on its way from the railroad stop line, it holds its way through only while it is free to take it.
       if (
-        (signalStop || !room || coming || (L && 'id' in L && L.path === 'SB' && L.x - L.len < K.xLine)) &&
+        (signalStop || !room || gap || (L && 'id' in L && L.path === 'SB' && L.x - L.len < K.xLine)) &&
         entersAtTrack(sim, v)
       )
         v.kept = true;

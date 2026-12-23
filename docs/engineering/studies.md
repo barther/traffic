@@ -209,6 +209,11 @@ Rows of an earlier version carry no `standstill`, which does not mean that no ve
 `node scripts/site/standstill.ts <version> <stage> <profile> [seed ...]` measures the hours of the redesign study on
 any version from 3.0.0.
 
+From 3.1.9 a row also gives, for each run, how many drivers gave up a turn after the warm-up and went another way
+(`gaveUp`): `TL`, a left out of Temple Street made as a right after a minute at the stop sign, and `SL`, a
+tractor-trailer's left onto US 78 driven straight on (KI-104). They are served, and their delay is that of the way they
+took, so the delay figures do not show them.
+
 ### Corrected result sets
 
 The published datasets were run on simulation version 1.0.0 and stay as published. A later version's results, the

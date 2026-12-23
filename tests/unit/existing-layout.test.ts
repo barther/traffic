@@ -2,13 +2,17 @@
 // 3.1.8 and on 3.1.9: a pair of vehicles placed where the long runs stopped for good, with no other traffic.
 import { describe, expect, it } from 'vitest';
 import timing from '../../data/timing/path-a.json' with { type: 'json' };
+import lefts from '../../data/traffic/sweetwater-lefts.json' with { type: 'json' };
 import { limitFor } from '../../src/simulation/behavior.ts';
-import { freeOnArrival, waitingPlace } from '../../src/simulation/conflicts.ts';
+import { waitingPlace } from '../../src/simulation/conflicts.ts';
 import { createSim, type Simulation } from '../../src/simulation/engine.ts';
 import { bodiesAt, committed, junctionOf, touching } from '../../src/simulation/ground.ts';
+import { unaccounted } from '../../src/simulation/movements.ts';
 import { onTrackZone } from '../../src/simulation/occupancy.ts';
 import { leaderOf } from '../../src/simulation/routing.ts';
 import type { Vehicle } from '../../src/simulation/types.ts';
+import { moveVehicles } from '../../src/simulation/vehicles.ts';
+import { gateOn } from '../../src/signals/crossing.ts';
 
 const VERSIONS = ['3.1.8', '3.1.9'] as const;
 type Version = (typeof VERSIONS)[number];
@@ -275,61 +279,108 @@ describe('KI-102: a long southbound vehicle enters US 78 from the railroad stop 
   });
 });
 
-describe('KI-104: a tractor-trailer turning left starts behind the last northbound vehicle', () => {
+describe('KI-104: a tractor-trailer that finds no gap gives up the left', () => {
+  const WAIT = lefts.giveUp.value;
+  /** A vehicle first in line before the track, turning left, on 3.1.9 unless told otherwise. */
+  const before = (type: 'car' | 'su' | 'bus' | 'semi' = 'semi', version: Version = '3.1.9', stage = 1) => {
+    const sim = empty(version, stage);
+    const v = sim.add('SB', type, { turn: 'SL' })!;
+    Object.assign(v, { x: sim.K.rrLine, v: 0, mustStop: false });
+    return { sim, v };
+  };
+
   it.each(VERSIONS)('%s: six northbound cars every 80 s, a tractor-trailer before the track', (version) => {
-    const sim = empty(version);
+    const { sim, v: semi } = before('semi', version);
     const { S, K } = sim;
-    const semi = sim.add('SB', 'semi', { turn: 'SL' })!;
-    Object.assign(semi, { x: K.rrLine, v: 0, mustStop: false });
     let onTrack = 0;
-    for (let i = 0; S.t < 240 && semi.path !== 'EB0'; i++) {
+    let left = 0;
+    for (let i = 0; S.t < 400 && S.veh.includes(semi); i++) {
       if (i % 40 === 0 && (i / 40) % 40 < 6) sim.add('NB', 'car');
       sim.step();
-      // Beyond the track it is among the northbound cars; they are apart at every step.
-      if (semi.x > K.trkS)
-        for (const o of S.veh) if (o.path === 'NB' && o.x < K.nbTrkB) expect(overlapping(sim, o, semi)).toBe(false);
+      if (!left && semi.x > K.rrLine + 0.3) left = S.t;
       if (semi.v < 0.05 && onTrackZone(sim.context, semi)) onTrack += K.dt;
     }
-    // On 3.1.8 it starts only once its way is already free, and the green has ended by then.
-    if (version === '3.1.8') {
-      expect(semi.path).toBe('SB');
-      expect(semi.x).toBeLessThan(K.trkN);
-    } else {
-      expect(semi.path).toBe('EB0');
-      expect(S.t).toBeLessThan(200);
-      expect(S.counters.hard).toBe(0);
-    }
+    expect(unaccounted(sim.context)).toEqual([]);
     expect(onTrack).toBe(0);
+    if (version === '3.1.8') {
+      // Its way is free only once the green, which nothing it stands on extends, has ended.
+      expect([left, semi.x, semi.turn]).toEqual([0, K.rrLine, 'SL']);
+      return;
+    }
+    // It waits its time, goes straight ahead on the next green, and is counted.
+    expect(left).toBeGreaterThan(WAIT);
+    expect(left).toBeLessThan(WAIT + 100);
+    expect(S.veh).not.toContain(semi);
+    const { requested, diverted, gaveUp, completed } = S.mv!;
+    expect([requested.SL, diverted.SL, gaveUp.SL, completed.SL, completed.SB]).toEqual([1, 1, 1, 0, 1]);
+    expect(S.counters.hard).toBe(0);
   });
 
-  it.each([
-    ['nothing is coming', null, 0, true],
-    ['a car stands at its bar', 0, 0, false],
-    ['a car crosses its bar', 0, 10, true],
-    ['a car is 60 m short of its bar', -60, 11, false],
-    ['a car is 170 m short of its bar', -170, 11, true],
-  ] as const)('it is free to go when %s: %s m, %s m/s, %s', (_, at, speed, free) => {
-    const sim = empty('3.1.9');
+  it('it turns left when its light is green and its way is free', () => {
+    const { sim, v: semi } = before();
     const { S, K, context } = sim;
-    S.heads.XS.s = S.heads.XN.s = 'G';
-    const semi = sim.add('SB', 'semi', { turn: 'SL' })!;
-    Object.assign(semi, { x: K.rrLine, v: 0, mustStop: false });
-    if (at !== null) Object.assign(sim.add('NB', 'car')!, { x: K.nbLine + at, v: speed });
-    expect(freeOnArrival(context, semi)).toBe(free);
+    // Its green is held here: alone at the crossing it calls none, and nothing it stands on extends one.
+    S.heads.XS.s = 'G';
+    for (let i = 0; i < 30 / K.dt && semi.path !== 'EB0'; i++) {
+      S.t += K.dt;
+      moveVehicles(context);
+    }
+    expect(semi.path).toBe('EB0');
+    expect([S.mv!.gaveUp.SL, S.mv!.completed.SL]).toEqual([0, 1]);
   });
 
-  it('it waits for a left that is waiting inside the intersection ahead of it', () => {
+  /** Holds a vehicle where it is, asked at every step for longer than the wait: does it still mean to turn left? */
+  const stillTurning = (sim: Simulation, v: Vehicle, each?: () => void) => {
+    const x = v.x;
+    for (let i = 0; i <= (WAIT + 1) / sim.K.dt; i++) {
+      each?.();
+      Object.assign(v, { x, v: 0 });
+      limitFor(sim.context, v);
+    }
+    return v.turn === 'SL';
+  };
+
+  it('only a vehicle whose trailer would stand on the track where a left waits does', () => {
+    for (const type of ['car', 'su', 'bus'] as const) {
+      const { sim, v } = before(type);
+      expect([type, stillTurning(sim, v)]).toEqual([type, true]);
+    }
+    const { sim, v } = before();
+    expect(stillTurning(sim, v)).toBe(false);
+    // Also from just short of the rails, where one that had started is kept.
+    const other = before();
+    other.v.x = other.sim.K.trkN - 0.3;
+    expect(stillTurning(other.sim, other.v)).toBe(false);
+  });
+
+  it('not behind another vehicle, for a train, on the unified signal, or on 3.1.8', () => {
+    const behind = before();
+    behind.v.x = behind.sim.K.rrLine - 5;
+    expect(stillTurning(behind.sim, behind.v)).toBe(true);
+    const train = before();
+    train.sim.addTrain();
+    while (!gateOn(train.sim.context)) train.sim.step();
+    expect(stillTurning(train.sim, train.v)).toBe(true);
+    const unified = before('semi', '3.1.9', 4);
+    expect(stillTurning(unified.sim, unified.v)).toBe(true);
+    const frozen = before('semi', '3.1.8');
+    expect(stillTurning(frozen.sim, frozen.v)).toBe(true);
+  });
+
+  it('one that came out of Temple Street gives up the left at US 78, not the one it has made', () => {
     const sim = empty('3.1.9');
-    const { S, K, context } = sim;
-    S.heads.XS.s = S.heads.XN.s = 'G';
-    const semi = sim.add('SB', 'semi', { turn: 'SL' })!;
-    Object.assign(semi, { x: K.rrLine, v: 0, mustStop: false });
-    const car = sim.add('SB', 'car')!;
-    const at = waitingPlace(context, 'SL')!;
-    Object.assign(car, { path: 'SL', turn: '', x: at, v: 0, waiting: true, waitAt: at });
-    expect(freeOnArrival(context, semi)).toBe(false);
-    Object.assign(car, { x: at + 4, v: 5, waiting: false });
-    expect(freeOnArrival(context, semi)).toBe(true);
+    const semi = sim.add('TL', 'semi', { turn: 'L', us: 'SL' })!;
+    expect(semi.route).toEqual(['TL', 'SL']);
+    Object.assign(semi, { path: 'SB', turn: 'SL', x: sim.K.rrLine, v: 0, mustStop: false, route: ['SL'] });
+    sim.S.mv!.completed.TL++;
+    // The time it stood at the stop sign is not part of the wait.
+    semi.headT = 50;
+    let sec = 0;
+    expect(stillTurning(sim, semi, () => (sec += semi.turn ? sim.K.dt : 0))).toBe(false);
+    expect(sec).toBeCloseTo(WAIT, 0);
+    expect(semi.route).toEqual(['SB']);
+    expect([sim.S.mv!.gaveUp.TL, sim.S.mv!.gaveUp.SL, sim.S.mv!.diverted.TL]).toEqual([0, 1, 0]);
+    expect(unaccounted(sim.context)).toEqual([]);
   });
 });
 

@@ -2128,16 +2128,22 @@ The model let it start only once its whole way was already free of northbound tr
 of a green that nothing extends for it, so it waited for the next green, and the next. In 3.1.8 Stage 1 mornings one
 stood from 1,866 s to the end of the hour (seed 20261212, vehicle 762) and one from 276 s (seed 5150, vehicle 112).
 
-In 3.1.9 the driver judges the way for the moment the truck will get there, and starts behind the last of the northbound
-traffic. A northbound vehicle counts as gone by then only if it is moving and is in the intersection or about to enter
-it, and the driver leaves a second to spare. These values are assumed (`data/traffic/sweetwater-lefts.json`).
+In 3.1.9 the driver gives up the left after three minutes first in line before the track and goes straight ahead on the
+next green. A Temple Street driver already gives up the left in the same way, after a minute at the stop sign. The three
+minutes are assumed (`data/traffic/sweetwater-lefts.json`): about two signal cycles. They count only while the crossing
+is open. The account of movements counts the truck as diverted, and from 3.1.9 every study run reports the drivers who
+gave up a turn (`gaveUp`: `TL` out of Temple Street, `SL` for such a truck).
 
-Two things remain, and are reported rather than corrected:
+Under these assumptions a tractor-trailer can hardly make this left in a peak hour at the existing signal. What a real
+driver does is not known: use another route, turn with the trailer over the track, or find gaps that the model does not
+give. It matters little for the study, because such trucks are rare. In its 20 hours at the existing signal, ten
+mornings and ten evenings of 2023, there are three of them, all in the mornings with seeds 20261212 and 5150. The other
+18 hours are the same whatever the rule.
 
-- The wait can still be several minutes, because a long enough gap has to come during a green.
-- When a single northbound vehicle is all that called the green, green and yellow together can be too short for the
-  truck. In a test with no other traffic its trailer then stood on the track for 26 s, until the next green. The
-  counters of vehicles stopped on the track include it.
+The first form of this correction (up to `96f08e4`) let the truck start behind the last northbound car, judging where
+that car would be when the truck got there. It is withdrawn. It rested on three assumed values and on a driver who
+starts over the track as the green is about to end, and it did not end the waits: after the changes to KI-101 and KI-102
+above, the truck in the morning with seed 20261212 waited 984 s and then stood on the track for 37 s.
 
 ## KI-105: Long vehicles can lock in the mouth of Temple Street at the existing signal
 
@@ -2234,7 +2240,7 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.1.9 (in development) | Heavy vehicles give way before the outer Temple bend at every stage.                                                                                                                                                                                                                        | KI-100              |
 | 3.1.9 (in development) | At the existing signal the first driver turning left from Sweetwater Road waits inside the intersection for a gap or for the oncoming traffic to stop.                                                                                                                                      | KI-101              |
 | 3.1.9 (in development) | At the existing signal a southbound vehicle too long to stand beyond the track leaves the railroad stop line only when its way through US 78 is free, and holds it.                                                                                                                         | KI-102              |
-| 3.1.9 (in development) | At the existing signal a tractor-trailer turning left starts behind the last of the northbound traffic.                                                                                                                                                                                     | KI-104              |
+| 3.1.9 (in development) | At the existing signal a tractor-trailer that finds no gap to turn left gives up after three minutes and goes straight ahead. Every run reports the drivers who gave up a turn.                                                                                                             | KI-104              |
 | 3.1.9 (in development) | Every run reports the longest time a vehicle stood still, and publishing refuses a batch with a stuck vehicle. No vehicle moves differently.                                                                                                                                                | KI-103              |
 | 3.1.6 (in development) | KI-91 tests cycle timing and protected-arrow occupancy in Stage 4.                                                                                                                                                                                                                          |
 | 3.1.5 (frozen)         | Frozen at the behavior merged in #36, including KI-87 storage, KI-88 geometry and KI-89 service. Further behavior changes require a new version.                                                                                                                                            |

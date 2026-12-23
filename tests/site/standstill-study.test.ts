@@ -12,11 +12,13 @@ import { longestStandstill } from './support/standstill.ts';
 const SLOW = 600_000;
 const { warm, dur } = config.defaults;
 
+const LEFT_TRUCK = 'a tractor-trailer turning left before the track';
+
 /** Profile, seed, and the vehicle that got stuck on 3.1.8 with the time from which it stood, s from the start. */
 const HOURS = [
-  ['2023AM', 5150, 'a tractor-trailer turning left before the track', 276],
+  ['2023AM', 5150, LEFT_TRUCK, 276],
   ['2023AM', 4099, 'a single-unit truck beside a trailer in the taper of the westbound left bay', 443],
-  ['2023AM', 20261212, 'a tractor-trailer turning left before the track', 1866],
+  ['2023AM', 20261212, LEFT_TRUCK, 1866],
   ['2023PM', 777, 'a bus on the track, facing a tractor-trailer turning left', 3125],
 ] as const;
 
@@ -34,11 +36,12 @@ const hour = (simulation: '3.1.8' | '3.1.9', profile: string, seed: number, from
 describe('the study hours with a stuck vehicle at the existing signal', () => {
   it.each(HOURS)(
     '3.1.9, %s, seed %i: %s',
-    (profile, seed, _, from) => {
+    (profile, seed, stuck, from) => {
       const { standstill, result } = longestStandstill(hour('3.1.9', profile, seed, from));
       expect(isStuck(standstill), describeStandstill(standstill)).toBe(false);
-      // The run says so itself.
+      // The run says so itself, and that the tractor-trailer gave up its left (KI-104).
       expect(result.standstill).toEqual(standstill);
+      expect(result.gaveUp!.SL ?? 0).toBe(stuck === LEFT_TRUCK ? 1 : 0);
     },
     SLOW,
   );

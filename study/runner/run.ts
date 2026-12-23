@@ -182,6 +182,9 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
   const episodeClears = !!sim.behavior?.has('KI-63');
   // KI-103 (versions that correct it): the longest any vehicle stood still, over the whole run.
   const standing = sim.behavior?.has('KI-103') ? watchStandstill(S) : null;
+  // KI-104 (versions that correct it): the drivers who gave up a turn after the warm-up and went another way.
+  const gaveUp = sim.behavior?.has('KI-104') ? S.mv!.gaveUp : null;
+  let gaveUpBefore: Record<string, number> = {};
   let cyclesAtWarm = 0;
   const stalled: { v: Vehicle; for: number; at: number | null; end?: boolean }[] = [];
   const unserved = (): Record<string, number> => {
@@ -250,6 +253,7 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
     if (base === null && S.t >= warm) {
       base = Object.assign({}, S.counters) as unknown as Record<string, number>;
       cyclesAtWarm = S.perf.ph.SW.n;
+      gaveUpBefore = { ...gaveUp };
       S.perf.delay = {};
       S.perf.trip = {};
       S.perf.wait = {};
@@ -429,6 +433,13 @@ export function runOne(o: RunOptions, mod: EngineFactory = migratedEngine): RunR
   r.stalls = stalls;
   r.holdSec = +holdSec.toFixed(1);
   if (standing) r.standstill = standing.longest();
+  if (gaveUp) {
+    r.gaveUp = {};
+    for (const m in gaveUp) {
+      const n = gaveUp[m] - (gaveUpBefore[m] ?? 0);
+      if (n) r.gaveUp[m] = n;
+    }
+  }
   return r;
 }
 
@@ -533,5 +544,7 @@ export function aggregateSet(o: RunOptions, rs: RunResult[]): SetResult {
   if (rs.some((r) => r.trainCalls)) out.trainCalls = rs.map((r) => r.trainCalls ?? null);
   // Versions that correct KI-103: each run's longest standstill, so that a run with a stuck vehicle is seen.
   if (rs.some((r) => r.standstill)) out.standstill = rs.map((r) => r.standstill ?? null);
+  // Versions that correct KI-104: each run's drivers who gave up a turn. Their delay is that of the way they took.
+  if (rs.some((r) => r.gaveUp)) out.gaveUp = rs.map((r) => r.gaveUp ?? {});
   return out;
 }

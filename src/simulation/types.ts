@@ -267,6 +267,8 @@ export interface Vehicle {
   stopDone?: boolean;
   stopT?: number;
   headT?: number;
+  /** KI-104: how long it has stood first in line before the track to turn left, s. */
+  leftT?: number;
   /**
    * The arrival stream the vehicle came from (versions with KI-36), where that is no longer its entry path: an
    * eastbound right enters on EB0 and comes from stream ER.

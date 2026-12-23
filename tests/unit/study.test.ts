@@ -745,6 +745,18 @@ describe('recovery reporting (KI-31)', () => {
     expect(row.trainCalls).toEqual([trainCalls, null]);
   });
 
+  it('KI-104: a row gives the drivers of each run who gave up a turn, and none on a version that does not report them', () => {
+    const with104: RunResult[] = [
+      { ...runs[0], gaveUp: { TL: 3, SL: 1 } },
+      { ...runs[1], gaveUp: {} },
+    ];
+    const set = { stage: 1, profile: '2023PM', plan: 'existing', seeds: 2, dur: 60 } as const;
+    expect(aggregateSet(set, with104).gaveUp).toEqual([{ TL: 3, SL: 1 }, {}]);
+    expect(railAggregate('two trains', 1, '2023PM', 'existing', with104).gaveUp).toEqual([{ TL: 3, SL: 1 }, {}]);
+    expect(aggregateSet(set, runs)).not.toHaveProperty('gaveUp');
+    expect(railAggregate('two trains', 1, '2023PM', 'existing', runs)).not.toHaveProperty('gaveUp');
+  });
+
   it('the rail table reports recovered, interrupted and unrecovered trains and episodes in separate columns', () => {
     const row = { ...railAggregate('two trains', 1, '2023PM', 'existing', runs) } as Record<string, unknown>;
     const [head, line] = table([row]).split('\n');

@@ -798,9 +798,7 @@ function otherFile(sim: Sim, a: Vehicle, b: Vehicle): boolean {
  * the same place for the first thing that is not a vehicle to follow, which may lie beyond a vehicle that is. null:
  * the way is clear as far as the vehicle looks.
  */
-export function groundLeader(sim: Sim, a: Vehicle, reach = 0, passing?: (b: Vehicle) => boolean): LeaderStub | null {
-  // KI-104: a driver who has judged that some vehicles will have passed when it gets there looks past those.
-  if (passing) return lookAhead(sim, a, reach, passing);
+export function groundLeader(sim: Sim, a: Vehicle, reach = 0): LeaderStub | null {
   // A standing vehicle looks again every LOOK seconds, not at every step: nothing it has not seen can reach it while
   // it stands, and when it starts it looks at every step again. A moving vehicle looks at every step.
   const seen = a._look;
@@ -825,7 +823,7 @@ function alone(sim: Sim, a: Vehicle, horizon: number): boolean {
   return quiet(busy, from, to);
 }
 
-function lookAhead(sim: Sim, a: Vehicle, reach: number, passing?: (b: Vehicle) => boolean): LeaderStub | null {
+function lookAhead(sim: Sim, a: Vehicle, reach: number): LeaderStub | null {
   const K = sim.K;
   const moving = sim.G.sideClearance ?? 0;
   const standing = sim.G.standingClearance ?? moving;
@@ -837,7 +835,7 @@ function lookAhead(sim: Sim, a: Vehicle, reach: number, passing?: (b: Vehicle) =
   let cands: { b: Vehicle; g: Shape; clear: number; sweep: boolean; whole: boolean }[] | null = null;
   for (let i = 0; i < veh.length; i++) {
     const b = veh[i];
-    if (b === a || (b.path === a.path && !otherFile(sim, a, b)) || passing?.(b)) continue;
+    if (b === a || (b.path === a.path && !otherFile(sim, a, b))) continue;
     const was = b._g;
     if (was && !currentBodies) {
       if ((was.cx - front.x) ** 2 + (was.cy - front.y) ** 2 > (horizon + was.r + HOLD_MAX + 5) ** 2) continue;

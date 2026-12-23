@@ -238,44 +238,6 @@ function oncomingClearing(sim: Sim, left: 'SL' | 'NL'): boolean {
   return false;
 }
 
-/**
- * KI-104: a combination truck turning left at the existing signal can wait for its gap only before the track: inside
- * the intersection its trailer would stand on it. From there it needs some eight seconds to reach the oncoming lane.
- * Its driver judges the gap for the moment it gets there: every oncoming vehicle is in the intersection or about to
- * enter it and has passed by then, with a second to spare, or is still the driver's gap (K.gapLeft) away. Under way it
- * asks for less, so that it does not stop on the track over a fraction of a second. What is already on its way out of
- * the intersection, turning right into the same lane or going ahead of the truck, is gone by then. A left ahead of it
- * that has yet to find its own gap (KI-101) is waited for.
- */
-export function freeOnArrival(sim: Sim, v: Vehicle): boolean {
-  const { S, K } = sim;
-  const own = crossingOf(sim, 'SL', 'NB');
-  const theirs = crossingOf(sim, 'NB', 'SL');
-  if (!own || !theirs) return false;
-  const underWay = v.v >= 0.05 && v.x > K.rrLine + 0.2;
-  const spare = underWay ? 0 : lefts.spare.value;
-  const gap = K.gapLeft - (underWay ? lefts.spare.value : 0);
-  const passing = lefts.passing.value;
-  const starts = v.v >= 0.05 ? 0 : v.goAt == null ? v.T.react * v.rf : Math.max(0, v.goAt - S.t);
-  const there = starts + timeToDrive(v, Math.max(0, own.at - own.clear - v.x));
-  const h = S.heads.XN;
-  for (const o of S.veh) {
-    const ahead = o !== v && (o.path === 'SL' || o.path === 'SB') && o.x > v.x && o.x - o.len < own.at;
-    if (ahead || o.path === 'NR') {
-      if (o.v < passing || o.waiting || (o.path === 'SB' && o.turn === 'SL')) return false;
-      continue;
-    }
-    if (o.path !== 'NB' || o.from || heldBack(sim, o)) continue;
-    const left = theirs.at + theirs.clear + o.len - o.x;
-    if (left <= 0 || (h.s !== 'G' && o.x <= K.nbLine + 0.3 && !runsYellow(o, K.nbLine, h))) continue;
-    const passes = o.v > passing && timeToDrive(o, left) + spare <= there;
-    if (passes && (underWay || K.nbLine - o.x < reach(o, lefts.entering.value))) continue;
-    if (theirs.at - theirs.clear - o.x > reach(o, there + gap) + 4) continue;
-    return false;
-  }
-  return true;
-}
-
 /** Northbound traffic near Temple Street, for a southbound left into Temple (extra: added gap, s). */
 export function nbNearTemple(sim: Sim, extra?: number, turner?: Vehicle): boolean {
   const S = sim.S;
