@@ -18,8 +18,8 @@
 //   right-on-red         a right turn on red after a complete stop, where no rule forbids it; the stop is verified
 //                        here from the vehicle's own speed and position, not taken from the engine
 //   committed            entered on yellow by a vehicle that could not stop when the yellow began, by the engine's
-//                        own stopping rule (sigStop: 3 m/s²), evaluated here at the same instant; for the
-//                        northbound left under a plan that protects it, the yellow of its arrow
+//                        own stopping rule (sigStop: 3 m/s²), evaluated here at the same instant on the
+//                        controlling head, including independently driven left arrows
 //   preemption-clearance the track-clearance green of railroad preemption (stages 1 to 3)
 //   repeater-traverse    stage 4: passing a paired repeater location, which is not a stop line at that stage
 //   stop-sign            Temple Street under stop control (stages 1 to 3), after a complete stop
@@ -42,7 +42,8 @@ import { highwayHead, movementPermission, turnLocked } from '../signals/permissi
 import { acrossAhead, nbNearTemple, nbOncoming } from '../simulation/conflicts.ts';
 import type { Simulation } from '../simulation/engine.ts';
 import { exitRoom, inBox, inZone } from '../simulation/occupancy.ts';
-import type { HeadKey, Sim, SignalState, Vehicle, VehicleTypeName } from '../simulation/types.ts';
+import { dual, leftFile } from '../simulation/path-a.ts';
+import type { DrivenHead, Sim, SignalState, Vehicle, VehicleTypeName } from '../simulation/types.ts';
 import { pose, type SitePaths } from './paths.ts';
 
 export type EntryClass =
@@ -85,7 +86,7 @@ export interface ControlledLine {
   at: number;
   control: LineControl;
   /** The head whose state the engine reads there (signal and repeater lines). */
-  head?: HeadKey;
+  head?: DrivenHead;
 }
 
 export interface CrossingRecord {
@@ -108,7 +109,7 @@ export interface CrossingRecord {
   face: keyof DisplayedIndications | '';
   displayed: SignalState | 'gates-up' | 'warning' | 'gates-down' | 'stop-sign' | '';
   /** The head the engine read and its state. */
-  head: HeadKey | '';
+  head: DrivenHead | '';
   headState: SignalState | '';
   /** movementPermission() for a turning movement; for any other, what its head allows. */
   permission: string;
@@ -222,21 +223,23 @@ export function movementOf(sim: Sim, v: Vehicle): string {
   return `${app}:${intentOf(sim, v) || done || 'through'}`;
 }
 
-/** The lines of the engine on a path at the present stage, in the order met. */
-export function linesOn(sim: Sim, path: string): ControlledLine[] {
+/** Lines in travel order. On the shared SB path, intent selects the lane's head under dual-left control. */
+export function linesOn(sim: Sim, path: string, intent = ''): ControlledLine[] {
   const { K, S } = sim;
   const st4 = S.stage === 4;
   const tc = sim.TURN[path];
-  const line = (key: string, at: number, control: LineControl, head?: HeadKey): ControlledLine =>
+  const line = (key: string, at: number, control: LineControl, head?: DrivenHead): ControlledLine =>
     head ? { key, path, at, control, head } : { key, path, at, control };
-  if (path === 'SB')
+  if (path === 'SB') {
+    const head = dual(sim) && leftFile(intent) ? 'TSL' : 'TS';
     return [
       // The bar north of Temple Street is the unified signal's entry line. At stages 1 to 3 no signal controls it
       // (drivers leaving the mouth of Temple Street clear stop there, or 2.6 m further on without KI-42).
-      ...(st4 ? [line('tLine', K.tLine, 'signal', 'TS')] : []),
+      ...(st4 ? [line('tLine', K.tLine, 'signal', head)] : []),
       line('rrLine', K.rrLine, 'rail'),
-      st4 ? line('xLine', K.xLine, 'repeater', 'TS') : line('xLine', K.xLine, 'signal', 'XS'),
+      st4 ? line('xLine', K.xLine, 'repeater', head) : line('xLine', K.xLine, 'signal', 'XS'),
     ];
+  }
   if (path === 'NB')
     return [
       line('nbLine', K.nbLine, 'signal', 'XN'),
@@ -248,6 +251,7 @@ export function linesOn(sim: Sim, path: string): ControlledLine[] {
   if (path === 'TL') return [st4 ? line('tStop', K.tStop, 'signal', 'TL') : line('tStop', K.tStop, 'stop-sign')];
   if (path === 'TR') return st4 ? [line('tStop', K.trStop ?? K.tStop, 'signal', 'TR')] : [];
   if (tc) {
+    if (dual(sim) && tc.yieldSB) return [line(`TURN.${path}.stop`, tc.stop, 'signal', 'NLA')];
     // The southbound turns are served by the southbound head: XS at the existing signal, TS under the unified one.
     const head = tc.head === 'XS' && st4 ? 'TS' : tc.head;
     return [line(`TURN.${path}.stop`, tc.stop, 'signal', head)];
@@ -260,8 +264,7 @@ export function faceOf(line: ControlledLine, intent: string): keyof DisplayedInd
   if (line.control === 'rail' || line.control === 'stop-sign') return '';
   switch (line.path) {
     case 'SB':
-      // One southbound lane: a ball, and beside it at US 78 the left-turn arrow face.
-      return intent === 'SL' && line.key === 'xLine' ? 'SBL' : 'SB';
+      return line.head === 'TSL' || (intent === 'SL' && line.key === 'xLine') ? 'SBL' : 'SB';
     case 'NB':
       return 'XN';
     case 'NL':
@@ -361,15 +364,16 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
   /** What a head allows a movement that is not in the turn table. */
   const headPermission = (s: SignalState): string => (s === 'G' ? 'permitted' : 'stop');
 
-  function laneHead(line: ControlledLine, k: HeadKey) {
+  function laneHead(line: ControlledLine, k: DrivenHead) {
     if (k === 'ML' || (k === 'M' && (line.path === 'EB0' || line.path === 'WB0'))) return highwayHead(S, line.path);
-    return S.heads[k];
+    return S.heads[k]!;
   }
 
   function permissionOf(intent: string, line: ControlledLine): string {
     if (line.control === 'rail') return gateOn(sim) ? 'stop' : 'permitted';
     if (line.control === 'stop-sign') return 'stop, then yield';
-    if (sim.TURN[intent]) return movementPermission(sim, intent);
+    // TW shares the southbound arrow with SL but has no entry in the turn table.
+    if (sim.TURN[intent] || line.head === 'TSL') return movementPermission(sim, intent);
     return headPermission(laneHead(line, line.head!).s);
   }
 
@@ -412,12 +416,15 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
         : out('unauthorized', `passed the stop sign after ${stood.toFixed(2)} s at rest`);
     if (line.control === 'repeater') {
       const face = line.key === 'xLine' ? 'southbound' : 'northbound';
-      return out('repeater-traverse', `paired ${face} repeater location, repeating ${line.head} (${H[line.head!].s})`);
+      return out(
+        'repeater-traverse',
+        `paired ${face} repeater location, repeating ${line.head} (${laneHead(line, line.head!).s})`,
+      );
     }
     const h = laneHead(line, line.head!);
     const tc = sim.TURN[line.path];
     // The yellow rule, for whichever head's yellow the driver is facing.
-    const onYellow = (head: HeadKey): { cls: EntryClass; reason: string; stood: number } =>
+    const onYellow = (head: DrivenHead): { cls: EntryClass; reason: string; stood: number } =>
       w.yellow.get(`${line.key}@${head}@${laneHead(line, head).since}`) === false
         ? out('committed', `yellow ${head}: could not stop when it began`)
         : out('unauthorized', `entered on yellow ${head} though able to stop when it began`);
@@ -441,6 +448,11 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
       if (H.M.s === 'G') return out('permissive', 'flashing yellow arrow, after yielding');
       if (H.M.s === 'Y') return onYellow('M');
       return onRed(false);
+    }
+    // KI-85 drives these arrows independently of the through balls. Neither left is permissive.
+    if (line.head === 'TSL' || line.head === 'NLA') {
+      if (h.s === 'G') return out('protected', 'green arrow');
+      return h.s === 'Y' ? onYellow(line.head) : onRed(false);
     }
     if (line.path === 'NL') {
       // Under a plan that protects the left, its yellow arrow is the yellow rule's (KI-58: a driver who could not stop
@@ -487,14 +499,14 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
    * vehicle can still stop when a yellow begins (sigStop: line - x >= v²/6 - 0.05) and when the gates come down
    * (line - x >= v²/13 - 0.05).
    */
-  function decisions(b: Snapshot, w: Watch): void {
-    for (const line of linesOn(sim, b.path)) {
+  function decisions(b: Snapshot, w: Watch, lines: ControlledLine[]): void {
+    for (const line of lines) {
       if (b.x > line.at + 0.2) continue;
       if (line.control === 'signal') {
-        const heads: HeadKey[] =
+        const heads: DrivenHead[] =
           line.path === 'EL' || line.path === 'WL'
             ? ['ML', 'M']
-            : line.path === 'NL'
+            : line.path === 'NL' && line.head !== 'NLA'
               ? ['NLA', line.head!]
               : [line.head!];
         for (const k of heads) {
@@ -514,9 +526,11 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
     // On the path it was on before the step: the same distances hold across a turn lane opening off its lane, and no
     // line lies within a step of a join.
     const x1 = v.path === b.path ? v.x : b.x + v.v * K.dt;
-    for (const line of linesOn(sim, b.path)) {
+    const intent = intentOf(sim, v);
+    const lines = linesOn(sim, b.path, intent);
+    decisions(b, w, lines);
+    for (const line of lines) {
       if (!(b.x <= line.at + EPS && x1 > line.at + EPS)) continue;
-      const intent = intentOf(sim, v);
       const face = faceOf(line, intent);
       const d = displayedIndications(S);
       const c = classify(line, intent, w);
@@ -866,7 +880,6 @@ export function observeCompliance(simulation: Simulation, paths?: SitePaths): Co
       const b = before.get(v.id);
       const w = of(v);
       if (b) {
-        decisions(b, w);
         crossings(v, b, w);
         resting(v, b, w);
         leadStop(v, b);
