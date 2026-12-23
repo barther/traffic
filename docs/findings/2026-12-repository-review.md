@@ -130,6 +130,17 @@ They should be compared with the version whose results are on the page.
     changed.
   - In `tests/site/standstill.test.ts`, the lock-up without KI-66 is recorded as an expected failure. Later corrections
     mean it no longer happens, so the test now fails because the model passes.
+- **The red-light check does not know the redesign's left arrows.** The compliance observer (`src/site/compliance.ts`)
+  goes by the through light, but since 3.1.0 the lefts from Sweetwater Road have arrows of their own in the redesign.
+  The command below reports four drivers entering on red, and all four had a green arrow. The site suite runs the
+  observer on 3.0.0 and 3.0.1 only, so it says nothing about the redesign of 3.1.x. In four whole hours of the study
+  (one on 3.1.8, three on 3.1.9) the observer reported 103 of 11,546 crossings. All 103 were on the driver's own green
+  arrow, and no two vehicles on conflicting paths overlapped.
+
+  ```bash
+  node scripts/site/compliance-audit.ts --versions 3.1.8 --stages 4 --profiles 2023AM --seeds 20261212 --minutes 3
+  ```
+
 - **A published dataset does not record all of its inputs.** `dataVersions` in the manifest leaves out the redesign's
   own files: `data/timing/path-a.json` and the three Stage 4 geometry files.
 - **The ten-seed figures on the pages have no data file.** They are typed into `src/campaign/path-study.ts`,
@@ -335,6 +346,11 @@ node scripts/site/peak-audit.ts 3.1.9 2023AM 1001   # the redesign
 Run for this review at `f01f536`: type check, lint, formatting, a production build, `npm audit` (no findings), the site
 suite (147 passed, 4 failed), and exact reproduction of the 3.1.8 study on five and ten seeds. The unit, integration,
 safety, validation, regression and browser tests were taken from CI, where they pass for that commit.
+
+Run on this branch at `c33bb1e`, the last commit that changes code: type check, lint, formatting, a production build and
+every test suite, the site suite and the browser tests included. The only failures are the three of
+`signal-compliance.test.ts` in section 4. Nine minutes of each of the thirteen earlier versions, at all four stages and
+with trains, match `f01f536` step by step. CI has not run on this branch: it runs on pull requests and on `main`.
 
 Not checked: train and failure scenarios on 3.1.8, the Python scripts that build the site data, and most of
 `src/view5`.
