@@ -112,6 +112,7 @@ describe('rail models', () => {
       'centerbeam',
       'coal-gondola',
       'covered-hopper',
+      'hopper-short',
       'locomotive',
       'tank-car',
       'well-3',

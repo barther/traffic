@@ -9,7 +9,7 @@
 // instance, so releasing it is one call (clear) and renderer.info returns to what it was.
 import * as THREE from 'three';
 import { dressFreight } from './freight.ts';
-import { loadModelAsset } from '../../rendering/three/model-assets.ts';
+import { loadModelAsset, type ModelAsset } from '../../rendering/three/model-assets.ts';
 import { fileOf, fitOf, type Lod, type Manifest } from './fleet.ts';
 import { Template, type SharedMaterials, type TemplateOptions } from './template.ts';
 
@@ -34,6 +34,13 @@ export const MANIFEST_RETRY_MS = 5000;
 
 /** Seconds a detailed template may go unused before it is released, unless the library is given another time. */
 const EVICT_AFTER = 20;
+
+/** Models made in code rather than read from a file of public/models; each is its own chunk of the page. */
+const MADE: Readonly<Record<string, ((detail: boolean) => Promise<ModelAsset>) | undefined>> = {
+  'diesel-locomotive': (d) => import('./road-diesel.ts').then((m) => m.roadDiesel(d)),
+  'rail-covered-hopper': (d) => import('./covered-hopper.ts').then((m) => m.coveredHopper(d, 3)),
+  'rail-covered-hopper-2': (d) => import('./covered-hopper.ts').then((m) => m.coveredHopper(d, 2)),
+};
 
 export class ModelLibrary {
   manifest: Manifest | null = null;
@@ -92,6 +99,7 @@ export class ModelLibrary {
   }
 
   private options(model: string, lod: Lod): TemplateOptions {
+    if (MADE[model]) return { forward: '+z', centre: true, castShadow: true };
     const f = fileOf(this.manifest!, model, lod);
     const vehicle = f.category !== 'infrastructure';
     return {
@@ -106,9 +114,10 @@ export class ModelLibrary {
   private start(model: string, lod: Lod): void {
     const key = `${model}/${lod}`;
     if (!this.manifest || this.entries.has(key)) return;
-    const file = fileOf(this.manifest, model, lod);
+    const made = MADE[model];
+    const file = made ? null : fileOf(this.manifest, model, lod);
     // A model with one file serves both levels: share the entry.
-    const actual = `${model}/${file.lod === 'lod1' ? 'lod1' : 'lod2'}`;
+    const actual = file ? `${model}/${file.lod === 'lod1' ? 'lod1' : 'lod2'}` : key;
     if (actual !== key && this.entries.has(actual)) {
       this.entries.set(key, this.entries.get(actual)!);
       return;
@@ -127,10 +136,7 @@ export class ModelLibrary {
       console.error(error);
       this.onChange?.();
     };
-    const diesel = model === 'diesel-locomotive';
-    const assetReady = diesel
-      ? import('./road-diesel.ts').then(({ roadDiesel }) => roadDiesel(lod === 'lod1'))
-      : loadModelAsset(this.base + file.file);
+    const assetReady = made ? made(lod === 'lod1') : loadModelAsset(this.base + file!.file);
     assetReady.then(
       (asset) => {
         if (generation !== this.generation) {
@@ -139,7 +145,8 @@ export class ModelLibrary {
         }
         let template: Template;
         try {
-          if (model.startsWith('rail-') && model !== 'rail-tank-wagon') dressFreight(asset, model, lod === 'lod1');
+          if (!made && model.startsWith('rail-') && model !== 'rail-tank-wagon')
+            dressFreight(asset, model, lod === 'lod1');
           template = new Template(asset, this.parent, this.shared, this.options(model, lod));
         } catch (e) {
           asset.dispose();
@@ -147,7 +154,7 @@ export class ModelLibrary {
           return;
         }
         settle({ state: 'ready', template });
-        if (!diesel) this.bytes += this.sizeOf(file.file);
+        if (file) this.bytes += this.sizeOf(file.file);
         this.onChange?.();
       },
       (e: unknown) => {
