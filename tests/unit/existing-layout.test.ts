@@ -376,6 +376,41 @@ describe('KI-102: a long southbound vehicle enters US 78 from the railroad stop 
     }
   });
 
+  // The way south of US 78 is taken by a standing trailer. On 3.1.8, and at first on 3.1.9, the driver looked only for
+  // room beyond the track, went over it and was kept at the bar.
+  const LONG = ['su', 'bus', 'semi'] as const;
+  const AHEAD = [null, [350, 0], [352, 2], [356, 4]] as const;
+  it.each(VERSIONS.flatMap((version) => LONG.map((type) => [version, type] as const)))(
+    '%s: a %s does not cross the track while there is no room beyond US 78',
+    (version, type) => {
+      let over = 0;
+      for (const cautious of [true, false])
+        for (const back of [0, 40])
+          for (const ahead of AHEAD) {
+            const sim = empty(version);
+            const { S, K, context } = sim;
+            Object.assign(sim.add('SB', 'car')!, { x: K.xLine, v: 0 });
+            while (S.heads.XS.s !== 'G') sim.step();
+            S.veh.length = 0;
+            const full = sim.add('SB', 'semi')!;
+            const x = K.boxS + 0.6 + full.len;
+            Object.assign(full, { x, v: 0, stall: { x, until: 1e9 }, out: true, done: true });
+            // Nothing ahead, or a car standing at or moving off from the bar.
+            if (ahead) {
+              const car = sim.add('SB', 'car')!;
+              Object.assign(car, { x: ahead[0] + car.len, v: ahead[1] });
+            }
+            const v = sim.add('SB', type, { cautious })!;
+            Object.assign(v, { x: K.rrLine - back, v: back ? 9 : 0, mustStop: false });
+            for (let i = 0; i < 15 / K.dt; i++) sim.step();
+            if (v.v < 0.05 && onTrackZone(context, v)) over++;
+            if (version === '3.1.9') expect(v.x).toBeLessThan(K.rrLine + 0.05);
+          }
+      if (version === '3.1.8') expect(over).toBeGreaterThan(5);
+      else expect(over).toBe(0);
+    },
+  );
+
   it('its junction begins before the track, only for a vehicle that cannot stand beyond it', () => {
     const line = (version: Version, type: 'car' | 'bus', turn: string, stage = 1) => {
       const sim = empty(version, stage);

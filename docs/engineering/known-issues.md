@@ -2116,9 +2116,15 @@ turning right crossed and met a tractor-trailer waiting to turn left from US 78.
 stood with its rear on the track from 3,125 s to the end of the hour.
 
 In 3.1.9 such a vehicle leaves the railroad stop line only when its way through US 78 is free: for a left, as far as the
-place where it waits inside the intersection (KI-101). It then holds that way against traffic that arrives later. If its
-light changes or its way is taken before it reaches the bar, it holds nothing, and it stops short of the rails for as
-long as it still can.
+place where it waits inside the intersection (KI-101). There must also be room to leave US 78, or a vehicle ahead that
+is moving on at more than 3 m/s: what every driver asks at the US 78 bar, asked where this one can still wait. Six
+drivers in ten are assumed not to be cautious and to follow a slow vehicle over the track (`cautiousAbove`). Drivers of
+these vehicles no longer do. It then holds that way against traffic that arrives later. If its light changes or its way
+is taken before it reaches the bar, it holds nothing, and it stops short of the rails for as long as it still can.
+
+The first form of this correction (up to `96f08e4`) did not look at the road beyond US 78. With that road blocked, 24 of
+288 single-unit trucks, buses and tractor-trailers tried from different places and speeds came to rest on the track.
+Now none does. This was found in review before anything was published.
 
 ## KI-103: A run with a stuck vehicle could be published
 

@@ -341,6 +341,18 @@ function keptAt(sim: Sim, v: Vehicle): number {
 }
 
 /**
+ * KI-102: may a southbound vehicle too long to stand beyond the track leave the railroad stop line, for the traffic ahead
+ * of it (`rear` and `speed` of the vehicle ahead)? It cannot stop at the bar without standing on the track, so it asks
+ * here what every driver asks there: is there room to leave US 78, or a vehicle ahead that moves on. A driver who is
+ * not cautious no longer follows a slow vehicle over the track with a vehicle this long.
+ */
+function roomBeyond(sim: Sim, v: Vehicle, lane: string, rear: number, speed: number): boolean {
+  if (!entersAtTrack(sim, v)) return true;
+  const to = lane === 'S' ? sim.K.boxS : sim.K.trkS;
+  return exitRoom(sim, v, lane) && (rear - v.T.gap - v.T.len >= to || speed > 3);
+}
+
+/**
  * KI-104: a southbound vehicle turning left at the existing signal whose rear would stand on the track where it waits
  * inside the intersection (KI-101): a tractor-trailer. It can wait for its gap only before the track, and in a peak
  * hour one may never come during its green. Its driver gives up the left after a while first in line there with the
@@ -543,7 +555,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       )
         stop = true; // a truck that cannot fit past the tracks does not cross on red
       else if (canStop) {
-        if (gateOn(sim)) stop = true;
+        if (gateOn(sim) || !roomBeyond(sim, v, xl, lr, lv)) stop = true;
         // KI-78. Count only travel to rest under immediate hard braking by a real
         // leader. A ground conflict, red, closed gate or mandatory stop never qualifies.
         else if (
