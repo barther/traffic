@@ -8,6 +8,7 @@ node_modules/
 package-lock.json
 study/results/
 tests/regression/baselines/
+tests/regression/frozen/
 test-results/
 playwright-report/
 .wrangler/

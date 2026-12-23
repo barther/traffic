@@ -218,7 +218,10 @@ describe('recovery after a train (study measurement)', () => {
   // under a minute. A version that draws observed trains (KI-35) gets 3000 s: its train holds the crossing for 200 s
   // on 3.0.0. From 3.0.1 use 80% demand for 3000 s so the isolated train recovers and the second interrupts
   // recovery. Full 2023PM demand can remain censored, which cannot exercise the comparison below. This is a
-  // measurement fixture only. The study still runs at full demand.
+  // measurement fixture only. The study still runs at full demand. With KI-101 the first seed cannot exercise it
+  // either: lefts no longer hold the queue up, so fewer vehicles are waiting when the train is called (9, not 14) than
+  // in the ordinary traffic of the rest of the hour, and the isolated train never counts as recovered. Those versions
+  // use the second seed.
   // The two runs are made once for each version and read by both criteria (they are deterministic and are only
   // read); on the site set they are the slow part, so the criteria are given time for them.
   const pairs = new Map<SimulationVersion, { one: RunResult; two: RunResult }>();
@@ -228,9 +231,10 @@ describe('recovery after a train (study measurement)', () => {
       const fixture = behaviorOf(version).has('KI-37')
         ? { dur: 3000, load: 0.8 }
         : { dur: behaviorOf(version).has('KI-35') ? 3000 : 1500 };
+      const seed = behaviorOf(version).has('KI-101') ? 1 : 0;
       p = {
-        one: runOne({ ...railRun('eastbound train', 1, 0, version), ...fixture }),
-        two: runOne({ ...railRun('two trains, 5 min apart', 1, 0, version), ...fixture }),
+        one: runOne({ ...railRun('eastbound train', 1, seed, version), ...fixture }),
+        two: runOne({ ...railRun('two trains, 5 min apart', 1, seed, version), ...fixture }),
       };
       pairs.set(version, p);
     }

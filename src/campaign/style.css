@@ -884,6 +884,16 @@ body:has(.campaign.manual) {
   .published p {
     font-size: 15px;
   }
+  .published .notice {
+    border: var(--rule);
+    border-left: 9px solid var(--yellow);
+    padding: 18px 22px;
+    background: #fff8de;
+  }
+  .published :is(.notice, #wait-sensitivity) {
+    display: grid;
+    gap: 16px;
+  }
   .metrics {
     background: var(--paper);
     border: var(--rule);

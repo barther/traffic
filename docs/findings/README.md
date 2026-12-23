@@ -23,6 +23,17 @@ these reports.
 
 The limits that apply to every figure are listed in [known issues](../engineering/known-issues.md).
 
+[2026-12-repository-review.md](2026-12-repository-review.md) is a review of the whole repository at simulation 3.1.8:
+what its study shows, what the comparison with the existing signal depends on, and what is not tested.
+
+## Simulations 3.1.5, 3.1.7 and 3.1.8
+
+The study of the proposed layout (stage 4 with its own lanes and timing) against the existing signal, both 2023 design
+hours, on the reconstructed site. Each version's results are a set of their own in `study/results/corrected/`, and the
+site shows those of 3.1.8. Read them with the review above: in some hours of the existing signal the model's traffic
+gets stuck, and the morning result depends on it. Section 7 of the review repeats the study on 3.1.9, which corrects
+that. 3.1.9 is in development and nothing run on it is published.
+
 ## Simulation 2.0.0
 
 The studies re-run on simulation 2.0.0, which corrects KI-19 and KI-27 to KI-33, are a separate corrected result set

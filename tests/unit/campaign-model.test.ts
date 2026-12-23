@@ -2,10 +2,12 @@ import { readFileSync } from 'node:fs';
 import study from '../../study/results/corrected/3.1.8/path-a.json' with { type: 'json' };
 import config from '../../study/configs/path-a.json' with { type: 'json' };
 import { describe, expect, it } from 'vitest';
-import { PAGE_SIMULATION_VERSION } from '../../src/simulation/version.ts';
+import { technical } from '../../scripts/site/technical.ts';
+import { IN_DEVELOPMENT, PAGE_SIMULATION_VERSION } from '../../src/simulation/version.ts';
 import { demo, published } from '../../src/campaign/demo.ts';
 import { home } from '../../src/campaign/home.ts';
 import { scenario } from '../../src/campaign/model.ts';
+import { corrected } from '../../src/campaign/path-study.ts';
 
 function restrictedMovements(run: ReturnType<typeof scenario>) {
   const ledger = run.sim.S.mv;
@@ -58,6 +60,24 @@ describe('campaign Proposed view (all turns allowed) and copy', () => {
     }
     const { Temple, SB } = study.rows.find((r) => r.profile === '2023AM' && r.stage === 1)!.delay;
     for (const { mean, ci } of [Temple, SB]) expect(published).toContain(`${mean} ± ${ci} seconds`);
+  });
+
+  it('says wherever the 3.1.8 comparison is shown that it overstates the time saved', () => {
+    // The faults are those of 3.1.8 (KI-99, KI-101, KI-102 and KI-104). A page version without them needs other words.
+    expect(PAGE_SIMULATION_VERSION).toBe('3.1.8');
+    const limits = home.split('id="still-open"')[1].split('</aside>')[0];
+    for (const page of [demo, technical('findings'), technical('study'), limits]) {
+      expect(page).toMatch(/overstates? (the time saved|it)/);
+      expect(page).toContain(corrected);
+    }
+    for (const page of [technical('study'), technical('data'), limits])
+      expect(page).toContain('href="/study/findings#time-saved"');
+    expect(technical('findings')).toContain('id="time-saved"');
+    expect(corrected).toContain('depending on traffic and how today’s signal is timed');
+    expect(corrected).toContain('no clear evening benefit');
+    // Nothing run on a version in development is published, so the pages give no figure of the corrected one.
+    expect(IN_DEVELOPMENT).toContain('3.1.9');
+    expect(corrected).not.toMatch(/\d/);
   });
 
   it('publishes all four matched cells from a clean release build', () => {

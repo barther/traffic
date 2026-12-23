@@ -1,8 +1,10 @@
 // Conflicting traffic for turning movements and protected arrows (legacy sbConflict, arrowFoul, oppBusy, sbOncoming,
 // nbOncoming, nbNearTemple). Gap-acceptance constants (5 s, 6 m, 8 m, 10 m, 26 m) are the legacy rule values.
+import lefts from '../../data/traffic/sweetwater-lefts.json' with { type: 'json' };
 import { gateOn } from '../signals/crossing.ts';
-import { inBox } from './occupancy.ts';
-import type { PathCrossing, Sim, Vehicle } from './types.ts';
+import { overTrack } from './ground.ts';
+import { inBox, occ } from './occupancy.ts';
+import type { Head, PathCrossing, Sim, Vehicle } from './types.ts';
 
 /**
  * KI-37: a vehicle standing at its stop line because the way through the junction is not free for it is not about
@@ -177,6 +179,61 @@ export function nbOncoming(sim: Sim): boolean {
     // and a truck that had to find its own clearing time in northbound traffic would wait at the bar for good. A
     // long vehicle still crossing when northbound traffic arrives is yielded to (acrossAhead).
     if (fix && d >= 0 && d < reach(o, K.gapLeft) + 4) return true;
+  }
+  return false;
+}
+
+/**
+ * KI-101: where a driver turning left from Sweetwater Road waits for a gap inside the US 78 intersection, along the
+ * path of the turn: short of the oncoming lane by the distance at which it is clear of it (the crossing's own figure)
+ * and a little more, the place acrossAhead holds it at. undefined where the geometry does not state the crossing.
+ */
+export function waitingPlace(sim: Sim, left: 'SL' | 'NL'): number | undefined {
+  const c = crossingOf(sim, left, left === 'SL' ? 'NB' : 'SB');
+  return c && c.at - c.clear - lefts.waitShort.value;
+}
+
+/**
+ * KI-101: must a driver waiting inside the intersection to turn left from Sweetwater Road go on waiting? While the
+ * oncoming traffic has its green, for a gap in it, as at the bar. Once that green has ended, only for a vehicle still
+ * on its way through.
+ */
+export function leftMustWait(sim: Sim, v: Vehicle, left: 'SL' | 'NL'): boolean {
+  const { heads } = sim.S;
+  if ((left === 'SL' ? heads.XN : heads.XS).s !== 'G') return oncomingClearing(sim, left);
+  return left === 'SL' ? nbOncoming(sim) : sbOncoming(sim, v) || occ(sim, 'SR', sim.K.xLine + 0.3, 1e9);
+}
+
+/**
+ * Does oncoming vehicle `o`, short of its bar at `line` with its green over, go on through? A vehicle decides that
+ * once, at the start of the yellow, by whether it can still stop comfortably (sigStop in behavior.ts); one that has not
+ * been asked yet is judged by the same rule here.
+ */
+function runsYellow(o: Vehicle, line: number, h: Head): boolean {
+  if (h.s !== 'Y' || o.v < 0.05) return false;
+  return o.yk === line + ':' + h.since ? !o.ys : line - o.x < (o.v * o.v) / 6 - 0.05;
+}
+
+/**
+ * KI-101: with the oncoming green over, is any oncoming vehicle still on its way through the left's path? That is one
+ * past its bar that has not passed the point where the left crosses it, one turning right into the same lane, and one
+ * that goes on through the yellow. A long southbound vehicle past the railroad stop line goes on to clear the track
+ * (KI-80).
+ */
+function oncomingClearing(sim: Sim, left: 'SL' | 'NL'): boolean {
+  const { S, K } = sim;
+  const from = left === 'SL' ? 'NB' : 'SB';
+  const right = left === 'SL' ? 'NR' : 'SR';
+  const h = left === 'SL' ? S.heads.XN : S.heads.XS;
+  const line = left === 'SL' ? K.nbLine : K.xLine;
+  const end = left === 'SL' ? K.nbBoxEnd : K.boxS;
+  const passed = crossingOf(sim, from, left);
+  for (const o of S.veh) {
+    if (o.path === right) return true;
+    if (o.path !== from || o.from || o.x - o.len >= end) continue;
+    if (passed && o.x - o.len > passed.at + passed.clear) continue;
+    if (o.x > line + 0.3 || runsYellow(o, line, h)) return true;
+    if (from === 'SB' && o.v >= 0.05 && o.x > K.rrLine + 0.2 && overTrack(sim, o)) return true;
   }
   return false;
 }

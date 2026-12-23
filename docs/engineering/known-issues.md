@@ -12,7 +12,7 @@ runner's `--simulation`, the page's `?simulation=`):
 - **1.0.0** is the migrated legacy engine, defects included. It stays selectable for good: it reproduces the legacy
   engine and every result published under it, and the regression suite runs on it whatever the default is.
 - **2.0.0** is the correctness release and the default of the study runner, the API and the scorecard (the page opens
-  3.0.1 when its address names no version): 1.0.0 plus a correction for each issue it lists in the
+  3.1.8 when its address names no version): 1.0.0 plus a correction for each issue it lists in the
   [change log](#change-log) (KI-19, KI-27 to KI-33). Each correction is a separate switch (`CORRECTIONS` in
   `src/simulation/version.ts`), so its effect can be measured on its own, and the issue's entry says what changed.
 - **3.0.0** is in development and is not released: 2.0.0's rules on the geometry of the reconstructed site
@@ -22,6 +22,13 @@ runner's `--simulation`, the page's `?simulation=`):
 - **3.0.1** is in development and is not released: 3.0.0 plus the corrections of the physical-correctness review
   (the corrections through KI-83), each a switch of its own. 3.0.0 stays selectable beside it, so that what each correction
   changes can be measured. The same limits apply: no study, nothing published.
+- **3.1.5**, **3.1.7** and **3.1.8** are frozen: 3.0.1 plus the lanes, protected lefts and timing of the redesign, at
+  stage 4 only (KI-84 to KI-98). The studies run on them are published in `study/results/corrected/`, and short recorded
+  runs guard what they compute (`tests/regression/frozen-versions.test.ts`). 3.1.0 to 3.1.4 and 3.1.6 were steps on
+  the way to them and stay in development.
+- **3.1.9** is in development and is not released: 3.1.8 plus KI-99 to KI-104 and KI-107, which correct ways in which
+  traffic got stuck, almost all of them at the existing signal. The published redesign study was run on 3.1.8, which does
+  not change.
 
 The results published under 1.0.0 (`study/results/published/`, served by the site) stay as published. The studies
 re-run on 2.0.0 are a separate corrected result set (`study/results/corrected/2.0.0/`), and the discrepancy report
@@ -45,106 +52,115 @@ How the issues are tested:
   that does. The criteria were written, and shown to fail on their final assertion on both versions, before any
   correction.
 
-| ID    | Issue                                                                                                                                                                              | Kind                   | Tests                                                                        |
-| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------- |
-| KI-01 | Eastbound US 78 left shows a flashing yellow arrow during railroad preemption and during a stage-4 zone hold while the engine prohibits it                                         | Preserved defect       | `tests/regression/known-defects.test.ts`                                     |
-| KI-02 | Displayed indications are inconsistent with internal movement permissions during railroad preemption and during a stage-4 zone hold (westbound right held under a green ball)      | Preserved defect       | `tests/regression/known-defects.test.ts`                                     |
-| KI-03 | Incomplete stalled-vehicle and blockage recovery                                                                                                                                   | Engineering failure    | `tests/safety/rail-scenarios.test.ts`                                        |
-| KI-04 | Detector-failure fallback limitations                                                                                                                                              | Engineering failure    | `tests/safety/rail-scenarios.test.ts`                                        |
-| KI-05 | Prohibited movements are removed from demand instead of rerouted                                                                                                                   | Model limitation       | `tests/validation/model-integrity.test.ts`                                   |
-| KI-06 | Physical geometry is unverified                                                                                                                                                    | Unverified input       | —                                                                            |
-| KI-07 | Westbound left-turn storage length is unverified                                                                                                                                   | Unverified input       | geometry sensitivity study                                                   |
-| KI-08 | Railroad timing assumptions are unverified                                                                                                                                         | Unverified input       | —                                                                            |
-| KI-09 | Existing-condition results do not match the GDOT capacity table                                                                                                                    | Calibration            | `tests/validation/gdot-comparison.test.ts`                                   |
-| KI-10 | The 90-second lead-vehicle waiting criterion is not met                                                                                                                            | Engineering failure    | `tests/safety/*`                                                             |
-| KI-11 | Geometry and timing were optimized separately, not jointly                                                                                                                         | Study gap              | —                                                                            |
-| KI-12 | Split phasing with longer turn bays has not been evaluated                                                                                                                         | Study gap              | —                                                                            |
-| KI-13 | No independent validation against observed traffic                                                                                                                                 | Validation gap         | —                                                                            |
-| KI-14 | Pedestrians and accessibility are not modelled                                                                                                                                     | Scope gap              | —                                                                            |
-| KI-15 | No independent implementation (for example SUMO) to cross-check the model                                                                                                          | Validation gap         | —                                                                            |
-| KI-16 | Geometry options do not move positions the legacy engine wrote as literals                                                                                                         | Preserved quirk        | `tests/regression` (runs with `wlBay`, `trackShift`)                         |
-| KI-17 | The page and the study apply timing plans with different `swMax` rules; the page does not reset `nbMax`                                                                            | Preserved quirk        | `tests/unit/page-controls.test.ts`, `tests/regression/traces.test.ts`        |
-| KI-18 | The best plans come from a timing search run before later model corrections                                                                                                        | Study gap              | `tests/regression/study-calculations.test.ts`                                |
-| KI-19 | A replicated set with scripted events applies the events to its first seed only                                                                                                    | Preserved quirk        | `tests/regression/sets-events.test.ts`, `tests/safety/model-checks.test.ts`  |
-| KI-20 | The scorecard and a watched test can disagree after a timing plan is chosen                                                                                                        | Preserved quirk        | `tests/unit/page-controls.test.ts`, `tests/regression/traces.test.ts`        |
-| KI-21 | The unified signal as proposed (southbound lefts allowed) does not keep its track clearance zone clear                                                                             | Engineering failure    | `tests/safety/baseline.test.ts`                                              |
-| KI-22 | The drawn crossing gate arms come down 2 s after the engine counts the gates as down                                                                                               | Preserved defect       | `tests/regression/known-defects.test.ts`                                     |
-| KI-23 | The label column of the "Performance in this run" list collapses, so its labels wrap one word per line                                                                             | Preserved quirk        | `tests/browser/smoke.spec.ts`, `tests/browser/legacy-parity.spec.ts`         |
-| KI-24 | Under a lefts-prohibited plan at stage 4 the southbound and northbound left faces show flashing yellow arrows for lefts the engine removes or holds                                | Preserved defect       | `tests/regression/known-defects.test.ts`                                     |
-| KI-25 | The overhead map and the 3D view draw the layout at literal coordinates copied from the legacy page, not from the geometry data                                                    | Preserved quirk        | —                                                                            |
-| KI-26 | Stops in the track clearance zone are counted only under the unified signal; at stages 1 to 3 the published zone-stop fields are 0 by construction                                 | Model limitation       | `tests/integration/worker.test.ts`                                           |
-| KI-27 | The check for a vehicle on the tracks when a train arrives is a single sample, 0.4 s before arrival                                                                                | Model limitation       | `tests/safety/model-checks.test.ts`                                          |
-| KI-28 | Under detector failure the unified signal can release Sweetwater straight from US 78, without the timed clearance and without counting it                                          | Engineering failure    | `tests/safety/model-checks.test.ts`                                          |
-| KI-29 | The zone alarm does not see a northbound vehicle standing on the tracks                                                                                                            | Engineering failure    | `tests/safety/model-checks.test.ts`                                          |
-| KI-30 | The stalled-vehicle scorecard test passes without checking that the waiting Temple Street vehicle was served                                                                       | Preserved defect       | `tests/safety/model-checks.test.ts`                                          |
-| KI-31 | When a second train is called before the queue has recovered from the first, the first train's recovery is reported as ending at that call                                         | Study gap              | `tests/safety/model-checks.test.ts`                                          |
-| KI-32 | Moving the recall slider while the scorecard is still running leaves the other stages' cells pending                                                                               | Preserved quirk        | `tests/browser/scorecard-queue.spec.ts`                                      |
-| KI-33 | The page's controls stay live during a watched test; a vehicle sent meanwhile becomes the one the test judges                                                                      | Preserved quirk        | `tests/unit/page-controls.test.ts`, `tests/browser/watch-controls.spec.ts`   |
-| KI-34 | The engine cannot tell where a turn lane opens from where it is full width: a vehicle in the taper does not hold the through lane                                                  | Model limitation       | `tests/safety/model-checks.test.ts`, `tests/unit/taper-rule.test.ts`         |
-| KI-35 | The engine runs one made-up train at one speed per direction; the observed trains differ widely in length and speed                                                                | Model limitation       | `tests/unit/train-observations.test.ts`                                      |
-| KI-36 | Two paths that are one lane on the ground are two lanes in the engine (eastbound right, northbound left, the Temple Street right turn at stage 4)                                  | Model limitation       | `tests/site/occupancy.test.ts`, `tests/unit/site-shared-lanes.test.ts`       |
-| KI-37 | Vehicles on different paths do not see each other on the ground: in a taper, where a turn joins or crosses a lane, where a long vehicle swings                                     | Model limitation       | `tests/site/occupancy.test.ts`, `tests/unit/site-ground.test.ts`             |
-| KI-38 | Under synthetic traffic five of the sixteen movements never occur (southbound left, right and into Temple; northbound right and into Temple)                                       | Model limitation       | `tests/site/movements.test.ts`, `tests/unit/site-movements.test.ts`          |
-| KI-39 | Demand is not accounted for by movement, and an arrival refused by a prohibited-lefts plan is dropped uncounted (see KI-05)                                                        | Model limitation       | `tests/site/movements.test.ts`, `tests/unit/site-movements.test.ts`          |
-| KI-40 | A signal face shows "go" for a movement the engine holds (KI-01, KI-02 and KI-24 on the site engine), and the summary of permissions misreads the southbound turns at stage 4      | Display defect         | `tests/unit/face-permission.test.ts`, `tests/site/signal-compliance.test.ts` |
-| KI-41 | A vehicle that must yield does not yield to traffic that is physically in the way: a standing queue released by the same green, a vehicle across its path, a turn it cannot finish | Model limitation       | `tests/unit/yield-rules.test.ts`, `tests/site/signal-compliance.test.ts`     |
-| KI-42 | At the existing signal a southbound driver keeping Temple Street clear stops 2.6 m past the bar painted north of it                                                                | Model limitation       | `tests/unit/yield-rules.test.ts`                                             |
-| KI-43 | The unified signal as proposed does not keep its own operating principle: paired repeaters show red to vehicles let into the zone, and vehicles stand in the zone                  | Engineering failure    | `tests/site/unified-zone.test.ts`                                            |
-| KI-44 | The crossing gates were drawn on real time, not simulated time, and the engine reopened the crossing to vehicles under arms that were still down                                   | Model limitation       | `tests/site/crossing-gates.test.ts`, `tests/unit/crossing-sequence.test.ts`  |
-| KI-45 | Vehicle models were drawn wider (trucks by up to 1.25 m) and taller than the simulated vehicles; an articulated vehicle was placed as one rigid body                               | Display defect         | `tests/unit/site-fleet-fit.test.ts`, `tests/browser/site-vehicles.spec.ts`   |
-| KI-46 | The site scene drew the existing signal at US 78 on four mast arms of 12 to 19 m; it hangs from span wire                                                                          | Corrected (drawing)    | `tests/site/signal-infrastructure.test.ts`                                   |
-| KI-47 | The proposed Temple Street signal was drawn with its southbound head 2 m beyond its stop line and no northbound repeater; stage 4 kept the interior stop bars                      | Corrected (drawing)    | `tests/unit/site-signals.test.ts`, `tests/browser/site-signals.spec.ts`      |
-| KI-48 | A turning tractor-trailer with its trailer still on the tracks was not on the tracks for the train-arrival check                                                                   | Engineering failure    | `tests/unit/state-transitions.test.ts`                                       |
-| KI-49 | A timing plan chosen on the page applied only to later arrivals: a left made before a lefts-prohibited plan turned on the red arrow                                                | Preserved quirk        | `tests/unit/state-transitions.test.ts`                                       |
-| KI-50 | A study lost a train the engine refused, and sampled train calls every 5 s, so two trains close together were taken for one                                                        | Study gap              | `tests/unit/state-transitions.test.ts`                                       |
-| KI-51 | A study's cycle count and zone-hold time included the warm-up                                                                                                                      | Study gap              | `tests/unit/state-transitions.test.ts`                                       |
-| KI-52 | The site scene removed a departing train while its last cars were still on the drawn track                                                                                         | Preserved quirk        | `tests/unit/site-live.test.ts`                                               |
-| KI-53 | After a restart or a change of stage the site scene could draw a vehicle on the path of an earlier vehicle with the same id                                                        | Corrected (drawing)    | `tests/unit/site-live.test.ts`                                               |
-| KI-54 | While a run was halted the site scene moved its trains back and forth by up to a step's travel                                                                                     | Corrected (drawing)    | `tests/unit/site-live.test.ts`                                               |
-| KI-55 | The zone alarm did not end a Sweetwater or Temple Street green that was running when it was raised                                                                                 | Engineering failure    | `tests/safety/model-checks.test.ts`                                          |
-| KI-56 | A left out of Temple Street held at the red southbound signal stopped a northbound right on red (stages 1 to 3)                                                                    | Model limitation       | `tests/unit/yield-rules.test.ts`                                             |
-| KI-57 | At the existing signal a southbound driver too late to stop at the bar north of Temple Street stopped in its mouth                                                                 | Model limitation       | `tests/unit/yield-rules.test.ts`                                             |
-| KI-58 | With the northbound left protected only, the end of its arrow stopped every northbound left dead at its line                                                                       | Model limitation       | `tests/unit/arrow-end.test.ts`                                               |
-| KI-59 | The northbound left arrow went from green straight to flashing yellow when its protected interval ended                                                                            | Display defect         | `tests/unit/arrow-end.test.ts`                                               |
-| KI-60 | A driver held for the first vehicle across its path in the list of crossings, not the nearest, and a combination truck saw one beyond the track too late                           | Model limitation       | `tests/unit/across-ahead.test.ts`                                            |
-| KI-61 | After a train the unified signal gave Sweetwater or Temple Street its green 3 to 6 s before the gate arms were up                                                                  | Model limitation       | `tests/unit/face-permission.test.ts`                                         |
-| KI-62 | On the site geometry a bay-length study option stretched the taper of the turn lane, or turned it inside out                                                                       | Study gap              | `tests/unit/bay-options.test.ts`                                             |
-| KI-63 | A congestion episode ended by the run while a later train was at the crossing reported the earlier train's clearing time                                                           | Study gap              | `tests/unit/episode-cleared.test.ts`                                         |
-| KI-64 | The face of a held turn went to red with no yellow, showed yellow again whenever US 78 cleared, and a halted frame showed the legacy faces                                         | Display defect         | `tests/unit/face-permission.test.ts`                                         |
-| KI-65 | On the site geometry the scorecard's left-turn queue discharge test is never exercised: its staging is timed for the model geometry                                                | Validation gap         | `tests/unit/site-geometry-set.test.ts`                                       |
-| KI-66 | A tractor-trailer turning left out of Temple Street lost its claim on its way out at the join, and a car could stand in its trailer's sweep: neither could move again              | Engineering failure    | `tests/unit/junction-claim.test.ts`, `tests/site/standstill.test.ts`         |
-| KI-67 | Stale positions hid nearby traffic                                                                                                                                                 | Engineering failure    | `tests/unit/site-ground.test.ts`                                             |
-| KI-68 | Temple right was counted as a left                                                                                                                                                 | Engineering failure    | `tests/unit/site-ground.test.ts`                                             |
-| KI-69 | Scorecard turns recorded as through traffic                                                                                                                                        | Engineering failure    | `tests/unit/site-ground.test.ts`                                             |
-| KI-70 | Turn bay options left vehicles on the old pavement line                                                                                                                            | Engineering failure    | `tests/unit/bay-options.test.ts`                                             |
-| KI-71 | An eastbound call could request an unusable arrow                                                                                                                                  | Engineering failure    | `tests/unit/site-ground.test.ts`                                             |
-| KI-72 | Projected bodies jumped at path joins                                                                                                                                              | Engineering failure    | `tests/unit/site-ground.test.ts`                                             |
-| KI-73 | A northbound right on red can trap a westbound tractor-trailer turning on its protected arrow                                                                                      | Engineering failure    | `tests/unit/yield-rules.test.ts`                                             |
-| KI-74 | A moving leader can mask a second obstruction                                                                                                                                      | Engineering failure    | `tests/unit/yield-rules.test.ts`                                             |
-| KI-75 | A northbound trailer can still occupy the Temple conflict                                                                                                                          | Engineering failure    | `tests/unit/yield-rules.test.ts`                                             |
-| KI-76 | A driver can select an unreachable Temple stop bar                                                                                                                                 | Engineering failure    | `tests/unit/yield-rules.test.ts`                                             |
-| KI-77 | Short interactive plans limit the Temple left-turn queue                                                                                                                           | Scenario assumption    | `tests/unit/page-controls.test.ts`                                           |
-| KI-78 | Cautious southbound drivers stop behind a moving queue on green                                                                                                                    | Engineering failure    | `tests/unit/yield-rules.test.ts`                                             |
-| KI-79 | Use the active southbound signal at Stage 4                                                                                                                                        | Engineering failure    | `tests/unit/yield-rules.test.ts`                                             |
-| KI-80 | Hold short of the rails or clear on yellow when committed                                                                                                                          | Engineering failure    | `tests/unit/southbound-clearance.test.ts`                                    |
-| KI-81 | Adjust tractor paths on all four US 78 lefts and the northbound right                                                                                                              | Engineering failure    | `tests/unit/semi-left-turns.test.ts`                                         |
-| KI-82 | Preserve committed claims inside side clearance, hold Temple stop departures for TE turns, and hold turning semis back for Temple departures                                       | Engineering failure    | `tests/unit/temple-deadlock.test.ts`, `tests/unit/semi-left-turns.test.ts`   |
-| KI-83 | Exclude untravelled eastbound pavement behind a northbound right                                                                                                                   | Engineering failure    | `tests/unit/yield-rules.test.ts`                                             |
-| KI-84 | Separate southbound and Temple turn lanes under Path A                                                                                                                             | Engineering failure    | `tests/unit/path-a.test.ts`                                                  |
-| KI-85 | Interlock protected dual left turns and train clearance                                                                                                                            | Engineering failure    | `tests/unit/path-a.test.ts`                                                  |
-| KI-86 | Revisit a protected left when the queue blocks US 78                                                                                                                               | Engineering failure    | `tests/unit/path-a.test.ts`                                                  |
-| KI-87 | Test additional US 78 left-turn storage and post-train service                                                                                                                     | Engineering failure    | `tests/unit/path-a.test.ts`                                                  |
-| KI-88 | Stagger Temple stop bars and relocate the proposed mast arms                                                                                                                       | Engineering assumption | `tests/unit/temple-stagger.test.ts`                                          |
-| KI-89 | Test a protected westbound left during the evening rail hold                                                                                                                       | Engineering assumption | `tests/unit/west-hold.test.ts`                                               |
-| KI-94 | Paired US 78 arrows can hold a clear through lane                                                                                                                                  | Engineering assumption | `tests/unit/highway-transition.test.ts`                                      |
-| KI-95 | A turning semi can trap the through truck beside it                                                                                                                                | Model defect           | `tests/unit/approach-clearance.test.ts`                                      |
-| KI-96 | Northbound right on red can interrupt a protected turn                                                                                                                             | Model defect           | `tests/unit/approach-clearance.test.ts`                                      |
-| KI-97 | Calls can leave too little time for clearance and sequential starts                                                                                                                | Engineering assumption | `tests/unit/approach-clearance.test.ts`                                      |
-| KI-98 | Northbound queue can block access to the left bay in the evening                                                                                                                   | Engineering assumption | `tests/unit/northbound-queue.test.ts`                                        |
-| KI-93 | Opposing heavy vehicles can block the outer Temple bend                                                                                                                            | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
-| KI-92 | Excess delay and residual queues under short ordinary cycles                                                                                                                       | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
-| KI-91 | Long lead waits and protected-arrow clearance in Path A                                                                                                                            | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
-| KI-90 | Test US 78 turn storage with staggered Temple bars during evening recovery                                                                                                         | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
+| ID     | Issue                                                                                                                                                                              | Kind                   | Tests                                                                        |
+| ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------- | ---------------------------------------------------------------------------- |
+| KI-01  | Eastbound US 78 left shows a flashing yellow arrow during railroad preemption and during a stage-4 zone hold while the engine prohibits it                                         | Preserved defect       | `tests/regression/known-defects.test.ts`                                     |
+| KI-02  | Displayed indications are inconsistent with internal movement permissions during railroad preemption and during a stage-4 zone hold (westbound right held under a green ball)      | Preserved defect       | `tests/regression/known-defects.test.ts`                                     |
+| KI-03  | Incomplete stalled-vehicle and blockage recovery                                                                                                                                   | Engineering failure    | `tests/safety/rail-scenarios.test.ts`                                        |
+| KI-04  | Detector-failure fallback limitations                                                                                                                                              | Engineering failure    | `tests/safety/rail-scenarios.test.ts`                                        |
+| KI-05  | Prohibited movements are removed from demand instead of rerouted                                                                                                                   | Model limitation       | `tests/validation/model-integrity.test.ts`                                   |
+| KI-06  | Physical geometry is unverified                                                                                                                                                    | Unverified input       | —                                                                            |
+| KI-07  | Westbound left-turn storage length is unverified                                                                                                                                   | Unverified input       | geometry sensitivity study                                                   |
+| KI-08  | Railroad timing assumptions are unverified                                                                                                                                         | Unverified input       | —                                                                            |
+| KI-09  | Existing-condition results do not match the GDOT capacity table                                                                                                                    | Calibration            | `tests/validation/gdot-comparison.test.ts`                                   |
+| KI-10  | The 90-second lead-vehicle waiting criterion is not met                                                                                                                            | Engineering failure    | `tests/safety/*`                                                             |
+| KI-11  | Geometry and timing were optimized separately, not jointly                                                                                                                         | Study gap              | —                                                                            |
+| KI-12  | Split phasing with longer turn bays has not been evaluated                                                                                                                         | Study gap              | —                                                                            |
+| KI-13  | No independent validation against observed traffic                                                                                                                                 | Validation gap         | —                                                                            |
+| KI-14  | Pedestrians and accessibility are not modelled                                                                                                                                     | Scope gap              | —                                                                            |
+| KI-15  | No independent implementation (for example SUMO) to cross-check the model                                                                                                          | Validation gap         | —                                                                            |
+| KI-16  | Geometry options do not move positions the legacy engine wrote as literals                                                                                                         | Preserved quirk        | `tests/regression` (runs with `wlBay`, `trackShift`)                         |
+| KI-17  | The page and the study apply timing plans with different `swMax` rules; the page does not reset `nbMax`                                                                            | Preserved quirk        | `tests/unit/page-controls.test.ts`, `tests/regression/traces.test.ts`        |
+| KI-18  | The best plans come from a timing search run before later model corrections                                                                                                        | Study gap              | `tests/regression/study-calculations.test.ts`                                |
+| KI-19  | A replicated set with scripted events applies the events to its first seed only                                                                                                    | Preserved quirk        | `tests/regression/sets-events.test.ts`, `tests/safety/model-checks.test.ts`  |
+| KI-20  | The scorecard and a watched test can disagree after a timing plan is chosen                                                                                                        | Preserved quirk        | `tests/unit/page-controls.test.ts`, `tests/regression/traces.test.ts`        |
+| KI-21  | The unified signal as proposed (southbound lefts allowed) does not keep its track clearance zone clear                                                                             | Engineering failure    | `tests/safety/baseline.test.ts`                                              |
+| KI-22  | The drawn crossing gate arms come down 2 s after the engine counts the gates as down                                                                                               | Preserved defect       | `tests/regression/known-defects.test.ts`                                     |
+| KI-23  | The label column of the "Performance in this run" list collapses, so its labels wrap one word per line                                                                             | Preserved quirk        | `tests/browser/smoke.spec.ts`, `tests/browser/legacy-parity.spec.ts`         |
+| KI-24  | Under a lefts-prohibited plan at stage 4 the southbound and northbound left faces show flashing yellow arrows for lefts the engine removes or holds                                | Preserved defect       | `tests/regression/known-defects.test.ts`                                     |
+| KI-25  | The overhead map and the 3D view draw the layout at literal coordinates copied from the legacy page, not from the geometry data                                                    | Preserved quirk        | —                                                                            |
+| KI-26  | Stops in the track clearance zone are counted only under the unified signal; at stages 1 to 3 the published zone-stop fields are 0 by construction                                 | Model limitation       | `tests/integration/worker.test.ts`                                           |
+| KI-27  | The check for a vehicle on the tracks when a train arrives is a single sample, 0.4 s before arrival                                                                                | Model limitation       | `tests/safety/model-checks.test.ts`                                          |
+| KI-28  | Under detector failure the unified signal can release Sweetwater straight from US 78, without the timed clearance and without counting it                                          | Engineering failure    | `tests/safety/model-checks.test.ts`                                          |
+| KI-29  | The zone alarm does not see a northbound vehicle standing on the tracks                                                                                                            | Engineering failure    | `tests/safety/model-checks.test.ts`                                          |
+| KI-30  | The stalled-vehicle scorecard test passes without checking that the waiting Temple Street vehicle was served                                                                       | Preserved defect       | `tests/safety/model-checks.test.ts`                                          |
+| KI-31  | When a second train is called before the queue has recovered from the first, the first train's recovery is reported as ending at that call                                         | Study gap              | `tests/safety/model-checks.test.ts`                                          |
+| KI-32  | Moving the recall slider while the scorecard is still running leaves the other stages' cells pending                                                                               | Preserved quirk        | `tests/browser/scorecard-queue.spec.ts`                                      |
+| KI-33  | The page's controls stay live during a watched test; a vehicle sent meanwhile becomes the one the test judges                                                                      | Preserved quirk        | `tests/unit/page-controls.test.ts`, `tests/browser/watch-controls.spec.ts`   |
+| KI-34  | The engine cannot tell where a turn lane opens from where it is full width: a vehicle in the taper does not hold the through lane                                                  | Model limitation       | `tests/safety/model-checks.test.ts`, `tests/unit/taper-rule.test.ts`         |
+| KI-35  | The engine runs one made-up train at one speed per direction; the observed trains differ widely in length and speed                                                                | Model limitation       | `tests/unit/train-observations.test.ts`                                      |
+| KI-36  | Two paths that are one lane on the ground are two lanes in the engine (eastbound right, northbound left, the Temple Street right turn at stage 4)                                  | Model limitation       | `tests/site/occupancy.test.ts`, `tests/unit/site-shared-lanes.test.ts`       |
+| KI-37  | Vehicles on different paths do not see each other on the ground: in a taper, where a turn joins or crosses a lane, where a long vehicle swings                                     | Model limitation       | `tests/site/occupancy.test.ts`, `tests/unit/site-ground.test.ts`             |
+| KI-38  | Under synthetic traffic five of the sixteen movements never occur (southbound left, right and into Temple; northbound right and into Temple)                                       | Model limitation       | `tests/site/movements.test.ts`, `tests/unit/site-movements.test.ts`          |
+| KI-39  | Demand is not accounted for by movement, and an arrival refused by a prohibited-lefts plan is dropped uncounted (see KI-05)                                                        | Model limitation       | `tests/site/movements.test.ts`, `tests/unit/site-movements.test.ts`          |
+| KI-40  | A signal face shows "go" for a movement the engine holds (KI-01, KI-02 and KI-24 on the site engine), and the summary of permissions misreads the southbound turns at stage 4      | Display defect         | `tests/unit/face-permission.test.ts`, `tests/site/signal-compliance.test.ts` |
+| KI-41  | A vehicle that must yield does not yield to traffic that is physically in the way: a standing queue released by the same green, a vehicle across its path, a turn it cannot finish | Model limitation       | `tests/unit/yield-rules.test.ts`, `tests/site/signal-compliance.test.ts`     |
+| KI-42  | At the existing signal a southbound driver keeping Temple Street clear stops 2.6 m past the bar painted north of it                                                                | Model limitation       | `tests/unit/yield-rules.test.ts`                                             |
+| KI-43  | The unified signal as proposed does not keep its own operating principle: paired repeaters show red to vehicles let into the zone, and vehicles stand in the zone                  | Engineering failure    | `tests/site/unified-zone.test.ts`                                            |
+| KI-44  | The crossing gates were drawn on real time, not simulated time, and the engine reopened the crossing to vehicles under arms that were still down                                   | Model limitation       | `tests/site/crossing-gates.test.ts`, `tests/unit/crossing-sequence.test.ts`  |
+| KI-45  | Vehicle models were drawn wider (trucks by up to 1.25 m) and taller than the simulated vehicles; an articulated vehicle was placed as one rigid body                               | Display defect         | `tests/unit/site-fleet-fit.test.ts`, `tests/browser/site-vehicles.spec.ts`   |
+| KI-46  | The site scene drew the existing signal at US 78 on four mast arms of 12 to 19 m; it hangs from span wire                                                                          | Corrected (drawing)    | `tests/site/signal-infrastructure.test.ts`                                   |
+| KI-47  | The proposed Temple Street signal was drawn with its southbound head 2 m beyond its stop line and no northbound repeater; stage 4 kept the interior stop bars                      | Corrected (drawing)    | `tests/unit/site-signals.test.ts`, `tests/browser/site-signals.spec.ts`      |
+| KI-48  | A turning tractor-trailer with its trailer still on the tracks was not on the tracks for the train-arrival check                                                                   | Engineering failure    | `tests/unit/state-transitions.test.ts`                                       |
+| KI-49  | A timing plan chosen on the page applied only to later arrivals: a left made before a lefts-prohibited plan turned on the red arrow                                                | Preserved quirk        | `tests/unit/state-transitions.test.ts`                                       |
+| KI-50  | A study lost a train the engine refused, and sampled train calls every 5 s, so two trains close together were taken for one                                                        | Study gap              | `tests/unit/state-transitions.test.ts`                                       |
+| KI-51  | A study's cycle count and zone-hold time included the warm-up                                                                                                                      | Study gap              | `tests/unit/state-transitions.test.ts`                                       |
+| KI-52  | The site scene removed a departing train while its last cars were still on the drawn track                                                                                         | Preserved quirk        | `tests/unit/site-live.test.ts`                                               |
+| KI-53  | After a restart or a change of stage the site scene could draw a vehicle on the path of an earlier vehicle with the same id                                                        | Corrected (drawing)    | `tests/unit/site-live.test.ts`                                               |
+| KI-54  | While a run was halted the site scene moved its trains back and forth by up to a step's travel                                                                                     | Corrected (drawing)    | `tests/unit/site-live.test.ts`                                               |
+| KI-55  | The zone alarm did not end a Sweetwater or Temple Street green that was running when it was raised                                                                                 | Engineering failure    | `tests/safety/model-checks.test.ts`                                          |
+| KI-56  | A left out of Temple Street held at the red southbound signal stopped a northbound right on red (stages 1 to 3)                                                                    | Model limitation       | `tests/unit/yield-rules.test.ts`                                             |
+| KI-57  | At the existing signal a southbound driver too late to stop at the bar north of Temple Street stopped in its mouth                                                                 | Model limitation       | `tests/unit/yield-rules.test.ts`                                             |
+| KI-58  | With the northbound left protected only, the end of its arrow stopped every northbound left dead at its line                                                                       | Model limitation       | `tests/unit/arrow-end.test.ts`                                               |
+| KI-59  | The northbound left arrow went from green straight to flashing yellow when its protected interval ended                                                                            | Display defect         | `tests/unit/arrow-end.test.ts`                                               |
+| KI-60  | A driver held for the first vehicle across its path in the list of crossings, not the nearest, and a combination truck saw one beyond the track too late                           | Model limitation       | `tests/unit/across-ahead.test.ts`                                            |
+| KI-61  | After a train the unified signal gave Sweetwater or Temple Street its green 3 to 6 s before the gate arms were up                                                                  | Model limitation       | `tests/unit/face-permission.test.ts`                                         |
+| KI-62  | On the site geometry a bay-length study option stretched the taper of the turn lane, or turned it inside out                                                                       | Study gap              | `tests/unit/bay-options.test.ts`                                             |
+| KI-63  | A congestion episode ended by the run while a later train was at the crossing reported the earlier train's clearing time                                                           | Study gap              | `tests/unit/episode-cleared.test.ts`                                         |
+| KI-64  | The face of a held turn went to red with no yellow, showed yellow again whenever US 78 cleared, and a halted frame showed the legacy faces                                         | Display defect         | `tests/unit/face-permission.test.ts`                                         |
+| KI-65  | On the site geometry the scorecard's left-turn queue discharge test is never exercised: its staging is timed for the model geometry                                                | Validation gap         | `tests/unit/site-geometry-set.test.ts`                                       |
+| KI-66  | A tractor-trailer turning left out of Temple Street lost its claim on its way out at the join, and a car could stand in its trailer's sweep: neither could move again              | Engineering failure    | `tests/unit/junction-claim.test.ts`, `tests/site/standstill.test.ts`         |
+| KI-67  | Stale positions hid nearby traffic                                                                                                                                                 | Engineering failure    | `tests/unit/site-ground.test.ts`                                             |
+| KI-68  | Temple right was counted as a left                                                                                                                                                 | Engineering failure    | `tests/unit/site-ground.test.ts`                                             |
+| KI-69  | Scorecard turns recorded as through traffic                                                                                                                                        | Engineering failure    | `tests/unit/site-ground.test.ts`                                             |
+| KI-70  | Turn bay options left vehicles on the old pavement line                                                                                                                            | Engineering failure    | `tests/unit/bay-options.test.ts`                                             |
+| KI-71  | An eastbound call could request an unusable arrow                                                                                                                                  | Engineering failure    | `tests/unit/site-ground.test.ts`                                             |
+| KI-72  | Projected bodies jumped at path joins                                                                                                                                              | Engineering failure    | `tests/unit/site-ground.test.ts`                                             |
+| KI-73  | A northbound right on red can trap a westbound tractor-trailer turning on its protected arrow                                                                                      | Engineering failure    | `tests/unit/yield-rules.test.ts`                                             |
+| KI-74  | A moving leader can mask a second obstruction                                                                                                                                      | Engineering failure    | `tests/unit/yield-rules.test.ts`                                             |
+| KI-75  | A northbound trailer can still occupy the Temple conflict                                                                                                                          | Engineering failure    | `tests/unit/yield-rules.test.ts`                                             |
+| KI-76  | A driver can select an unreachable Temple stop bar                                                                                                                                 | Engineering failure    | `tests/unit/yield-rules.test.ts`                                             |
+| KI-77  | Short interactive plans limit the Temple left-turn queue                                                                                                                           | Scenario assumption    | `tests/unit/page-controls.test.ts`                                           |
+| KI-78  | Cautious southbound drivers stop behind a moving queue on green                                                                                                                    | Engineering failure    | `tests/unit/yield-rules.test.ts`                                             |
+| KI-79  | Use the active southbound signal at Stage 4                                                                                                                                        | Engineering failure    | `tests/unit/yield-rules.test.ts`                                             |
+| KI-80  | Hold short of the rails or clear on yellow when committed                                                                                                                          | Engineering failure    | `tests/unit/southbound-clearance.test.ts`                                    |
+| KI-81  | Adjust tractor paths on all four US 78 lefts and the northbound right                                                                                                              | Engineering failure    | `tests/unit/semi-left-turns.test.ts`                                         |
+| KI-82  | Preserve committed claims inside side clearance, hold Temple stop departures for TE turns, and hold turning semis back for Temple departures                                       | Engineering failure    | `tests/unit/temple-deadlock.test.ts`, `tests/unit/semi-left-turns.test.ts`   |
+| KI-83  | Exclude untravelled eastbound pavement behind a northbound right                                                                                                                   | Engineering failure    | `tests/unit/yield-rules.test.ts`                                             |
+| KI-84  | Separate southbound and Temple turn lanes under Path A                                                                                                                             | Engineering failure    | `tests/unit/path-a.test.ts`                                                  |
+| KI-85  | Interlock protected dual left turns and train clearance                                                                                                                            | Engineering failure    | `tests/unit/path-a.test.ts`                                                  |
+| KI-86  | Revisit a protected left when the queue blocks US 78                                                                                                                               | Engineering failure    | `tests/unit/path-a.test.ts`                                                  |
+| KI-87  | Test additional US 78 left-turn storage and post-train service                                                                                                                     | Engineering failure    | `tests/unit/path-a.test.ts`                                                  |
+| KI-88  | Stagger Temple stop bars and relocate the proposed mast arms                                                                                                                       | Engineering assumption | `tests/unit/temple-stagger.test.ts`                                          |
+| KI-89  | Test a protected westbound left during the evening rail hold                                                                                                                       | Engineering assumption | `tests/unit/west-hold.test.ts`                                               |
+| KI-94  | Paired US 78 arrows can hold a clear through lane                                                                                                                                  | Engineering assumption | `tests/unit/highway-transition.test.ts`                                      |
+| KI-95  | A turning semi can trap the through truck beside it                                                                                                                                | Model defect           | `tests/unit/approach-clearance.test.ts`                                      |
+| KI-96  | Northbound right on red can interrupt a protected turn                                                                                                                             | Model defect           | `tests/unit/approach-clearance.test.ts`                                      |
+| KI-97  | Calls can leave too little time for clearance and sequential starts                                                                                                                | Engineering assumption | `tests/unit/approach-clearance.test.ts`                                      |
+| KI-98  | Northbound queue can block access to the left bay in the evening                                                                                                                   | Engineering assumption | `tests/unit/northbound-queue.test.ts`                                        |
+| KI-99  | A truck beside a trailer in the taper of a turn bay, neither able to move                                                                                                          | Model defect           | `tests/unit/existing-layout.test.ts`                                         |
+| KI-100 | Heavy vehicles can block the outer Temple bend at the existing signal                                                                                                              | Model defect           | `tests/unit/existing-layout.test.ts`                                         |
+| KI-101 | A left from Sweetwater Road is never made as the light changes                                                                                                                     | Engineering assumption | `tests/unit/existing-layout.test.ts`                                         |
+| KI-102 | A long southbound vehicle crosses the track before its way through US 78 is free                                                                                                   | Model defect           | `tests/unit/existing-layout.test.ts`                                         |
+| KI-103 | A run with a stuck vehicle could be published                                                                                                                                      | Validation gap         | `tests/integration/batch.test.ts`, `tests/site/standstill.test.ts`           |
+| KI-104 | A tractor-trailer turning left gets stuck at the railroad stop line                                                                                                                | Engineering assumption | `tests/unit/existing-layout.test.ts`                                         |
+| KI-105 | Long vehicles can lock in the mouth of Temple Street at the existing signal                                                                                                        | Model defect           | `tests/unit/existing-layout.test.ts`                                         |
+| KI-106 | A bus turning right onto US 78 waits for the front of the westbound left bay to be empty                                                                                           | Model defect           | `tests/unit/existing-layout.test.ts`                                         |
+| KI-107 | A vehicle that has rolled a little over its line enters while its way through is taken                                                                                             | Model defect           | `tests/unit/existing-layout.test.ts`                                         |
+| KI-93  | Opposing heavy vehicles can block the outer Temple bend                                                                                                                            | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
+| KI-92  | Excess delay and residual queues under short ordinary cycles                                                                                                                       | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
+| KI-91  | Long lead waits and protected-arrow clearance in Path A                                                                                                                            | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
+| KI-90  | Test US 78 turn storage with staggered Temple bars during evening recovery                                                                                                         | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
 
 ## KI-01: flashing yellow arrow while the eastbound left is prohibited
 
@@ -2038,6 +2054,170 @@ This is an assumed detector for the proposed 2023 PM plan only, with
 settings in `data/timing/path-a.json`. It is disabled during detector
 failure, preemption and recovery. No field installation is implied.
 
+## KI-99: A truck beside a trailer in the taper of a turn bay
+
+In the 3.1.8 Stage 1 morning with seed 4099, a tractor-trailer entering the westbound left bay stopped with its trailer
+still in the taper. A single-unit truck stood beside it in the through lane, its front past the point where the bay is
+full width. KI-34 made the truck follow the trailer, and the tractor-trailer had no room to finish entering. They stood
+there from 443 s to the end of the hour, and 324 of the 431 vehicles left unserved were westbound.
+
+KI-95 had corrected this for the eastbound right of the proposed layout only. Two long vehicles placed side by side at
+the start of each bay locked in all four bays at Stage 1 and in three at Stage 4. In 3.1.9 the KI-95 rule holds for
+every turn bay at every stage: a trailer still in the taper is not the vehicle ahead of a through vehicle whose front is
+past the full-width point and ahead of the trailer's rear. Traffic behind the taper still queues, and the checks that
+keep the two bodies apart are unchanged.
+
+## KI-100: Heavy vehicles on the outer Temple bend at the existing signal
+
+KI-93 lets heavy vehicles that would meet on the outer bend of Temple Street give way before it, at Stage 4 only. The
+bend is the same road at the existing signal, and there 3.1.8 still locked: 12 of 216 pairs of starting positions tried
+at Stage 1 ended with both vehicles stopped for good. 3.1.9 applies KI-93 at every stage, and none did. It is the same
+assumed yield, with the same values (`data/timing/path-a.json`). Sight distance on the bend has not been checked.
+
+## KI-101: A left from Sweetwater Road is never made as the light changes
+
+At the existing signal the southbound left has no arrow, and the northbound left has one only at the start of its green.
+The model kept a driver who was waiting for a gap behind the stop bar. In steady oncoming traffic no left was made at
+all: the driver waited for the next green, and the next. In the 3.1.8 Stage 1 morning with seed 815 a car waited 333 s at
+the southbound bar. Sweetwater Road has one southbound lane there, so everything behind the car waited too.
+
+In 3.1.9 the first driver in line goes into the intersection on the green and waits there, short of the oncoming lane,
+for a gap or for the oncoming traffic to stop when its green ends. US 78 stays red until the turn is made, as it does for
+any vehicle still turning. The rule is kept narrow:
+
+- One driver at a time in each direction. The next one stays behind the bar until the first has gone, also when there is
+  a gap for a moment. Two in a cycle is described as accepted practice (see the source in the
+  [repository review](../findings/2026-12-repository-review.md)).
+- Only with room in the lane being turned into.
+- Never where the rear of the vehicle would stand on the track. Cars, single-unit trucks and buses fit; a
+  tractor-trailer does not (KI-104).
+- Never a northbound tractor-trailer either. Its way out passes over the front of the eastbound left bay. A truck or bus
+  that pulled up there meanwhile could not leave before the intersection was clear, and the tractor-trailer could not
+  leave before it did.
+- Not at Stage 4, where the lefts are protected.
+
+The driver's delay and wait are counted until the vehicle leaves the place where it waits. While it waits there for its
+gap it is not counted as a vehicle stopped in the intersection (`boxStood`). It is counted once its light is red, or when
+it has its gap and something else keeps it there, such as a queue in the road it turns into. This is assumed driver
+behavior. It has not been observed at this intersection. How far short of the oncoming lane drivers wait is in
+`data/traffic/sweetwater-lefts.json`.
+
+The first form of this correction (up to `96f08e4`) let a second driver pass the bar in a gap that closed before the
+first was under way: in the 2023 morning with seed 5150 one stood 6.5 m past the northbound bar for 4 s. And it counted
+no waiting left as stopped in the intersection, whatever kept it there and whatever its light showed: one stood for 28 s
+behind a full road, 24 s of it on red, and neither counter showed it. Both were found in review before anything was
+published. It also let a northbound tractor-trailer in. That happened in no hour of the study, and was found by placing
+the vehicles by hand.
+
+## KI-102: A long southbound vehicle crosses the track before its way through US 78 is free
+
+There are about 6 m between the track and the US 78 bar. A single-unit truck, a bus or a tractor-trailer stopped at that
+bar has its rear on the track. At the existing signal the model let one leave the railroad stop line when there was room
+beyond the track, without asking whether it could go on through US 78. In the 3.1.8 Stage 1 evening with seed 777, a bus
+turning right crossed and met a tractor-trailer waiting to turn left from US 78. Each was in the other's way. The bus
+stood with its rear on the track from 3,125 s to the end of the hour.
+
+In 3.1.9 such a vehicle leaves the railroad stop line only when its way through US 78 is free: for a left, as far as the
+place where it waits inside the intersection (KI-101). There must also be room to leave US 78, or a vehicle ahead that
+is moving on at more than 3 m/s: what every driver asks at the US 78 bar, asked where this one can still wait. Six
+drivers in ten are assumed not to be cautious and to follow a slow vehicle over the track (`cautiousAbove`). Drivers of
+these vehicles no longer do. It then holds that way against traffic that arrives later. If its light changes or its way
+is taken before it reaches the bar, it holds nothing, and it stops short of the rails for as long as it still can.
+
+The first form of this correction (up to `96f08e4`) did not look at the road beyond US 78. With that road blocked, 24 of
+288 single-unit trucks, buses and tractor-trailers tried from different places and speeds came to rest on the track.
+Now none does. This was found in review before anything was published.
+
+## KI-103: A run with a stuck vehicle could be published
+
+A vehicle that has not moved for ten minutes while the signals go on is stuck, and the delays of that run describe the
+stuck vehicle rather than the layout. `tests/site/standstill.test.ts` checked this on 3.0.1 only. The 3.1.8 study was
+published with two such hours among its five Stage 1 mornings (KI-99, KI-104), and nothing reported them.
+
+From 3.1.9 every run reports the longest time a vehicle stood still, when it began, and which vehicle it was
+(`study/runner/standstill.ts`). `publish` refuses a batch with a standstill of 600 s or more. `--allow-standstill`
+publishes it anyway and lists the runs in its provenance ([running studies](studies.md)). Rows of earlier versions are
+unchanged and carry no such figure. No vehicle moves differently.
+
+Up to `96f08e4` the railroad studies dropped the figure when they summed their runs, so `publish` saw nothing in them.
+They now carry it. For versions that report standstills, `publish` checks the number of reports against both the row
+and the saved job. Missing, extra or malformed reports prevent publication even with `--allow-standstill`.
+
+`node scripts/site/standstill.ts 3.1.8 1 2023AM 4099` measures an hour of any version on the site geometry.
+
+## KI-104: A tractor-trailer turning left gets stuck at the railroad stop line
+
+A tractor-trailer turning left from southbound Sweetwater Road cannot wait inside the intersection, because its trailer
+would stand on the track. It waits at the railroad stop line, where the existing signal is assumed to have no detector.
+The model let it start only once its whole way was already free of northbound traffic. That was mostly in the last
+second of a green that nothing extends for it, so it waited for the next green, and the next. In 3.1.8 Stage 1 mornings
+one stood there from 1,866 s to 3,114 s (seed 20261212, vehicle 762) and one from 276 s to 1,942 s (seed 5150,
+vehicle 112).
+
+In 3.1.9 the driver gives up the left after three minutes first in line before the track and goes straight ahead on the
+next green. A Temple Street driver already gives up the left in the same way, after a minute at the stop sign. The three
+minutes are assumed (`data/traffic/sweetwater-lefts.json`) and span about two signal cycles. At `5c3b909` a truck could
+give up even while a stalled car occupied the US 78 bar for the entire wait. The timer now pauses for a closed crossing,
+a vehicle ahead blocking the approach, a left waiting inside, a full eastbound exit or a stall of the truck itself.
+Time already spent first in line carries over. Waiting for green or a gap in oncoming traffic still counts.
+The account of movements counts the truck as diverted, and from 3.1.9 every study run reports the drivers who
+gave up a turn (`gaveUp`: `TL` out of Temple Street, `SL` for such a truck).
+
+Under these assumptions a tractor-trailer can hardly make this left in a peak hour at the existing signal. What a real
+driver does is not known: use another route, turn with the trailer over the track, or find gaps that the model does not
+give. Such trucks are rare. In the 20 hours of the study at the existing signal, ten mornings and ten evenings of 2023,
+there are three of them, in the mornings with seeds 20261212 and 5150, and all three give up. The rule cannot change the
+other 18 hours. With one minute or five instead of three, the average delay of the ten mornings changes by less than two
+seconds.
+
+The first form of this correction (up to `96f08e4`) let the truck start behind the last northbound car, judging where
+that car would be when the truck got there. It is withdrawn. It rested on three assumed values and on a driver who
+starts over the track as the green is about to end, and it did not end the waits: after the changes to KI-101 and KI-102
+above, the truck in the morning with seed 20261212 waited 984 s and then stood on the track for 37 s.
+
+## KI-105: Long vehicles can lock in the mouth of Temple Street at the existing signal
+
+Not corrected. A vehicle turning into Temple Street and one waiting at its stop bar to come out can each be in the way of
+the other's turn. At Stage 1 this happens with a bus turning right into Temple Street while a single-unit truck, a bus or
+a tractor-trailer waits to come out, and with a tractor-trailer turning left into it while a bus or a tractor-trailer
+waits. Neither backs up or gives way, so both stay. Every pair of vehicle types was placed at the lines where the model
+makes vehicles wait: 7 of 2,209 pairs locked, the same seven on 3.0.1, 3.1.8 and 3.1.9.
+
+The expected failures in `tests/unit/existing-layout.test.ts` record it. A run in which it happens reports a standstill
+(KI-103).
+
+## KI-106: A bus turning right onto US 78 waits for the front of the westbound left bay to be empty
+
+Not corrected. At the existing signal, the path the model gives a bus turning right from northbound Sweetwater Road
+passes over the place where the first vehicle in the westbound left bay stands: by 0.65 m with a car there, by up to
+1.30 m with a longer vehicle. A car, a single-unit truck or a tractor-trailer turning right gets past a car there. The
+bus waits at the bar until nothing stands there while it may go, and one car after another can keep it waiting (one a
+little over the bar did not wait, and got stuck: KI-107). It is the same on 3.1.8. Whether a real bus has to wait there
+has not been checked. In the redesign's lanes the bus fits.
+
+In the 20 Stage 1 hours of the redesign study on 3.1.9 no vehicle stood longer than 248 s, and none longer than 170 s in
+the ten evening hours with the signal timing calculated by Webster's method, which gives the westbound left less time.
+On the first form of 3.1.9 (up to `96f08e4`) a bus stood at the northbound bar for 294 s and 824 s in two of those ten
+hours (seeds 5150 and 123457). The rule that holds it is the same: whether a bus is kept that long depends on which
+vehicles happen to meet there.
+
+The expected failure in `tests/unit/existing-layout.test.ts` records it, and a run reports the standstill (KI-103).
+
+## KI-107: A vehicle that has rolled a little over its line enters while its way through is taken
+
+A vehicle does not enter a junction while something stands in its way through it (KI-37). The model counts a vehicle as
+standing at its line up to 0.2 m past it, but held it there for this rule only up to 0.05 m past. One that had started
+and stopped again between the two was let go, as far as whatever stood in its way.
+
+In the 2023 morning with seed 5150, while the changes to KI-101 to KI-104 above were being tested, a bus turning right
+on red onto US 78 stopped again for eastbound traffic, 14 cm past its line. A car then came up to the front of the
+westbound left bay, which the path of the bus passes over (KI-106). When its light turned green the bus went on and
+stopped against the car. The signal waits for the intersection to be clear before it gives the next green, so from
+2,128 s to the end of the hour nothing moved. On 3.1.8 the same happens to a bus with any vehicle first in that bay, and
+to a single-unit truck with any but a car. No hour of the published study stopped for this reason.
+
+In 3.1.9 a vehicle up to 0.2 m past its line is held there like any other that stands at it. This applies at every stage.
+
 ## Change log
 
 Changes that can alter a simulated result, with the simulation version (`src/simulation/version.ts`) that carries
@@ -2104,6 +2284,13 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.1.7 (frozen)         | Freeze the behavior merged in #39 with independent US 78 arrow endings, actuated extensions, stopped calls and yielding on the Temple bend with KI-91 arrow interlocks in Stage 4.                                                                                                          | KI-92, KI-93, KI-94 |
 | 3.1.8 (frozen)         | Stage 4 eastbound taper following, northbound right-on-red yielding and ordinary peak service reservations.                                                                                                                                                                                 | KI-95, KI-96, KI-97 |
 | 3.1.8 (frozen)         | Stage 4 advance detection for the northbound queue in the 2023 evening plan.                                                                                                                                                                                                                | KI-98               |
+| 3.1.9 (in development) | Every turn bay at every stage: a trailer still in the taper is not the vehicle ahead of a through vehicle beside it.                                                                                                                                                                        | KI-99               |
+| 3.1.9 (in development) | Heavy vehicles give way before the outer Temple bend at every stage.                                                                                                                                                                                                                        | KI-100              |
+| 3.1.9 (in development) | At the existing signal the first driver turning left from Sweetwater Road waits inside the intersection for a gap or for the oncoming traffic to stop.                                                                                                                                      | KI-101              |
+| 3.1.9 (in development) | At the existing signal a southbound vehicle too long to stand beyond the track leaves the railroad stop line only when its way through US 78 is free, and holds it.                                                                                                                         | KI-102              |
+| 3.1.9 (in development) | At the existing signal a tractor-trailer that finds no gap to turn left gives up after three minutes and goes straight ahead. Every run reports the drivers who gave up a turn.                                                                                                             | KI-104              |
+| 3.1.9 (in development) | At every stage a vehicle that has rolled up to 0.2 m over its line does not enter a junction while something is in its way through it.                                                                                                                                                      | KI-107              |
+| 3.1.9 (in development) | Every run reports the longest time a vehicle stood still, and publishing refuses a batch with a stuck vehicle. No vehicle moves differently.                                                                                                                                                | KI-103              |
 | 3.1.6 (in development) | KI-91 tests cycle timing and protected-arrow occupancy in Stage 4.                                                                                                                                                                                                                          |
 | 3.1.5 (frozen)         | Frozen at the behavior merged in #36, including KI-87 storage, KI-88 geometry and KI-89 service. Further behavior changes require a new version.                                                                                                                                            |
 | 3.1.4 (in development) | KI-89 tests protected westbound left service during a PM rail hold.                                                                                                                                                                                                                         |

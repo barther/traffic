@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { CORRECTIONS } from '../../src/simulation/version.ts';
+import { behaviorOf, CORRECTIONS, PAGE_SIMULATION_VERSION, type CorrectionId } from '../../src/simulation/version.ts';
 import baseline from '../../study/results/published/baseline.json' with { type: 'json' };
 import corrected from '../../study/results/corrected/2.0.0/baseline.json' with { type: 'json' };
 
@@ -76,6 +76,8 @@ const categories = new Map(
       return [id.trim(), category.trim()];
     }),
 );
+// The pages show the results of one version. An issue that only a later version corrects is still open in them.
+const shown = behaviorOf(PAGE_SIMULATION_VERSION);
 export const issues = register
   .split('\n## Change log')[0]
   .split(/^## KI-/m)
@@ -87,8 +89,9 @@ export const issues = register
     if (!category) throw Error('Missing issue classification ' + id);
     const labels = [category];
     const fixed = id in CORRECTIONS || body.join(' ').includes('**Corrected in');
+    const later = id in CORRECTIONS && !shown.has(id as CorrectionId);
     if (fixed) labels.push('Corrected');
-    if (!fixed || acceptance.some(([ki, pass]) => ki === id && !pass)) labels.push('Open');
+    if (!fixed || later || acceptance.some(([ki, pass]) => ki === id && !pass)) labels.push('Open');
     return { id, title: heading.slice(heading.indexOf(':') + 1).trim(), labels, body: body.join('\n').trim() };
   });
 if (issues.some(({ id }, i) => id !== 'KI-' + String(i + 1).padStart(2, '0')) || issues.length < 81)

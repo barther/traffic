@@ -130,6 +130,20 @@ export const CORRECTIONS = {
   'KI-96': 'Check the northbound turn path before entering US 78.',
   'KI-97': 'Reserve clearance time before a waiting movement is due.',
   'KI-98': 'Request northbound service when the evening queue reaches the left-turn bay entrance.',
+  'KI-99':
+    'KI-95 for every turn bay at every stage: a trailer still in the taper is not the vehicle ahead of a through vehicle whose front is past the full-width point and ahead of the trailer rear. KI-95 made this for the eastbound right of the proposed layout only, so the same two trucks stood beside each other for good at the existing signal.',
+  'KI-100':
+    'KI-93 at every stage: heavy vehicles meeting on the outer Temple Street bend yield before it at the existing signal as they do on the proposed layout. The bend is the same road in both.',
+  'KI-101':
+    'At the existing signal the first driver turning left from Sweetwater Road goes into the intersection on the green and waits there for a gap, or for the oncoming traffic to stop when its green ends. The next one stays behind the bar until the first has gone, and a tractor-trailer never goes in. A driver used to wait behind the bar, so in steady oncoming traffic no left was made at all, and the southbound one held the only southbound lane. The delay of one that goes in is counted until it leaves the place where it waits, and it counts as stopped in the intersection once its light is red or anything but the gap keeps it there.',
+  'KI-102':
+    'At the existing signal a southbound vehicle too long to stand between the track and the bar at US 78 leaves the railroad stop line only when its way through US 78 is free (for a left, as far as where it waits inside, KI-101) and there is room to leave US 78 or the vehicle ahead is moving on, and holds that way from there. It used to look only for room beyond the track, so a bus turning right met a tractor-trailer waiting to turn left, was kept at the bar with its rear on the tracks, and neither could move.',
+  'KI-103':
+    'Every study run reports the longest time a vehicle stood still, and publishing refuses a batch in which one stood for ten minutes or more unless told to record it. A run in which a vehicle is stuck measures the stuck vehicle, not the layout.',
+  'KI-104':
+    'At the existing signal a combination truck turning left from Sweetwater Road gives up the turn after three minutes first in line before the track. The timer pauses for a closed crossing, a queue ahead, a blocked exit or a stalled truck. Its trailer would stand on the track if it waited inside the intersection (KI-101). Every study run reports the drivers who gave up a turn, this one and the left out of Temple Street.',
+  'KI-107':
+    'KI-37 also for a vehicle that has rolled over its stop line by no more than the 0.2 m that still counts as standing at it: it does not enter a junction while something is in its way through it. It used to be let go from 5 cm past the line. A bus that had started a right turn on red onto US 78 and stopped again went on, up to a car standing at the front of the westbound left bay, in its way. Neither could move, and as the signal waits for the intersection to clear, nor could anything else.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -244,6 +258,20 @@ export const SIMULATION_VERSIONS = {
   ] as CorrectionId[],
   '3.1.7': frozen317,
   '3.1.8': [...frozen317, 'KI-95', 'KI-96', 'KI-97', 'KI-98'] as CorrectionId[],
+  '3.1.9': [
+    ...frozen317,
+    'KI-95',
+    'KI-96',
+    'KI-97',
+    'KI-98',
+    'KI-99',
+    'KI-100',
+    'KI-101',
+    'KI-102',
+    'KI-103',
+    'KI-104',
+    'KI-107',
+  ] as CorrectionId[],
 };
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;
 
@@ -265,6 +293,7 @@ export const VERSION_GEOMETRY: Readonly<Record<SimulationVersion, GeometrySetNam
   '3.1.6': 'site',
   '3.1.7': 'site',
   '3.1.8': 'site',
+  '3.1.9': 'site',
 };
 
 /**
@@ -290,6 +319,7 @@ export const IN_DEVELOPMENT: readonly SimulationVersion[] = [
   '3.1.3',
   '3.1.4',
   '3.1.6',
+  '3.1.9',
 ];
 
 /** The version that reproduces the legacy engine and the results published before the correctness release. */

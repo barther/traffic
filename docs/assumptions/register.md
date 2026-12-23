@@ -30,7 +30,7 @@ Every value in `data/` that records its own provenance, with the file-level prov
 | measured | 48 |
 | derived | 111 |
 | estimated | 127 |
-| assumed | 212 |
+| assumed | 214 |
 | reported | 7 |
 | model-output | 3 |
 | unresolved | 3 |
@@ -75,6 +75,7 @@ Every value in `data/` that records its own provenance, with the file-level prov
 | `data/traffic/gdot-truck-percentages.json` | gdot-truck-percentages@1.0.0 | gdot-concept-report | Truck percentages of the design hour by the leg a vehicle enters on: [combination (semi), single unit]. The first figure on the diagram is taken as AM, the one in parentheses as PM. | 0 |
 | `data/traffic/rail-equipment.json` | rail-equipment@1.0.0 | rail-equipment-typical | Typical lengths over the coupler faces of North American freight equipment, used only to make up a consist whose car count and total length equal an observed train's. They are round typical figures for each type, not the dimensions of any particular car and not a record of what runs on this line. | 12 |
 | `data/traffic/semi-left-turns.json` | semi-left-turns@1.2.0 | site-model-assumption | KI-81. Assumed tractor paths at US 78, fitted against a standing car at each adjacent stop bar using the site geometry and the articulated body model. Not surveyed truck paths or a design vehicle certification. | 12 |
+| `data/traffic/sweetwater-lefts.json` | sweetwater-lefts@2.0.1 | site-model-assumption | KI-101 and KI-104. How drivers turning left from Sweetwater Road at the existing signal, with no arrow, are assumed to wait for a gap in the oncoming traffic. Not observed at this intersection and not calibrated. The gap itself is the driver's (driver-behavior.json, gapLeft). | 2 |
 | `data/traffic/synthetic-movements.json` | synthetic-movements@1.0.0 | site-model-assumption | Turn shares of the synthetic Light and Heavy arrival streams of simulation 3.0.1 (traffic settings 1 and 2), added so that every movement the geometry permits can occur under synthetic traffic. The legacy streams (data/traffic/synthetic-streams.json, data/traffic/demand-mix.json) send no southbound vehicle left or right at US 78 or into Temple Street, no northbound vehicle right at US 78 or into Temple Street, and no Temple Street left turn anywhere but straight through US 78; simulations 1.0.0, 2.0.0 and 3.0.0 keep them exactly and do not read this file. In 3.0.1 the arrival times, the headways, the vehicle types and the legacy turns of every stream are unchanged: each arrival takes one more uniform draw in [0, 1), from a stream of its own (M), and that draw is compared with the thresholds here. A key ending in Below is the threshold the draw is compared with (draw < value); thresholds tested one after another on the same draw are cumulative. Every share is an assumption made so that the movement occurs at all. None is a count, a forecast or a calibration, and synthetic traffic is not the traffic of this intersection: the documented design hours (data/traffic/gdot-design-hour-volumes.json) are. | 8 |
 | `data/traffic/synthetic-streams.json` | synthetic-streams@1.0.0 | legacy-model | The legacy 'Light' and 'Heavy' synthetic arrival streams (traffic settings 1 and 2), kept as stress tests. Seconds between arrivals = base + r * span, r uniform in [0, 1), divided by the load multiplier. Heavy is about 900 veh/h each way on US 78, 550 southbound, 480 northbound, 400 from Temple, 240 northbound lefts and 210 eastbound rights: roughly twice the 2023 PM peak. Not derived from counts. | 0 |
 | `data/traffic/vehicle-bodies.json` | vehicle-bodies@1.1.0 | site-model-assumption, gdot-concept-report | How a simulated vehicle, which the engine knows only as a length and a width at a distance along a path, is laid on the ground as one or two rigid bodies: by the scene of the 3.0.1 page, by the footprint-intersection detector and by the 3.0.1 engine where it keeps vehicles of different paths apart on the ground (KI-37) (src/simulation/bodies.ts). A rigid vehicle is laid as the chord of the line it follows through two points that stand for its axles; a tractor and semitrailer as two bodies, the tractor with its two axles on the line and the trailer pulled by its kingpin with its axles never sliding sideways. Positions are measured back from the front bumper. The overall lengths and widths are the engine's (data/traffic/vehicle-types.json) and are not restated here. The figures of the combination are those of the model the scene draws, fitted to the simulated length (articulationOf, src/site/actors/fleet.ts), to the centimetre, so that the bodies the engine reserves are the bodies drawn; tests/unit/site-ground.test.ts fails if the two drift apart. Version 1.1.0 took those figures and that rule for the trailer in place of 1.0.0's own. Simulations 1.0.0, 2.0.0 and 3.0.0 do not read this file. Model assumptions, not measurements of any vehicle. | 8 |
@@ -741,6 +742,13 @@ Every value in `data/` that records its own provenance, with the file-level prov
 | TW | 1.55 | m |  | assumed |  | site-model-assumption | KI-86. Temple-bound left tractor displacement to the outside of the turn, assuming a traversable apron. |
 | twRise | 22 | m |  | assumed |  | site-model-assumption | KI-86. Distance from the start of the Temple turn to reach maximum offset. |
 | twHold | 36 | m |  | assumed |  | site-model-assumption | KI-86. Station on the Temple exit to start returning to lane centre. |
+
+### `data/traffic/sweetwater-lefts.json`
+
+| Path | Value | Unit | Condition | Basis | Confidence | Sources | Description |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| waitShort | 0.3 | m |  | assumed |  | site-model-assumption | KI-101. How far short of the point where it would be in the oncoming traffic's way a vehicle waits inside the intersection. |
+| giveUp | 180 | s |  | assumed |  | site-model-assumption | KI-104. A tractor-trailer driver first in line before the track waits about two signal cycles for a chance to turn left before going straight ahead. The timer pauses for a closed crossing, a queue ahead, a blocked exit or a stalled truck. |
 
 ### `data/traffic/synthetic-movements.json`
 

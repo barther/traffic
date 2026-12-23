@@ -16,7 +16,7 @@ ${status}
 <section data-stage="4"><h2>Proposed redesign</h2><p>Unified signal · all turns allowed · <span id="plan-name"></span></p>${map('Proposed')}</section></div>
 ${scene}<div class="key"><span>Stopped vehicle</span><span>Moving vehicle</span><span>Detection (assumed positions)</span><span>R · G Signal state, always with its letter</span> Select a vehicle to see its wait.</div>
 <section class="live"><h2>Live in this run</h2><div class="metrics">${metrics.map((name, i) => `<div>${name}<p>Today <b data-stat="1-${i}">—</b></p><p>Proposed <b data-stat="4-${i}">—</b></p></div>`).join('')}</div>
-<p>${badge('Simulated')} ${versionBadge(PAGE_SIMULATION_VERSION)} This live run starts with one tracked car. The study below uses automatic arrivals and averages multiple runs.</p></section>
+<p>${badge('Simulated')} ${versionBadge(PAGE_SIMULATION_VERSION)} This live run starts with one tracked car. The study below uses automatic arrivals and averages multiple runs. About 30 minutes into the morning run, a truck gets stuck at today’s signal and the line behind it keeps growing. That is a fault in the model, not a forecast.</p></section>
 ${published}
 <aside class="limits"><h3>What this comparison leaves out</h3>${badge('Still open')}
 <p><strong>More pavement.</strong> The proposed 3-lane cross-section adds a southbound left-turn pocket across the railroad. It also needs wider highway approaches for 150 m of eastbound left storage, 110 m on the westbound left and 95 m on the westbound right, including tapers.</p>

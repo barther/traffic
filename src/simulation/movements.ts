@@ -10,7 +10,8 @@
 //   restricted  of those, never admitted because a configured restriction prohibits a movement of their route
 //   waiting     generated, not restricted, still waiting at the edge of the model for room to enter
 //   admitted    entered the model
-//   diverted    admitted, then took another route (a Temple Street left that gave up at the stop sign and turned right)
+//   diverted    admitted, then took another route (a Temple Street left that gave up at the stop sign and turned right,
+//               a tractor-trailer that gave up the left onto US 78 before the track and went straight on, KI-104)
 //   completed   admitted and finished the movement
 //   in progress admitted, neither diverted nor finished: on the way to the movement or making it
 //   unserved    waiting + in progress: asked for the movement, was not refused it, has not made it
@@ -185,13 +186,23 @@ export interface MovementLedger {
   admitted: Record<string, number>;
   completed: Record<string, number>;
   diverted: Record<string, number>;
+  /** Drivers who gave up a movement, each counted once, at the one they gave up first. */
+  gaveUp: Record<string, number>;
   /** Vehicles that left the simulation with a movement of their route unfinished. Must stay empty. */
   lost: string[];
 }
 
 export function newLedger(): MovementLedger {
   const zero = (): Record<string, number> => Object.fromEntries(MOVEMENTS.map((m) => [m, 0]));
-  return { requested: zero(), restricted: zero(), admitted: zero(), completed: zero(), diverted: zero(), lost: [] };
+  return {
+    requested: zero(),
+    restricted: zero(),
+    admitted: zero(),
+    completed: zero(),
+    diverted: zero(),
+    gaveUp: zero(),
+    lost: [],
+  };
 }
 
 /** The movements an arrival will make, from what it carries (its stream, its turn at US 78, whether it enters Temple). */
@@ -271,6 +282,17 @@ export function admitted(sim: Sim, v: Vehicle, route: readonly Movement[] | unde
   bump(mv.admitted, route);
 }
 
+/** An admitted vehicle gives up the movement it was to make next, and what was to follow it, for another movement. */
+export function giveUp(sim: Sim, v: Vehicle, to: Movement): void {
+  const mv = sim.S.mv;
+  if (!mv || !v.route?.length) return;
+  mv.gaveUp[v.route[0]]++;
+  bump(mv.diverted, v.route);
+  v.route = [to];
+  mv.requested[to]++;
+  mv.admitted[to]++;
+}
+
 /**
  * Follows a vehicle through its route after it has moved: `from` is the path it was on before this step. A turn is
  * finished when the vehicle passes from the turn's path onto the path it joins; a through movement, and a turn into
@@ -288,11 +310,7 @@ export function follow(sim: Sim, v: Vehicle, from: string): void {
     if (v.path !== from) {
       if (from === 'TL' && v.path === 'TR' && m === 'TL') {
         // Gave up the left at the stop sign and turned right: the left, and what was to follow it, is not made.
-        bump(mv.diverted, r);
-        r.length = 0;
-        r.push('TR');
-        mv.requested.TR++;
-        mv.admitted.TR++;
+        giveUp(sim, v, 'TR');
         return;
       }
       if (from === m && sim.TURN[m]?.to === v.path) done = true;

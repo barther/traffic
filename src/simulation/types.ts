@@ -241,6 +241,14 @@ export interface Vehicle {
   stall?: { x: number; until: number };
   yk?: string;
   ys?: boolean;
+  /**
+   * KI-101: a driver turning left from Sweetwater Road who has pulled into the US 78 intersection to wait for a gap:
+   * where it waits, along its path, and whether it has yet to leave that place.
+   */
+  waitAt?: number;
+  waiting?: boolean;
+  /** KI-101: what it stands there for is its gap, and its light has not turned red. */
+  forGap?: boolean;
   _ld?: number;
   _lv?: number;
   _L?: Leader | null;
@@ -261,6 +269,8 @@ export interface Vehicle {
   stopDone?: boolean;
   stopT?: number;
   headT?: number;
+  /** KI-104: how long it has stood first in line before the track to turn left, s. */
+  leftT?: number;
   /**
    * The arrival stream the vehicle came from (versions with KI-36), where that is no longer its entry path: an
    * eastbound right enters on EB0 and comes from stream ER.
@@ -274,6 +284,8 @@ export interface Vehicle {
   _g?: Shape;
   /** The vehicle waited this step to give way to traffic with priority (KI-37; set by limitFor). */
   yielding?: boolean;
+  /** KI-102: on its way from the railroad stop line it could not go through US 78 this step, so it holds no way there. */
+  kept?: boolean;
   /** The vehicle's body laid at marks along its route, kept while the route stays the same (KI-37). */
   _marks?: { key: string; at: Map<number, Box[]> };
   /** What the vehicle last found in its way on the ground, kept while it stands (KI-37). */

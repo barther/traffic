@@ -1,5 +1,5 @@
 import { PAGE_SIMULATION_VERSION } from '../../src/simulation/version.ts';
-import { pathStudy, peakSummary, tradeoff } from '../../src/campaign/path-study.ts';
+import { corrected, pathStudy, peakSummary, tradeoff } from '../../src/campaign/path-study.ts';
 import { acceptance, holds, issues, results, sets, sweep, validation as v, read } from './study-data.ts';
 import { workspaceNav, studyMark, versionBadge } from '../../src/campaign/shell.ts';
 import delay from '../../data/reference/gdot-no-build-delay.json' with { type: 'json' };
@@ -28,6 +28,7 @@ const releaseDownloads = (version: '3.1.8' | '3.1.7') => `
 const data = `<section id="data"><h1>Data and reproduction</h1>
 <p>JSON includes the simulation version and source commit. CSV contains one row per case, with nested statistics in JSON cells.</p>
 <h3>Proposed redesign · 3.1.8</h3>${releaseDownloads('3.1.8')}
+<p class="notice"><strong>Before you use the rows for the existing signal.</strong> A truck got stuck in two of the five morning runs, and the comparison overstates the time saved. <a href="/study/findings#time-saved">What we found →</a></p>
 <p><a download href="/downloads/known-issues.json">Known issues (JSON)</a> · <a href="/study/findings#s5-5">Read the register</a></p>
 <h3>Reproduce the runs</h3><p>The model advances in seeded 0.05 s steps. The design-hour command selects 3.1.8 explicitly. The general study runner defaults to 2.0.0.</p>
 <pre>npm ci
@@ -37,10 +38,14 @@ node scripts/site/peak-audit.ts 3.1.8 2023PM
 node scripts/site/hold-audit.ts 3.1.8 0 6
 node scripts/site/temple-clearance.ts --combined</pre>
 <h3 id="sensitivity">Check sensitivity to different traffic arrivals</h3>
-<p>Run both layouts with all ten registered seeds, then check the proposed signal’s first-in-line waits at full precision. The first five seeds are also in the published comparison. To reproduce the <a href="/study/findings#wait-sensitivity">sensitivity results</a>, pair the checkpoint rows by peak and seed. Subtract Stage 4 <code>delayAll</code> from Stage 1 for each pair. The 95% half-width is the sample standard deviation of those differences times 2.26 divided by √10 (2.78 and √5 for five pairs). The <code>leftBy</code> field counts unserved demand by approach.</p>
+<p>Run both layouts with all ten registered seeds, then check the proposed signal’s first-in-line waits at full precision. The first five seeds are also in the published comparison. To reproduce the <a href="/study/findings#wait-sensitivity">sensitivity results</a>, pair the checkpoint rows by peak and seed. Subtract Stage 4 <code>delayAll</code> from Stage 1 for each pair. The 95% half-width is the sample standard deviation of those differences times 2.26 divided by √10 (2.78 and √5 for five pairs). The <code>leftBy</code> field counts unserved demand by approach. Seeds 1001 to 1005 give the ten further hours. The last two commands print the longest time any vehicle stood still at the existing signal. Ten minutes or more counts as stuck.</p>
 <pre>npm run study:path-a -- --seeds 10
 node scripts/site/peak-audit.ts 3.1.8 2023AM 20261212 71 815 2137 4099 90210 31337 5150 777 123457
-node scripts/site/peak-audit.ts 3.1.8 2023PM 20261212 71 815 2137 4099 90210 31337 5150 777 123457</pre>
+node scripts/site/peak-audit.ts 3.1.8 2023PM 20261212 71 815 2137 4099 90210 31337 5150 777 123457
+node scripts/site/peak-audit.ts 3.1.8 2023AM 1001 1002 1003 1004 1005
+node scripts/site/peak-audit.ts 3.1.8 2023PM 1001 1002 1003 1004 1005
+node scripts/site/standstill.ts 3.1.8 1 2023AM 20261212 71 815 2137 4099 90210 31337 5150 777 123457
+node scripts/site/standstill.ts 3.1.8 1 2023PM 20261212 71 815 2137 4099 90210 31337 5150 777 123457</pre>
 <details class="archive"><summary>Earlier archived datasets (3.1.7, 3.1.5, 2.0.0 and 1.0.0)</summary>
 <h3>Earlier revision · 3.1.7</h3>${releaseDownloads('3.1.7')}
 <h3>Earlier signal timing · 3.1.5</h3><p>2023 AM and PM · <a download href="/downloads/3.1.5/path-a.json">JSON</a> · <a download href="/downloads/3.1.5/path-a.csv">CSV</a></p>
@@ -101,6 +106,7 @@ const intro = `<div class="k">Lithia Springs, Georgia · Crossing 726570V</div>
 <p class="notice"><strong>Simulation 3.1.8 · frozen.</strong> The results are model estimates, not field data. Signal timings and railroad warning times are assumed. The design needs an independent survey and observed traffic counts.</p>`;
 
 const summary = `<p>The redesign gives Temple Street its own signal phase, protects left turns and widens turn bays on US 78. Every turn stays legal. The comparison uses the same requested demand for both layouts, with five simulated hours per peak and no train.</p>
+<p class="notice"><strong>Simulation 3.1.8 overstates the time saved.</strong> In two of the five mornings a truck got stuck at the existing signal in a way real traffic would not. The model also holds a driver turning left from Sweetwater behind the stop line until a gap opens. Drivers often pull into the intersection and finish the turn as the light changes. ${corrected} <a href="/study/findings#time-saved">What we found →</a></p>
 ${peakSummary}${tradeoff}
 <p>In the <a href="/study/findings#wait-sensitivity">ten-seed check</a>, morning mean delay exceeded the 55-second target and the confidence interval for time saved included zero. Eastbound delay increased in both peaks.</p>
 <dl><div><dt>Ground</dt><dd>USGS 3DEP lidar · 26 Jan 2020<br>USDA NAIP imagery · 15 Oct 2025</dd></div>
@@ -110,7 +116,7 @@ ${peakSummary}${tradeoff}
 <h3>How to read the evidence</h3><div class="marks">${(['Measured', 'Agency data', 'Public source', 'Field observation', 'Derived', 'Assumed', 'Simulated', 'Unverified', 'Unresolved'] as const).map((m, i) => `<div>${studyMark(m)} ${['Read from survey or drawing', 'Supplied by an agency', 'Public imagery or records', 'Observed on site', 'Calculated from inputs', 'Modeling choice', 'Versioned model output', 'Awaiting verification', 'Open question or failed test'][i]}</div>`).join('')}</div>`;
 
 function register() {
-  return `<p>Search issue titles and full notes. Corrected includes engine and drawing fixes. An issue may also have an open acceptance failure.</p><div class="filters"><input type="search" aria-label="Search issues" placeholder="Search by number or text">${['Open', 'Engineering failure', 'Unverified input', 'Corrected', 'All ' + issues.length].map((s, i) => `<button data-filter="${i === 4 ? '' : s}" aria-pressed="${i === 0}">${s}</button>`).join('')}<output aria-live="polite"></output></div>
+  return `<p>Search issue titles and full notes. Corrected includes engine and drawing fixes. A corrected issue stays open while an acceptance check fails, or while only a version after ${PAGE_SIMULATION_VERSION} corrects it.</p><div class="filters"><input type="search" aria-label="Search issues" placeholder="Search by number or text">${['Open', 'Engineering failure', 'Unverified input', 'Corrected', 'All ' + issues.length].map((s, i) => `<button data-filter="${i === 4 ? '' : s}" aria-pressed="${i === 0}">${s}</button>`).join('')}<output aria-live="polite"></output></div>
  ${issues.map(({ id, title, body, labels }) => `<details id="${id.toLowerCase()}" data-labels="${labels.join('|')}"><summary><b>${id}</b> ${esc(title)} <small>${labels.join(' · ')}</small></summary><p>${link(id)} · <button data-copy>Copy link</button></p><div class="notes">${text(body).replace(/\n([^\n])/g, ' $1')}</div></details>`).join('')}`;
 }
 type Section = [string, string];
@@ -128,7 +134,7 @@ function recoveryTable() {
 const findings = (): Section[] => [
   [
     '2023 design hours and ten-seed sensitivity',
-    `${pathStudy}<p><a href="/data">Download results and reproduce this study →</a></p><details class="archive"><summary>Archived schematic comparisons (1.0.0 and 2.0.0)</summary><p>Average delay over the entire trip, with the reported confidence interval. Unserved vehicles remain in the results. Stop counts cover all five hours. The earlier restricted alternative removed southbound left turns without rerouting them. The proposed redesign keeps those turns.</p>${results
+    `${pathStudy}<p>In the register below, the stuck vehicles are ${link('KI-99')}, ${link('KI-102')} and ${link('KI-104')}. The left turn is ${link('KI-101')}.</p><p><a href="/data">Download results and reproduce this study →</a></p><details class="archive"><summary>Archived schematic comparisons (1.0.0 and 2.0.0)</summary><p>Average delay over the entire trip, with the reported confidence interval. Unserved vehicles remain in the results. Stop counts cover all five hours. The earlier restricted alternative removed southbound left turns without rerouting them. The proposed redesign keeps those turns.</p>${results
       .map(
         (rows, i) =>
           `<h3>Table 5-1${i ? 'b' : 'a'} · ${versions[i]} · ${i ? 'Corrected' : 'Published'} ${sim}</h3>${table(

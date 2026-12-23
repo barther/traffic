@@ -1,0 +1,850 @@
+[
+ {
+  "id": "3.1.5 2023AM stage 4",
+  "options": {
+   "simulation": "3.1.5",
+   "profile": "2023AM",
+   "stage": 4,
+   "seed": 20261212,
+   "load": 1,
+   "plan": {
+    "name": "Path A AM",
+    "max": [
+     62,
+     30,
+     12,
+     18,
+     16
+    ],
+    "split": false,
+    "twHold": true,
+    "nlProt": true
+   },
+   "warm": 300,
+   "dur": 600
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "custom",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 46,
+    "WB": 40.2,
+    "NB": 64.6,
+    "SB": 55.2,
+    "Temple": 77.6
+   },
+   "served": {
+    "EB": 139,
+    "WB": 62,
+    "NB": 46,
+    "SB": 33,
+    "Temple": 12
+   },
+   "delayInt": 48.8,
+   "delayAll": 50,
+   "servedAll": 292,
+   "trip": {
+    "EB": 118.1,
+    "WB": 111.3,
+    "NB": 134.7,
+    "SB": 121.9,
+    "Temple": 157.6
+   },
+   "tripAll": 121.3,
+   "tripN": 286,
+   "left": 24,
+   "leftBy": {
+    "SB": 4,
+    "NB": 9,
+    "WB": 3,
+    "EB": 7,
+    "Temple": 1
+   },
+   "qMax": {
+    "EB": 29,
+    "WB": 14,
+    "NB": 13,
+    "SB": 10,
+    "Temple": 6
+   },
+   "qMean": {
+    "EB": 16,
+    "WB": 7.8,
+    "NB": 6.9,
+    "SB": 4.6,
+    "Temple": 2.1
+   },
+   "growth": [],
+   "lead": 131,
+   "leadGrp": "Northbound left",
+   "longest": 182,
+   "p95": 105,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "trackMargin": 0,
+   "hard": 0,
+   "empty": 0,
+   "trains": [],
+   "episodes": [],
+   "cycles": 4,
+   "trainCalls": {
+    "asked": 0,
+    "called": 0,
+    "deferred": 0,
+    "deferredSec": 0,
+    "waitingAtEnd": 0
+   },
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "3.1.5 2023PM stage 4",
+  "options": {
+   "simulation": "3.1.5",
+   "profile": "2023PM",
+   "stage": 4,
+   "seed": 20261212,
+   "load": 1,
+   "plan": {
+    "name": "Path A PM",
+    "max": [
+     72,
+     24,
+     9,
+     17,
+     16
+    ],
+    "split": false,
+    "twHold": true,
+    "nlProt": true
+   },
+   "warm": 300,
+   "dur": 600
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "custom",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 34.9,
+    "WB": 42.9,
+    "NB": 61.5,
+    "SB": 57.5,
+    "Temple": 92.6
+   },
+   "served": {
+    "EB": 106,
+    "WB": 125,
+    "NB": 55,
+    "SB": 30,
+    "Temple": 11
+   },
+   "delayInt": 44.9,
+   "delayAll": 46.5,
+   "servedAll": 327,
+   "trip": {
+    "EB": 104.2,
+    "WB": 112.8,
+    "NB": 131.4,
+    "SB": 124.2,
+    "Temple": 163.5
+   },
+   "tripAll": 115.2,
+   "tripN": 325,
+   "left": 37,
+   "leftBy": {
+    "Temple": 5,
+    "WB": 15,
+    "EB": 12,
+    "SB": 2,
+    "NB": 3
+   },
+   "qMax": {
+    "EB": 21,
+    "WB": 27,
+    "NB": 16,
+    "SB": 8,
+    "Temple": 6
+   },
+   "qMean": {
+    "EB": 11.3,
+    "WB": 14.3,
+    "NB": 7.4,
+    "SB": 4.1,
+    "Temple": 2.9
+   },
+   "growth": [],
+   "lead": 127,
+   "leadGrp": "Northbound left",
+   "longest": 150,
+   "p95": 100,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "trackMargin": 0,
+   "hard": 0,
+   "empty": 0,
+   "trains": [],
+   "episodes": [],
+   "cycles": 5,
+   "trainCalls": {
+    "asked": 0,
+    "called": 0,
+    "deferred": 0,
+    "deferredSec": 0,
+    "waitingAtEnd": 0
+   },
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "3.1.7 2023AM stage 4",
+  "options": {
+   "simulation": "3.1.7",
+   "profile": "2023AM",
+   "stage": 4,
+   "seed": 20261212,
+   "load": 1,
+   "plan": {
+    "name": "Path A AM",
+    "max": [
+     62,
+     30,
+     12,
+     18,
+     16
+    ],
+    "split": false,
+    "twHold": true,
+    "nlProt": true
+   },
+   "warm": 300,
+   "dur": 600
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "custom",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 76.3,
+    "WB": 33.1,
+    "NB": 58.1,
+    "SB": 45,
+    "Temple": 76.2
+   },
+   "served": {
+    "EB": 95,
+    "WB": 56,
+    "NB": 52,
+    "SB": 36,
+    "Temple": 12
+   },
+   "delayInt": 57.5,
+   "delayAll": 58.4,
+   "servedAll": 251,
+   "trip": {
+    "EB": 134.5,
+    "WB": 100.5,
+    "NB": 129,
+    "SB": 110.9,
+    "Temple": 158.4
+   },
+   "tripAll": 123.9,
+   "tripN": 267,
+   "left": 55,
+   "leftBy": {
+    "EB": 36,
+    "WB": 10,
+    "NB": 6,
+    "SB": 2,
+    "Temple": 1
+   },
+   "qMax": {
+    "EB": 37,
+    "WB": 14,
+    "NB": 17,
+    "SB": 8,
+    "Temple": 6
+   },
+   "qMean": {
+    "EB": 22.3,
+    "WB": 7,
+    "NB": 6.5,
+    "SB": 4,
+    "Temple": 2.1
+   },
+   "growth": [],
+   "lead": 87,
+   "leadGrp": "US 78 left",
+   "longest": 156,
+   "p95": 127,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "trackMargin": 0,
+   "hard": 0,
+   "empty": 0,
+   "trains": [],
+   "episodes": [],
+   "cycles": 7,
+   "trainCalls": {
+    "asked": 0,
+    "called": 0,
+    "deferred": 0,
+    "deferredSec": 0,
+    "waitingAtEnd": 0
+   },
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "3.1.7 2023PM stage 4",
+  "options": {
+   "simulation": "3.1.7",
+   "profile": "2023PM",
+   "stage": 4,
+   "seed": 20261212,
+   "load": 1,
+   "plan": {
+    "name": "Path A PM",
+    "max": [
+     72,
+     24,
+     9,
+     17,
+     16
+    ],
+    "split": false,
+    "twHold": true,
+    "nlProt": true
+   },
+   "warm": 300,
+   "dur": 600
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "custom",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 35,
+    "WB": 102.6,
+    "NB": 54.6,
+    "SB": 49,
+    "Temple": 65.2
+   },
+   "served": {
+    "EB": 105,
+    "WB": 116,
+    "NB": 43,
+    "SB": 27,
+    "Temple": 14
+   },
+   "delayInt": 66.1,
+   "delayAll": 66.1,
+   "servedAll": 305,
+   "trip": {
+    "EB": 101.1,
+    "WB": 169.7,
+    "NB": 123.2,
+    "SB": 113.5,
+    "Temple": 144.5
+   },
+   "tripAll": 132.7,
+   "tripN": 319,
+   "left": 49,
+   "leftBy": {
+    "NB": 12,
+    "WB": 20,
+    "Temple": 3,
+    "EB": 12,
+    "SB": 2
+   },
+   "qMax": {
+    "EB": 22,
+    "WB": 37,
+    "NB": 11,
+    "SB": 9,
+    "Temple": 6
+   },
+   "qMean": {
+    "EB": 11.3,
+    "WB": 26.3,
+    "NB": 6.9,
+    "SB": 3.5,
+    "Temple": 2.4
+   },
+   "growth": [],
+   "lead": 86,
+   "leadGrp": "Temple",
+   "longest": 142,
+   "p95": 118,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "trackMargin": 0,
+   "hard": 0,
+   "empty": 0,
+   "trains": [],
+   "episodes": [],
+   "cycles": 6,
+   "trainCalls": {
+    "asked": 0,
+    "called": 0,
+    "deferred": 0,
+    "deferredSec": 0,
+    "waitingAtEnd": 0
+   },
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "3.1.8 2023AM stage 1",
+  "options": {
+   "simulation": "3.1.8",
+   "profile": "2023AM",
+   "stage": 1,
+   "seed": 20261212,
+   "load": 1,
+   "plan": "placeholder",
+   "warm": 300,
+   "dur": 600
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "placeholder",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 79.2,
+    "WB": 33,
+    "NB": 62.2,
+    "SB": 222.4,
+    "Temple": 242.1
+   },
+   "served": {
+    "EB": 108,
+    "WB": 61,
+    "NB": 44,
+    "SB": 36,
+    "Temple": 8
+   },
+   "delayInt": 85.6,
+   "delayAll": 90.4,
+   "servedAll": 257,
+   "trip": {
+    "EB": 145.7,
+    "WB": 102.4,
+    "NB": 124.6,
+    "SB": 288,
+    "Temple": 277.7
+   },
+   "tripAll": 155.8,
+   "tripN": 257,
+   "left": 65,
+   "leftBy": {
+    "Temple": 5,
+    "SB": 12,
+    "EB": 34,
+    "WB": 8,
+    "NB": 6
+   },
+   "qMax": {
+    "EB": 35,
+    "WB": 15,
+    "NB": 12,
+    "SB": 24,
+    "Temple": 7
+   },
+   "qMean": {
+    "EB": 23.6,
+    "WB": 7.1,
+    "NB": 6.6,
+    "SB": 13.6,
+    "Temple": 5.3
+   },
+   "growth": [],
+   "lead": 392,
+   "leadGrp": "Southbound",
+   "longest": 399,
+   "p95": 268,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 2,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "trackMargin": 0,
+   "hard": 0,
+   "empty": 0,
+   "trains": [],
+   "episodes": [],
+   "cycles": 7,
+   "trainCalls": {
+    "asked": 0,
+    "called": 0,
+    "deferred": 0,
+    "deferredSec": 0,
+    "waitingAtEnd": 0
+   },
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "3.1.8 2023AM stage 4",
+  "options": {
+   "simulation": "3.1.8",
+   "profile": "2023AM",
+   "stage": 4,
+   "seed": 20261212,
+   "load": 1,
+   "plan": {
+    "name": "Path A AM",
+    "max": [
+     62,
+     30,
+     12,
+     18,
+     16
+    ],
+    "split": false,
+    "twHold": true,
+    "nlProt": true
+   },
+   "warm": 300,
+   "dur": 600
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023AM",
+   "load": 1,
+   "plan": "custom",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 76.3,
+    "WB": 33.1,
+    "NB": 58.1,
+    "SB": 45,
+    "Temple": 76.2
+   },
+   "served": {
+    "EB": 95,
+    "WB": 56,
+    "NB": 52,
+    "SB": 36,
+    "Temple": 12
+   },
+   "delayInt": 57.5,
+   "delayAll": 58.4,
+   "servedAll": 251,
+   "trip": {
+    "EB": 134.5,
+    "WB": 100.5,
+    "NB": 129,
+    "SB": 110.9,
+    "Temple": 158.4
+   },
+   "tripAll": 123.9,
+   "tripN": 267,
+   "left": 55,
+   "leftBy": {
+    "EB": 36,
+    "WB": 10,
+    "NB": 6,
+    "SB": 2,
+    "Temple": 1
+   },
+   "qMax": {
+    "EB": 37,
+    "WB": 14,
+    "NB": 17,
+    "SB": 8,
+    "Temple": 6
+   },
+   "qMean": {
+    "EB": 22.3,
+    "WB": 7,
+    "NB": 6.5,
+    "SB": 4,
+    "Temple": 2.1
+   },
+   "growth": [],
+   "lead": 87,
+   "leadGrp": "US 78 left",
+   "longest": 156,
+   "p95": 127,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "trackMargin": 0,
+   "hard": 0,
+   "empty": 0,
+   "trains": [],
+   "episodes": [],
+   "cycles": 7,
+   "trainCalls": {
+    "asked": 0,
+    "called": 0,
+    "deferred": 0,
+    "deferredSec": 0,
+    "waitingAtEnd": 0
+   },
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "3.1.8 2023PM stage 1",
+  "options": {
+   "simulation": "3.1.8",
+   "profile": "2023PM",
+   "stage": 1,
+   "seed": 20261212,
+   "load": 1,
+   "plan": "placeholder",
+   "warm": 300,
+   "dur": 600
+  },
+  "result": {
+   "stage": 1,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "placeholder",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 44.2,
+    "WB": 65,
+    "NB": 23.1,
+    "SB": 34.9,
+    "Temple": 169
+   },
+   "served": {
+    "EB": 112,
+    "WB": 120,
+    "NB": 47,
+    "SB": 24,
+    "Temple": 15
+   },
+   "delayInt": 48.4,
+   "delayAll": 54.1,
+   "servedAll": 318,
+   "trip": {
+    "EB": 112.6,
+    "WB": 133.6,
+    "NB": 91.5,
+    "SB": 99.2,
+    "Temple": 273.4
+   },
+   "tripAll": 122.9,
+   "tripN": 321,
+   "left": 34,
+   "leftBy": {
+    "SB": 6,
+    "Temple": 3,
+    "WB": 15,
+    "EB": 6,
+    "NB": 4
+   },
+   "qMax": {
+    "EB": 25,
+    "WB": 25,
+    "NB": 10,
+    "SB": 9,
+    "Temple": 8
+   },
+   "qMean": {
+    "EB": 13.1,
+    "WB": 19,
+    "NB": 4,
+    "SB": 3.3,
+    "Temple": 4.9
+   },
+   "growth": [],
+   "lead": 72,
+   "leadGrp": "US 78 left",
+   "longest": 299,
+   "p95": 87,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "trackMargin": 0,
+   "hard": 0,
+   "empty": 0,
+   "trains": [],
+   "episodes": [],
+   "cycles": 8,
+   "trainCalls": {
+    "asked": 0,
+    "called": 0,
+    "deferred": 0,
+    "deferredSec": 0,
+    "waitingAtEnd": 0
+   },
+   "stalls": 0,
+   "holdSec": 0
+  }
+ },
+ {
+  "id": "3.1.8 2023PM stage 4",
+  "options": {
+   "simulation": "3.1.8",
+   "profile": "2023PM",
+   "stage": 4,
+   "seed": 20261212,
+   "load": 1,
+   "plan": {
+    "name": "Path A PM",
+    "max": [
+     72,
+     24,
+     9,
+     17,
+     16
+    ],
+    "split": false,
+    "twHold": true,
+    "nlProt": true
+   },
+   "warm": 300,
+   "dur": 600
+  },
+  "result": {
+   "stage": 4,
+   "profile": "2023PM",
+   "load": 1,
+   "plan": "custom",
+   "seed": 20261212,
+   "halt": false,
+   "conflict": false,
+   "delay": {
+    "EB": 35.3,
+    "WB": 102.6,
+    "NB": 54.5,
+    "SB": 48.5,
+    "Temple": 65.1
+   },
+   "served": {
+    "EB": 104,
+    "WB": 116,
+    "NB": 44,
+    "SB": 27,
+    "Temple": 14
+   },
+   "delayInt": 66.2,
+   "delayAll": 66.2,
+   "servedAll": 305,
+   "trip": {
+    "EB": 101.5,
+    "WB": 169.7,
+    "NB": 123.1,
+    "SB": 112.2,
+    "Temple": 144.5
+   },
+   "tripAll": 132.7,
+   "tripN": 319,
+   "left": 49,
+   "leftBy": {
+    "WB": 20,
+    "NB": 11,
+    "Temple": 3,
+    "EB": 13,
+    "SB": 2
+   },
+   "qMax": {
+    "EB": 22,
+    "WB": 37,
+    "NB": 11,
+    "SB": 9,
+    "Temple": 6
+   },
+   "qMean": {
+    "EB": 11.4,
+    "WB": 26.3,
+    "NB": 6.8,
+    "SB": 3.5,
+    "Temple": 2.4
+   },
+   "growth": [],
+   "lead": 86,
+   "leadGrp": "Temple",
+   "longest": 142,
+   "p95": 118,
+   "zoneStops": 0,
+   "zoneSec": 0,
+   "boxStops": 0,
+   "trackStops": 0,
+   "protBad": 0,
+   "unverified": 0,
+   "falseClear": 0,
+   "trackMargin": 0,
+   "hard": 0,
+   "empty": 0,
+   "trains": [],
+   "episodes": [],
+   "cycles": 6,
+   "trainCalls": {
+    "asked": 0,
+    "called": 0,
+    "deferred": 0,
+    "deferredSec": 0,
+    "waitingAtEnd": 0
+   },
+   "stalls": 0,
+   "holdSec": 0
+  }
+ }
+]

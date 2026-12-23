@@ -32,6 +32,7 @@ import type {
   TrainRecovery,
 } from '../../study/runner/types.ts';
 import { dataVersions } from '../../study/runner/output.ts';
+import { silentRows, stuckRuns } from '../../study/runner/publish.ts';
 import { railAggregate } from '../../study/runner/scenarios.ts';
 import { table } from '../../study/analysis/report.ts';
 import geometry from '../../data/geometry/model-geometry.json' with { type: 'json' };
@@ -745,6 +746,63 @@ describe('recovery reporting (KI-31)', () => {
     expect(row.trainCalls).toEqual([trainCalls, null]);
   });
 
+  it('KI-104: a row gives the drivers of each run who gave up a turn, and none on a version that does not report them', () => {
+    const with104: RunResult[] = [
+      { ...runs[0], gaveUp: { TL: 3, SL: 1 } },
+      { ...runs[1], gaveUp: {} },
+    ];
+    const set = { stage: 1, profile: '2023PM', plan: 'existing', seeds: 2, dur: 60 } as const;
+    expect(aggregateSet(set, with104).gaveUp).toEqual([{ TL: 3, SL: 1 }, {}]);
+    expect(railAggregate('two trains', 1, '2023PM', 'existing', with104).gaveUp).toEqual([{ TL: 3, SL: 1 }, {}]);
+    expect(aggregateSet(set, runs)).not.toHaveProperty('gaveUp');
+    expect(railAggregate('two trains', 1, '2023PM', 'existing', runs)).not.toHaveProperty('gaveUp');
+  });
+
+  it('KI-103: every replication needs a complete, finite standstill report', () => {
+    const stopped = { seconds: 621.8, from: 33.5, vehicle: '#2 car on SB at 332.5 m' };
+    const none = { seconds: 0, from: 0, vehicle: '' };
+    const complete = { reps: 2, standstill: [none, stopped] };
+    const malformed = [
+      null,
+      {},
+      { ...stopped, seconds: '621.8' },
+      { ...stopped, seconds: NaN },
+      { ...stopped, seconds: -1 },
+      { ...stopped, from: Infinity },
+      { ...stopped, from: -1 },
+      { ...stopped, vehicle: '' },
+      { ...stopped, vehicle: ' ' },
+      { ...stopped, vehicle: 2 },
+    ];
+    const invalid = [[], [none], [none, stopped, none], ...malformed.map((s) => [none, s])];
+    const rows = invalid.map((standstill) => ({ reps: 2, standstill }));
+    expect(silentRows([complete, ...rows])).toEqual(rows.map((_, i) => i + 2));
+    expect(
+      silentRows([
+        { reps: 1, standstill: [none] },
+        { reps: 1, standstill: none },
+      ]),
+    ).toEqual([2]);
+    const options = { stage: 1, profile: '2023PM', seeds: 2 };
+    const jobs = [{ units: [{ id: 'scripted', type: 'set' as const, options }] }];
+    expect(silentRows([complete], jobs)).toEqual([]);
+    expect(silentRows([{ reps: 1, standstill: [none] }], jobs)).toEqual([1]);
+  });
+
+  it('KI-103: a rail row gives the longest standstill of each run, and a stuck vehicle in it is seen', () => {
+    const standstill = { seconds: 621.8, from: 310, vehicle: '#112 semi on SB, turning SL, at 337.3 m' };
+    const row = railAggregate('two trains', 1, '2023PM', 'existing', [{ ...runs[0], standstill }, runs[1]]);
+    expect(row.standstill).toEqual([standstill, null]);
+    expect(silentRows([row])).toEqual([1]);
+    const complete = runs.map((r) => ({ ...r, standstill }));
+    expect(silentRows([railAggregate('two trains', 1, '2023PM', 'existing', complete)])).toEqual([]);
+    expect(stuckRuns([row])).toEqual([
+      'row 1 (two trains, 2023PM, stage 1), run 1: #112 semi on SB, turning SL, at 337.3 m stood 622 s from 310 s',
+    ]);
+    // Runs of a version without the correction report none, and their row is the row it was.
+    expect(railAggregate('two trains', 1, '2023PM', 'existing', runs)).not.toHaveProperty('standstill');
+  });
+
   it('the rail table reports recovered, interrupted and unrecovered trains and episodes in separate columns', () => {
     const row = { ...railAggregate('two trains', 1, '2023PM', 'existing', runs) } as Record<string, unknown>;
     const [head, line] = table([row]).split('\n');
@@ -762,4 +820,14 @@ it('hashes the occupancy, synthetic movement and rail inputs before resume', () 
   for (const key of ['siteGround', 'vehicleBodies', 'syntheticMovements', 'railEquipment'])
     expect(versions[key]).toMatch(/^[a-f0-9]{16}$/);
   expect(dataVersions(['3.0.0']).siteGround).toBeUndefined();
+});
+
+it('hashes the files of the redesign and of the lefts at the existing signal for the versions that read them', () => {
+  const redesign = ['pathATiming', 'pathAGeometry', 'pathAStorage', 'templeStagger'];
+  for (const key of redesign) {
+    expect(dataVersions(['3.1.8'])[key]).toMatch(/^[a-f0-9]{16}$/);
+    expect(dataVersions(['3.0.1'])[key]).toBeUndefined();
+  }
+  expect(dataVersions(['3.1.9']).sweetwaterLefts).toMatch(/^[a-f0-9]{16}$/);
+  expect(dataVersions(['3.1.8']).sweetwaterLefts).toBeUndefined();
 });

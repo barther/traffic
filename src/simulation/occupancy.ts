@@ -319,6 +319,15 @@ export function exitRoom(sim: Sim, v: Vehicle, lane: string): boolean {
   return B - used >= edge + 0.3;
 }
 
+/**
+ * A southbound left past its bar, which northbound traffic does not enter in front of. KI-101: one still waiting inside
+ * the intersection is waiting for that traffic, not in its way.
+ */
+export function southboundLeftTurning(sim: Sim): boolean {
+  const line = sim.K.xLine + 0.3;
+  return sim.S.veh.some((o) => o.path === 'SL' && !o.waiting && o.x > line);
+}
+
 /** A Temple Street vehicle past the stop line turning left (stages 1 to 3). */
 export function turningLeft(sim: Sim): boolean {
   const K = sim.K;

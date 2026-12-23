@@ -19,9 +19,10 @@ import { afterAll, describe, expect, it } from 'vitest';
 import { runAll } from '../../study/runner/all.ts';
 import { budgetLeft, makeBudget, runBatch } from '../../study/runner/batch.ts';
 import { LOCK_FILE } from '../../study/runner/lock.ts';
-import { readCheckpoint, readCheckpointLines } from '../../study/runner/output.ts';
+import { readCheckpoint, readCheckpointLines, resultsHash } from '../../study/runner/output.ts';
 import { publish } from '../../study/runner/publish.ts';
 import { runSet } from '../../study/runner/run.ts';
+import { STANDSTILL_LIMIT } from '../../study/runner/standstill.ts';
 import type { StudyConfig } from '../../study/runner/config.ts';
 import { createSim } from '../../src/simulation/engine.ts';
 import { IN_DEVELOPMENT, SIMULATION_VERSION } from '../../src/simulation/version.ts';
@@ -481,6 +482,58 @@ describe('publish refuses rows that are not the batch output, and reserved ids',
         );
     }
     expect(existsSync(join(tmp, 'pub-dev'))).toBe(false);
+  });
+
+  it('KI-103: a batch with a stuck vehicle is refused, unless --allow-standstill lists it in the provenance', () => {
+    const dir = copyOfA('standstill');
+    const pub = join(tmp, 'pub-standstill');
+    /** The batch as if its first row's runs had reported these standstills. */
+    const reported = (...seconds: number[]): void => {
+      const rows: Record<string, unknown>[] = rowsOf(dir);
+      rows[0].standstill = seconds.map((s, i) => ({ seconds: s, from: 310, vehicle: `#${i} semi on SB at 337.3 m` }));
+      writeRows(dir, rows);
+      editManifest(dir, (m) => (m.resultsSha256 = resultsHash(rows)));
+    };
+    reported(120, STANDSTILL_LIMIT);
+    for (const allowDirty of [false, true])
+      expect(() => publish(dir, { publishedDir: pub, allowDirty })).toThrow(
+        /has 1 run\(s\) in which a vehicle stood still for 600 s or more.*run 2: #1 semi on SB at 337\.3 m stood 600 s from 310 s.*--allow-standstill/,
+      );
+    expect(existsSync(pub)).toBe(false);
+    const published = (o: object): { provenance: Record<string, unknown> } =>
+      JSON.parse(readFileSync(publish(dir, { publishedDir: pub, replace: true, ...o }), 'utf8')) as never;
+    expect(published({ allowStandstill: true }).provenance.standstills).toEqual([
+      expect.stringMatching(/^row 1 \(.+\), run 2: #1 semi on SB at 337\.3 m stood 600 s from 310 s$/),
+    ]);
+    // Nothing is said about a batch in which every vehicle that stopped moved again.
+    reported(120, STANDSTILL_LIMIT - 1);
+    expect(published({}).provenance).not.toHaveProperty('standstills');
+  });
+
+  it('KI-103: a batch whose rows should report standstills and do not is refused, whatever the flags', () => {
+    const dir = copyOfA('silent');
+    const o = { publishedDir: join(tmp, 'pub-silent'), allowDirty: true, allowStandstill: true, replace: true };
+    const write = (standstill: (i: number) => unknown, secondReps = 2): void => {
+      const rows: Record<string, unknown>[] = rowsOf(dir);
+      rows.forEach((row, i) => (row.standstill = standstill(i)));
+      rows[1].reps = secondReps;
+      writeRows(dir, rows);
+      editManifest(dir, (m) => (m.resultsSha256 = resultsHash(rows)));
+    };
+    const stood = { seconds: 120, from: 310, vehicle: '#1 car on SB at 337.3 m' };
+    // A version that does not report them: nothing to miss.
+    expect(existsSync(publish(dir, o))).toBe(true);
+    editManifest(dir, (m) => (m.corrections = [...(m.corrections as string[]), 'KI-103']));
+    expect(() => publish(dir, o)).toThrow(/row\(s\) 1, 2 of its results do not give it for every run/);
+    for (const invalid of [[stood, null], [stood], [stood, {}], [stood, { ...stood, seconds: '620' }]]) {
+      write((i) => (i ? invalid : [stood, stood]));
+      expect(() => publish(dir, o)).toThrow(/row\(s\) 2 of its results do not give it for every run/);
+    }
+    // A truncated row cannot pass by shrinking its own count below the saved job's two replications.
+    write((i) => (i ? [stood] : [stood, stood]), 1);
+    expect(() => publish(dir, o)).toThrow(/row\(s\) 2 of its results do not give it for every run/);
+    write(() => [stood, stood]);
+    expect(existsSync(publish(dir, o))).toBe(true);
   });
 
   it('a results.json with rows removed is refused for its row count', () => {

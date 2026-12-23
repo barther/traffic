@@ -45,7 +45,8 @@ const fileHash = (rel: string): string =>
  * listed first. A version on the site geometry set (3.0.0) also reads that set, which replaces the positions of the
  * model geometry (the constants and rules that are not positions still come from the model file); a version that
  * draws its trains from the observed ones (KI-35) also reads the observations. Those two are recorded only for a batch
- * with such a run, so the metadata of every other batch is what it always was.
+ * with such a run, so the metadata of every other batch is what it always was. A version with the redesign's lanes and
+ * timing (KI-84) reads their files at stage 4; batches run before 3.1.9 did not record them.
  */
 export function dataVersions(versions: readonly SimulationVersion[] = [SIMULATION_VERSION]): Record<string, string> {
   const used = versions.map((v) => behaviorOf(v));
@@ -71,6 +72,15 @@ export function dataVersions(versions: readonly SimulationVersion[] = [SIMULATIO
         }
       : {}),
     ...(used.some((b) => b.has('KI-81')) ? { semiLeftTurns: fileHash('data/traffic/semi-left-turns.json') } : {}),
+    ...(used.some((b) => b.has('KI-84'))
+      ? {
+          pathATiming: fileHash('data/timing/path-a.json'),
+          pathAGeometry: fileHash('data/geometry/path-a.json'),
+          pathAStorage: fileHash('data/geometry/path-a-storage.json'),
+          templeStagger: fileHash('data/geometry/temple-stagger.json'),
+        }
+      : {}),
+    ...(used.some((b) => b.has('KI-101')) ? { sweetwaterLefts: fileHash('data/traffic/sweetwater-lefts.json') } : {}),
     ...(used.some((b) => b.has('KI-38'))
       ? { syntheticMovements: fileHash('data/traffic/synthetic-movements.json') }
       : {}),

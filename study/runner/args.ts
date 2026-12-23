@@ -18,6 +18,7 @@ export const BOOLEAN_FLAGS = [
   'corrected',
   'allow-commit-change',
   'allow-dirty',
+  'allow-standstill',
 ] as const;
 
 /** Flags that always take a value. */
@@ -132,7 +133,10 @@ export function commandSpec(cmd: string, studyCommands: readonly string[]): Comm
     case 'compare':
       return { flags: ['expect-identical', 'allow-added-fields'], maxArgs: 2 };
     case 'publish':
-      return { flags: ['as', 'title', 'compare', 'replace', 'allow-dirty', 'corrected'], maxArgs: 1 };
+      return {
+        flags: ['as', 'title', 'compare', 'replace', 'allow-dirty', 'allow-standstill', 'corrected'],
+        maxArgs: 1,
+      };
     case 'list':
       return { flags: [], maxArgs: 0 };
     case 'help':
