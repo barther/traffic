@@ -135,7 +135,7 @@ export const CORRECTIONS = {
   'KI-100':
     'KI-93 at every stage: heavy vehicles meeting on the outer Temple Street bend yield before it at the existing signal as they do on the proposed layout. The bend is the same road in both.',
   'KI-101':
-    'At the existing signal the first driver turning left from Sweetwater Road goes into the intersection on the green and waits there for a gap, or for the oncoming traffic to stop when its green ends. It used to wait behind the bar, so in steady oncoming traffic no left was made at all, and the southbound one held the only southbound lane. Its delay is counted until it leaves the place where it waits.',
+    'At the existing signal the first driver turning left from Sweetwater Road goes into the intersection on the green and waits there for a gap, or for the oncoming traffic to stop when its green ends. The next one stays behind the bar until the first has gone, and a tractor-trailer never goes in. A driver used to wait behind the bar, so in steady oncoming traffic no left was made at all, and the southbound one held the only southbound lane. The delay of one that goes in is counted until it leaves the place where it waits, and it counts as stopped in the intersection once its light is red or anything but the gap keeps it there.',
   'KI-102':
     'At the existing signal a southbound vehicle too long to stand between the track and the bar at US 78 leaves the railroad stop line only when its way through US 78 is free (for a left, as far as where it waits inside, KI-101), and holds that way from there. It used to look only for room beyond the track, so a bus turning right met a tractor-trailer waiting to turn left, was kept at the bar with its rear on the tracks, and neither could move.',
   'KI-103':

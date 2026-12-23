@@ -8,7 +8,7 @@ import { waitingPlace } from '../../src/simulation/conflicts.ts';
 import { createSim, type Simulation } from '../../src/simulation/engine.ts';
 import { bodiesAt, committed, junctionOf, touching } from '../../src/simulation/ground.ts';
 import { unaccounted } from '../../src/simulation/movements.ts';
-import { onTrackZone } from '../../src/simulation/occupancy.ts';
+import { inBox, onTrackZone } from '../../src/simulation/occupancy.ts';
 import { leaderOf } from '../../src/simulation/routing.ts';
 import type { Vehicle } from '../../src/simulation/types.ts';
 import { moveVehicles } from '../../src/simulation/vehicles.ts';
@@ -181,15 +181,21 @@ describe('KI-101: a left waits for its gap inside the intersection', () => {
     expect(v.out).toBe(false);
     expect(S.counters.boxStood).toBe(0);
     let main = false;
+    let onRed = 0;
     while (S.veh.includes(v) && v.path !== 'EB0' && v.path !== 'WB0') {
       step();
       main ||= S.heads.M.s === 'G';
+      if (oncoming.s === 'R' && v.v < 0.05) onRed += sim.K.dt;
       for (const o of S.veh) if (o !== v && o.path !== v.path) expect(overlapping(sim, o, v)).toBe(false);
     }
     expect(v.out).toBe(true);
-    // US 78 is held until the turn is made.
+    // US 78 is held until the turn is made. The last oncoming car went through at the end of the yellow, so the left
+    // still stood there on red, and that counts.
     expect(main).toBe(false);
-    expect(S.counters.boxStood).toBe(0);
+    expect(onRed).toBeGreaterThan(1);
+    expect(onRed).toBeLessThan(2);
+    expect(S.counters.boxStood).toBe(1);
+    expect(S.counters.boxSec).toBeCloseTo(onRed, 1);
     expect(S.counters.hard).toBe(0);
   });
 
@@ -217,6 +223,129 @@ describe('KI-101: a left waits for its gap inside the intersection', () => {
     for (let i = 0; i < 300; i++) step();
     expect(S.counters.blockages).toBe(0);
     expect(v.path === 'EB0').toBe(goes);
+  });
+
+  // Its way out would pass over the front of the eastbound left bay. A truck that pulled up there meanwhile could not
+  // leave before the intersection was clear, and neither could the tractor-trailer: nobody moved again.
+  it('a northbound tractor-trailer stays at its bar, and a truck in the eastbound left bay gets away', () => {
+    const { sim, v, step, oncoming, stop } = steady('3.1.9', 'NL', 'semi');
+    while (oncoming.s === 'G') {
+      step();
+      expect(v.x).toBeLessThan(stop + 0.2);
+    }
+    const truck = sim.add('EB0', 'bus')!;
+    Object.assign(truck, { path: 'EL', turn: '', x: sim.TURN.EL!.stop - 12, v: 8 });
+    const gone = () => v.path !== 'NL' && truck.path !== 'EL';
+    run(sim, 240, [v, truck], gone);
+    expect(gone()).toBe(true);
+  });
+});
+
+describe('KI-101: what a waiting left may and may not do', () => {
+  type Left = 'SL' | 'NL';
+  const LEFTS = ['SL', 'NL'] as const;
+
+  /** Both directions of Sweetwater Road green, and a car waiting inside the intersection to turn left. No other traffic. */
+  function inside(left: Left) {
+    const sim = empty('3.1.9');
+    const { S, K } = sim;
+    const { heads } = S;
+    const south = left === 'SL';
+    Object.assign(sim.add(south ? 'NB' : 'SB', 'car')!, { x: south ? K.nbLine : K.xLine, v: 0 });
+    while (!(heads.XS.s === 'G' && heads.XN.s === 'G')) sim.step();
+    S.veh.length = 0;
+    const at = waitingPlace(sim.context, left)!;
+    const bar = sim.TURN[left]!.stop;
+    const first = sim.add(south ? 'SB' : 'NB', 'car')!;
+    Object.assign(first, { path: left, turn: '', x: at, v: 0, waiting: true, waitAt: at });
+    /** A car coming the other way, `short` metres before its bar. */
+    const oncoming = (short: number, speed: number) => {
+      const o = sim.add(south ? 'NB' : 'SB', 'car')!;
+      return Object.assign(o, { x: (south ? K.nbLine : K.xLine) - short, v: speed, turn: '' });
+    };
+    /** A standing trailer that fills the lane the left turns into. */
+    const fillExit = () => {
+      const lane = south ? 'EB0' : 'WB0';
+      S.veh.splice(0, S.veh.length, ...S.veh.filter((o) => o.path !== lane));
+      const o = sim.add(lane, 'semi', { turn: 'none' })!;
+      const x = (south ? sim.G.ebBoxEnd : sim.G.wbBoxEnd) + 0.5 + o.len;
+      Object.assign(o, { x, v: 0, turn: '', stall: { x, until: 1e9 } });
+    };
+    return {
+      sim,
+      first,
+      at,
+      bar,
+      own: south ? heads.XS : heads.XN,
+      other: south ? heads.XN : heads.XS,
+      oncoming,
+      fillExit,
+    };
+  }
+
+  // In a 3.1.9 morning (seed 5150) a second car rolled over the bar in a gap that closed before the first was under
+  // way, and stood 6.5 m past the bar behind it. Here the oncoming car is a little nearer or farther each time.
+  it.each(LEFTS)('%s: a gap that closes again does not bring a second one in behind the first', (left) => {
+    let held = 0;
+    for (let short = 30; short <= 90; short += 2) {
+      const { sim, first, at, bar, oncoming } = inside(left);
+      const { S } = sim;
+      oncoming(short, 11);
+      const second = sim.add(left === 'SL' ? 'SB' : 'NB', 'car')!;
+      Object.assign(
+        second,
+        left === 'SL' ? { x: bar - 6, v: 5, turn: 'SL' } : { path: 'NL', turn: '', x: bar - 6, v: 5 },
+      );
+      for (let i = 0; i < 10 / sim.K.dt; i++) {
+        sim.step();
+        if (first.waiting && first.x < at + 0.2) expect(second.x, `oncoming ${short} m short`).toBeLessThan(bar + 0.3);
+        if (first.waiting && second.v < 0.05) held++;
+      }
+      expect(S.counters.hard).toBe(0);
+    }
+    expect(held).toBeGreaterThan(0);
+  });
+
+  it.each(LEFTS)(
+    '%s: it counts as a stop in the intersection once its gap is there and its exit is blocked',
+    (left) => {
+      const { sim, first, oncoming, fillExit } = inside(left);
+      const { S, K } = sim;
+      oncoming(20, 9);
+      fillExit();
+      let stood = 0;
+      let gone = 0;
+      for (let i = 0; i < 12 / K.dt; i++) {
+        sim.step();
+        expect(inBox(sim.context, first)).toBe(true);
+        expect(first.v).toBeLessThan(0.05);
+        if (first.forGap) {
+          stood += K.dt;
+          expect(S.counters.boxSec).toBe(0);
+        } else gone += K.dt;
+      }
+      expect(stood).toBeGreaterThan(1);
+      expect(gone).toBeGreaterThan(5);
+      expect(S.counters.boxSec).toBeCloseTo(gone, 5);
+      expect(S.counters.boxStood).toBe(1);
+    },
+  );
+
+  it.each(LEFTS)('%s: it counts as a stop in the intersection when its light is red, gap or no gap', (left) => {
+    const { sim, first, own, oncoming } = inside(left);
+    const { K } = sim;
+    // A car broken down in its way: it cannot go before, during or after its green.
+    const o = oncoming(-10, 0);
+    o.stall = { x: o.x, until: 1e9 };
+    while (own.s !== 'R') {
+      expect(first.bs).toBeUndefined();
+      sim.step();
+      expect(first.v).toBeLessThan(0.05);
+    }
+    for (let i = 0; i < 2 / K.dt; i++) sim.step();
+    expect(first.v).toBeLessThan(0.05);
+    expect(first.bs).toBeGreaterThan(1.9);
+    expect(first.bflag).toBe(true);
   });
 });
 

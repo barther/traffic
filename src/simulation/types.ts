@@ -247,6 +247,8 @@ export interface Vehicle {
    */
   waitAt?: number;
   waiting?: boolean;
+  /** KI-101: what it stands there for is its gap, and its light has not turned red. */
+  forGap?: boolean;
   _ld?: number;
   _lv?: number;
   _L?: Leader | null;

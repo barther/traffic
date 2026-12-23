@@ -2083,16 +2083,29 @@ In 3.1.9 the first driver in line goes into the intersection on the green and wa
 for a gap or for the oncoming traffic to stop when its green ends. US 78 stays red until the turn is made, as it does for
 any vehicle still turning. The rule is kept narrow:
 
-- One driver at a time in each direction. Two in a cycle is described as accepted practice (see the source in the
+- One driver at a time in each direction. The next one stays behind the bar until the first has gone, also when there is
+  a gap for a moment. Two in a cycle is described as accepted practice (see the source in the
   [repository review](../findings/2026-12-repository-review.md)).
 - Only with room in the lane being turned into.
 - Never where the rear of the vehicle would stand on the track. Cars, single-unit trucks and buses fit; a
   tractor-trailer does not (KI-104).
+- Never a northbound tractor-trailer either. Its way out passes over the front of the eastbound left bay. A truck or bus
+  that pulled up there meanwhile could not leave before the intersection was clear, and the tractor-trailer could not
+  leave before it did.
 - Not at Stage 4, where the lefts are protected.
 
-The driver's delay and wait are counted until the vehicle leaves the place where it waits. While it waits there it is not
-counted as a vehicle stopped in the intersection (`boxStood`). This is assumed driver behavior. It has not been observed
-at this intersection. How far short of the oncoming lane drivers wait is in `data/traffic/sweetwater-lefts.json`.
+The driver's delay and wait are counted until the vehicle leaves the place where it waits. While it waits there for its
+gap it is not counted as a vehicle stopped in the intersection (`boxStood`). It is counted once its light is red, or when
+it has its gap and something else keeps it there, such as a queue in the road it turns into. This is assumed driver
+behavior. It has not been observed at this intersection. How far short of the oncoming lane drivers wait is in
+`data/traffic/sweetwater-lefts.json`.
+
+The first form of this correction (up to `96f08e4`) let a second driver pass the bar in a gap that closed before the
+first was under way: in the 2023 morning with seed 5150 one stood 6.5 m past the northbound bar for 4 s. And it counted
+no waiting left as stopped in the intersection, whatever kept it there and whatever its light showed: one stood for 28 s
+behind a full road, 24 s of it on red, and neither counter showed it. Both were found in review before anything was
+published. It also let a northbound tractor-trailer in. That happened in no hour of the study, and was found by placing
+the vehicles by hand.
 
 ## KI-102: A long southbound vehicle crosses the track before its way through US 78 is free
 

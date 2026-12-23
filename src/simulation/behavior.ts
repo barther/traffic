@@ -310,7 +310,9 @@ function groundReach(sim: Sim, v: Vehicle, j: { line: number; clear: number } | 
  * lane for as long. Here the first driver in line pulls into the intersection on the green and waits there, short of
  * the oncoming lane, for a gap or for the oncoming traffic to stop when its green ends. The cross street's green waits
  * for it to clear, as for any turning vehicle. One driver at a time in each direction (two in a cycle is common in the
- * field), only with room in the lane turned into, and never where its rear would stand on the track. A long
+ * field), only with room in the lane turned into, and never where its rear would stand on the track. Never a
+ * tractor-trailer: southbound its trailer would stand on the track, and northbound its way out passes over the front
+ * of the eastbound left bay, where a truck that pulls up meanwhile would have to leave before it could. A long
  * southbound vehicle already over the track when the green ends does the same rather than stop on it (KI-80).
  */
 function pullsIn(sim: Sim, v: Vehicle, left: 'SL' | 'NL'): boolean {
@@ -321,7 +323,7 @@ function pullsIn(sim: Sim, v: Vehicle, left: 'SL' | 'NL'): boolean {
   const south = left === 'SL';
   const head = south ? S.heads.XS : S.heads.XN;
   if (head.s !== 'G' && !(south && head.s === 'Y' && overTrack(sim, v) && v.x > K.rrLine + 0.2)) return false;
-  if (south && at - v.len < K.trkS + 0.3) return false;
+  if (articulated(v.type) || (south && at - v.len < K.trkS + 0.3)) return false;
   const bar = sim.TURN[left]!.stop;
   if (S.veh.some((o) => o !== v && o.path === left && o.x > bar + 0.3 && o.x - o.len < at)) return false;
   return exitRoom(sim, v, sim.TURN[left]!.lane);
@@ -361,6 +363,14 @@ function givesUpLeft(sim: Sim, v: Vehicle): void {
     'warn',
   );
 }
+
+/**
+ * KI-101: another left from the same approach waits inside the intersection. The next one stays at the bar until it has
+ * left, also when there is a gap for a moment: the first may not be under way when that gap closes, and the second
+ * would then stand behind it.
+ */
+const oneInside = (sim: Sim, v: Vehicle, left: 'SL' | 'NL'): boolean =>
+  sim.S.veh.some((o) => o !== v && !!o.waiting && o.path === left && o.x > sim.TURN[left]!.stop + 0.3);
 
 /** KI-101: notes whether a left goes into the intersection to wait, and where, while it can still stop at the bar. */
 function goesIn(sim: Sim, v: Vehicle, left: 'SL' | 'NL', yes: boolean): void {
@@ -529,7 +539,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
         canStop &&
         longV &&
         !st4 &&
-        (H.XS.s !== 'G' || (v.turn === 'SL' && nbOncoming(sim) && !pullsIn(sim, v, 'SL')))
+        (H.XS.s !== 'G' || (v.turn === 'SL' && (nbOncoming(sim) || oneInside(sim, v, 'SL')) && !pullsIn(sim, v, 'SL')))
       )
         stop = true; // a truck that cannot fit past the tracks does not cross on red
       else if (canStop) {
@@ -564,7 +574,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     }
     if (!dual(sim) && v.x <= K.xLine + 0.2) {
       room = st4 ? exitRoom(sim, v, xl) : xl !== 'S' || lr - T.gap - T.len >= K.boxS || lv > 3;
-      const gap = v.turn === 'SL' && nbOncoming(sim) && hold(sim, v, K.xLine);
+      const gap = v.turn === 'SL' && (nbOncoming(sim) || oneInside(sim, v, 'SL')) && hold(sim, v, K.xLine);
       // KI-102: one kept before the track holds no way through US 78 either (below), but still its way out of Temple.
       if (gap && marking && !entersAtTrack(sim, v)) v.yielding = true;
       // KI-101: the first one goes in to wait for it.
@@ -713,7 +723,9 @@ export function limitFor(sim: Sim, v: Vehicle): number {
       // Whatever the signal shows, nobody turns across a vehicle that is physically in the way.
       let yieldTo =
         (tc.yieldSB
-          ? (prot ? inBoxStill(sim, true) : sbOncoming(sim, v)) || occ(sim, 'SR', K.xLine + 0.3, 1e9)
+          ? (prot ? inBoxStill(sim, true) : sbOncoming(sim, v)) ||
+            occ(sim, 'SR', K.xLine + 0.3, 1e9) ||
+            oneInside(sim, v, 'NL')
           : prot && oppInBox(sim, v)) && hold(sim, v, tc.stop);
       // KI-101: the first northbound left goes in to wait for its gap.
       const inside = v.path === 'NL' && yieldTo && !prot && pullsIn(sim, v, 'NL');
@@ -784,17 +796,20 @@ export function limitFor(sim: Sim, v: Vehicle): number {
     const at = v.waitAt!;
     const left = v.path === 'NL' ? 'NL' : 'SL';
     let stops = v.x <= TURN[left]!.stop + 0.2;
+    v.forGap = false;
     if (v.x > at + 0.2) v.waiting = false;
-    else if (
-      !stops &&
-      hold(sim, v, at) &&
-      (leftMustWait(sim, v, left) ||
+    else if (!stops && hold(sim, v, at)) {
+      const gap = !leftMustWait(sim, v, left);
+      const shut =
         !exitRoom(sim, v, TURN[left]!.lane) ||
-        (ground?.block !== undefined && !!entry && ground.block < entry.clear + T.gap + 0.5))
-    ) {
-      cap(at);
-      v.yielding = true;
-      stops = true;
+        (ground?.block !== undefined && !!entry && ground.block < entry.clear + T.gap + 0.5);
+      if (!gap || shut) {
+        cap(at);
+        v.yielding = true;
+        stops = true;
+      }
+      // It stands there for its gap, or has just been given it, and its light has not turned red.
+      v.forGap = (left === 'NL' ? H.XN : H.XS).s !== 'R' && (!gap || !shut);
     }
     // What passes beyond that place is what it waits for there, not a vehicle to keep a gap behind.
     if (stops && ground && v._L === ground && ground.x >= at) {
