@@ -480,6 +480,52 @@ describe('KI-104: a tractor-trailer that finds no gap gives up the left', () => 
     expect(S.counters.hard).toBe(0);
   });
 
+  it('keeps the left while a stalled car occupies the US 78 bar, even through green', () => {
+    const { sim, v } = before();
+    const { K, S } = sim;
+    const car = sim.add('SB', 'car')!;
+    Object.assign(car, { x: K.xLine, v: 0, stall: { x: K.xLine, until: WAIT + 10 } });
+    let sawGreen = false;
+    for (let i = 0; i < (WAIT + 1) / K.dt; i++) {
+      sim.step();
+      sawGreen ||= S.heads.XS.s === 'G';
+    }
+    expect(sawGreen).toBe(true);
+    expect(leaderOf(sim.context, v)).toBe(car);
+    expect([v.x, v.turn, v.leftT ?? 0]).toEqual([K.rrLine, 'SL', 0]);
+    expect([S.mv!.gaveUp.SL, S.mv!.diverted.SL]).toEqual([0, 0]);
+    expect(unaccounted(sim.context)).toEqual([]);
+  });
+
+  it('pauses a partial wait while the eastbound exit is full, then resumes it', () => {
+    const { sim, v } = before();
+    const { K, S, context } = sim;
+    const car = sim.add('EB0', 'car')!;
+    Object.assign(car, { x: sim.G.ebBoxEnd + 6, v: 0 });
+    v.leftT = WAIT - 1.5 * K.dt;
+    const elapsed = v.leftT;
+    for (let i = 0; i < 10; i++) limitFor(context, v);
+    expect(v.leftT).toBe(elapsed);
+    car.x += 50;
+    limitFor(context, v);
+    expect(v.turn).toBe('SL');
+    limitFor(context, v);
+    expect([v.turn, S.mv!.gaveUp.SL, S.mv!.diverted.SL]).toEqual(['', 1, 1]);
+    expect(unaccounted(context)).toEqual([]);
+  });
+
+  it('excludes time spent stalled or queued behind a left waiting inside US 78', () => {
+    const { sim, v } = before();
+    v.stall = { x: v.x, until: 10 };
+    limitFor(sim.context, v);
+    expect(v.leftT ?? 0).toBe(0);
+    sim.S.t = 10;
+    const car = sim.add('SB', 'car', { turn: 'SL' })!;
+    Object.assign(car, { path: 'SL', x: waitingPlace(sim.context, 'SL'), v: 0, waiting: true });
+    limitFor(sim.context, v);
+    expect(v.leftT ?? 0).toBe(0);
+  });
+
   it('it turns left when its light is green and its way is free', () => {
     const { sim, v: semi } = before();
     const { S, K, context } = sim;

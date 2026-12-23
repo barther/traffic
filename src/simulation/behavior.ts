@@ -359,12 +359,16 @@ function roomBeyond(sim: Sim, v: Vehicle, lane: string, rear: number, speed: num
  * crossing open and goes straight ahead, as a Temple Street driver gives up the left at the stop sign (stopHold). The
  * account of movements counts it as diverted.
  */
-function givesUpLeft(sim: Sim, v: Vehicle): void {
+function givesUpLeft(sim: Sim, v: Vehicle, rear: number, speed: number): void {
   const { K } = sim;
   if (!sim.B.has('KI-104') || v.turn !== 'SL' || !entersAtTrack(sim, v)) return;
   if (v.v >= 0.05 || v.x < K.rrLine - 0.8 || v.x > K.trkN || gateOn(sim)) return;
   const at = waitingPlace(sim, 'SL');
   if (at === undefined || at - v.len >= K.trkS + 0.3) return;
+  // Pause the clock while another vehicle has the bar, the exit is full or the truck itself has stalled.
+  // Use the lane leader before groundLeader adds cross traffic: waiting for oncoming traffic counts.
+  if (v.stall && sim.S.t < v.stall.until && Math.abs(v.x - v.stall.x) <= 0.2) return;
+  if (rear <= K.xLine + 0.3 || oneInside(sim, v, 'SL') || !roomBeyond(sim, v, 'E', rear, speed)) return;
   v.leftT = (v.leftT || 0) + K.dt;
   if (v.leftT < lefts.giveUp.value) return;
   v.turn = '';
@@ -421,7 +425,6 @@ function templeBend(sim: Sim, v: Vehicle) {
  * v._L) so that car-following can take its speed into account.
  */
 export function limitFor(sim: Sim, v: Vehicle): number {
-  if (v.path === 'SB') givesUpLeft(sim, v);
   const S = sim.S;
   const K = sim.K;
   const TURN = sim.TURN;
@@ -430,6 +433,7 @@ export function limitFor(sim: Sim, v: Vehicle): number {
   let L: Leader | null = leaderOf(sim, v);
   let lr = L ? L.x - L.len : 1e9;
   let lv = L ? L.v : 99;
+  if (v.path === 'SB') givesUpLeft(sim, v, lr, lv);
   let lim = 1e9;
   let canStop: boolean;
   let room: boolean;

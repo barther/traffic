@@ -2156,8 +2156,11 @@ vehicle 112).
 
 In 3.1.9 the driver gives up the left after three minutes first in line before the track and goes straight ahead on the
 next green. A Temple Street driver already gives up the left in the same way, after a minute at the stop sign. The three
-minutes are assumed (`data/traffic/sweetwater-lefts.json`): about two signal cycles. They count only while the crossing
-is open. The account of movements counts the truck as diverted, and from 3.1.9 every study run reports the drivers who
+minutes are assumed (`data/traffic/sweetwater-lefts.json`) and span about two signal cycles. At `5c3b909` a truck could
+give up even while a stalled car occupied the US 78 bar for the entire wait. The timer now pauses for a closed crossing,
+a vehicle ahead blocking the approach, a left waiting inside, a full eastbound exit or a stall of the truck itself.
+Time already spent first in line carries over. Waiting for green or a gap in oncoming traffic still counts.
+The account of movements counts the truck as diverted, and from 3.1.9 every study run reports the drivers who
 gave up a turn (`gaveUp`: `TL` out of Temple Street, `SL` for such a truck).
 
 Under these assumptions a tractor-trailer can hardly make this left in a peak hour at the existing signal. What a real

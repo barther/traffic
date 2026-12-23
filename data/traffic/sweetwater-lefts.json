@@ -1,6 +1,6 @@
 {
   "id": "sweetwater-lefts",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "KI-101 and KI-104. How drivers turning left from Sweetwater Road at the existing signal, with no arrow, are assumed to wait for a gap in the oncoming traffic. Not observed at this intersection and not calibrated. The gap itself is the driver's (driver-behavior.json, gapLeft).",
   "sources": ["site-model-assumption"],
   "waitShort": {
@@ -15,6 +15,6 @@
     "unit": "s",
     "basis": "assumed",
     "sources": ["site-model-assumption"],
-    "description": "KI-104. How long a tractor-trailer driver, first in line before the track with the crossing open, waits for a chance to turn left before going straight ahead instead: about two signal cycles."
+    "description": "KI-104. A tractor-trailer driver first in line before the track waits about two signal cycles for a chance to turn left before going straight ahead. The timer pauses for a closed crossing, a queue ahead, a blocked exit or a stalled truck."
   }
 }
