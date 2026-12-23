@@ -253,6 +253,8 @@ The first step corrects defects. The other two replace one assumption about driv
   and `publish` refuses a batch in which that was ten minutes or more (KI-103). `tests/site/standstill-study.test.ts`
   runs the hours of section 1 on 3.1.9, and `node scripts/site/standstill.ts 3.1.8 1 2023AM 5150` measures an hour of
   any version.
+- **The technical page lists the new issues as open.** Its results are from 3.1.8, so an issue that only a later version
+  corrects stays in the "Open" list there.
 - **The manifest records the redesign's own data files.**
 - **The outdated expected failure is replaced.** `tests/site/standstill.test.ts` shows the lock-up without KI-66 again,
   by leaving out the later corrections that hid it.

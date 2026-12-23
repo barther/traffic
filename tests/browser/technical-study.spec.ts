@@ -2,6 +2,11 @@ import { readFileSync } from 'node:fs';
 import { test, expect } from '@playwright/test';
 import { watch } from './support.ts';
 const clean = { errors: [], outside: [], failed: [] };
+/** The issues of docs/engineering/known-issues.md, which the findings page lists in full. */
+const ISSUES = Array.from(
+  readFileSync(new URL('../../docs/engineering/known-issues.md', import.meta.url), 'utf8').matchAll(/^## (KI-\d+):/gm),
+  (match) => match[1].toLowerCase(),
+);
 
 test('the engineering brief consolidates the five sections and directs reviewers to current tools', async ({
   page,
@@ -95,11 +100,14 @@ test('findings expose the pole conflict and reveal filtered issue permalinks', a
   await expect(page.locator('#context [aria-current="page"]')).toHaveAttribute('href', '/study/findings');
   await expect(page.locator('#s5-1 > p').first()).toContainText('Simulation 3.1.8');
   await expect(page.locator('.filters button[aria-pressed=true]')).toHaveText('Open');
-  await expect(page.locator('.filters output')).toContainText('of 98');
+  await expect(page.locator('.filters output')).toContainText(`of ${ISSUES.length}`);
   await expect(page.locator('#s5-5 details:visible')).toHaveCount(
     await page.locator('#s5-5 details[data-labels*="Open"]').count(),
   );
   await expect(page.locator('#ki-83')).toBeHidden();
+  // Corrected in 3.1.9 only: still open in the 3.1.8 results the page shows.
+  await expect(page.locator('#ki-101')).toBeVisible();
+  await expect(page.locator('#ki-101')).toHaveAttribute('data-labels', 'Engineering assumption|Corrected|Open');
   await expect(page.locator('details.archive')).toHaveCount(4);
   await expect(page.locator('details.archive[open]')).toHaveCount(0);
   for (const [index, count] of [2, 1, 1, 1].entries())
@@ -130,9 +138,7 @@ test('findings expose the pole conflict and reveal filtered issue permalinks', a
   await expect(page.locator('#s5-2 figure').last()).toContainText('1.83 m');
   await expect(page.locator('#s5-2 table')).toContainText('−0.92');
   await expect(page.locator('#s5-3')).toContainText('#846');
-  const register = readFileSync(new URL('../../docs/engineering/known-issues.md', import.meta.url), 'utf8');
-  const ids = Array.from(register.matchAll(/^## (KI-\d+):/gm), (match) => match[1].toLowerCase());
-  expect(await page.locator('#s5-5 details').evaluateAll((items) => items.map((item) => item.id))).toEqual(ids);
+  expect(await page.locator('#s5-5 details').evaluateAll((items) => items.map((item) => item.id))).toEqual(ISSUES);
   await page.getByRole('button', { name: 'Engineering failure' }).click();
   await page.getByRole('searchbox').fill('KI-21');
   await expect(page.locator('#s5-5 details:visible')).toHaveCount(1);
@@ -141,7 +147,7 @@ test('findings expose the pole conflict and reveal filtered issue permalinks', a
   await page.goto('/study/findings#ki-83');
   await expect(page.locator('#ki-83')).toHaveAttribute('open', '');
   await expect(page.getByRole('searchbox')).toHaveValue('');
-  await expect(page.locator('.filters [aria-pressed=true]')).toHaveText('All 98');
+  await expect(page.locator('.filters [aria-pressed=true]')).toHaveText(`All ${ISSUES.length}`);
   expect(problems).toEqual(clean);
 });
 
@@ -283,7 +289,7 @@ test('archives, issue links and all downloads are available without JavaScript',
     for (const route of ['/study', '/study/findings', '/data']) {
       await page.goto(route);
       await expect(page.locator('#context [aria-current="page"]')).toBeVisible();
-      if (route === '/study/findings') await expect(page.locator('#s5-5 details:visible')).toHaveCount(98);
+      if (route === '/study/findings') await expect(page.locator('#s5-5 details:visible')).toHaveCount(ISSUES.length);
       for (const archive of await page.locator('details.archive').all()) {
         await archive.locator('summary').click();
         await expect(archive).toHaveAttribute('open', '');
