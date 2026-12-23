@@ -155,6 +155,7 @@ How the issues are tested:
 | KI-104 | A tractor-trailer turning left never leaves the railroad stop line                                                                                                                 | Engineering assumption | `tests/unit/existing-layout.test.ts`                                         |
 | KI-105 | Long vehicles can lock in the mouth of Temple Street at the existing signal                                                                                                        | Model defect           | `tests/unit/existing-layout.test.ts`                                         |
 | KI-106 | A bus turning right onto US 78 waits for the front of the westbound left bay to be empty                                                                                           | Model defect           | `tests/unit/existing-layout.test.ts`                                         |
+| KI-107 | A vehicle that has rolled a little over its line enters while its way through is taken                                                                                             | Model defect           | `tests/unit/existing-layout.test.ts`                                         |
 | KI-93  | Opposing heavy vehicles can block the outer Temple bend                                                                                                                            | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
 | KI-92  | Excess delay and residual queues under short ordinary cycles                                                                                                                       | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
 | KI-91  | Long lead waits and protected-arrow clearance in Path A                                                                                                                            | Engineering assumption | `tests/unit/path-a.test.ts`                                                  |
@@ -2180,14 +2181,30 @@ The expected failures in `tests/unit/existing-layout.test.ts` record it. A run i
 Not corrected. At the existing signal, the path the model gives a bus turning right from northbound Sweetwater Road
 passes over the place where the first vehicle in the westbound left bay stands: by 0.65 m with a car there, by up to
 1.30 m with a longer vehicle. A car, a single-unit truck or a tractor-trailer turning right gets past a car there. The
-bus waits at the bar until nothing stands there while it may go, and one car after another can keep it waiting. It is
-the same on 3.1.8. Whether a real bus has to wait there has not been checked. In the redesign's lanes the bus fits.
+bus waits at the bar until nothing stands there while it may go, and one car after another can keep it waiting (one a
+little over the bar did not wait, and got stuck: KI-107). It is the same on 3.1.8. Whether a real bus has to wait there
+has not been checked. In the redesign's lanes the bus fits.
 
 In the 20 Stage 1 hours of the redesign study on 3.1.9 no vehicle stood longer than 383 s. With the signal timing
 calculated by Webster's method, which gives the westbound left less time, a bus stood at the northbound bar for 294 s
 and 824 s in two of ten 2023 evening hours (seeds 5150 and 123457).
 
 The expected failure in `tests/unit/existing-layout.test.ts` records it, and a run reports the standstill (KI-103).
+
+## KI-107: A vehicle that has rolled a little over its line enters while its way through is taken
+
+A vehicle does not enter a junction while something stands in its way through it (KI-37). The model counts a vehicle as
+standing at its line up to 0.2 m past it, but held it there for this rule only up to 0.05 m past. One that had started
+and stopped again between the two was let go, as far as whatever stood in its way.
+
+In the 2023 morning with seed 5150, while the changes to KI-101 to KI-104 above were being tested, a bus turning right
+on red onto US 78 stopped again for eastbound traffic, 14 cm past its line. A car then came up to the front of the
+westbound left bay, which the path of the bus passes over (KI-106). When its light turned green the bus went on and
+stopped against the car. The signal waits for the intersection to be clear before it gives the next green, so from
+2,128 s to the end of the hour nothing moved. On 3.1.8 the same happens to a bus with any vehicle first in that bay, and
+to a single-unit truck with any but a car. No hour of the published study stopped for this reason.
+
+In 3.1.9 a vehicle up to 0.2 m past its line is held there like any other that stands at it. This applies at every stage.
 
 ## Change log
 
@@ -2260,6 +2277,7 @@ only add an entry to this list, or correct its text, do not appear here.
 | 3.1.9 (in development) | At the existing signal the first driver turning left from Sweetwater Road waits inside the intersection for a gap or for the oncoming traffic to stop.                                                                                                                                      | KI-101              |
 | 3.1.9 (in development) | At the existing signal a southbound vehicle too long to stand beyond the track leaves the railroad stop line only when its way through US 78 is free, and holds it.                                                                                                                         | KI-102              |
 | 3.1.9 (in development) | At the existing signal a tractor-trailer that finds no gap to turn left gives up after three minutes and goes straight ahead. Every run reports the drivers who gave up a turn.                                                                                                             | KI-104              |
+| 3.1.9 (in development) | At every stage a vehicle that has rolled up to 0.2 m over its line does not enter a junction while something is in its way through it.                                                                                                                                                      | KI-107              |
 | 3.1.9 (in development) | Every run reports the longest time a vehicle stood still, and publishing refuses a batch with a stuck vehicle. No vehicle moves differently.                                                                                                                                                | KI-103              |
 | 3.1.6 (in development) | KI-91 tests cycle timing and protected-arrow occupancy in Stage 4.                                                                                                                                                                                                                          |
 | 3.1.5 (frozen)         | Frozen at the behavior merged in #36, including KI-87 storage, KI-88 geometry and KI-89 service. Further behavior changes require a new version.                                                                                                                                            |

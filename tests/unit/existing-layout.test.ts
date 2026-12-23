@@ -548,6 +548,71 @@ describe('KI-104: a tractor-trailer that finds no gap gives up the left', () => 
   });
 });
 
+describe('KI-107: a vehicle that has rolled a little over its line does not enter while its way through is taken', () => {
+  // In a 3.1.9 morning (seed 5150) a bus turning right on red onto US 78 had started and stopped again 14 cm over its
+  // line. On the green it went on, up to the first car in the westbound left bay, which stands in its way (KI-106) and
+  // could not leave either before the intersection was clear.
+  const OVER = 0.14;
+
+  it.each(
+    (
+      [
+        ['bus', 'car', 0],
+        ['bus', 'semi', 12],
+        ['su', 'su', 12],
+        ['su', 'bus', 0],
+      ] as const
+    ).flatMap((pair) => VERSIONS.map((version) => [version, ...pair] as const)),
+  )('%s: a %s turning right and a %s %i m short of the westbound left bar', (version, type, other, short) => {
+    const sim = empty(version);
+    const { S, K } = sim;
+    const right = sim.add('NB', type, { turn: 'NR' })!;
+    Object.assign(right, { x: K.nbLine + OVER, v: 0, rtT: 2 });
+    const left = sim.add('WB0', other)!;
+    Object.assign(left, { path: 'WL', turn: '', x: sim.TURN.WL!.stop - short, v: short ? 8 : 0 });
+    // Eastbound traffic keeps the right turn waiting at first.
+    let next = 0;
+    const traffic = () => {
+      if (S.t > 20 || S.t < next) return;
+      sim.add('EB0', 'car', { turn: 'none' });
+      next = S.t + 2.5;
+    };
+    const gone = () => right.path !== 'NB' && right.path !== 'NR' && left.path !== 'WL';
+    run(sim, version === '3.1.9' ? 240 : 120, [right, left], gone, traffic);
+    expect(gone()).toBe(version === '3.1.9');
+    // Both were still there on 3.1.8: one stopped in its turn, the other at its bar.
+    if (version === '3.1.8') {
+      expect([right.path, left.path]).toEqual(['NR', 'WL']);
+      expect(Math.min(right.st, left.st)).toBeGreaterThan(40);
+    }
+  });
+
+  // The rule itself, at both layouts: a standing vehicle in the way of a southbound right turn, the light green.
+  it.each(VERSIONS.flatMap((version) => [1, 4].map((stage) => [version, stage] as const)))(
+    '%s, stage %i: it stays where it stands as long as it counts as standing at its line',
+    (version, stage) => {
+      const stays = [0, 0.04, 0.1, OVER, 0.19].map((over) => {
+        const sim = empty(version, stage);
+        const { S, K } = sim;
+        for (let i = 0; i < 20; i++) sim.step();
+        const other = sim.add('EL', 'su')!;
+        const x = sim.TURN.EL!.stop;
+        Object.assign(other, { path: 'EL', turn: '', x, v: 0, stall: { x, until: 1e9 } });
+        const v = sim.add('SB', 'bus', { turn: 'SR' })!;
+        const line = junctionOf(sim.context, v)!.line;
+        Object.assign(v, { x: line + over, v: 0, mustStop: false });
+        for (let i = 0; i < 10 / K.dt; i++) {
+          for (const h of ['XS', 'TS'] as const) S.heads[h].s = 'G';
+          S.t += K.dt;
+          moveVehicles(sim.context);
+        }
+        return v.x < line + 0.2 + 0.05;
+      });
+      expect(stays).toEqual(version === '3.1.9' ? [true, true, true, true, true] : [true, true, false, false, false]);
+    },
+  );
+});
+
 describe('KI-105 (not corrected): long vehicles in the mouth of Temple Street at the existing signal', () => {
   // One waits at the Temple Street bar to come out, the other is turning in. Known failures: see the issue.
   it.fails.each([

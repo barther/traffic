@@ -142,6 +142,8 @@ export const CORRECTIONS = {
     'Every study run reports the longest time a vehicle stood still, and publishing refuses a batch in which one stood for ten minutes or more unless told to record it. A run in which a vehicle is stuck measures the stuck vehicle, not the layout.',
   'KI-104':
     'At the existing signal a combination truck turning left from Sweetwater Road that finds no gap for three minutes, first in line before the track, gives up the left and goes straight ahead. Its trailer would stand on the track if it waited inside the intersection (KI-101), and nothing it stands on extends the green, so it could wait there for the rest of the hour with everything behind it. Every study run reports the drivers who gave up a turn, this one and the left out of Temple Street.',
+  'KI-107':
+    'KI-37 also for a vehicle that has rolled over its stop line by no more than the 0.2 m that still counts as standing at it: it does not enter a junction while something is in its way through it. It used to be let go from 5 cm past the line. A bus that had started a right turn on red onto US 78 and stopped again went on, up to a car standing at the front of the westbound left bay, in its way. Neither could move, and as the signal waits for the intersection to clear, nor could anything else.',
 } as const satisfies Record<string, string>;
 
 export type CorrectionId = keyof typeof CORRECTIONS;
@@ -268,6 +270,7 @@ export const SIMULATION_VERSIONS = {
     'KI-102',
     'KI-103',
     'KI-104',
+    'KI-107',
   ] as CorrectionId[],
 };
 export type SimulationVersion = keyof typeof SIMULATION_VERSIONS;

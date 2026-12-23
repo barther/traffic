@@ -845,7 +845,10 @@ export function limitFor(sim: Sim, v: Vehicle): number {
   // KI-102: one that finds its way taken after it has left the railroad stop line is kept short of the rails, or, when
   // it can no longer stop there, at the bar, as before.
   // KI-101: a left going in to wait needs its way free only as far as the place where it waits.
-  const line = entry && v.x > entry.line + 0.2 && entersAtTrack(sim, v) ? keptAt(sim, v) : entry?.line;
+  let line = entry && v.x > entry.line + 0.2 && entersAtTrack(sim, v) ? keptAt(sim, v) : entry?.line;
+  // KI-107: one that has started and rolled over its line by no more than what still counts as standing at it (0.2 m) is
+  // held there too. It used to be let go from 0.05 m, into a junction whose way through was taken.
+  if (line !== undefined && v.x > line && v.x <= line + 0.2 && sim.B.has('KI-107')) line += 0.2;
   if (
     ground?.block !== undefined &&
     entry &&
