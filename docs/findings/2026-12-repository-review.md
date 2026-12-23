@@ -54,8 +54,9 @@ Three things in the model produce it:
 - **Trucks waiting before the track are not detected.** A truck or bus too long for the space between the track and US
   78 waits behind the track, where the existing signal is assumed to have no detector. If it is turning left it moves
   off only once its whole way is clear. That mostly happens in the last second of the green, which nothing extends for
-  it, so it can wait through the whole hour. The published 1,375 s is one tractor-trailer (seed 20261212, vehicle
-  762). Whether a vehicle there is detected is an open question to GDOT already
+  it, so it can wait for many cycles. One tractor-trailer stood there for 21 minutes (seed 20261212, vehicle 762) and
+  one for 28 (seed 5150, vehicle 112). The published 1,375 s is all the time the first of them was first in line.
+  Whether a vehicle there is detected is an open question to GDOT already
   ([feasibility findings](2026-12-unified-signal-feasibility-findings.md)).
 - **A known lock-up was corrected for the redesign only.** KI-95 (a vehicle standing in the taper of a turn bay beside
   a stopped truck, neither able to move) was corrected in 3.1.7 for the eastbound right turn at Stage 4. The same thing

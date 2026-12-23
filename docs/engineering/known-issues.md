@@ -153,7 +153,7 @@ How the issues are tested:
 | KI-101 | A left from Sweetwater Road is never made as the light changes                                                                                                                     | Engineering assumption | `tests/unit/existing-layout.test.ts`                                         |
 | KI-102 | A long southbound vehicle crosses the track before its way through US 78 is free                                                                                                   | Model defect           | `tests/unit/existing-layout.test.ts`                                         |
 | KI-103 | A run with a stuck vehicle could be published                                                                                                                                      | Validation gap         | `tests/integration/batch.test.ts`, `tests/site/standstill.test.ts`           |
-| KI-104 | A tractor-trailer turning left never leaves the railroad stop line                                                                                                                 | Engineering assumption | `tests/unit/existing-layout.test.ts`                                         |
+| KI-104 | A tractor-trailer turning left gets stuck at the railroad stop line                                                                                                                | Engineering assumption | `tests/unit/existing-layout.test.ts`                                         |
 | KI-105 | Long vehicles can lock in the mouth of Temple Street at the existing signal                                                                                                        | Model defect           | `tests/unit/existing-layout.test.ts`                                         |
 | KI-106 | A bus turning right onto US 78 waits for the front of the westbound left bay to be empty                                                                                           | Model defect           | `tests/unit/existing-layout.test.ts`                                         |
 | KI-107 | A vehicle that has rolled a little over its line enters while its way through is taken                                                                                             | Model defect           | `tests/unit/existing-layout.test.ts`                                         |
@@ -2145,13 +2145,14 @@ of it does not.
 
 `node scripts/site/standstill.ts 3.1.8 1 2023AM 4099` measures an hour of any version on the site geometry.
 
-## KI-104: A tractor-trailer turning left never leaves the railroad stop line
+## KI-104: A tractor-trailer turning left gets stuck at the railroad stop line
 
 A tractor-trailer turning left from southbound Sweetwater Road cannot wait inside the intersection, because its trailer
 would stand on the track. It waits at the railroad stop line, where the existing signal is assumed to have no detector.
-The model let it start only once its whole way was already free of northbound traffic. That was mostly in the last second
-of a green that nothing extends for it, so it waited for the next green, and the next. In 3.1.8 Stage 1 mornings one
-stood from 1,866 s to the end of the hour (seed 20261212, vehicle 762) and one from 276 s (seed 5150, vehicle 112).
+The model let it start only once its whole way was already free of northbound traffic. That was mostly in the last
+second of a green that nothing extends for it, so it waited for the next green, and the next. In 3.1.8 Stage 1 mornings
+one stood there from 1,866 s to 3,114 s (seed 20261212, vehicle 762) and one from 276 s to 1,942 s (seed 5150,
+vehicle 112).
 
 In 3.1.9 the driver gives up the left after three minutes first in line before the track and goes straight ahead on the
 next green. A Temple Street driver already gives up the left in the same way, after a minute at the stop sign. The three
