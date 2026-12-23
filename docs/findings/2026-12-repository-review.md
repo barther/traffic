@@ -200,8 +200,8 @@ Average delay per vehicle, beside the same ten seeds on 3.1.8:
 | Evening   | 3.1.8      | 62.0 s          | 43.6 s   | 18.4 ± 12.7 s | 10 of 10           |
 | Evening   | 3.1.9      | 48.8 s          | 43.6 s   | 5.2 ± 4.1 s   | 8 of 10            |
 
-**On this model the redesign saves no time in the morning, and a few seconds per vehicle in the evening.** The 95% range
-of the morning saving is -19.4 to 0.4 s, so the redesign more likely costs time there. The range of the evening saving
+**The redesign increased average morning delay in these runs. The evening benefit depends on traffic and the assumed
+timing of the existing signal.** The 95% range of the morning saving is -19.4 to 0.4 s. The range of the evening saving
 is 1.1 to 9.2 s, against the placeholder timing of the existing signal. Better timing and new seeds both make it smaller
 (see "What it does not settle"). The first form gave -11.5 ± 11.6 s and 4.0 ± 4.5 s. No vehicle was stuck in any of the
 40 hours: the longest stood 248 s.
@@ -353,11 +353,15 @@ Run for this review at `f01f536`: type check, lint, formatting, a production bui
 suite (147 passed, 4 failed), and exact reproduction of the 3.1.8 study on five and ten seeds. The unit, integration,
 safety, validation, regression and browser tests were taken from CI, where they pass for that commit.
 
-Run on this branch at `c33bb1e`, the last commit that changes the simulation or the study: type check, lint, formatting,
+Checks at `c33bb1e`, the commit used for the ten-seed comparison, included type checking, lint, formatting,
 a production build and every test suite, the site suite and the browser tests included. The only failures are the three
 of `signal-compliance.test.ts` in section 4. Nine minutes of each of the thirteen earlier versions, at all four stages
 and with trains, match `f01f536` step by step. CI runs on pull requests, and all 23 checks passed on this branch at
 `3839aa6`. The text of the pages came after that.
+
+After the KI-104 timer fix in `b22ebb5`, we repeated the two registered Stage 1 morning hours with left-turning
+tractor-trailers. Average delays still matched the table above at 55.1 s for seed 20261212 and 64.2 s for seed 5150.
+The model recorded one and two truck diversions respectively. Neither run reached the ten-minute standstill threshold.
 
 Not checked: train and failure scenarios on 3.1.8, the Python scripts that build the site data, and most of
 `src/view5`.

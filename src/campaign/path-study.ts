@@ -12,7 +12,7 @@ const peaks = ['2023AM', '2023PM'].map((profile) => {
  * 3.1.9 is in development, and nothing run on it is published. All of this goes when the pages show a version without
  * these faults (KI-99, KI-101, KI-102 and KI-104).
  */
-export const corrected = `In a corrected version we are testing, the redesign does not save time overall in the morning and may cost some. In the evening it saves a few seconds per vehicle.`;
+export const corrected = `In the model we’re testing, the redesign increased average morning delay. It may save a little time in the evening, depending on traffic and how today’s signal is timed. Additional runs showed no clear evening benefit.`;
 const caution = `<div class="notice" id="time-saved"><p><strong>These results overstate the time saved.</strong> In December 2026 we found that simulation ${dataset.provenance.simulationVersion} makes today’s signal look worse than it should. In 4 of the 20 hours simulated at the existing signal, a truck or bus got stuck for more than ten minutes in a way real traffic would not. Two of those hours are among the five mornings in the table. The model also holds a driver turning left from Sweetwater behind the stop line until a gap opens. Drivers often pull into the intersection and finish the turn as the light changes. We have not checked what drivers do here.</p>
 <p>${corrected} That version is not final, so its figures are not in this study. Three results are the same in both. Temple Street drivers save time. Northbound Sweetwater and eastbound US 78 drivers wait longer. No vehicle stops on the tracks with the redesign. <a href="https://github.com/barther/traffic/blob/main/docs/findings/2026-12-repository-review.md">Read what we found →</a></p></div>`;
 const northbound = peaks.map(

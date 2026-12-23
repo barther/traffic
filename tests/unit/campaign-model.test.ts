@@ -73,6 +73,8 @@ describe('campaign Proposed view (all turns allowed) and copy', () => {
     for (const page of [technical('study'), technical('data'), limits])
       expect(page).toContain('href="/study/findings#time-saved"');
     expect(technical('findings')).toContain('id="time-saved"');
+    expect(corrected).toContain('depending on traffic and how today’s signal is timed');
+    expect(corrected).toContain('no clear evening benefit');
     // Nothing run on a version in development is published, so the pages give no figure of the corrected one.
     expect(IN_DEVELOPMENT).toContain('3.1.9');
     expect(corrected).not.toMatch(/\d/);
