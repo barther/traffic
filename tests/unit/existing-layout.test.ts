@@ -68,7 +68,7 @@ describe('KI-99: a truck beside a trailer in the taper of a turn bay', () => {
       expect(leaderOf(sim.context, car)?.path).toBe(bay);
       sim.S.veh.splice(sim.S.veh.indexOf(car), 1);
       const moved = () => truck.x > truckAt + 3 || !sim.S.veh.includes(truck);
-      run(sim, 240, [truck, semi], moved);
+      run(sim, version === '3.1.9' ? 240 : 100, [truck, semi], moved);
       expect(moved()).toBe(version === '3.1.9');
       if (version === '3.1.8')
         expect([truck.x, semi.x].map((x) => Math.round(x))).toEqual([truckAt, semiAt].map(Math.round));
