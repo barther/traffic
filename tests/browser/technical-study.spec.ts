@@ -16,6 +16,7 @@ test('the engineering brief consolidates the five sections and directs reviewers
   const problems = await watch(page, baseURL!);
   await page.goto('/study');
   await expect(page.locator('.notice').first()).toContainText('not field data');
+  await expect(page.locator('#summary .notice')).toContainText('overstates the time saved');
   await expect(page.locator('#context a')).toHaveText(['Brief', 'Findings', 'Workspace', 'Data']);
   await expect(page.locator('#context [aria-current="page"]')).toHaveAttribute('href', '/study');
   await expect(page.locator('#context a').last()).toHaveAttribute('href', '/data');
@@ -58,6 +59,7 @@ test('data preserves all downloads, reproduction commands and simulator builds',
     await expect(page.locator('#sensitivity + p + pre')).toContainText(
       `node scripts/site/peak-audit.ts 3.1.8 ${peak} 20261212 71 815 2137 4099 90210 31337 5150 777 123457`,
     );
+  await expect(page.locator('#sensitivity + p + pre')).toContainText('node scripts/site/standstill.ts 3.1.8 1 2023AM');
   await expect(page.locator('.versions a')).toHaveCount(7);
   for (const version of ['1.0.0', '2.0.0', '3.0.0', '3.0.1', '3.1.5', '3.1.7', '3.1.8'])
     await expect(page.locator(`.versions a[href="/?simulation=${version}"]`)).toHaveCount(1);
@@ -99,6 +101,7 @@ test('findings expose the pole conflict and reveal filtered issue permalinks', a
   await page.goto('/study/findings');
   await expect(page.locator('#context [aria-current="page"]')).toHaveAttribute('href', '/study/findings');
   await expect(page.locator('#s5-1 > p').first()).toContainText('Simulation 3.1.8');
+  await expect(page.locator('#time-saved')).toBeVisible();
   await expect(page.locator('.filters button[aria-pressed=true]')).toHaveText('Open');
   await expect(page.locator('.filters output')).toContainText(`of ${ISSUES.length}`);
   await expect(page.locator('#s5-5 details:visible')).toHaveCount(

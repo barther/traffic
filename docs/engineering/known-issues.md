@@ -2164,8 +2164,8 @@ Under these assumptions a tractor-trailer can hardly make this left in a peak ho
 driver does is not known: use another route, turn with the trailer over the track, or find gaps that the model does not
 give. Such trucks are rare. In the 20 hours of the study at the existing signal, ten mornings and ten evenings of 2023,
 there are three of them, in the mornings with seeds 20261212 and 5150, and all three give up. The rule cannot change the
-other 18 hours. With one minute or five instead of three, the average delay of the ten mornings is 47.3 s or 49.7 s
-instead of 48.1 s.
+other 18 hours. With one minute or five instead of three, the average delay of the ten mornings changes by less than two
+seconds.
 
 The first form of this correction (up to `96f08e4`) let the truck start behind the last northbound car, judging where
 that car would be when the truck got there. It is withdrawn. It rested on three assumed values and on a driver who

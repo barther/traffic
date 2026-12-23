@@ -320,6 +320,13 @@ node scripts/site/peak-audit.ts 3.1.9 2023AM 1001   # the redesign
   `node scripts/site/standstill.ts 3.1.8 1 2023AM 5150` measures an hour of any version.
 - **The technical page lists the new issues as open.** Its results are from 3.1.8, so an issue that only a later version
   corrects stays in the "Open" list there.
+- **The pages say that 3.1.8 overstates the time saved.** `/demo` and `/study/findings` still give its figures over ten
+  seeds: a saving of 23.2 ± 24.7 s in the morning and 18.4 ± 12.7 s in the evening, with vehicles left unserved down
+  from 114.8 to 43.5 and from 72.2 to 38.0. A note above them now says why that is too favorable, and in words which way
+  3.1.9 goes. It gives no figure of 3.1.9, because nothing run on a version in development is published. `/`, `/study`
+  and `/data` say so too, `/demo` warns that a truck gets stuck in its live run, and `/data` has the commands that find
+  the stuck vehicles. The two exceptions of section 3 to "under 90 seconds" and "no stops in the intersection" are on
+  the pages as well.
 - **The manifest records the redesign's own data files.**
 - **The outdated expected failure is replaced.** `tests/site/standstill.test.ts` shows the lock-up without KI-66 again,
   by leaving out the later corrections that hid it.
@@ -328,19 +335,17 @@ node scripts/site/peak-audit.ts 3.1.9 2023AM 1001   # the redesign
 
 ### Left for the owner
 
-- **What the pages say about the existing signal.** The campaign and technical pages show 3.1.8. Until 3.1.9 or a later
-  version is checked, frozen and published, their figures for it include hours with stuck vehicles. Over ten seeds
-  `/demo` and `/study/findings` give an average saving of 23.2 ± 24.7 s in the morning and 18.4 ± 12.7 s in the evening,
-  and say that the vehicles left unserved fall from 114.8 to 43.5 and from 72.2 to 38.0. On 3.1.9 the savings are
-  -9.5 ± 9.9 s and 5.2 ± 4.1 s. The unserved vehicles rise from 34.1 to 45.4 in the morning and fall from 48.0 to 35.3
-  in the evening. Three statements about the redesign hold on the same ten seeds of 3.1.9: Temple Street saves time in
-  all 20 pairs of runs, no vehicle stops on the track or in the intersection, and nobody waits 90 s first in line (the
-  longest is 89.8 s). The last two have exceptions on other seeds (section 3). A merge to `main` goes live at once
-  (section 4). If this branch is merged before the pages change, the live technical page lists the stuck vehicles as
-  open issues beside the old figures.
+- **When 3.1.9 or a later version is published, and the text of the pages until then.** The pages show 3.1.8, and their
+  note is a draft. On 3.1.9 the savings are -9.5 ± 9.9 s and 5.2 ± 4.1 s. The unserved vehicles rise from 34.1 to 45.4
+  in the morning and fall from 48.0 to 35.3 in the evening. Three statements about the redesign hold on the same ten
+  seeds of 3.1.9: Temple Street saves time in all 20 pairs of runs, no vehicle stops on the track or in the
+  intersection, and nobody waits 90 s first in line (the longest is 89.8 s). The last two have exceptions on other seeds
+  (section 3). The story on the home page describes one hour of 3.1.8. In it three Temple Street drivers give up the
+  left in five minutes, southbound waits reach 1 min 37 s, and 43 vehicles are stopped 25 s after the train arrives. In
+  the same hour of 3.1.9 it is one driver, 2 min 11 s and 16 vehicles. A merge to `main` goes live at once (section 4).
 - **Whether a long vehicle may clear the track on yellow** (KI-80). Three site tests fail until that is decided.
-- **The rest of sections 3 to 6:** the qualifiers, the site suite in CI, the ten-seed figures without a data file, the
-  release order, the study workflow, `/api/study` and the petition service.
+- **The rest of sections 3 to 6:** the other qualifiers, the site suite in CI, the ten-seed figures without a data file,
+  the release order, the study workflow, `/api/study` and the petition service.
 
 ## What was checked and what was not
 
@@ -348,10 +353,11 @@ Run for this review at `f01f536`: type check, lint, formatting, a production bui
 suite (147 passed, 4 failed), and exact reproduction of the 3.1.8 study on five and ten seeds. The unit, integration,
 safety, validation, regression and browser tests were taken from CI, where they pass for that commit.
 
-Run on this branch at `c33bb1e`, the last commit that changes code: type check, lint, formatting, a production build and
-every test suite, the site suite and the browser tests included. The only failures are the three of
-`signal-compliance.test.ts` in section 4. Nine minutes of each of the thirteen earlier versions, at all four stages and
-with trains, match `f01f536` step by step. CI has not run on this branch: it runs on pull requests and on `main`.
+Run on this branch at `c33bb1e`, the last commit that changes the simulation or the study: type check, lint, formatting,
+a production build and every test suite, the site suite and the browser tests included. The only failures are the three
+of `signal-compliance.test.ts` in section 4. Nine minutes of each of the thirteen earlier versions, at all four stages
+and with trains, match `f01f536` step by step. CI runs on pull requests, and all 23 checks passed on this branch at
+`3839aa6`. The text of the pages came after that.
 
 Not checked: train and failure scenarios on 3.1.8, the Python scripts that build the site data, and most of
 `src/view5`.

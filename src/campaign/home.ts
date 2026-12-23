@@ -1,4 +1,4 @@
-import { tradeoff } from './path-study.ts';
+import { corrected, tradeoff } from './path-study.ts';
 import { PAGE_SIMULATION_VERSION } from '../simulation/version.ts';
 import { pause, badge, driver, demand, layouts, map, scene, sign, status, times, train } from './shell.ts';
 
@@ -20,8 +20,8 @@ const plan = `<section class="inner proposal" id="proposal">
 <ol>${points.map((text, i) => `<li><button data-point="${i}"><span>${i + 1}</span><span>${text}</span></button></li>`).join('')}</ol></div>
 <aside id="still-open" class="limits"><h3>What our own testing has not solved</h3>${badge('Still open')}
 ${tradeoff}
-<p><strong>How much time would drivers save?</strong> Morning delays at Temple Street and on southbound Sweetwater varied widely between runs with the existing layout. We need field counts and actual signal timings to estimate how many minutes a driver might save.</p>
-<p><strong>Long waits and queues.</strong> In <a href="/study/findings#wait-sensitivity">ten simulated hours per peak</a> without trains, the proposed signal kept waits at the front of the line under 90 seconds. That test covers only the time first in line. A driver can spend much longer in the queue. In one morning run, eastbound drivers on US 78 averaged 134.8 seconds of delay. Across all approaches, the morning average was 58.27 seconds, above the study’s 55-second target. These simulations cannot guarantee a wait time on the road.</p>
+<p><strong>How much time would drivers save?</strong> We cannot say yet. Our <a href="/study/findings#time-saved">results so far</a> overstate it, partly because a truck sometimes got stuck at the simulated existing signal in a way real traffic would not. ${corrected} Temple Street drivers still save time. We need field counts and actual signal timings to estimate how much.</p>
+<p><strong>Long waits and queues.</strong> In <a href="/study/findings#wait-sensitivity">ten simulated hours per peak</a> without trains, the proposed signal kept waits at the front of the line under 90 seconds. In ten further hours one driver waited 93.5 seconds. These tests cover only the time first in line. A driver can spend much longer in the queue. In one morning run, eastbound drivers on US 78 averaged 134.8 seconds of delay. Across all approaches, the morning average was 58.27 seconds, above the study’s 55-second target. These simulations cannot guarantee a wait time on the road.</p>
 <p><strong>Room for the turns.</strong> A train blocks left turns from eastbound US 78. When the turn lane fills, the next driver can block through traffic even on green. The proposed redesign gives that turn 150 metres, the westbound left 110 metres and the westbound right 95 metres, including tapers.</p>
 <p><strong>Would it fit?</strong> The model shifts opposing lanes by up to 3.6 metres. A survey would need to confirm property boundaries, utility relocations, drainage, truck clearance and space for signal foundations.</p>
 <p><strong>Railroad coordination.</strong> The model assumes an early warning and space for trucks to clear. A stalled vehicle can still <a href="/study/findings#ki-43">block the crossing</a>. The railroad and traffic engineers would need to verify the sequence and test failures.</p>
