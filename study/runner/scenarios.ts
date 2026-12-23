@@ -1,6 +1,7 @@
 // Railroad and failure scenarios (legacy study rail command): the scenario data and the aggregation of its runs.
 import railScenarios from '../../data/scenarios/rail-scenarios.json' with { type: 'json' };
 import { stat } from '../analysis/stats.ts';
+import type { Standstill } from './standstill.ts';
 import type { CongestionEpisode, RunResult, Stat, StudyEvent, TrainRecovery } from './types.ts';
 
 export interface RailScenario {
@@ -50,6 +51,8 @@ export interface RailRow {
   trains?: TrainRecovery[][];
   episodes?: CongestionEpisode[][];
   trainCalls?: (RunResult['trainCalls'] | null)[];
+  /** Per run (versions that correct KI-103; see RunResult.standstill). */
+  standstill?: (Standstill | null)[];
   /** Per run (versions that correct KI-104; see RunResult.gaveUp). */
   gaveUp?: Record<string, number>[];
 }
@@ -90,6 +93,7 @@ export function railAggregate(
     ...(rs.some((r) => r.trains)
       ? { trains: rs.map((r) => r.trains ?? []), episodes: rs.map((r) => r.episodes ?? []) }
       : { recovery: rs.map((r) => r.recovery as number[]) }),
+    ...(rs.some((r) => r.standstill) ? { standstill: rs.map((r) => r.standstill ?? null) } : {}),
     ...(rs.some((r) => r.gaveUp) ? { gaveUp: rs.map((r) => r.gaveUp ?? {}) } : {}),
   };
 }

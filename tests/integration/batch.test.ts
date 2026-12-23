@@ -510,6 +510,26 @@ describe('publish refuses rows that are not the batch output, and reserved ids',
     expect(published({}).provenance).not.toHaveProperty('standstills');
   });
 
+  it('KI-103: a batch whose rows should report standstills and do not is refused, whatever the flags', () => {
+    const dir = copyOfA('silent');
+    const o = { publishedDir: join(tmp, 'pub-silent'), allowDirty: true, allowStandstill: true, replace: true };
+    const write = (standstill: (i: number) => unknown): void => {
+      const rows: Record<string, unknown>[] = rowsOf(dir);
+      rows.forEach((row, i) => (row.standstill = standstill(i)));
+      writeRows(dir, rows);
+      editManifest(dir, (m) => (m.resultsSha256 = resultsHash(rows)));
+    };
+    const stood = { seconds: 120, from: 310, vehicle: '#1 car on SB at 337.3 m' };
+    // A version that does not report them: nothing to miss.
+    expect(existsSync(publish(dir, o))).toBe(true);
+    editManifest(dir, (m) => (m.corrections = [...(m.corrections as string[]), 'KI-103']));
+    expect(() => publish(dir, o)).toThrow(/row\(s\) 1, 2 of its results do not give it for every run/);
+    write((i) => (i ? [stood, null] : [stood, stood]));
+    expect(() => publish(dir, o)).toThrow(/row\(s\) 2 of its results do not give it for every run/);
+    write(() => [stood, stood]);
+    expect(existsSync(publish(dir, o))).toBe(true);
+  });
+
   it('a results.json with rows removed is refused for its row count', () => {
     const dir = copyOfA('short');
     writeRows(dir, rowsOf(dir).slice(1));

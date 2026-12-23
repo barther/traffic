@@ -2138,6 +2138,10 @@ From 3.1.9 every run reports the longest time a vehicle stood still, when it beg
 publishes it anyway and lists the runs in its provenance ([running studies](studies.md)). Rows of earlier versions are
 unchanged and carry no such figure. No vehicle moves differently.
 
+Up to `96f08e4` the railroad studies dropped the figure when they summed their runs, so `publish` saw nothing in them.
+They now carry it, and `publish` refuses, whatever the options, a batch of a version that reports standstills if any run
+of it does not.
+
 `node scripts/site/standstill.ts 3.1.8 1 2023AM 4099` measures an hour of any version on the site geometry.
 
 ## KI-104: A tractor-trailer turning left never leaves the railroad stop line

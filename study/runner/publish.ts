@@ -3,7 +3,8 @@
 // git history keeps every earlier version. It refuses rows that are not the batch's output (results.json must hash to
 // the manifest's resultsSha256). It also refuses, unless told to, a batch whose code is not identified by a clean commit
 // or whose runs are not all accounted for by the invocations its manifest records, and a batch with a run in which a
-// vehicle was stuck (KI-103), and then records that in the dataset's provenance.
+// vehicle was stuck (KI-103), and then records that in the dataset's provenance. A batch whose rows should say whether a
+// vehicle was stuck and do not is refused whatever it is told.
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { compareRows, readRows } from '../analysis/compare.ts';
@@ -155,10 +156,22 @@ export function checkpointIssues(
 export function stuckRuns(rows: readonly unknown[]): string[] {
   return (rows as Record<string, unknown>[]).flatMap((row, i) => {
     const runs = [row.standstill ?? []].flat() as (Standstill | null)[];
-    const name = [row.profile, row.stage == null ? null : `stage ${String(row.stage)}`, row.tag].filter(Boolean);
+    const stage = row.stage == null ? null : `stage ${String(row.stage)}`;
+    const name = [row.scenario, row.profile, stage, row.tag].filter(Boolean);
     return runs.flatMap((s, k) =>
       isStuck(s) ? [`row ${i + 1} (${name.join(', ')}), run ${k + 1}: ${describeStandstill(s)}`] : [],
     );
+  });
+}
+
+/**
+ * The rows, counted from 1, that do not give the standstill of every run (KI-103). On a version that reports it, such a
+ * row has lost it on the way from the runs, and a stuck vehicle in it would not be seen.
+ */
+export function silentRows(rows: readonly unknown[]): number[] {
+  return (rows as Record<string, unknown>[]).flatMap((row, i) => {
+    const runs = [row.standstill ?? null].flat() as (Standstill | null)[];
+    return runs.length && runs.every(Boolean) ? [] : [i + 1];
   });
 }
 
@@ -231,6 +244,12 @@ export function publish(runDir: string, o: PublishOptions = {}): string {
   if (issues.length && !o.allowDirty)
     throw new Error(
       `${dir} is not identified by one clean commit, with every run accounted for: ${issues.join('; ')}. Re-run it from a clean checkout, or pass --allow-dirty to publish it with these issues recorded in its provenance.`,
+    );
+  const reports = Array.isArray(manifest.corrections) && manifest.corrections.includes('KI-103');
+  const silent = reports && config.type !== 'webster' ? silentRows(rows) : [];
+  if (silent.length)
+    throw new Error(
+      `${dir} ran on simulation version ${String(version)}, which reports how long vehicles stood still (KI-103), but row(s) ${silent.join(', ')} of its results do not give it for every run. Whether a vehicle was stuck in them is not known.`,
     );
   const stuck = stuckRuns(rows);
   if (stuck.length && !o.allowStandstill)

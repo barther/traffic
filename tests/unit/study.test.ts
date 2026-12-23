@@ -32,6 +32,7 @@ import type {
   TrainRecovery,
 } from '../../study/runner/types.ts';
 import { dataVersions } from '../../study/runner/output.ts';
+import { stuckRuns } from '../../study/runner/publish.ts';
 import { railAggregate } from '../../study/runner/scenarios.ts';
 import { table } from '../../study/analysis/report.ts';
 import geometry from '../../data/geometry/model-geometry.json' with { type: 'json' };
@@ -755,6 +756,17 @@ describe('recovery reporting (KI-31)', () => {
     expect(railAggregate('two trains', 1, '2023PM', 'existing', with104).gaveUp).toEqual([{ TL: 3, SL: 1 }, {}]);
     expect(aggregateSet(set, runs)).not.toHaveProperty('gaveUp');
     expect(railAggregate('two trains', 1, '2023PM', 'existing', runs)).not.toHaveProperty('gaveUp');
+  });
+
+  it('KI-103: a rail row gives the longest standstill of each run, and a stuck vehicle in it is seen', () => {
+    const standstill = { seconds: 621.8, from: 310, vehicle: '#112 semi on SB, turning SL, at 337.3 m' };
+    const row = railAggregate('two trains', 1, '2023PM', 'existing', [{ ...runs[0], standstill }, runs[1]]);
+    expect(row.standstill).toEqual([standstill, null]);
+    expect(stuckRuns([row])).toEqual([
+      'row 1 (two trains, 2023PM, stage 1), run 1: #112 semi on SB, turning SL, at 337.3 m stood 622 s from 310 s',
+    ]);
+    // Runs of a version without the correction report none, and their row is the row it was.
+    expect(railAggregate('two trains', 1, '2023PM', 'existing', runs)).not.toHaveProperty('standstill');
   });
 
   it('the rail table reports recovered, interrupted and unrecovered trains and episodes in separate columns', () => {
