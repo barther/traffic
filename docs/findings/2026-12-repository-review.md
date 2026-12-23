@@ -264,7 +264,8 @@ The first step corrects defects. The other two replace one assumption about driv
 ### Left for the owner
 
 - **What the pages say about the existing signal.** The campaign and technical pages show 3.1.8. Until 3.1.9 or a later
-  version is checked, frozen and published, their figures for it include hours with stuck vehicles.
+  version is checked, frozen and published, their figures for it include hours with stuck vehicles. The technical page
+  also says that the 95% interval of the evening saving is "entirely above zero". On 3.1.9 it is not.
 - **Whether a long vehicle may clear the track on yellow** (KI-80). Three site tests fail until that is decided.
 - **The rest of sections 3 to 6:** the qualifiers, the site suite in CI, the ten-seed figures without a data file, the
   release order, the study workflow, `/api/study` and the petition service.
