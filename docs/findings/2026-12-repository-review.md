@@ -11,7 +11,7 @@ than it should, most of all in the morning.
 
 Sections 1 to 6 describe the repository as it was at that commit. [Section 7](#7-what-this-branch-changes) was added
 afterwards. It repeats the study on a corrected model of the existing signal, simulation 3.1.9 (in development, not
-published), and there the morning saving disappears.
+published). There the morning saving disappears, and the evening saving falls from 18 s to 5 s.
 
 Where a finding can be checked with a command or a test, it is given. Known-issue numbers (KI) refer to
 [known issues](../engineering/known-issues.md).
@@ -161,13 +161,19 @@ its results do not change.
 - A truck beside a trailer in the taper of a turn bay no longer locks with it, whichever bay it is (KI-99).
 - Heavy vehicles give way before the outer bend of Temple Street at the existing signal, as they already did in the
   redesign (KI-100).
-- The first driver turning left from Sweetwater Road pulls into the intersection and finishes the turn as the light
-  changes (KI-101).
-- A truck or bus too long to stand between the track and US 78 crosses the track only when it can go on through US 78
-  (KI-102).
-- A tractor-trailer turning left leaves the railroad stop line behind the last northbound car (KI-104).
+- The first driver turning left from Sweetwater Road pulls into the intersection, one at a time in each direction, and
+  finishes the turn as the light changes. A tractor-trailer does not (KI-101).
+- A truck or bus too long to stand between the track and US 78 crosses the track only when its way through US 78 is free
+  and there is room beyond it (KI-102).
+- A tractor-trailer that waits three minutes before the track for a chance to turn left goes straight ahead (KI-104).
+- A vehicle that has rolled a little over its line waits there, like any other, while its way through the junction is
+  taken. This one applies to the redesign too (KI-107).
 
-The redesign study was run on it with the ten registered seeds, at commit `3723c81`:
+This is the second form of 3.1.9. The first was studied at commit `3723c81`. Two reviews of this branch then found four
+faults in it, two in how vehicles move and two in what is counted, and questioned its rule for tractor-trailers. Testing
+the changes turned up one more fault, which 3.1.8 has as well (KI-107). The entries of KI-101 to KI-104 and KI-107 in
+the [known issues](../engineering/known-issues.md) say what was wrong. The redesign study was run again with the ten
+registered seeds, at commit `c33bb1e`:
 
 ```bash
 node study/cli.ts run --config study/configs/path-a.json --simulation 3.1.9 --seeds 10 --out <directory>
@@ -175,57 +181,78 @@ node study/cli.ts run --config study/configs/path-a.json --simulation 3.1.9 --se
 
 Average delay per vehicle, beside the same ten seeds on 3.1.8:
 
-| 2023 hour | Simulation | Existing signal | Redesign | Saving         | Redesign better in |
-| --------- | ---------- | --------------- | -------- | -------------- | ------------------ |
-| Morning   | 3.1.8      | 81.5 s          | 58.3 s   | 23.2 ± 24.7 s  | 8 of 10            |
-| Morning   | 3.1.9      | 46.8 s          | 58.3 s   | -11.5 ± 11.6 s | 2 of 10            |
-| Evening   | 3.1.8      | 62.0 s          | 43.6 s   | 18.4 ± 12.7 s  | 10 of 10           |
-| Evening   | 3.1.9      | 47.9 s          | 43.9 s   | 4.0 ± 4.5 s    | 7 of 10            |
+| 2023 hour | Simulation | Existing signal | Redesign | Saving        | Redesign better in |
+| --------- | ---------- | --------------- | -------- | ------------- | ------------------ |
+| Morning   | 3.1.8      | 81.5 s          | 58.3 s   | 23.2 ± 24.7 s | 8 of 10            |
+| Morning   | 3.1.9      | 48.1 s          | 57.6 s   | -9.5 ± 9.9 s  | 3 of 10            |
+| Evening   | 3.1.8      | 62.0 s          | 43.6 s   | 18.4 ± 12.7 s | 10 of 10           |
+| Evening   | 3.1.9      | 48.8 s          | 43.6 s   | 5.2 ± 4.1 s   | 8 of 10            |
 
-**On this model the redesign saves no time in the morning, and the evening saving is small and uncertain.** The 95%
-range of the morning saving is -23.1 to 0.1 s, so the redesign more likely costs time there. The range of the evening
-saving is -0.5 to 8.4 s. No vehicle was stuck in any of the 40 hours: the longest stood 383 s.
+**On this model the redesign saves no time in the morning, and about 5 s per vehicle in the evening.** The 95% range of
+the morning saving is -19.4 to 0.4 s, so the redesign more likely costs time there. The range of the evening saving is
+1.1 to 9.2 s, against the placeholder timing of the existing signal (see "What it does not settle"). The first form gave
+-11.5 ± 11.6 s and 4.0 ± 4.5 s. No vehicle was stuck in any of the 40 hours: the longest stood 248 s.
 
 | Delay on 3.1.9           | Eastbound US 78 | Westbound US 78 | Northbound Sweetwater | Southbound Sweetwater | Temple Street | Unserved vehicles |
 | ------------------------ | --------------- | --------------- | --------------------- | --------------------- | ------------- | ----------------- |
-| Morning, existing signal | 39.6 s          | 24.7 s          | 26.8 s                | 115.4 s               | 140.6 s       | 32.5              |
-| Morning, redesign        | 71.0 s          | 32.6 s          | 61.9 s                | 53.9 s                | 54.9 s        | 43.3              |
-| Evening, existing signal | 27.1 s          | 52.9 s          | 26.5 s                | 45.2 s                | 231.8 s       | 46.1              |
-| Evening, redesign        | 36.9 s          | 45.1 s          | 48.7 s                | 48.2 s                | 52.1 s        | 38.9              |
+| Morning, existing signal | 44.6 s          | 25.2 s          | 29.0 s                | 105.9 s               | 136.4 s       | 34.1              |
+| Morning, redesign        | 70.8 s          | 32.8 s          | 59.9 s                | 52.5 s                | 54.6 s        | 45.4              |
+| Evening, existing signal | 28.8 s          | 52.9 s          | 26.7 s                | 48.8 s                | 232.8 s       | 48.0              |
+| Evening, redesign        | 36.6 s          | 44.4 s          | 49.1 s                | 47.8 s                | 52.5 s        | 35.3              |
 
-Temple Street gains in both hours, and southbound Sweetwater Road in the morning. Northbound Sweetwater Road and
-eastbound US 78 lose in both, and eastbound US 78 is the busiest approach in the morning.
+Temple Street gains in both hours, southbound Sweetwater Road in the morning and westbound US 78 in the evening.
+Northbound Sweetwater Road and eastbound US 78 lose in both, and westbound US 78 in the morning. Eastbound US 78 is the
+busiest approach in the morning.
 
-Two things still speak for the redesign. Temple Street's delay falls from 141 s to 55 s in the morning and from 232 s to
-52 s in the evening. And with the redesign no vehicle stopped on the track. At the existing signal 26 did, for two
-seconds or more, in the ten morning hours, and none in the evening. The longest time first in line in these hours was
-90 s with the redesign and 434 s at the existing signal.
+What still speaks for the redesign, in the same ten mornings and ten evenings:
+
+- **Temple Street.** Its average delay falls from 136 s to 55 s in the morning and from 233 s to 53 s in the evening,
+  and the delay does not show all of it. In the model of the existing signal a driver who finds no gap within a minute
+  at the stop sign gives up the left and turns right. That rule is an assumption, as old as the model. In the ten
+  mornings 296 drivers did so, of about 500 who want that left, and in the ten evenings 257 of about 650. With the
+  redesign none did. No study reported this before 3.1.9 (`gaveUp`).
+- **The track.** With the redesign no vehicle stopped on it. At the existing signal 26 did, for two seconds or more, in
+  the ten morning hours, and 1 in the evening. All of the morning ones are alike: there is room for one car between the
+  track and US 78, and a second driver followed the first over and stopped on the track. The model assumes that six
+  drivers in ten do that, in both layouts.
+- **The intersection.** With the redesign no vehicle stood in it for a second or more. At the existing signal 42 did in
+  the mornings and 15 in the evenings, by the corrected count. In the mornings 29 of them were lefts still waiting
+  inside when their light turned red, for 5 s at most: they come with the assumption that drivers wait there.
+- **Waiting.** The longest time first in line was 90 s with the redesign and 268 s at the existing signal.
 
 ### Which correction matters
 
 The morning result was taken apart, one correction after another. Each row adds to the one above it, so the size of a
-step depends on the order. The redesign's side is the 3.1.8 study in every row:
+step depends on the order. The redesign's side is the 3.1.8 study in the first row and the 3.1.9 study in the others:
 
-| Model of the existing signal, 2023 morning                           | Existing signal | Saving         | Redesign better in | Hours with a stuck vehicle |
-| -------------------------------------------------------------------- | --------------- | -------------- | ------------------ | -------------------------- |
-| 3.1.8                                                                | 81.5 s          | 23.2 ± 24.7 s  | 8 of 10            | 3                          |
-| and the lock-ups corrected (KI-99, KI-100, KI-102)                   | 69.5 s          | 11.3 ± 21.2 s  | 6 of 10            | 4                          |
-| and the first left waits inside the intersection (KI-101)            | 55.8 s          | -2.4 ± 27.3 s  | 2 of 10            | 2                          |
-| and a tractor-trailer starts behind the last northbound car (KI-104) | 46.8 s          | -11.5 ± 12.0 s | 2 of 10            | 0                          |
+| Model of the existing signal, 2023 morning                           | Existing signal | Saving        | Redesign better in | Hours with a stuck vehicle |
+| -------------------------------------------------------------------- | --------------- | ------------- | ------------------ | -------------------------- |
+| 3.1.8                                                                | 81.5 s          | 23.2 ± 24.7 s | 8 of 10            | 3                          |
+| and the lock-ups corrected (KI-99, KI-100, KI-102, KI-107)           | 75.0 s          | 17.4 ± 23.0 s | 7 of 10            | 4                          |
+| and the first left waits inside the intersection (KI-101)            | 55.4 s          | -2.2 ± 26.0 s | 2 of 10            | 2                          |
+| and a tractor-trailer gives up the left after three minutes (KI-104) | 48.1 s          | -9.5 ± 9.9 s  | 3 of 10            | 0                          |
 
-The first step corrects defects. The other two replace one assumption about drivers with another.
+The first step corrects defects. The other two replace one assumption about drivers with another, and the larger of them
+is KI-101: a driver who waits inside the intersection and turns as the light changes.
+
+The rule for tractor-trailers matters in two hours only. Three such trucks want to turn left from southbound Sweetwater
+Road in the twenty hours at the existing signal, in the mornings with seeds 20261212 and 5150, and all three gave up.
+The other eighteen hours have none, so the rule cannot change them. In the eight mornings without such a truck the
+existing signal averages 45.2 s and the redesign 57.6 s, a saving of -12.4 ± 11.8 s. With a give-up after one minute
+instead of three, the ten mornings average 47.3 s, and with five minutes 49.7 s.
 
 ### What it does not settle
 
-- **KI-101 and KI-104 are assumptions.** Nobody has watched this intersection for them. A peak hour there would show
-  whether drivers turning left from Sweetwater Road wait inside the intersection, and whether a truck held before the
-  track gets a green light. If drivers wait behind the bar, the second row of the table above is the closer one.
+- **Whether drivers turning left from Sweetwater Road wait inside the intersection (KI-101).** This decides the morning
+  result, and nobody has watched this intersection for it. If they wait behind the bar, the second row of the table
+  above is the closer one. In its six hours without a stuck vehicle the redesign saves 7.7 ± 17.0 s, which settles
+  nothing either way. An hour of watching the morning peak would show what drivers do, and also what a tractor-trailer
+  does that is held before the track (KI-104).
 - **The existing signal still has placeholder timing.** With the timing calculated by Webster's method (section 2) it
-  averages 50.3 ± 11.2 s in the evening, on the ten seeds. In two of those hours a bus could not turn right past the
-  first car in the westbound left bay. That is probably a fault of the model too, and it is not corrected (KI-106). In
-  the other eight hours the two layouts are equal, 43.7 s and 43.6 s.
-- **The model's existing signal is still far slower than GDOT's table:** 115 s against 19 s for southbound Sweetwater
-  Road in the morning, and 141 s against 11 s for Temple Street. The two are not the same measurement (section 1).
+  averages 45.5 s in the evening, on the ten seeds. The redesign then saves 1.8 ± 5.9 s, which may be nothing. In the
+  morning it averages 44.2 s, and the redesign costs 13.5 ± 8.9 s. How the real signal is timed is not known.
+- **The model's existing signal is still far slower than GDOT's table:** 106 s against 19 s for southbound Sweetwater
+  Road in the morning, and 136 s against 11 s for Temple Street. The two are not the same measurement (section 1).
 - **One lock-up is known and not corrected:** long vehicles in the mouth of Temple Street (KI-105). It did not happen in
   these hours.
 
@@ -233,16 +260,16 @@ The first step corrects defects. The other two replace one assumption about driv
 
 | Seed     | Morning, existing | Morning, redesign | Evening, existing | Evening, redesign |
 | -------- | ----------------- | ----------------- | ----------------- | ----------------- |
-| 20261212 | 61.7 s            | 53.3 s            | 52.0 s            | 44.2 s            |
-| 71       | 41.5 s            | 53.1 s            | 50.4 s            | 42.0 s            |
-| 815      | 53.1 s            | 70.2 s            | 43.5 s            | 38.8 s            |
-| 2137     | 41.4 s            | 45.2 s            | 51.4 s            | 42.5 s            |
-| 4099     | 52.5 s            | 42.8 s            | 32.8 s            | 37.9 s            |
-| 90210    | 36.5 s            | 63.8 s            | 50.0 s            | 57.5 s            |
-| 31337    | 47.5 s            | 50.9 s            | 49.8 s            | 43.8 s            |
-| 5150     | 52.4 s            | 63.0 s            | 44.2 s            | 45.0 s            |
-| 777      | 38.5 s            | 83.2 s            | 52.5 s            | 42.3 s            |
-| 123457   | 42.5 s            | 57.5 s            | 52.6 s            | 45.4 s            |
+| 20261212 | 55.1 s            | 52.5 s            | 52.6 s            | 44.2 s            |
+| 71       | 40.5 s            | 53.1 s            | 49.8 s            | 42.4 s            |
+| 815      | 50.3 s            | 70.1 s            | 44.5 s            | 38.3 s            |
+| 2137     | 34.3 s            | 45.2 s            | 46.8 s            | 41.0 s            |
+| 4099     | 56.5 s            | 42.0 s            | 36.5 s            | 37.3 s            |
+| 90210    | 48.9 s            | 63.8 s            | 50.4 s            | 57.5 s            |
+| 31337    | 47.6 s            | 51.2 s            | 53.9 s            | 44.1 s            |
+| 5150     | 64.2 s            | 63.0 s            | 47.6 s            | 43.8 s            |
+| 777      | 42.9 s            | 77.8 s            | 47.0 s            | 42.3 s            |
+| 123457   | 40.7 s            | 57.5 s            | 58.7 s            | 45.4 s            |
 
 ### Other changes
 
@@ -250,9 +277,9 @@ The first step corrects defects. The other two replace one assumption about driv
   redesign study on 3.1.5, 3.1.7 and 3.1.8 and compares every figure with runs recorded at `f01f536`. The `leftDue`
   change of section 4 now fails it.
 - **A stuck run is no longer published unnoticed.** From 3.1.9 every run reports the longest time a vehicle stood still,
-  and `publish` refuses a batch in which that was ten minutes or more (KI-103). `tests/site/standstill-study.test.ts`
-  runs the hours of section 1 on 3.1.9, and `node scripts/site/standstill.ts 3.1.8 1 2023AM 5150` measures an hour of
-  any version.
+  in the railroad studies too, and `publish` refuses a batch in which that was ten minutes or more, or in which a run
+  does not say (KI-103). `tests/site/standstill-study.test.ts` runs the hours of section 1 on 3.1.9, and
+  `node scripts/site/standstill.ts 3.1.8 1 2023AM 5150` measures an hour of any version.
 - **The technical page lists the new issues as open.** Its results are from 3.1.8, so an issue that only a later version
   corrects stays in the "Open" list there.
 - **The manifest records the redesign's own data files.**
@@ -264,8 +291,10 @@ The first step corrects defects. The other two replace one assumption about driv
 ### Left for the owner
 
 - **What the pages say about the existing signal.** The campaign and technical pages show 3.1.8. Until 3.1.9 or a later
-  version is checked, frozen and published, their figures for it include hours with stuck vehicles. The technical page
-  also says that the 95% interval of the evening saving is "entirely above zero". On 3.1.9 it is not.
+  version is checked, frozen and published, their figures for it include hours with stuck vehicles. `/demo` and
+  `/study/findings` give the average saving over ten seeds as 23.2 ± 24.7 s in the morning and 18.4 ± 12.7 s in the
+  evening. On 3.1.9 it is -9.5 ± 9.9 s and 5.2 ± 4.1 s. If this branch is merged before the pages change, the technical
+  page lists the stuck vehicles as open issues beside those figures.
 - **Whether a long vehicle may clear the track on yellow** (KI-80). Three site tests fail until that is decided.
 - **The rest of sections 3 to 6:** the qualifiers, the site suite in CI, the ten-seed figures without a data file, the
   release order, the study workflow, `/api/study` and the petition service.

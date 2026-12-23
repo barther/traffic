@@ -26,8 +26,9 @@ runner's `--simulation`, the page's `?simulation=`):
   stage 4 only (KI-84 to KI-98). The studies run on them are published in `study/results/corrected/`, and short recorded
   runs guard what they compute (`tests/regression/frozen-versions.test.ts`). 3.1.0 to 3.1.4 and 3.1.6 were steps on
   the way to them and stay in development.
-- **3.1.9** is in development and is not released: 3.1.8 plus KI-99 to KI-104, which correct ways in which traffic at the
-  existing signal got stuck. The published redesign study was run on 3.1.8, which does not change.
+- **3.1.9** is in development and is not released: 3.1.8 plus KI-99 to KI-104 and KI-107, which correct ways in which
+  traffic got stuck, almost all of them at the existing signal. The published redesign study was run on 3.1.8, which does
+  not change.
 
 The results published under 1.0.0 (`study/results/published/`, served by the site) stay as published. The studies
 re-run on 2.0.0 are a separate corrected result set (`study/results/corrected/2.0.0/`), and the discrepancy report
@@ -2160,9 +2161,10 @@ gave up a turn (`gaveUp`: `TL` out of Temple Street, `SL` for such a truck).
 
 Under these assumptions a tractor-trailer can hardly make this left in a peak hour at the existing signal. What a real
 driver does is not known: use another route, turn with the trailer over the track, or find gaps that the model does not
-give. It matters little for the study, because such trucks are rare. In its 20 hours at the existing signal, ten
-mornings and ten evenings of 2023, there are three of them, all in the mornings with seeds 20261212 and 5150. The other
-18 hours are the same whatever the rule.
+give. Such trucks are rare. In the 20 hours of the study at the existing signal, ten mornings and ten evenings of 2023,
+there are three of them, in the mornings with seeds 20261212 and 5150, and all three give up. The rule cannot change the
+other 18 hours. With one minute or five instead of three, the average delay of the ten mornings is 47.3 s or 49.7 s
+instead of 48.1 s.
 
 The first form of this correction (up to `96f08e4`) let the truck start behind the last northbound car, judging where
 that car would be when the truck got there. It is withdrawn. It rested on three assumed values and on a driver who
@@ -2189,9 +2191,11 @@ bus waits at the bar until nothing stands there while it may go, and one car aft
 little over the bar did not wait, and got stuck: KI-107). It is the same on 3.1.8. Whether a real bus has to wait there
 has not been checked. In the redesign's lanes the bus fits.
 
-In the 20 Stage 1 hours of the redesign study on 3.1.9 no vehicle stood longer than 383 s. With the signal timing
-calculated by Webster's method, which gives the westbound left less time, a bus stood at the northbound bar for 294 s
-and 824 s in two of ten 2023 evening hours (seeds 5150 and 123457).
+In the 20 Stage 1 hours of the redesign study on 3.1.9 no vehicle stood longer than 248 s, and none longer than 170 s in
+the ten evening hours with the signal timing calculated by Webster's method, which gives the westbound left less time.
+On the first form of 3.1.9 (up to `96f08e4`) a bus stood at the northbound bar for 294 s and 824 s in two of those ten
+hours (seeds 5150 and 123457). The rule that holds it is the same: whether a bus is kept that long depends on which
+vehicles happen to meet there.
 
 The expected failure in `tests/unit/existing-layout.test.ts` records it, and a run reports the standstill (KI-103).
 
