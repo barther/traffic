@@ -9,6 +9,10 @@ the campaign and technical pages, exactly. The problem is what the numbers are c
 at the existing signal gets stuck in ways that real traffic would not, and that makes the existing signal look worse
 than it should, most of all in the morning.
 
+Sections 1 to 6 describe the repository as it was at that commit. [Section 7](#7-what-this-branch-changes) was added
+afterwards. It repeats the study on a corrected model of the existing signal, simulation 3.1.9 (in development, not
+published), and there the morning saving disappears.
+
 Where a finding can be checked with a command or a test, it is given. Known-issue numbers (KI) refer to
 [known issues](../engineering/known-issues.md).
 
@@ -146,6 +150,122 @@ limits repeated attempts. This repository is public, so the details are not give
 - `/api/study` serves the 1.0.0 datasets only.
 - `.github/workflows/study.yml` does not offer the `path-a` study.
 - `src/ui/controls.ts` has a branch that can no longer be reached (line 50).
+
+## 7. What this branch changes
+
+### A corrected model of the existing signal: simulation 3.1.9, in development
+
+3.1.9 is 3.1.8 with the problems of section 1 corrected. Nothing run on it is published. The pages still show 3.1.8, and
+its results do not change.
+
+- A truck beside a trailer in the taper of a turn bay no longer locks with it, whichever bay it is (KI-99).
+- Heavy vehicles give way before the outer bend of Temple Street at the existing signal, as they already did in the
+  redesign (KI-100).
+- The first driver turning left from Sweetwater Road pulls into the intersection and finishes the turn as the light
+  changes (KI-101).
+- A truck or bus too long to stand between the track and US 78 crosses the track only when it can go on through US 78
+  (KI-102).
+- A tractor-trailer turning left leaves the railroad stop line behind the last northbound car (KI-104).
+
+The redesign study was run on it with the ten registered seeds, at commit `3723c81`:
+
+```bash
+node study/cli.ts run --config study/configs/path-a.json --simulation 3.1.9 --seeds 10 --out <directory>
+```
+
+Average delay per vehicle, beside the same ten seeds on 3.1.8:
+
+| 2023 hour | Simulation | Existing signal | Redesign | Saving         | Redesign better in |
+| --------- | ---------- | --------------- | -------- | -------------- | ------------------ |
+| Morning   | 3.1.8      | 81.5 s          | 58.3 s   | 23.2 ± 24.7 s  | 8 of 10            |
+| Morning   | 3.1.9      | 46.8 s          | 58.3 s   | -11.5 ± 11.6 s | 2 of 10            |
+| Evening   | 3.1.8      | 62.0 s          | 43.6 s   | 18.4 ± 12.7 s  | 10 of 10           |
+| Evening   | 3.1.9      | 47.9 s          | 43.9 s   | 4.0 ± 4.5 s    | 7 of 10            |
+
+**On this model the redesign saves no time in the morning, and the evening saving is small and uncertain.** The 95%
+range of the morning saving is -23.1 to 0.1 s, so the redesign more likely costs time there. The range of the evening
+saving is -0.5 to 8.4 s. No vehicle was stuck in any of the 40 hours: the longest stood 383 s.
+
+| Delay on 3.1.9           | Eastbound US 78 | Westbound US 78 | Northbound Sweetwater | Southbound Sweetwater | Temple Street | Unserved vehicles |
+| ------------------------ | --------------- | --------------- | --------------------- | --------------------- | ------------- | ----------------- |
+| Morning, existing signal | 39.6 s          | 24.7 s          | 26.8 s                | 115.4 s               | 140.6 s       | 32.5              |
+| Morning, redesign        | 71.0 s          | 32.6 s          | 61.9 s                | 53.9 s                | 54.9 s        | 43.3              |
+| Evening, existing signal | 27.1 s          | 52.9 s          | 26.5 s                | 45.2 s                | 231.8 s       | 46.1              |
+| Evening, redesign        | 36.9 s          | 45.1 s          | 48.7 s                | 48.2 s                | 52.1 s        | 38.9              |
+
+Temple Street gains in both hours, and southbound Sweetwater Road in the morning. Northbound Sweetwater Road and
+eastbound US 78 lose in both, and eastbound US 78 is the busiest approach in the morning.
+
+Two things still speak for the redesign. Temple Street's delay falls from 141 s to 55 s in the morning and from 232 s to
+52 s in the evening. And with the redesign no vehicle stopped on the track. At the existing signal 26 did, for two
+seconds or more, in the ten morning hours, and none in the evening. The longest time first in line in these hours was
+90 s with the redesign and 434 s at the existing signal.
+
+### Which correction matters
+
+The morning result was taken apart, one correction after another. Each row adds to the one above it, so the size of a
+step depends on the order. The redesign's side is the 3.1.8 study in every row:
+
+| Model of the existing signal, 2023 morning                           | Existing signal | Saving         | Redesign better in | Hours with a stuck vehicle |
+| -------------------------------------------------------------------- | --------------- | -------------- | ------------------ | -------------------------- |
+| 3.1.8                                                                | 81.5 s          | 23.2 ± 24.7 s  | 8 of 10            | 3                          |
+| and the lock-ups corrected (KI-99, KI-100, KI-102)                   | 69.5 s          | 11.3 ± 21.2 s  | 6 of 10            | 4                          |
+| and the first left waits inside the intersection (KI-101)            | 55.8 s          | -2.4 ± 27.3 s  | 2 of 10            | 2                          |
+| and a tractor-trailer starts behind the last northbound car (KI-104) | 46.8 s          | -11.5 ± 12.0 s | 2 of 10            | 0                          |
+
+The first step corrects defects. The other two replace one assumption about drivers with another.
+
+### What it does not settle
+
+- **KI-101 and KI-104 are assumptions.** Nobody has watched this intersection for them. A peak hour there would show
+  whether drivers turning left from Sweetwater Road wait inside the intersection, and whether a truck held before the
+  track gets a green light. If drivers wait behind the bar, the second row of the table above is the closer one.
+- **The existing signal still has placeholder timing.** With the timing calculated by Webster's method (section 2) it
+  averages 50.3 ± 11.2 s in the evening, on the ten seeds. In two of those hours a bus could not turn right past the
+  first car in the westbound left bay. That is probably a fault of the model too, and it is not corrected (KI-106). In
+  the other eight hours the two layouts are equal, 43.7 s and 43.6 s.
+- **The model's existing signal is still far slower than GDOT's table:** 115 s against 19 s for southbound Sweetwater
+  Road in the morning, and 141 s against 11 s for Temple Street. The two are not the same measurement (section 1).
+- **One lock-up is known and not corrected:** long vehicles in the mouth of Temple Street (KI-105). It did not happen in
+  these hours.
+
+### Every hour on 3.1.9
+
+| Seed     | Morning, existing | Morning, redesign | Evening, existing | Evening, redesign |
+| -------- | ----------------- | ----------------- | ----------------- | ----------------- |
+| 20261212 | 61.7 s            | 53.3 s            | 52.0 s            | 44.2 s            |
+| 71       | 41.5 s            | 53.1 s            | 50.4 s            | 42.0 s            |
+| 815      | 53.1 s            | 70.2 s            | 43.5 s            | 38.8 s            |
+| 2137     | 41.4 s            | 45.2 s            | 51.4 s            | 42.5 s            |
+| 4099     | 52.5 s            | 42.8 s            | 32.8 s            | 37.9 s            |
+| 90210    | 36.5 s            | 63.8 s            | 50.0 s            | 57.5 s            |
+| 31337    | 47.5 s            | 50.9 s            | 49.8 s            | 43.8 s            |
+| 5150     | 52.4 s            | 63.0 s            | 44.2 s            | 45.0 s            |
+| 777      | 38.5 s            | 83.2 s            | 52.5 s            | 42.3 s            |
+| 123457   | 42.5 s            | 57.5 s            | 52.6 s            | 45.4 s            |
+
+### Other changes
+
+- **The published 3.1.x results are guarded.** `tests/regression/frozen-versions.test.ts` repeats 15 minutes of the
+  redesign study on 3.1.5, 3.1.7 and 3.1.8 and compares every figure with runs recorded at `f01f536`. The `leftDue`
+  change of section 4 now fails it.
+- **A stuck run is no longer published unnoticed.** From 3.1.9 every run reports the longest time a vehicle stood still,
+  and `publish` refuses a batch in which that was ten minutes or more (KI-103). `tests/site/standstill-study.test.ts`
+  runs the hours of section 1 on 3.1.9, and `node scripts/site/standstill.ts 3.1.8 1 2023AM 5150` measures an hour of
+  any version.
+- **The manifest records the redesign's own data files.**
+- **The outdated expected failure is replaced.** `tests/site/standstill.test.ts` shows the lock-up without KI-66 again,
+  by leaving out the later corrections that hid it.
+- `AGENTS.md`, the introduction of the known issues and the index of findings say which versions are published, and the
+  branch of `src/ui/controls.ts` that nothing could reach is gone.
+
+### Left for the owner
+
+- **What the pages say about the existing signal.** The campaign and technical pages show 3.1.8. Until 3.1.9 or a later
+  version is checked, frozen and published, their figures for it include hours with stuck vehicles.
+- **Whether a long vehicle may clear the track on yellow** (KI-80). Three site tests fail until that is decided.
+- **The rest of sections 3 to 6:** the qualifiers, the site suite in CI, the ten-seed figures without a data file, the
+  release order, the study workflow, `/api/study` and the petition service.
 
 ## What was checked and what was not
 
