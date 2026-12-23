@@ -188,10 +188,11 @@ Average delay per vehicle, beside the same ten seeds on 3.1.8:
 | Evening   | 3.1.8      | 62.0 s          | 43.6 s   | 18.4 ± 12.7 s | 10 of 10           |
 | Evening   | 3.1.9      | 48.8 s          | 43.6 s   | 5.2 ± 4.1 s   | 8 of 10            |
 
-**On this model the redesign saves no time in the morning, and about 5 s per vehicle in the evening.** The 95% range of
-the morning saving is -19.4 to 0.4 s, so the redesign more likely costs time there. The range of the evening saving is
-1.1 to 9.2 s, against the placeholder timing of the existing signal (see "What it does not settle"). The first form gave
--11.5 ± 11.6 s and 4.0 ± 4.5 s. No vehicle was stuck in any of the 40 hours: the longest stood 248 s.
+**On this model the redesign saves no time in the morning, and a few seconds per vehicle in the evening.** The 95% range
+of the morning saving is -19.4 to 0.4 s, so the redesign more likely costs time there. The range of the evening saving
+is 1.1 to 9.2 s, against the placeholder timing of the existing signal. Better timing and new seeds both make it smaller
+(see "What it does not settle"). The first form gave -11.5 ± 11.6 s and 4.0 ± 4.5 s. No vehicle was stuck in any of the
+40 hours: the longest stood 248 s.
 
 | Delay on 3.1.9           | Eastbound US 78 | Westbound US 78 | Northbound Sweetwater | Southbound Sweetwater | Temple Street | Unserved vehicles |
 | ------------------------ | --------------- | --------------- | --------------------- | --------------------- | ------------- | ----------------- |
@@ -248,6 +249,10 @@ instead of three, the ten mornings average 47.3 s, and with five minutes 49.7 s.
   above is the closer one. In its six hours without a stuck vehicle the redesign saves 7.7 ± 17.0 s, which settles
   nothing either way. An hour of watching the morning peak would show what drivers do, and also what a tractor-trailer
   does that is held before the track (KI-104).
+- **How much the redesign saves in the evening.** Five seeds that were not used while 3.1.9 was made (1001 to 1005) were
+  run afterwards. On them the redesign saves 1.4 ± 6.9 s in the evening and is better in 2 of 5 hours. In the morning it
+  costs 5.8 ± 7.5 s and is better in none. Over all fifteen seeds it saves 3.9 ± 3.2 s in the evening and costs
+  8.3 ± 6.5 s in the morning.
 - **The existing signal still has placeholder timing.** With the timing calculated by Webster's method (section 2) it
   averages 45.5 s in the evening, on the ten seeds. The redesign then saves 1.8 ± 5.9 s, which may be nothing. In the
   morning it averages 44.2 s, and the redesign costs 13.5 ± 8.9 s. How the real signal is timed is not known.
@@ -271,6 +276,27 @@ instead of three, the ten mornings average 47.3 s, and with five minutes 49.7 s.
 | 777      | 42.9 s            | 77.8 s            | 47.0 s            | 42.3 s            |
 | 123457   | 40.7 s            | 57.5 s            | 58.7 s            | 45.4 s            |
 
+The five seeds run afterwards:
+
+| Seed | Morning, existing | Morning, redesign | Evening, existing | Evening, redesign |
+| ---- | ----------------- | ----------------- | ----------------- | ----------------- |
+| 1001 | 53.3 s            | 58.1 s            | 38.4 s            | 40.0 s            |
+| 1002 | 39.0 s            | 41.8 s            | 48.0 s            | 40.1 s            |
+| 1003 | 47.1 s            | 63.6 s            | 45.1 s            | 49.0 s            |
+| 1004 | 35.1 s            | 37.0 s            | 45.8 s            | 39.0 s            |
+| 1005 | 41.2 s            | 44.2 s            | 35.8 s            | 38.2 s            |
+
+On everything else they agree with the ten. No vehicle was stuck: the longest stood 232 s. Temple Street gains in all
+ten hours, from 102 s to 48 s in the morning and from 124 s to 54 s in the evening. At the existing signal 17 vehicles
+stopped on the track and 20 in the intersection. With the redesign none stopped on the track. The two exceptions of
+section 3 return on 3.1.9: a truck stops in the intersection in the morning of seed 1002, and a driver waits 93.5 s
+first in line on Temple Street in the evening of seed 1003.
+
+```bash
+node study/cli.ts run --options '{"simulation":"3.1.9","stage":1,"profile":"2023AM","plan":"placeholder","seed":1001}'
+node scripts/site/peak-audit.ts 3.1.9 2023AM 1001   # the redesign
+```
+
 ### Other changes
 
 - **The published 3.1.x results are guarded.** `tests/regression/frozen-versions.test.ts` repeats 15 minutes of the
@@ -291,10 +317,15 @@ instead of three, the ten mornings average 47.3 s, and with five minutes 49.7 s.
 ### Left for the owner
 
 - **What the pages say about the existing signal.** The campaign and technical pages show 3.1.8. Until 3.1.9 or a later
-  version is checked, frozen and published, their figures for it include hours with stuck vehicles. `/demo` and
-  `/study/findings` give the average saving over ten seeds as 23.2 ± 24.7 s in the morning and 18.4 ± 12.7 s in the
-  evening. On 3.1.9 it is -9.5 ± 9.9 s and 5.2 ± 4.1 s. If this branch is merged before the pages change, the technical
-  page lists the stuck vehicles as open issues beside those figures.
+  version is checked, frozen and published, their figures for it include hours with stuck vehicles. Over ten seeds
+  `/demo` and `/study/findings` give an average saving of 23.2 ± 24.7 s in the morning and 18.4 ± 12.7 s in the evening,
+  and say that the vehicles left unserved fall from 114.8 to 43.5 and from 72.2 to 38.0. On 3.1.9 the savings are
+  -9.5 ± 9.9 s and 5.2 ± 4.1 s. The unserved vehicles rise from 34.1 to 45.4 in the morning and fall from 48.0 to 35.3
+  in the evening. Three statements about the redesign hold on the same ten seeds of 3.1.9: Temple Street saves time in
+  all 20 pairs of runs, no vehicle stops on the track or in the intersection, and nobody waits 90 s first in line (the
+  longest is 89.8 s). The last two have exceptions on other seeds (section 3). A merge to `main` goes live at once
+  (section 4). If this branch is merged before the pages change, the live technical page lists the stuck vehicles as
+  open issues beside the old figures.
 - **Whether a long vehicle may clear the track on yellow** (KI-80). Three site tests fail until that is decided.
 - **The rest of sections 3 to 6:** the qualifiers, the site suite in CI, the ten-seed figures without a data file, the
   release order, the study workflow, `/api/study` and the petition service.
